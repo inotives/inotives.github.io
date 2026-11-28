@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+  <title id="title">One Postgres, three projections for agent memory</title>
+  <desc id="desc">Canonical pages at the top are the source of truth. Below them, chunks with pgvector and full-text search serve RAG, a versioned prompt cache table serves CAG, and entities and edges tables serve KAG. An MCP service sits in front, and agents reach it through hybrid search, read page, traverse graph, and read cached prompt tools.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="790" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">One Postgres, three projections</text>
+    <text x="40" y="85" fill="#a9bdd0" font-size="16">Canonical pages are the source of truth. Each pattern is a derived view that can be rebuilt from them.</text>
+
+    <rect x="40" y="110" width="1120" height="84" rx="14" fill="#1fefd7" opacity="0.14" stroke="#1fefd7"/>
+    <text x="70" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Canonical pages</text>
+    <text x="70" y="172" fill="#a9bdd0" font-size="14">pages: slug, title, category, body, status, owner, version, updated_at. Draft, published, archived, superseded.</text>
+
+    <g font-size="15">
+      <rect x="40" y="220" width="360" height="150" rx="14" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="70" y="256" fill="#f6f9fc" font-weight="700">RAG: chunks</text>
+      <text x="70" y="282" fill="#a9bdd0">chunks: page_id, section,</text>
+      <text x="70" y="302" fill="#a9bdd0">body, embedding vector(1536),</text>
+      <text x="70" y="322" fill="#a9bdd0">tsvector search</text>
+      <text x="70" y="348" fill="#a9bdd0">HNSW index, hybrid search</text>
+
+      <rect x="420" y="220" width="360" height="150" rx="14" fill="#3a2f14" stroke="#c98f1b"/>
+      <text x="450" y="256" fill="#f6c453" font-weight="700">CAG: prompt cache</text>
+      <text x="450" y="282" fill="#e8d9b0">prompt_caches: cache_key,</text>
+      <text x="450" y="302" fill="#e8d9b0">model, prompt_hash,</text>
+      <text x="450" y="322" fill="#e8d9b0">prompt_text, source_version,</text>
+      <text x="450" y="348" fill="#e8d9b0">provider_cache_id, expires_at</text>
+
+      <rect x="800" y="220" width="360" height="150" rx="14" fill="#1d3a24" stroke="#3f9e57"/>
+      <text x="830" y="256" fill="#8fd16a" font-weight="700">KAG: graph tables</text>
+      <text x="830" y="282" fill="#d3ecc2">entities: name, type, page_id</text>
+      <text x="830" y="302" fill="#d3ecc2">edges: source_id, target_id,</text>
+      <text x="830" y="322" fill="#d3ecc2">relation, page_id</text>
+      <text x="830" y="348" fill="#d3ecc2">Recursive CTE, depth limit 2</text>
+    </g>
+
+    <g stroke="#7d8ea3" stroke-width="2" fill="none">
+      <line x1="220" y1="194" x2="220" y2="220"/>
+      <line x1="600" y1="194" x2="600" y2="220"/>
+      <line x1="980" y1="194" x2="980" y2="220"/>
+      <line x1="220" y1="370" x2="220" y2="410"/>
+      <line x1="600" y1="370" x2="600" y2="410"/>
+      <line x1="980" y1="370" x2="980" y2="410"/>
+    </g>
+
+    <rect x="40" y="410" width="1120" height="84" rx="14" fill="#25391f" stroke="#8fd16a"/>
+    <text x="70" y="446" fill="#f6f9fc" font-size="18" font-weight="700">MCP service, the only interface agents get</text>
+    <text x="70" y="472" fill="#a9bdd0" font-size="14">hybrid_search, get_page, traverse_graph, read_cached_prompt. No database password, no raw SQL from agents.</text>
+
+    <rect x="40" y="520" width="1120" height="84" rx="14" fill="#1c2733" stroke="#5b6b7d"/>
+    <text x="70" y="556" fill="#f6f9fc" font-size="18" font-weight="700">Agents</text>
+    <text x="70" y="582" fill="#a9bdd0" font-size="14">Claude, Cursor, custom runtimes. They reason, the MCP service governs, Postgres keeps the durable knowledge.</text>
+
+    <g stroke="#7d8ea3" stroke-width="2" fill="none">
+      <line x1="600" y1="494" x2="600" y2="520"/>
+    </g>
+
+    <text x="40" y="650" fill="#f6f9fc" font-size="16" font-weight="700">Rebuild rule</text>
+    <text x="40" y="676" fill="#a9bdd0" font-size="14">Page changes, then chunks re-embed, prompt hash is rechecked, and graph edges from that page are re-evaluated.</text>
+    <text x="40" y="696" fill="#a9bdd0" font-size="14">A projection is never edited on its own. If it disagrees with its page, the page wins.</text>
+    <text x="40" y="740" fill="#7d8ea3" font-size="13">Postgres with pgvector. Graph as plain relational tables first; Apache AGE adds openCypher if the query language is needed later.</text>
+  </g>
+</svg>
