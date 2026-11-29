@@ -197,6 +197,7 @@ create table prompt_caches (
   expires_at        timestamptz,
   created_at        timestamptz not null default now()
 );
+```
 
 The rebuild rule is simple. When a source page in the base changes, bump `source_version`, reassemble the prompt, hash it, and store the new row. A query first checks the hash: if it matches the current base, use the cache; if it does not, rebuild before answering. Never answer from a cache whose hash you have not checked.
 
