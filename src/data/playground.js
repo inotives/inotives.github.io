@@ -450,4 +450,19 @@ export const PLAYGROUND_MOCKS = [
       { name: 'AI SDK: useChat', href: 'https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat' },
     ],
   },
+  {
+    id: 'side-scroll-royale',
+    project: 'Playground',
+    name: 'Side-Scroll Royale',
+    date: '2026-11-29',
+    href: '/mocks/side-scroll-royale.html',
+    preview: '/mocks/previews/side-scroll-royale.jpg',
+    description:
+      'A playable 2D side-scrolling battle royale: 12 fighters (you plus 11 simulated bots) across five maps, weapon pickups (sword, spear, bow), crystals that level three Dota-like skills, and a shrinking poison zone with portal gates until one map and one fighter are left. A scripted announcer calls the match through the AI SDK useChat state machine, with no model behind it. All assets are coloured blocks on a canvas; all fighters and loot are simulated. Design inspirations are PUBG, MapleStory and Dota, not data sources.',
+    libraries: ['shadcn', 'ai-sdk', 'react', 'tailwind', 'flaticon'],
+    sources: [
+      { name: 'shadcn: AI SDK helper', href: 'https://ui.shadcn.com/docs/helpers/ai-sdk' },
+      { name: 'AI SDK: useChat', href: 'https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat' },
+    ],
+  },
 ]
