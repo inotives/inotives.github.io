@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Side-Scroll Royale</title>
+<!--
+  Playground mock: a playable 2D side-scrolling battle royale. Five maps (zones A-E), 12 fighters
+  (you + 11 simulated bots), weapon pickups (sword, spear, bow), crystals that level three
+  Dota-like skills, a shrinking poison zone with portal gates, and a scripted announcer that
+  streams through the AI SDK useChat state machine. All assets are coloured blocks drawn on a
+  canvas; all fighters, loot and commentary are simulated in the page. No live data, no model,
+  no API key, no network calls for the game itself.
+  Stack: canvas 2D, React 19 + htm, ai 7, @ai-sdk/react 4 and @shadcn/helpers 0.3 from esm.sh;
+  UI is shadcn/ui recreated in Tailwind with the site's palette; icons are Flaticon UIcons.
+  Design inspirations (not data sources): PUBG (shrinking zone, last one standing),
+  MapleStory (2D side-scrolling platforming), Dota (skills, items).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.4",
+  "react/": "https://esm.sh/react@19.2.4/",
+  "react-dom": "https://esm.sh/react-dom@19.2.4?deps=react@19.2.4",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.4/client?deps=react@19.2.4",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "ai": "https://esm.sh/ai@7.0.181?deps=zod@3.25.76",
+  "@ai-sdk/react": "https://esm.sh/@ai-sdk/react@4.0.186?deps=react@19.2.4,ai@7.0.181,zod@3.25.76&external=react",
+  "@shadcn/helpers/ai-sdk": "https://esm.sh/@shadcn/helpers@0.3.0/ai-sdk?deps=ai@7.0.181,zod@3.25.76"
+} }
+</script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-background: #15171b;
+    --color-foreground: #e4e1d8;
+    --color-card: #1d2026;
+    --color-muted: #23262d;
+    --color-muted-foreground: #8b9099;
+    --color-accent: #2a2e36;
+    --color-border: #2b2f37;
+    --color-input: #343943;
+    --color-primary: #1fefd7;
+    --color-primary-foreground: #0c1614;
+    --color-ring: #1fefd7;
+    --color-amber: #f6c453;
+    --color-pink: #e58fb0;
+    --color-danger: #ff7a7a;
+    --color-good: #9ccf7f;
+    --color-bad: #f2706b;
+    --color-ink-2: #b8b5ac;
+    --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;
+    --font-brand: "VT323", "Source Code Pro", monospace;
+  }
+  @layer base { *, ::before, ::after { border-color: var(--color-border); } }
+</style>
+<style>
+  body { margin: 0; background: #15171b; }
+  .fi { display: inline-flex; line-height: 1; }
+  #stage { isolation: isolate; background: radial-gradient(ellipse 80% 70% at 60% 48%, #1b1e24 0%, #15171b 72%); touch-action: none; }
+  #stage canvas { display: block; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .lbl { font: 400 10.5px "Source Code Pro", monospace; color: #8b9099; white-space: nowrap; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
+  #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
+
+  /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
+     Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
+     drawer that slides in from the left over a scrim, with the stage legend folded into it.
+     Keep this block identical across mocks; check.mjs compares it with the template. */
+  .pg-drawer { display: flex; flex-direction: column; min-height: 0; }
+  .pg-drawer-head, .pg-drawer-legend, .pg-drawer-btn, .pg-scrim { display: none; }
+  @media (min-width: 900px) {
+    .pg-float { position: absolute; z-index: 10; left: 1.5rem; top: 4.5rem; width: var(--pg-panel-w, 360px); max-height: calc(100% - 6rem); }
+  }
+  @media (max-width: 899px) {
+    .pg-drawer { position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(var(--pg-drawer-w, 360px), 88vw); height: auto; max-height: none; border: 0; border-right: 1px solid #2b2f37; border-radius: 0 0.75rem 0.75rem 0; background: #1d2026; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); transform: translateX(-104%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+    body[data-drawer="open"] .pg-drawer { transform: none; visibility: visible; transition: transform 0.22s ease; }
+    body[data-drawer="open"] .pg-scrim { display: block; position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.5); }
+    .pg-drawer-head { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; height: 3.5rem; padding: 0 0.75rem 0 1rem; border-bottom: 1px solid #2b2f37; }
+    .pg-drawer-legend:not(:empty) { display: block; flex-shrink: 0; padding: 0.75rem 1rem; border-top: 1px solid #2b2f37; font-size: 0.75rem; color: #8b9099; }
+    .pg-drawer-btn { display: inline-flex; }
+    .pg-hide-mobile, .pg-legend { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pg-drawer { transition: none !important; } }
+  /* </pg-layout> */
+
+  #touch { display: none; }
+  @media (pointer: coarse) { #touch { display: flex; } }
+  .touch-btn { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px; border: 1px solid #2b2f37; background: rgb(29 32 38 / 0.75); color: #e4e1d8; font-size: 15px; font-weight: 600; backdrop-filter: blur(4px); user-select: none; -webkit-user-select: none; touch-action: none; }
+  .touch-btn:active { background: #1fefd7; color: #0c1614; }
+  .touch-btn.small { width: 44px; height: 44px; font-size: 12px; }
+  .caret::after { content: "▍"; color: #1fefd7; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<div class="fixed inset-0 overflow-hidden">
+  <div id="stage" class="absolute inset-0">
+    <canvas id="game" class="h-full w-full"></canvas>
+    <div id="touch" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 items-end justify-between p-4">
+      <div class="flex gap-3">
+        <button type="button" class="touch-btn" data-key="left" aria-label="Move left"><i class="fi fi-rr-angle-left"></i></button>
+        <button type="button" class="touch-btn" data-key="right" aria-label="Move right"><i class="fi fi-rr-angle-right"></i></button>
+      </div>
+      <div class="flex items-end gap-2">
+        <button type="button" class="touch-btn small" data-key="q" aria-label="Dash">Q</button>
+        <button type="button" class="touch-btn small" data-key="w" aria-label="Volley">W</button>
+        <button type="button" class="touch-btn small" data-key="e" aria-label="Aegis or pick up">E</button>
+        <button type="button" class="touch-btn" data-key="jump" aria-label="Jump"><i class="fi fi-rr-angle-up"></i></button>
+        <button type="button" class="touch-btn" data-key="attack" aria-label="Attack"><i class="fi fi-rr-sword"></i></button>
+      </div>
+    </div>
+  </div>
+  <header class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 py-3 sm:px-6">
+    <button id="drawer-btn" type="button" class="pg-drawer-btn pointer-events-auto size-9 shrink-0 items-center justify-center rounded-md border bg-background/80 text-base backdrop-blur hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the panel"><i class="fi fi-rr-menu-burger"></i></button>
+    <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
+    <span class="hidden text-sm text-muted-foreground xl:inline">Playground · Side-Scroll Royale</span>
+    <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
+    <button id="action" type="button" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-refresh text-primary"></i><span class="hidden sm:inline">Restart</span></button>
+  </header>
+  <aside id="drawer" class="pg-drawer pg-float overflow-hidden rounded-xl border bg-card/90 shadow backdrop-blur" aria-label="Panel">
+    <div class="pg-drawer-head">
+      <a href="/playground" class="font-brand text-[24px] leading-none hover:text-primary" title="Back to the Playground">inoTives</a>
+      <span class="min-w-0 flex-1 truncate text-sm text-muted-foreground">Side-Scroll Royale</span>
+      <button id="drawer-close" type="button" class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Close the panel"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <div id="panel" class="scroll-thin min-h-0 flex-1 overflow-auto p-4"></div>
+    <div id="drawer-legend" class="pg-drawer-legend"></div>
+  </aside>
+  <div id="scrim" class="pg-scrim"></div>
+  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
+</div>
+<div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
+
+<script>
+/* <pg-layout-js v1> Playground layout standard: the mobile drawer (scripts/mocks/template/playground.html).
+   Opens from #drawer-btn; closes from #drawer-close, the scrim, Escape, links to #anchors or
+   [data-drawer-close] inside it, and when the window grows past 900px. Mirrors #legend into
+   #drawer-legend. Mocks can call window.pgDrawer.open() / .close(). Keep identical across mocks. */
+(() => {
+  const body = document.body, btn = document.getElementById('drawer-btn');
+  const set = (open) => { body.dataset.drawer = open ? 'open' : ''; btn?.setAttribute('aria-expanded', String(open)); };
+  const close = (refocus) => { if (body.dataset.drawer !== 'open') return; set(false); if (refocus) btn?.focus(); };
+  btn?.addEventListener('click', () => set(body.dataset.drawer !== 'open'));
+  document.getElementById('drawer-close')?.addEventListener('click', () => close(true));
+  document.getElementById('scrim')?.addEventListener('click', () => close(false));
+  document.getElementById('drawer')?.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"], [data-drawer-close]')) close(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.dataset.drawer === 'open') { e.stopImmediatePropagation(); close(true); } }, true);
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  const legend = document.getElementById('legend'), copy = document.getElementById('drawer-legend');
+  if (legend && copy) {
+    const sync = () => { copy.innerHTML = legend.hidden ? '' : legend.innerHTML.trim(); };
+    new MutationObserver(sync).observe(legend, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+  window.pgDrawer = { open: () => set(true), close: () => close(false) };
+})();
+/* </pg-layout-js> */
+</script>
+
+<script type="module">
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import htm from 'htm';
+import { useChat } from '@ai-sdk/react';
+import { createChat } from '@shadcn/helpers/ai-sdk';
+
+const html = htm.bind(React.createElement);
+const { useState, useEffect, useMemo, useRef } = React;
+
+// ================= helpers =================
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const B = { paper: '#15171b', raise: '#1d2026', muted: '#23262d', line: '#2b2f37', ink: '#e4e1d8', ink2: '#b8b5ac', fog: '#8b9099', signal: '#1fefd7', amber: '#f6c453', pink: '#e58fb0', sky: '#7cc4dc', danger: '#ff7a7a', good: '#9ccf7f', poison: '#a855f7' };
+let toastTimer;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+
+// shadcn/ui-style building blocks for the panel
+const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate font-mono text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
+const section = (title, body, icon = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}${esc(title)}</div>${body}</div>`;
+
+// ================= browser datastore (IndexedDB) =================
+// Best placement and wins are kept in IndexedDB, so the page reopens on them.
+// Wrap every call: storage can be blocked.
+const IDB = { name: 'inotives-side-scroll-royale', store: 'kv' };
+function idbOpen() {
+  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+async function idb(mode, fn) {
+  const db = await idbOpen();
+  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const store = {
+  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
+  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); } catch { /* private mode or quota */ } },
+  clear: async () => { try { await idb('readwrite', (s) => s.clear()); } catch { /* blocked */ } },
+};
+
+// ================= announcer (AI SDK, scripted only) =================
+// Game events are turned into a scripted chat: each event is a user line plus one
+// assistant commentary line, built with createChat and streamed through the real
+// useChat state machine. There is no model, no API route and no key, so the
+// transport makes 0 network requests. The chat is rebuilt from the last few
+// events whenever one arrives, and replays them in order.
+const announcerEvents = []; // { trigger, line }
+function pushAnnounce(trigger, line) {
+  announcerEvents.push({ trigger, line });
+  if (announcerEvents.length > 8) announcerEvents.shift();
+}
+function buildAnnouncerChat(events) {
+  let code = 'createChat()';
+  for (const e of events) {
+    code += `\n  .user(${JSON.stringify(e.trigger)})\n  .assistant(({ writer }) => { writer.text(${JSON.stringify(e.line)}); })`;
+  }
+  return new Function('createChat', 'return ' + code)(createChat);
+}
+function AnnouncerChat({ events }) {
+  const chat = useMemo(() => buildAnnouncerChat(events), [events]);
+  const { messages, sendMessage, status } = useChat({ messages: chat.get(0), transport: chat.transport({ delayMs: 30 }) });
+  const next = chat.next(messages);
+  const busy = status === 'submitted' || status === 'streaming';
+  useEffect(() => {
+    if (!next || busy) return undefined;
+    const t = setTimeout(() => sendMessage(next), 150);
+    return () => clearTimeout(t);
+  }, [messages, status]);
+  const scroller = useRef(null);
+  useEffect(() => { const el = scroller.current; if (el) el.scrollTop = el.scrollHeight; }, [messages, status]);
+  return html`<div ref=${scroller} className="scroll-thin max-h-44 overflow-y-auto rounded-lg border bg-background/40 px-2.5 py-2" aria-live="polite">
+    <ol className="space-y-2">
+      ${messages.map((m, i) => m.role === 'user'
+        ? html`<li key=${m.id} className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">▸ ${m.parts.filter((p) => p.type === 'text').map((p) => p.text).join('')}</li>`
+        : html`<li key=${m.id} className=${'text-[13px] leading-snug ' + (busy && i === messages.length - 1 ? 'caret' : '')}>${m.parts.filter((p) => p.type === 'text').map((p) => p.text).join('')}</li>`)}
+      ${status === 'submitted' && html`<li className="text-xs text-muted-foreground">Announcer is thinking…</li>`}
+    </ol>
+  </div>`;
+}
+function AnnouncerApp() {
+  const [count, setCount] = useState(0);
+  useEffect(() => { const id = setInterval(() => setCount(announcerEvents.length), 400); return () => clearInterval(id); }, []);
+  const events = announcerEvents.slice();
+  if (events.length === 0) return html`<p className="text-xs text-muted-foreground">The announcer speaks when the match starts.</p>`;
+  return html`<${AnnouncerChat} key=${count} events=${events} />`;
+}
+
+// ================= game data =================
+const VIEW_H = 540;            // logical stage height, world units
+const GROUND_Y = 480;          // ground top
+const MAP_W = 2400;
+const PHASE_LEN = 40;          // seconds per phase
+const WARN_AT = 10;            // seconds before a phase ends to warn
+const POISON_DPS = 5;
+const MAPS = [
+  { id: 'A', name: 'Forest', sky: '#16241f', ground: '#1d2b23', accent: '#4ade80', platforms: [{ x: 180, y: 380, w: 220 }, { x: 640, y: 300, w: 180 }, { x: 1080, y: 380, w: 240 }, { x: 1580, y: 300, w: 180 }, { x: 1960, y: 380, w: 200 }], blocks: [{ x: 480, y: 420, w: 60, h: 60 }, { x: 1420, y: 420, w: 60, h: 60 }] },
+  { id: 'B', name: 'Desert', sky: '#241f16', ground: '#2b2317', accent: '#f6c453', platforms: [{ x: 120, y: 360, w: 240 }, { x: 600, y: 280, w: 200 }, { x: 1000, y: 390, w: 200 }, { x: 1500, y: 290, w: 220 }, { x: 2000, y: 370, w: 180 }], blocks: [{ x: 860, y: 420, w: 60, h: 60 }, { x: 1760, y: 420, w: 60, h: 60 }] },
+  { id: 'C', name: 'Glacier', sky: '#16202b', ground: '#1c2733', accent: '#7cc4dc', platforms: [{ x: 200, y: 390, w: 200 }, { x: 560, y: 310, w: 220 }, { x: 1040, y: 360, w: 180 }, { x: 1460, y: 280, w: 200 }, { x: 1900, y: 390, w: 220 }], blocks: [{ x: 820, y: 420, w: 60, h: 60 }, { x: 1680, y: 420, w: 60, h: 60 }] },
+  { id: 'D', name: 'Volcano', sky: '#271618', ground: '#2e1c1e', accent: '#ff7a7a', platforms: [{ x: 160, y: 370, w: 220 }, { x: 620, y: 290, w: 180 }, { x: 1060, y: 390, w: 240 }, { x: 1560, y: 310, w: 180 }, { x: 1980, y: 380, w: 200 }], blocks: [{ x: 420, y: 420, w: 60, h: 60 }, { x: 1340, y: 420, w: 60, h: 60 }] },
+  { id: 'E', name: 'Sky City', sky: '#1d1830', ground: '#241f38', accent: '#c9a4f5', platforms: [{ x: 140, y: 380, w: 240 }, { x: 600, y: 300, w: 180 }, { x: 1020, y: 380, w: 220 }, { x: 1520, y: 290, w: 200 }, { x: 1960, y: 370, w: 220 }], blocks: [{ x: 880, y: 420, w: 60, h: 60 }, { x: 1760, y: 420, w: 60, h: 60 }] },
+];
+const WEAPONS = {
+  none: { name: 'Fists', range: 30, dmg: 6, cd: 0.4, tier: 0 },
+  sword: { name: 'Sword', range: 48, dmg: 12, cd: 0.35, tier: 1 },
+  spear: { name: 'Spear', range: 82, dmg: 16, cd: 0.6, tier: 2 },
+  bow: { name: 'Bow', range: 999, dmg: 10, cd: 0.5, tier: 3 },
+};
+const SKILLS = {
+  q: { key: 'Q', name: 'Dash', desc: 'Burst of speed. Lv 2+ adds brief invulnerability.', costs: [2, 4, 6], cd: 5 },
+  w: { key: 'W', name: 'Volley', desc: 'Fireball burst. More shots and damage per level.', costs: [2, 4, 6], cd: 6 },
+  e: { key: 'E', name: 'Aegis', desc: 'Shield that absorbs damage, plus a small heal.', costs: [2, 4, 6], cd: 10 },
+};
+const BOT_NAMES = ['Rook', 'Vex', 'Mira', 'Kade', 'Sable', 'Pico', 'Rune', 'Ash', 'Nova', 'Jinx', 'Vale'];
+const BOT_COLORS = ['#f6c453', '#e58fb0', '#7cc4dc', '#9ccf7f', '#c9a4f5', '#ff7a7a', '#e9a66c', '#8b9099', '#5eead4', '#f0abfc', '#fda4af'];
+
+let G = null; // game state, rebuilt by resetGame()
+function makeFighter(id, name, color, isPlayer, map) {
+  return {
+    id, name, color, isPlayer, map, x: rand(200, MAP_W - 260), y: GROUND_Y - 44, w: 26, h: 44,
+    vx: 0, vy: 0, facing: 1, hp: 100, maxHp: 100, alive: true, weapon: 'none',
+    crystals: 0, skills: { q: 0, w: 0, e: 0 }, cds: { atk: 0, q: 0, w: 0, e: 0 },
+    shield: 0, shieldT: 0, invulnT: 3, dashT: 0, grounded: true, coyote: 0, jumpBuf: 0, // 3s spawn protection so nobody is mobbed before they can act
+    lastHitBy: null, lastDamageAt: -99, kills: 0,
+    ai: isPlayer ? null : { dir: pick([-1, 1]), thinkT: rand(0, 0.3), wanderT: rand(1, 3), target: null },
+  };
+}
+function spawnPickups() {
+  G.weapons = [];
+  G.crystals = [];
+  MAPS.forEach((m, mi) => {
+    const kinds = ['sword', 'spear', 'bow'];
+    for (let i = 0; i < 2; i++) G.weapons.push({ kind: kinds[(mi + i) % 3], map: mi, x: rand(200, MAP_W - 300), y: GROUND_Y - 26, taken: false, respawnT: 0 });
+    for (let i = 0; i < 6; i++) G.crystals.push({ map: mi, x: rand(120, MAP_W - 180), y: GROUND_Y - 18, taken: false, respawnT: 0 });
+  });
+}
+function resetGame() {
+  G = {
+    t: 0, paused: false, over: false, result: null, phase: 0, phaseT: PHASE_LEN,
+    warned: false, closing: [], poisoned: new Set(), sudden: false, creep: 0,
+    players: [], weapons: [], crystals: [], shots: [], feed: [], camX: 0,
+    best: { bestPlacement: null, wins: 0, games: 0 },
+  };
+  spawnPickups();
+  const spots = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 1, 3];
+  G.players.push(makeFighter(0, 'You', B.signal, true, 2));
+  BOT_NAMES.forEach((n, i) => G.players.push(makeFighter(i + 1, n, BOT_COLORS[i], false, spots[i + 1])));
+  G.players.forEach((p) => { p.x = rand(150, MAP_W - 200); });
+  G.feed.push('Match started. 12 fighters across 5 maps.');
+  pushAnnounce('Match start', 'Twelve fighters drop onto five maps. Only one walks out of Side-Scroll Royale.');
+}
+const player = () => G.players[0];
+const aliveCount = () => G.players.filter((p) => p.alive).length;
+const aliveOnMap = (mi) => G.players.filter((p) => p.alive && p.map === mi).length;
+const safeMaps = () => MAPS.map((m, i) => i).filter((i) => !G.poisoned.has(i));
+
+// ================= input =================
+const keys = new Set();
+const touch = { left: false, right: false, jump: false, attack: false, q: false, w: false, e: false };
+const input = {
+  left: () => keys.has('KeyA') || keys.has('ArrowLeft') || touch.left,
+  right: () => keys.has('KeyD') || keys.has('ArrowRight') || touch.right,
+  jump: () => keys.has('Space') || keys.has('ArrowUp') || touch.jump,
+};
+let jumpHeld = false;
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (e.code === 'KeyP') { G.paused = !G.paused; toast(G.paused ? 'Paused' : 'Resumed'); }
+  if (e.code === 'KeyR' && G.over) restart();
+  if (e.code === 'KeyJ') tryAttack(player());
+  if (e.code === 'KeyQ') castSkill(player(), 'q');
+  if (e.code === 'KeyW') castSkill(player(), 'w');
+  if (e.code === 'KeyE') { tryPickup(player()); castSkill(player(), 'e'); }
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+$('#touch').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('[data-key]'); if (!b) return;
+  e.preventDefault();
+  const k = b.dataset.key;
+  if (k === 'attack') tryAttack(player());
+  else if (k === 'q') castSkill(player(), 'q');
+  else if (k === 'w') castSkill(player(), 'w');
+  else if (k === 'e') { tryPickup(player()); castSkill(player(), 'e'); }
+  else touch[k] = true;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $('#touch').addEventListener(ev, (e) => {
+  const b = e.target.closest('[data-key]'); if (b && touch[b.dataset.key] !== undefined) touch[b.dataset.key] = false;
+}));
+
+// ================= physics =================
+function mapOf(p) { return MAPS[p.map]; }
+function moveAndCollide(p, dt) {
+  const m = mapOf(p);
+  p.x += p.vx * dt;
+  p.x = clamp(p.x, 8, MAP_W - 8 - p.w);
+  for (const b of m.blocks) {
+    if (p.x < b.x + b.w && p.x + p.w > b.x && p.y < b.y + b.h && p.y + p.h > b.y) {
+      if (p.vx > 0) p.x = b.x - p.w; else if (p.vx < 0) p.x = b.x + b.w;
+      p.vx = 0;
+    }
+  }
+  const prevBottom = p.y + p.h;
+  p.vy = Math.min(p.vy + 1500 * dt, 900);
+  p.y += p.vy * dt;
+  p.grounded = false;
+  if (p.y + p.h >= GROUND_Y) { p.y = GROUND_Y - p.h; p.vy = 0; p.grounded = true; }
+  for (const pl of m.platforms) {
+    if (p.vy >= 0 && prevBottom <= pl.y + 8 && p.y + p.h >= pl.y && p.x + p.w > pl.x + 4 && p.x < pl.x + pl.w - 4) {
+      p.y = pl.y - p.h; p.vy = 0; p.grounded = true;
+    }
+  }
+  for (const b of m.blocks) {
+    if (p.vy >= 0 && prevBottom <= b.y + 8 && p.y + p.h >= b.y && p.x + p.w > b.x && p.x < b.x + b.w) {
+      p.y = b.y - p.h; p.vy = 0; p.grounded = true;
+    } else if (p.vy < 0 && p.y <= b.y + b.h && p.y + p.h > b.y + b.h - 8 && p.x + p.w > b.x && p.x < b.x + b.w) {
+      p.y = b.y + b.h; p.vy = 0;
+    }
+  }
+  if (p.grounded) p.coyote = 0.1; else p.coyote -= dt;
+}
+function tryJump(p) {
+  if (p.coyote > 0) { p.vy = -560; p.coyote = 0; p.grounded = false; }
+}
+
+// ================= combat & skills =================
+function dealDamage(target, amount, source) {
+  if (!target.alive || target.invulnT > 0 || G.over) return;
+  let left = amount;
+  if (target.shield > 0) { const absorbed = Math.min(target.shield, left); target.shield -= absorbed; left -= absorbed; }
+  target.hp -= left;
+  target.lastHitBy = source;
+  target.lastDamageAt = G.t;
+  if (target.hp <= 0) { target.hp = 0; kill(target, source); }
+}
+function kill(target, source) {
+  target.alive = false;
+  const killer = source && source !== target ? source : null;
+  if (killer) killer.kills += 1;
+  const msg = killer ? `${killer.name} eliminated ${target.name}` : `${target.name} fell to the poison`;
+  feed(msg);
+  pushAnnounce('Elimination', killer ? `${killer.name} takes down ${target.name}. ${aliveCount()} fighters remain.` : `${target.name} is gone, claimed by the zone. ${aliveCount()} fighters remain.`);
+  if (target.isPlayer) endGame(aliveCount() + 1, false);
+  else if (aliveCount() === 1 && player().alive) endGame(1, true);
+}
+function tryAttack(p) {
+  if (!p.alive || G.over || G.paused || p.cds.atk > 0) return;
+  const w = WEAPONS[p.weapon];
+  p.cds.atk = w.cd;
+  if (p.weapon === 'bow') {
+    G.shots.push({ kind: 'arrow', map: p.map, x: p.x + p.w / 2 + p.facing * 20, y: p.y + 20, vx: p.facing * 560, vy: 0, dmg: w.dmg, owner: p });
+    return;
+  }
+  for (const t of G.players) {
+    if (t === p || !t.alive || t.map !== p.map) continue;
+    const dx = (t.x + t.w / 2) - (p.x + p.w / 2);
+    const dy = Math.abs((t.y + t.h / 2) - (p.y + p.h / 2));
+    if (Math.sign(dx) === p.facing && Math.abs(dx) < w.range + t.w / 2 && dy < 56) {
+      dealDamage(t, w.dmg, p);
+      t.vx = p.facing * 160;
+    }
+  }
+}
+function castSkill(p, sk) {
+  if (!p.alive || G.over || G.paused) return;
+  const lvl = p.skills[sk];
+  if (lvl === 0 || p.cds[sk] > 0) return;
+  p.cds[sk] = SKILLS[sk].cd;
+  if (sk === 'q') {
+    p.dashT = 0.28;
+    p.invulnT = Math.max(p.invulnT, lvl >= 2 ? 0.5 + 0.3 * (lvl - 1) : 0.25);
+    p.vx = p.facing * 720;
+  } else if (sk === 'w') {
+    const n = 1 + lvl;
+    for (let i = 0; i < n; i++) {
+      G.shots.push({ kind: 'fire', map: p.map, x: p.x + p.w / 2 + p.facing * 20, y: p.y + 10 + i * 14, vx: p.facing * 430, vy: (i - (n - 1) / 2) * 60, dmg: 8 + 4 * lvl, owner: p });
+    }
+  } else if (sk === 'e') {
+    p.shield = 20 + 15 * lvl;
+    p.shieldT = 6;
+    p.hp = Math.min(p.maxHp, p.hp + 5 * lvl);
+  }
+}
+function upgradeSkill(p, sk) {
+  const lvl = p.skills[sk];
+  if (lvl >= 3) return false;
+  const cost = SKILLS[sk].costs[lvl];
+  if (p.crystals < cost) return false;
+  p.crystals -= cost;
+  p.skills[sk] = lvl + 1;
+  return true;
+}
+function tryPickup(p) {
+  if (!p.alive || G.over) return;
+  let best = null, bestD = 60;
+  for (const w of G.weapons) {
+    if (w.taken || w.map !== p.map) continue;
+    const d = Math.abs((w.x + 13) - (p.x + p.w / 2)) + Math.abs((w.y + 13) - (p.y + p.h / 2));
+    if (d < bestD) { bestD = d; best = w; }
+  }
+  if (!best) return;
+  if (p.weapon !== 'none') G.weapons.push({ kind: p.weapon, map: p.map, x: p.x, y: GROUND_Y - 26, taken: false, respawnT: 0 });
+  p.weapon = best.kind;
+  best.taken = true;
+  best.respawnT = 18;
+  if (p.isPlayer) toast(`Picked up ${WEAPONS[best.kind].name}`);
+}
+
+// ================= zone, portals, feed =================
+function feed(msg) {
+  G.feed.push(msg);
+  if (G.feed.length > 40) G.feed.shift();
+}
+function poisonMap(mi) {
+  G.poisoned.add(mi);
+  const m = MAPS[mi];
+  feed(`Map ${m.id} (${m.name}) is now a poison zone.`);
+  pushAnnounce('Zone closes', `Map ${m.id}, ${m.name}, is poison now. Anyone inside needs a portal, fast.`);
+}
+function endPhase() {
+  G.phase += 1;
+  G.warned = false;
+  G.closing = [];
+  if (G.phase === 1) {
+    const safe = safeMaps();
+    while (safeMaps().length > 3) { const mi = safe.splice(Math.floor(Math.random() * safe.length), 1)[0]; poisonMap(mi); }
+  } else if (G.phase === 2) {
+    const safe = safeMaps();
+    while (safeMaps().length > 1) { const mi = safe.splice(Math.floor(Math.random() * safe.length), 1)[0]; poisonMap(mi); }
+    const last = MAPS[safeMaps()[0]];
+    feed(`Only Map ${last.id} (${last.name}) is safe. Sudden death is coming.`);
+    pushAnnounce('Final map', `One map left: ${last.id}, ${last.name}. Everyone is heading there, like it or not.`);
+  } else if (G.phase >= 3 && !G.sudden) {
+    G.sudden = true;
+    feed('Sudden death: the poison is closing in on the final map.');
+    pushAnnounce('Sudden death', 'Sudden death. The poison is closing in from both sides of the final map. There is nowhere left to run.');
+  }
+  G.phaseT = PHASE_LEN;
+}
+function warnPhase() {
+  G.warned = true;
+  const safe = safeMaps();
+  let targets = [];
+  if (G.phase === 0) targets = [...safe].sort(() => Math.random() - 0.5).slice(0, 2);
+  else if (G.phase === 1) targets = [...safe].sort(() => Math.random() - 0.5).slice(0, 2);
+  else if (G.phase === 2) targets = [];
+  G.closing = targets;
+  if (targets.length) {
+    const names = targets.map((i) => `Map ${MAPS[i].id} (${MAPS[i].name})`).join(' and ');
+    feed(`Warning: ${names} turn poison in 10 seconds.`);
+    pushAnnounce('Zone warning', `Heads up. ${names} turn poison in ten seconds. Get to a portal or get out.`);
+  } else if (G.phase === 2) {
+    feed('Warning: sudden death in 10 seconds.');
+    pushAnnounce('Zone warning', 'Ten seconds until sudden death on the final map. Finish your fights.');
+  }
+}
+function portalTouch(p) {
+  if (!G.poisoned.has(p.map)) return;
+  const nearLeft = p.x < 90, nearRight = p.x + p.w > MAP_W - 90;
+  if (!nearLeft && !nearRight) return;
+  const safe = safeMaps();
+  if (!safe.length) return;
+  const dest = pick(safe);
+  p.map = dest;
+  p.x = rand(300, MAP_W - 400);
+  p.y = GROUND_Y - p.h;
+  p.vy = 0;
+  p.invulnT = Math.max(p.invulnT, 1);
+  feed(`${p.name} escaped through a portal to Map ${MAPS[dest].id}.`);
+  if (p.isPlayer) toast(`Portal to Map ${MAPS[dest].id} (${MAPS[dest].name})`);
+}
+function inPoison(p) {
+  if (G.poisoned.has(p.map)) return true;
+  if (G.sudden) {
+    const m = safeMaps()[0];
+    if (p.map === m && (p.x < G.creep || p.x + p.w > MAP_W - G.creep)) return true;
+  }
+  return false;
+}
+async function endGame(placement, won) {
+  if (G.over) return;
+  G.over = true;
+  G.result = { placement, won };
+  const best = (await store.get('best')) || { bestPlacement: null, wins: 0, games: 0 };
+  best.games += 1;
+  if (won) best.wins += 1;
+  if (best.bestPlacement === null || placement < best.bestPlacement) best.bestPlacement = placement;
+  G.best = best;
+  await store.put('best', best);
+  feed(won ? 'You are the last one standing.' : `You finished #${placement} of 12.`);
+  pushAnnounce(won ? 'Winner' : 'Eliminated', won ? 'And that is the match. You are the last one standing.' : `You are out, placed #${placement} of 12. The match goes on without you.`);
+  toast(won ? 'Winner — last one standing' : `Eliminated — #${placement} of 12. Press R to play again.`);
+}
+
+// ================= bots =================
+function nearestEnemy(p, maxD) {
+  let best = null, bestD = maxD;
+  for (const t of G.players) {
+    if (t === p || !t.alive || t.map !== p.map) continue;
+    const d = Math.abs((t.x + t.w / 2) - (p.x + p.w / 2));
+    if (d < bestD) { bestD = d; best = t; }
+  }
+  return best;
+}
+function botThink(p, dt) {
+  const ai = p.ai;
+  ai.thinkT -= dt;
+  if (ai.thinkT > 0) return;
+  ai.thinkT = 0.25;
+  // spend crystals on a random skill when affordable
+  const afford = ['q', 'w', 'e'].filter((sk) => p.skills[sk] < 3 && p.crystals >= SKILLS[sk].costs[p.skills[sk]]);
+  if (afford.length && Math.random() < 0.7) upgradeSkill(p, pick(afford));
+  if (G.poisoned.has(p.map)) { ai.target = 'portal'; return; }
+  const enemy = nearestEnemy(p, 520);
+  if (enemy) { ai.target = enemy; return; }
+  let bestPickup = null, bestD = 420;
+  for (const w of G.weapons) {
+    if (w.taken || w.map !== p.map || WEAPONS[w.kind].tier <= WEAPONS[p.weapon].tier) continue;
+    const d = Math.abs(w.x - p.x);
+    if (d < bestD) { bestD = d; bestPickup = w; }
+  }
+  for (const c of G.crystals) {
+    if (c.taken || c.map !== p.map) continue;
+    const d = Math.abs(c.x - p.x);
+    if (d < bestD * 0.8) { bestD = d; bestPickup = c; }
+  }
+  ai.target = bestPickup || 'wander';
+}
+function botSteer(p, dt) {
+  const ai = p.ai;
+  let dir = 0;
+  if (ai.target === 'portal') {
+    const leftPortal = Math.abs(p.x - 40), rightPortal = Math.abs(p.x - (MAP_W - 40));
+    dir = leftPortal < rightPortal ? -1 : 1;
+    if (p.hp < 40 && p.skills.q > 0) castSkill(p, 'q');
+  } else if (ai.target && ai.target !== 'wander' && typeof ai.target === 'object' && ai.target.alive !== undefined) {
+    const t = ai.target;
+    const dx = (t.x + t.w / 2) - (p.x + p.w / 2);
+    p.facing = dx >= 0 ? 1 : -1;
+    const range = WEAPONS[p.weapon].range;
+    if (Math.abs(dx) > range * 0.8) dir = dx > 0 ? 1 : -1;
+    else { tryAttack(p); if (p.skills.w > 0 && Math.random() < 0.3) castSkill(p, 'w'); }
+    if (p.hp < 30 && p.skills.e > 0) castSkill(p, 'e');
+  } else if (ai.target && ai.target !== 'wander') {
+    const tx = ai.target.x;
+    const dx = tx - p.x;
+    if (Math.abs(dx) > 24) dir = dx > 0 ? 1 : -1;
+    else if (ai.target.kind) tryPickup(p);
+  } else {
+    ai.wanderT -= dt;
+    if (ai.wanderT <= 0) { ai.wanderT = rand(1.5, 4); ai.dir = pick([-1, 0, 1]); if (Math.random() < 0.3) tryJump(p); }
+    dir = ai.dir;
+  }
+  if (dir !== 0) p.facing = dir;
+  const speed = p.dashT > 0 ? 720 : 250;
+  p.vx = dir * speed;
+  if (p.vx !== 0 && p.grounded && Math.random() < 0.002) tryJump(p);
+  // jump if stuck against a block
+  if (dir !== 0 && Math.abs(p.vx) < 1 && p.grounded) tryJump(p);
+}
+
+// ================= update =================
+function update(dt) {
+  if (G.over) return;
+  G.t += dt;
+  // zone clock
+  G.phaseT -= dt;
+  if (G.phaseT <= WARN_AT && !G.warned && !G.sudden) warnPhase();
+  if (G.phaseT <= 0) endPhase();
+  if (G.sudden) G.creep = Math.min(900, G.creep + 26 * dt);
+
+  // player
+  const pl = player();
+  if (pl.alive) {
+    const dir = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
+    if (dir !== 0) pl.facing = dir;
+    if (pl.dashT > 0) { pl.dashT -= dt; pl.vx = pl.facing * 720; }
+    else pl.vx = dir * 250;
+    const jumping = input.jump();
+    if (jumping && !jumpHeld) pl.jumpBuf = 0.12;
+    jumpHeld = jumping;
+    if (pl.jumpBuf > 0) { pl.jumpBuf -= dt; if (pl.coyote > 0) tryJump(pl); }
+    moveAndCollide(pl, dt);
+    // crystal pickup on touch
+    for (const c of G.crystals) {
+      if (!c.taken && c.map === pl.map && Math.abs(c.x - (pl.x + pl.w / 2)) < 26 && Math.abs(c.y - (pl.y + pl.h / 2)) < 40) {
+        c.taken = true; c.respawnT = 8; pl.crystals += 1;
+      }
+    }
+    portalTouch(pl);
+  }
+
+  // bots
+  for (const b of G.players) {
+    if (!b.alive || b.isPlayer) continue;
+    botThink(b, dt);
+    botSteer(b, dt);
+    moveAndCollide(b, dt);
+    for (const c of G.crystals) {
+      if (!c.taken && c.map === b.map && Math.abs(c.x - (b.x + b.w / 2)) < 26 && Math.abs(c.y - (b.y + b.h / 2)) < 40) {
+        c.taken = true; c.respawnT = 8; b.crystals += 1;
+      }
+    }
+    portalTouch(b);
+  }
+
+  // pickups respawn
+  for (const w of G.weapons) {
+    if (w.taken && w.respawnT > 0) { w.respawnT -= dt; if (w.respawnT <= 0) { w.taken = false; w.x = rand(150, MAP_W - 250); } }
+  }
+  for (const c of G.crystals) {
+    if (c.taken && c.respawnT > 0) { c.respawnT -= dt; if (c.respawnT <= 0) { c.taken = false; c.x = rand(120, MAP_W - 180); } }
+  }
+
+  // projectiles
+  for (let i = G.shots.length - 1; i >= 0; i--) {
+    const s = G.shots[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    if (s.kind === 'fire') s.vy += 120 * dt;
+    let dead = s.x < 0 || s.x > MAP_W || s.y > GROUND_Y + 4;
+    if (!dead) {
+      const m = MAPS[s.map];
+      for (const b of m.blocks) {
+        if (s.x > b.x && s.x < b.x + b.w && s.y > b.y && s.y < b.y + b.h) { dead = true; break; }
+      }
+    }
+    if (!dead) {
+      for (const t of G.players) {
+        if (!t.alive || t.map !== s.map || t === s.owner) continue;
+        if (s.x > t.x - 4 && s.x < t.x + t.w + 4 && s.y > t.y - 4 && s.y < t.y + t.h + 4) {
+          dealDamage(t, s.dmg, s.owner);
+          dead = true;
+          break;
+        }
+      }
+    }
+    if (dead) G.shots.splice(i, 1);
+  }
+
+  // timers, poison, regen
+  for (const p of G.players) {
+    if (!p.alive) continue;
+    for (const k of ['atk', 'q', 'w', 'e']) p.cds[k] = Math.max(0, p.cds[k] - dt);
+    p.invulnT = Math.max(0, p.invulnT - dt);
+    if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) p.shield = 0; }
+    if (inPoison(p)) {
+      p.hp -= POISON_DPS * dt;
+      p.lastDamageAt = G.t;
+      if (p.hp <= 0) { p.hp = 0; kill(p, null); }
+    } else if (G.t - p.lastDamageAt > 6 && p.hp < p.maxHp) {
+      p.hp = Math.min(p.maxHp, p.hp + 2 * dt);
+    }
+  }
+
+  // camera follows you
+  const scale = canvas.height / VIEW_H;
+  const viewW = canvas.width / scale;
+  const targetX = clamp(pl.x + pl.w / 2 - viewW / 2, 0, Math.max(0, MAP_W - viewW));
+  G.camX += (targetX - G.camX) * Math.min(1, dt * 6);
+}
+function restart() {
+  const prevBest = G ? G.best : null;
+  resetGame();
+  if (prevBest) G.best = prevBest;
+  pushAnnounce('Match start', 'Twelve fighters drop onto five maps. Only one walks out of Side-Scroll Royale.');
+  updatePanel(true);
+  toast('New match started');
+}
+
+// ================= render =================
+const canvas = $('#game');
+const ctx = canvas.getContext('2d');
+const drawerEl = document.getElementById('drawer');
+function resizeCanvas() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.round($('#stage').clientWidth * dpr), h = Math.round($('#stage').clientHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+function drawWeaponIcon(x, y, kind, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineWidth = 3;
+  if (kind === 'sword') {
+    ctx.rotate(-0.6);
+    ctx.strokeStyle = '#e4e1d8'; ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -12); ctx.stroke();
+    ctx.strokeStyle = '#f6c453'; ctx.beginPath(); ctx.moveTo(-6, 8); ctx.lineTo(6, 8); ctx.stroke();
+  } else if (kind === 'spear') {
+    ctx.strokeStyle = '#f6c453'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -14); ctx.stroke();
+    ctx.fillStyle = '#e4e1d8'; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(-4, -12); ctx.lineTo(4, -12); ctx.closePath(); ctx.fill();
+  } else if (kind === 'bow') {
+    ctx.strokeStyle = '#7cc4dc'; ctx.beginPath(); ctx.arc(0, 0, 12, -1.2, 1.2); ctx.stroke();
+    ctx.strokeStyle = '#e4e1d8'; ctx.beginPath(); ctx.moveTo(4, -11); ctx.lineTo(4, 11); ctx.stroke();
+  }
+  ctx.restore();
+}
+function render() {
+  resizeCanvas();
+  const pl = player();
+  const m = MAPS[pl.map];
+  const scale = canvas.height / VIEW_H;
+  const viewW = canvas.width / scale;
+  const padX = Math.max(0, (canvas.width - MAP_W * scale) / 2);
+  const camX = G.camX;
+
+  // sky (screen space)
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = m.sky;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // moon
+  ctx.fillStyle = '#e4e1d8';
+  ctx.beginPath(); ctx.arc(canvas.width * 0.93, canvas.height * 0.16, 26 * scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = m.sky;
+  ctx.beginPath(); ctx.arc(canvas.width * 0.93 - 12 * scale, canvas.height * 0.16 - 6 * scale, 22 * scale, 0, Math.PI * 2); ctx.fill();
+
+  // world space
+  ctx.setTransform(scale, 0, 0, scale, padX - camX * scale, 0);
+  // distant hills, parallax
+  ctx.fillStyle = '#1d2026';
+  for (let i = 0; i < 6; i++) {
+    const hx = ((i * 520 - camX * 0.25) % (MAP_W + 520) + MAP_W + 520) % (MAP_W + 520) - 260;
+    ctx.beginPath(); ctx.ellipse(hx, GROUND_Y + 4, 260, 90, 0, Math.PI, 0); ctx.fill();
+  }
+  // ground
+  ctx.fillStyle = m.ground;
+  ctx.fillRect(-100, GROUND_Y, MAP_W + 200, VIEW_H - GROUND_Y);
+  ctx.fillStyle = m.accent;
+  ctx.fillRect(-100, GROUND_Y, MAP_W + 200, 3);
+  // platforms
+  for (const pf of m.platforms) {
+    ctx.fillStyle = '#23262d';
+    ctx.fillRect(pf.x, pf.y, pf.w, 14);
+    ctx.fillStyle = m.accent;
+    ctx.fillRect(pf.x, pf.y, pf.w, 3);
+  }
+  // blocks
+  for (const b of m.blocks) {
+    ctx.fillStyle = '#2a2e36';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = '#f6c453';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
+  }
+  // portals on a poisoned map
+  if (G.poisoned.has(pl.map)) {
+    const pulse = reduceMotion ? 0.6 : 0.45 + 0.2 * Math.sin(G.t * 4);
+    for (const px of [30, MAP_W - 70]) {
+      ctx.fillStyle = `rgba(31, 239, 215, ${pulse})`;
+      ctx.fillRect(px, GROUND_Y - 96, 40, 96);
+      ctx.fillStyle = '#1fefd7';
+      ctx.font = '600 11px "Source Code Pro", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PORTAL', px + 20, GROUND_Y - 104);
+    }
+  }
+  // poison overlay on this map
+  if (G.poisoned.has(pl.map)) {
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+    ctx.fillRect(camX - padX / scale - 10, 0, viewW + 20, VIEW_H);
+    ctx.fillStyle = '#c084fc';
+    ctx.font = '600 13px "Source Code Pro", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('POISON ZONE — find a portal at either edge', camX + 16, 30);
+  }
+  // sudden-death creep on the final map
+  if (G.sudden && pl.map === safeMaps()[0]) {
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.4)';
+    ctx.fillRect(-100, 0, G.creep + 100, VIEW_H);
+    ctx.fillRect(MAP_W - G.creep, 0, G.creep + 100, VIEW_H);
+    ctx.fillStyle = '#c084fc';
+    ctx.font = '600 13px "Source Code Pro", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SUDDEN DEATH', camX + viewW / 2, 30);
+  }
+  // pickups
+  for (const w of G.weapons) {
+    if (w.taken || w.map !== pl.map) continue;
+    ctx.fillStyle = 'rgba(228, 225, 216, 0.08)';
+    ctx.fillRect(w.x - 6, GROUND_Y - 34, 38, 34);
+    drawWeaponIcon(w.x + 13, GROUND_Y - 14, w.kind, G.t);
+  }
+  for (const c of G.crystals) {
+    if (c.taken || c.map !== pl.map) continue;
+    const bob = reduceMotion ? 0 : Math.sin(G.t * 3 + c.x) * 3;
+    ctx.save();
+    ctx.translate(c.x, c.y + bob);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#1fefd7';
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.fillStyle = 'rgba(31, 239, 215, 0.35)';
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.restore();
+  }
+  // projectiles
+  for (const s of G.shots) {
+    if (s.map !== pl.map) continue;
+    if (s.kind === 'arrow') {
+      ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(s.x - Math.sign(s.vx) * 12, s.y); ctx.lineTo(s.x, s.y); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ff7a3c'; ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6c453'; ctx.beginPath(); ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // fighters on this map
+  for (const p of G.players) {
+    if (!p.alive || p.map !== pl.map) continue;
+    const flicker = p.invulnT > 0 && Math.floor(G.t * 12) % 2 === 0;
+    ctx.save();
+    if (flicker) ctx.globalAlpha = 0.45;
+    // body
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(p.x, p.y + p.h - 8, p.w, 8);
+    // eyes
+    ctx.fillStyle = '#15171b';
+    const ex = p.facing === 1 ? p.x + p.w - 10 : p.x + 4;
+    ctx.fillRect(ex, p.y + 10, 4, 5);
+    ctx.fillRect(ex + (p.facing === 1 ? -6 : 6), p.y + 10, 4, 5);
+    // weapon in hand
+    if (p.weapon !== 'none') {
+      ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x + p.w / 2 + p.facing * 12, p.y + 22);
+      ctx.lineTo(p.x + p.w / 2 + p.facing * (p.weapon === 'spear' ? 34 : 24), p.y + 10);
+      ctx.stroke();
+    }
+    // shield ring
+    if (p.shield > 0) {
+      ctx.strokeStyle = '#1fefd7'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 30, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    // name + hp
+    ctx.font = '500 11px "Source Code Pro", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = p.isPlayer ? '#1fefd7' : '#e4e1d8';
+    ctx.fillText(p.name, p.x + p.w / 2, p.y - 16);
+    ctx.fillStyle = '#23262d';
+    ctx.fillRect(p.x - 4, p.y - 12, p.w + 8, 5);
+    ctx.fillStyle = p.hp > 50 ? '#9ccf7f' : p.hp > 25 ? '#f6c453' : '#ff7a7a';
+    ctx.fillRect(p.x - 4, p.y - 12, (p.w + 8) * (p.hp / p.maxHp), 5);
+  }
+  // HUD, centred on the visible part of the stage: below the floating site
+  // header (roughly the top 56 CSS px) and clear of the floating panel on the left.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const cr = canvas.getBoundingClientRect();
+  const dpr = canvas.width / Math.max(1, cr.width);
+  const dr = drawerEl.getBoundingClientRect();
+  const cover = Math.max(0, Math.min(dr.right, cr.right) - cr.left) * dpr;
+  const hx = (cover + canvas.width) / 2;
+  ctx.textAlign = 'center';
+  ctx.font = '600 15px "Source Code Pro", monospace';
+  ctx.fillStyle = '#e4e1d8';
+  const timerText = G.sudden ? 'SUDDEN DEATH' : `Next zone in ${Math.max(0, Math.ceil(G.phaseT))}s`;
+  // Short form on narrow screens so the line never runs off the canvas.
+  const hudText = canvas.width < 700
+    ? `Map ${m.id} · ${G.sudden ? 'SUDDEN DEATH' : `${Math.max(0, Math.ceil(G.phaseT))}s`} · ${aliveCount()} alive`
+    : `Map ${m.id} · ${m.name}   —   ${timerText}   —   ${aliveCount()} alive`;
+  if (canvas.width < 700) ctx.font = '600 12px "Source Code Pro", monospace';
+  ctx.fillText(hudText, hx, 76);
+  // phase bar
+  const bw = Math.min(320, canvas.width * 0.4);
+  ctx.fillStyle = '#23262d';
+  ctx.fillRect(hx - bw / 2, 84, bw, 5);
+  ctx.fillStyle = G.phaseT <= WARN_AT ? '#f6c453' : '#1fefd7';
+  ctx.fillRect(hx - bw / 2, 84, bw * clamp(G.phaseT / PHASE_LEN, 0, 1), 5);
+  // pickup prompt
+  if (pl.alive && !G.over) {
+    const near = G.weapons.find((w) => !w.taken && w.map === pl.map && Math.abs((w.x + 13) - (pl.x + pl.w / 2)) < 60);
+    if (near) {
+      ctx.font = '500 12px "Source Code Pro", monospace';
+      ctx.fillStyle = '#1fefd7';
+      ctx.fillText(`E — pick up ${WEAPONS[near.kind].name}`, hx, 108);
+    }
+  }
+  // overlays
+  if (G.paused) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgba(21, 23, 27, 0.7)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#e4e1d8';
+    ctx.font = `600 ${Math.round(20 * (canvas.height / VIEW_H))}px "IBM Plex Sans Condensed", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Paused — press P to resume', canvas.width / 2, canvas.height / 2);
+  }
+  if (G.over && G.result) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgba(21, 23, 27, 0.78)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const s = canvas.height / VIEW_H;
+    ctx.fillStyle = '#e4e1d8';
+    ctx.font = `600 ${Math.round(30 * s)}px "IBM Plex Sans Condensed", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(G.result.won ? 'Winner — last one standing' : `Eliminated — #${G.result.placement} of 12`, cx, cy - 10 * s);
+    ctx.font = `${Math.round(15 * s)}px "IBM Plex Sans Condensed", sans-serif`;
+    ctx.fillStyle = '#8b9099';
+    ctx.fillText(`Best placement #${G.best.bestPlacement ?? '—'} · ${G.best.wins} win${G.best.wins === 1 ? '' : 's'} in ${G.best.games} game${G.best.games === 1 ? '' : 's'} — press R to play again`, cx, cy + 22 * s);
+  }
+}
+
+// ================= panel =================
+const SKILL_ORDER = ['q', 'w', 'e'];
+function skillRow(sk) {
+  const s = SKILLS[sk];
+  return `<div class="flex items-start gap-2 rounded-lg border bg-background/40 px-2.5 py-2">
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-1.5"><span class="rounded border px-1 font-mono text-[11px] font-semibold">${s.key.toUpperCase()}</span><span class="text-sm font-medium">${s.name}</span><span id="sk-pips-${sk}" class="ml-auto font-mono text-[11px] text-primary">○○○</span></div>
+      <p class="mt-0.5 text-xs leading-snug text-muted-foreground">${s.desc}</p>
+    </div>
+    <button type="button" data-upgrade="${sk}" class="inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40">Lv 1 · 2◆</button>
+  </div>`;
+}
+function renderPanelStatic() {
+  const play = `<div id="panel-play">
+    <h1 class="text-lg font-semibold leading-tight">Side-Scroll Royale</h1>
+    <p class="mt-1 text-xs leading-relaxed text-muted-foreground">A PUBG-style last-one-standing fight on five side-scrolling maps, with MapleStory-style platforming and Dota-like skills. You plus 11 simulated bots. All blocks, bots and loot are generated in the page; no live data.</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">Players alive</div><div id="kpi-alive" class="truncate font-mono text-sm font-semibold">12 / 12</div><div id="kpi-alive-sub" class="truncate text-[11px] text-muted-foreground">you are alive</div></div>
+      <div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">Maps left</div><div id="kpi-maps" class="truncate font-mono text-sm font-semibold">5 / 5</div><div id="kpi-maps-sub" class="truncate text-[11px] text-muted-foreground">none poisoned</div></div>
+      <div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">Next zone</div><div id="kpi-timer" class="truncate font-mono text-sm font-semibold">40s</div><div id="kpi-timer-sub" class="truncate text-[11px] text-muted-foreground">phase 1</div></div>
+      <div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">Crystals</div><div id="kpi-crystals" class="truncate font-mono text-sm font-semibold">0 ◆</div><div class="truncate text-[11px] text-muted-foreground">spend them on skills</div></div>
+    </div>
+    ${section('Your fighter', `<div class="rounded-lg border bg-background/40 px-2.5 py-2">
+      <div class="flex items-baseline justify-between"><span class="text-sm font-medium">You</span><span id="hp-text" class="font-mono text-[11px] text-muted-foreground">100 HP</span></div>
+      <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div id="hp-bar" class="h-full rounded-full bg-good" style="width:100%"></div></div>
+      <div class="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground"><i class="fi fi-rr-sword text-[11px]"></i><span>Weapon: <span id="weapon-name" class="text-foreground">Fists</span></span><span id="shield-text" class="ml-auto"></span></div>
+    </div>`, 'fi-rr-user')}
+    ${section('Skills — spend crystals to level up', `<div class="space-y-2">${SKILL_ORDER.map(skillRow).join('')}</div><p class="mt-1.5 text-[11px] leading-snug text-muted-foreground">Cast with Q, W, E. Costs grow per level: 2, then 4, then 6 crystals. Bots level their own skills too.</p>`, 'fi-rr-sparkles')}
+    ${section('Zone', `<div id="zone-strip" class="grid grid-cols-5 gap-1.5"></div><p id="zone-warn" class="mt-1.5 text-[11px] leading-snug text-muted-foreground">All five maps are safe. The first zone closes soon.</p>`, 'fi-rr-map-marker')}
+    ${section('Kill feed', `<ol id="feed-list" class="space-y-1 rounded-lg border bg-background/40 px-2.5 py-2 font-mono text-[11px] leading-snug text-muted-foreground"></ol>`, 'fi-rr-list')}
+    ${section('Announcer', `<div id="announcer-root"></div><p class="mt-1.5 text-[11px] leading-snug text-muted-foreground">Scripted commentary streamed through the AI SDK <span class="font-mono">useChat</span> state machine (<span class="font-mono">createChat → transport()</span>). No model, no API key, 0 network requests.</p>`, 'fi-rr-megaphone')}
+    ${section('Best in this browser', `<p id="best-line" class="text-xs text-muted-foreground">No games yet in this browser.</p><button type="button" id="clear-best" class="mt-2 inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-xs font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">Clear saved best</button>`, 'fi-rr-trophy')}
+  </div>`;
+  const guide = `<div id="panel-guide" hidden>
+    <h1 class="text-lg font-semibold leading-tight">How to play</h1>
+    <p class="mt-1 text-xs leading-relaxed text-muted-foreground">Last one standing across five maps. The zone shrinks, portals are your escape, and crystals buy skills. Everyone gets 3 seconds of spawn protection at the start.</p>
+    ${section('Controls', `<div class="space-y-1 rounded-lg border bg-background/40 px-2.5 py-2 font-mono text-[12px] leading-relaxed">
+      <div class="flex justify-between"><span>A / D or ← / →</span><span class="text-muted-foreground">move</span></div>
+      <div class="flex justify-between"><span>Space or ↑</span><span class="text-muted-foreground">jump</span></div>
+      <div class="flex justify-between"><span>J</span><span class="text-muted-foreground">attack</span></div>
+      <div class="flex justify-between"><span>Q / W / E</span><span class="text-muted-foreground">Dash / Volley / Aegis</span></div>
+      <div class="flex justify-between"><span>E</span><span class="text-muted-foreground">pick up weapon</span></div>
+      <div class="flex justify-between"><span>P</span><span class="text-muted-foreground">pause</span></div>
+      <div class="flex justify-between"><span>R</span><span class="text-muted-foreground">restart after a match</span></div>
+    </div><p class="mt-1.5 text-[11px] leading-snug text-muted-foreground">W is the Volley skill, so jump is Space or ↑. Touch buttons appear on touch screens.</p>`, 'fi-rr-gamepad')}
+    ${section('Weapons', `<ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground"><li><span class="text-foreground">Sword</span> — fast, short arc, 12 damage.</li><li><span class="text-foreground">Spear</span> — long reach, slow swing, 16 damage.</li><li><span class="text-foreground">Bow</span> — ranged arrows, 10 damage. One weapon at a time; press E near a pickup to swap.</li></ul>`, 'fi-rr-sword')}
+    ${section('Skills', `<ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground"><li><span class="text-foreground">Q Dash</span> — burst of speed; level 2+ adds brief invulnerability.</li><li><span class="text-foreground">W Volley</span> — fireball burst; more shots and damage per level.</li><li><span class="text-foreground">E Aegis</span> — shield that absorbs damage, plus a small heal.</li><li>Each skill levels 1–3 for 2, 4, then 6 crystals. Crystals are the cyan diamonds on the maps.</li></ul>`, 'fi-rr-sparkles')}
+    ${section('The zone', `<ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground"><li>Every 40 seconds a phase ends and maps turn poison: 5 safe maps become 3, then 1.</li><li>Poison drains 5 HP a second. Portal gates open at both edges of a poisoned map; walk in to escape to a random safe map.</li><li>On the final map, sudden death closes the poison in from both sides.</li><li>Win by being the last fighter standing.</li></ul>`, 'fi-rr-map-marker')}
+    ${section('About this mock', `<p class="text-xs leading-relaxed text-muted-foreground">A playable mock, not a shipped game: 11 bots with simple AI, scripted announcer lines, no live data and no server. PUBG, MapleStory and Dota are design inspirations, not data sources.</p>`, 'fi-rr-info')}
+  </div>`;
+  $('#panel').innerHTML = play + guide;
+}
+let lastZoneKey = '', lastFeedLen = -1;
+function updatePanel(force = false) {
+  if (!G) return;
+  const pl = player();
+  const setText = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+  setText('kpi-alive', `${aliveCount()} / 12`);
+  setText('kpi-alive-sub', pl.alive ? 'you are alive' : `you finished #${G.result?.placement ?? '—'}`);
+  setText('kpi-maps', `${safeMaps().length} / 5`);
+  setText('kpi-maps-sub', G.poisoned.size === 0 ? 'none poisoned' : `${G.poisoned.size} poisoned`);
+  setText('kpi-timer', G.sudden ? 'Sudden death' : `${Math.max(0, Math.ceil(G.phaseT))}s`);
+  setText('kpi-timer-sub', G.sudden ? 'poison closing in' : `phase ${G.phase + 1} · warn at 10s`);
+  setText('kpi-crystals', `${pl.crystals} ◆`);
+  setText('hp-text', `${Math.ceil(pl.hp)} HP${pl.shield > 0 ? ` · ${Math.ceil(pl.shield)} shield` : ''}`);
+  const bar = document.getElementById('hp-bar');
+  if (bar) { bar.style.width = `${clamp(pl.hp, 0, 100)}%`; bar.className = `h-full rounded-full ${pl.hp > 50 ? 'bg-good' : pl.hp > 25 ? 'bg-amber' : 'bg-bad'}`; }
+  setText('weapon-name', WEAPONS[pl.weapon].name);
+  setText('shield-text', pl.shield > 0 ? `Shield ${Math.ceil(pl.shield)} · ${Math.ceil(pl.shieldT)}s` : '');
+  for (const sk of SKILL_ORDER) {
+    const lvl = pl.skills[sk];
+    setText(`sk-pips-${sk}`, '●'.repeat(lvl) + '○'.repeat(3 - lvl));
+    const btn = document.querySelector(`[data-upgrade="${sk}"]`);
+    if (btn) {
+      const cost = lvl >= 3 ? null : SKILLS[sk].costs[lvl];
+      const label = lvl >= 3 ? 'Max' : `Lv ${lvl + 1} · ${cost}◆`;
+      if (btn.textContent !== label) btn.textContent = label;
+      btn.disabled = lvl >= 3 || pl.crystals < (cost ?? 99) || !pl.alive;
+    }
+  }
+  const zoneKey = MAPS.map((m, i) => `${i}:${G.poisoned.has(i) ? 'P' : G.closing.includes(i) ? 'C' : 'S'}:${aliveOnMap(i)}`).join('|') + (G.sudden ? '|SD' : '');
+  if (force || zoneKey !== lastZoneKey) {
+    lastZoneKey = zoneKey;
+    const strip = document.getElementById('zone-strip');
+    if (strip) {
+      strip.innerHTML = MAPS.map((m, i) => {
+        const st = G.poisoned.has(i) ? ['Poison', 'border-[#a855f7]/50 bg-[#a855f7]/15 text-[#c084fc]'] : G.closing.includes(i) ? ['Closing', 'border-amber/50 bg-amber/10 text-amber'] : ['Safe', 'border-primary/40 bg-primary/10 text-primary'];
+        return `<div class="min-w-0 rounded-md border px-1.5 py-1.5 text-center ${st[1]}"><div class="font-mono text-[12px] font-semibold">${m.id}</div><div class="truncate text-[10px]">${m.name}</div><div class="font-mono text-[10px]">${st[0]} · ${aliveOnMap(i)}</div></div>`;
+      }).join('');
+    }
+    const warn = document.getElementById('zone-warn');
+    if (warn) {
+      warn.textContent = G.sudden ? 'Sudden death: the poison is closing in from both sides of the final map.'
+        : G.closing.length ? `${G.closing.map((i) => `Map ${MAPS[i].id} (${MAPS[i].name})`).join(' and ')} turn${G.closing.length > 1 ? '' : 's'} poison when the timer ends. Portals open at their edges.`
+        : G.poisoned.size === 0 ? 'All five maps are safe. The first zone closes soon.'
+        : `${safeMaps().length} map${safeMaps().length === 1 ? '' : 's'} safe. Next phase ends in ${Math.max(0, Math.ceil(G.phaseT))}s.`;
+    }
+  }
+  if (force || G.feed.length !== lastFeedLen) {
+    lastFeedLen = G.feed.length;
+    const list = document.getElementById('feed-list');
+    if (list) list.innerHTML = G.feed.slice(-6).reverse().map((f) => `<li>${esc(f)}</li>`).join('');
+  }
+  setText('best-line', G.best.games === 0 ? 'No games yet in this browser.' : `Best placement #${G.best.bestPlacement ?? '—'} · ${G.best.wins} win${G.best.wins === 1 ? '' : 's'} in ${G.best.games} game${G.best.games === 1 ? '' : 's'}.`);
+}
+
+// ================= tabs =================
+const VIEWS = { play: { name: 'Play', icon: 'fi-rr-play' }, guide: { name: 'Guide', icon: 'fi-rr-book' } };
+const state = { view: 'play' };
+function renderTabs() {
+  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === state.view}" data-state="${k === state.view ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
+  const play = document.getElementById('panel-play'), guide = document.getElementById('panel-guide');
+  if (play) play.hidden = state.view !== 'play';
+  if (guide) guide.hidden = state.view !== 'guide';
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { state.view = b.dataset.tab; renderTabs(); } });
+$('#action').addEventListener('click', restart);
+$('#panel').addEventListener('click', (e) => {
+  const up = e.target.closest('[data-upgrade]');
+  if (up) {
+    if (upgradeSkill(player(), up.dataset.upgrade)) updatePanel(true);
+    else toast('Not enough crystals for that level');
+    return;
+  }
+  if (e.target.closest('#clear-best')) {
+    store.clear();
+    G.best = { bestPlacement: null, wins: 0, games: 0 };
+    updatePanel(true);
+    toast('Cleared the saved best in this browser');
+  }
+});
+addEventListener('blur', () => keys.clear());
+
+// ================= init =================
+// Test handle for automated checks (not a game feature): lets a test drive phases,
+// read state and restart without waiting out a whole match.
+window.__royale = { get state() { return G; }, player, restart };
+const savedBest = await store.get('best');
+resetGame();
+if (savedBest) G.best = savedBest;
+renderPanelStatic();
+renderTabs();
+$('#legend').innerHTML = `<div class="mb-1 font-medium text-foreground">Side-Scroll Royale</div><div>A/D move · Space jump · J attack · Q/W/E skills · E pick up · P pause</div><div class="mt-1.5 border-t pt-1.5">5 maps · 12 fighters · last one standing</div>`;
+createRoot($('#announcer-root')).render(html`<${AnnouncerApp} />`);
+updatePanel(true);
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!G.paused) update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+setInterval(() => updatePanel(false), 200);
+</script>
+</body>
+</html>
