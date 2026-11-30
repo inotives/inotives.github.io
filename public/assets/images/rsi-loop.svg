@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">The self-improvement loop and the verifier asymmetry</title>
+  <desc id="desc">A four-step cycle: generate, verify with an external objective signal, retain or discard, repeat. Below it, two outcomes split by the verifier. With a cheap objective verifier, tests, maths, code execution, the loop compounds and each generation is better than the last. Without a verifier, the same model grades its own work, blind spots compound, and the distribution collapses. The verifier is the product.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1fefd7"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e58fb0"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The loop, and why the verifier decides everything</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Every self-improvement system shares one skeleton. The loop climbs only as high as its ability to tell good from bad.</text>
+
+    <!-- cycle boxes -->
+    <g font-size="16" font-weight="700">
+      <rect x="40" y="120" width="240" height="96" rx="12" fill="#1c2733" stroke="#1fefd7" stroke-width="2"/>
+      <text x="160" y="158" fill="#f6f9fc" text-anchor="middle">1. GENERATE</text>
+      <text x="160" y="186" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">propose a change, a</text>
+      <text x="160" y="204" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">rationale, a code diff</text>
+
+      <rect x="330" y="120" width="240" height="96" rx="12" fill="#1c2733" stroke="#1fefd7" stroke-width="2"/>
+      <text x="450" y="158" fill="#f6f9fc" text-anchor="middle">2. VERIFY</text>
+      <text x="450" y="186" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">score it against an</text>
+      <text x="450" y="204" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">external signal</text>
+
+      <rect x="620" y="120" width="240" height="96" rx="12" fill="#1c2733" stroke="#1fefd7" stroke-width="2"/>
+      <text x="740" y="158" fill="#f6f9fc" text-anchor="middle">3. RETAIN / DISCARD</text>
+      <text x="740" y="186" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">keep winners, revert</text>
+      <text x="740" y="204" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">losers, archive both</text>
+
+      <rect x="910" y="120" width="240" height="96" rx="12" fill="#1c2733" stroke="#1fefd7" stroke-width="2"/>
+      <text x="1030" y="158" fill="#f6f9fc" text-anchor="middle">4. REPEAT</text>
+      <text x="1030" y="186" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">retrain, re-prompt,</text>
+      <text x="1030" y="204" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">next generation</text>
+    </g>
+    <line x1="280" y1="168" x2="330" y2="168" stroke="#1fefd7" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="570" y1="168" x2="620" y2="168" stroke="#1fefd7" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="860" y1="168" x2="910" y2="168" stroke="#1fefd7" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 1030 216 L 1030 262 L 160 262 L 160 216" fill="none" stroke="#1fefd7" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+
+    <!-- split -->
+    <text x="40" y="320" fill="#f6f9fc" font-size="18" font-weight="700">Same loop, two outcomes. The verifier is the difference.</text>
+
+    <!-- good outcome -->
+    <rect x="40" y="340" width="540" height="300" rx="14" fill="#123b34" stroke="#1fefd7" stroke-width="2"/>
+    <text x="70" y="382" fill="#1fefd7" font-size="20" font-weight="700">Cheap objective verifier</text>
+    <text x="70" y="412" fill="#f6f9fc" font-size="15">Tests, maths, code execution, kernel timing,</text>
+    <text x="70" y="436" fill="#f6f9fc" font-size="15">a game outcome. Verification is cheaper</text>
+    <text x="70" y="460" fill="#f6f9fc" font-size="15">than generation, so the loop can bootstrap.</text>
+    <text x="70" y="500" fill="#1fefd7" font-size="15" font-weight="700">Result: the loop compounds</text>
+    <text x="70" y="528" fill="#a9bdd0" font-size="14">AlphaEvolve: kernel 23% faster, about 1% of</text>
+    <text x="70" y="550" fill="#a9bdd0" font-size="14">Gemini training time. DGM: SWE-bench 20% to 50%.</text>
+    <text x="70" y="572" fill="#a9bdd0" font-size="14">STaR: GPT-J 60% to 72.5% on CommonsenseQA.</text>
+    <text x="70" y="606" fill="#a9bdd0" font-size="14">Each generation is measurably better than the last.</text>
+
+    <!-- bad outcome -->
+    <rect x="620" y="340" width="540" height="300" rx="14" fill="#3a1f2b" stroke="#e58fb0" stroke-width="2"/>
+    <text x="650" y="382" fill="#e58fb0" font-size="20" font-weight="700">No verifier: the model grades itself</text>
+    <text x="650" y="412" fill="#f6f9fc" font-size="15">Same weights, same data, same failure modes.</text>
+    <text x="650" y="436" fill="#f6f9fc" font-size="15">Errors the generator cannot see, the judge</text>
+    <text x="650" y="460" fill="#f6f9fc" font-size="15">cannot see either.</text>
+    <text x="650" y="500" fill="#e58fb0" font-size="15" font-weight="700">Result: blind spots compound</text>
+    <text x="650" y="528" fill="#a9bdd0" font-size="14">Model collapse: tails of the distribution</text>
+    <text x="650" y="550" fill="#a9bdd0" font-size="14">disappear (Nature, Jul 2024). Self-rewarding</text>
+    <text x="650" y="572" fill="#a9bdd0" font-size="14">loops inherit the judge's blind spots. The loop</text>
+    <text x="650" y="606" fill="#a9bdd0" font-size="14">amplifies a coherent bias and calls it progress.</text>
+
+    <text x="40" y="686" fill="#f6f9fc" font-size="16" font-weight="700">Builder's rule: never let the agent grade its own work. The verifier is the product.</text>
+  </g>
+</svg>
