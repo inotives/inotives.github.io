@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Muse request lifecycle</title>
+  <desc id="desc">Two lanes. Top lane, an interactive request: a message arrives, the model plans, tool calls run, the result is verified, an approval gate holds outward or irreversible actions until the user says yes, then the answer is delivered and memory is written. A loop runs from verification back to tool calls when the result is wrong. Bottom lane, a scheduled run: a cron fires, a worker runs the task, the result is delivered to WhatsApp, and the run is logged.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1fefd7"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f6c453"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">How a request moves through Muse</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Top: a message you send. Bottom: a job the clock starts. Both end in delivery and a memory write.</text>
+
+    <!-- lane 1 label -->
+    <text x="40" y="128" fill="#1fefd7" font-size="15" font-weight="700">LANE 1 — INTERACTIVE</text>
+
+    <!-- row 1: steps 1-3 -->
+    <g font-size="15">
+      <rect x="40" y="142" width="360" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="220" y="176" fill="#f6f9fc" font-weight="700" text-anchor="middle">1 · Message arrives</text>
+      <text x="220" y="202" fill="#a9bdd0" text-anchor="middle">From web, mobile, Mac, Chrome,</text>
+      <text x="220" y="222" fill="#a9bdd0" text-anchor="middle">WhatsApp or Discord</text>
+      <rect x="420" y="142" width="360" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="176" fill="#f6f9fc" font-weight="700" text-anchor="middle">2 · Plan</text>
+      <text x="600" y="202" fill="#a9bdd0" text-anchor="middle">Answer directly, call tools,</text>
+      <text x="600" y="222" fill="#a9bdd0" text-anchor="middle">or delegate to a subagent</text>
+      <rect x="800" y="142" width="360" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="980" y="176" fill="#f6f9fc" font-weight="700" text-anchor="middle">3 · Tool calls</text>
+      <text x="980" y="202" fill="#a9bdd0" text-anchor="middle">Browser, files, code, APIs,</text>
+      <text x="980" y="222" fill="#a9bdd0" text-anchor="middle">connectors, media</text>
+    </g>
+    <g stroke="#1fefd7" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <line x1="400" y1="197" x2="420" y2="197"/>
+      <line x1="780" y1="197" x2="800" y2="197"/>
+      <line x1="980" y1="252" x2="980" y2="282"/>
+    </g>
+
+    <!-- row 2: steps 4-6 -->
+    <g font-size="15">
+      <rect x="800" y="282" width="360" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="980" y="316" fill="#f6f9fc" font-weight="700" text-anchor="middle">4 · Verify the result</text>
+      <text x="980" y="342" fill="#a9bdd0" text-anchor="middle">Read it back, run the checks,</text>
+      <text x="980" y="362" fill="#a9bdd0" text-anchor="middle">compare against the source</text>
+      <rect x="420" y="282" width="360" height="110" rx="12" fill="#3a2f14" stroke="#c98f1b"/>
+      <text x="600" y="316" fill="#f6c453" font-weight="700" text-anchor="middle">5 · Approval gate</text>
+      <text x="600" y="342" fill="#e8d9b0" text-anchor="middle">Send, book, pay or delete?</text>
+      <text x="600" y="362" fill="#e8d9b0" text-anchor="middle">Wait for an explicit yes</text>
+      <rect x="40" y="282" width="360" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="220" y="316" fill="#f6f9fc" font-weight="700" text-anchor="middle">6 · Deliver and remember</text>
+      <text x="220" y="342" fill="#a9bdd0" text-anchor="middle">Answer in the chat, then write</text>
+      <text x="220" y="362" fill="#a9bdd0" text-anchor="middle">what is worth keeping to memory</text>
+    </g>
+    <g stroke="#1fefd7" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <line x1="800" y1="337" x2="780" y2="337"/>
+      <line x1="420" y1="337" x2="400" y2="337"/>
+    </g>
+    <!-- verify loop back to tool calls -->
+    <path d="M 1160 392 L 1160 440 L 980 440 L 980 392" stroke="#f6c453" stroke-width="2" fill="none" marker-end="url(#arrA)"/>
+    <text x="1070" y="432" fill="#f6c453" font-size="13" text-anchor="middle">wrong? fix and retry</text>
+
+    <!-- lane 2 -->
+    <text x="40" y="500" fill="#1fefd7" font-size="15" font-weight="700">LANE 2 — SCHEDULED</text>
+    <g font-size="15">
+      <rect x="40" y="516" width="260" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="170" y="550" fill="#f6f9fc" font-weight="700" text-anchor="middle">1 · Cron fires</text>
+      <text x="170" y="576" fill="#a9bdd0" text-anchor="middle">Daily 08:00, 09:00,</text>
+      <text x="170" y="596" fill="#a9bdd0" text-anchor="middle">10:00 SGT, or a watch</text>
+      <rect x="330" y="516" width="260" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="460" y="550" fill="#f6f9fc" font-weight="700" text-anchor="middle">2 · Worker runs</text>
+      <text x="460" y="576" fill="#a9bdd0" text-anchor="middle">Same tools, same model,</text>
+      <text x="460" y="596" fill="#a9bdd0" text-anchor="middle">no user in the loop</text>
+      <rect x="620" y="516" width="260" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="750" y="550" fill="#f6f9fc" font-weight="700" text-anchor="middle">3 · Deliver</text>
+      <text x="750" y="576" fill="#a9bdd0" text-anchor="middle">To WhatsApp, or the chat</text>
+      <text x="750" y="596" fill="#a9bdd0" text-anchor="middle">that owns the job</text>
+      <rect x="910" y="516" width="260" height="110" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1040" y="550" fill="#f6f9fc" font-weight="700" text-anchor="middle">4 · Log the run</text>
+      <text x="1040" y="576" fill="#a9bdd0" text-anchor="middle">Status, errors, and what</text>
+      <text x="1040" y="596" fill="#a9bdd0" text-anchor="middle">was delivered, on record</text>
+    </g>
+    <g stroke="#1fefd7" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <line x1="300" y1="571" x2="330" y2="571"/>
+      <line x1="590" y1="571" x2="620" y2="571"/>
+      <line x1="880" y1="571" x2="910" y2="571"/>
+    </g>
+    <text x="40" y="668" fill="#a9bdd0" font-size="14">A quiet scheduled check that finds nothing stays silent. A run that fails is logged, not retried blindly.</text>
+
+    <text x="40" y="722" fill="#7d8ea3" font-size="13">Drawn from the setup described in this note: the 08:00 briefing, 09:00 lab news and 10:00 article ideas all run the bottom lane.</text>
+  </g>
+</svg>

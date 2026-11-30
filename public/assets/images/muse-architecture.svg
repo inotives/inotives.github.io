@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Muse system architecture</title>
+  <desc id="desc">Three columns. Left: surfaces the user reaches Muse through: web, mobile apps, Mac app, Chrome extension, WhatsApp, Discord bot. Middle: the Muse Secure VM, one dedicated Linux computer per user, holding the model (Muse Spark or Muse Wonder), memory, tools, scheduler, subagents, browser, and a Sentinel approval layer. Right: connected services the VM reaches through connectors: GitHub, Gmail, Calendar, Discord, Spotify, Shopify, Stripe, Tailscale and more. Arrows run from surfaces into the VM and from the VM out to services.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1fefd7"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Muse: one agent, one computer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Every user gets a dedicated VM. Surfaces talk to the VM; the VM talks to services. Nothing else is shared.</text>
+
+    <!-- column 1: surfaces -->
+    <text x="200" y="128" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">SURFACES</text>
+    <text x="200" y="150" fill="#a9bdd0" font-size="13" text-anchor="middle">where the user talks to Muse</text>
+    <g font-size="15">
+      <rect x="40" y="170" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="197" fill="#f6f9fc" font-weight="700" text-anchor="middle">Web app</text>
+      <text x="200" y="219" fill="#a9bdd0" text-anchor="middle">muse.ai</text>
+      <rect x="40" y="246" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="273" fill="#f6f9fc" font-weight="700" text-anchor="middle">Mobile apps</text>
+      <text x="200" y="295" fill="#a9bdd0" text-anchor="middle">iOS and Android</text>
+      <rect x="40" y="322" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="349" fill="#f6f9fc" font-weight="700" text-anchor="middle">Mac app</text>
+      <text x="200" y="371" fill="#a9bdd0" text-anchor="middle">Desktop, with the sidebar</text>
+      <rect x="40" y="398" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="425" fill="#f6f9fc" font-weight="700" text-anchor="middle">Chrome extension</text>
+      <text x="200" y="447" fill="#a9bdd0" text-anchor="middle">Muse in the browser side panel</text>
+      <rect x="40" y="474" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="501" fill="#f6f9fc" font-weight="700" text-anchor="middle">WhatsApp</text>
+      <text x="200" y="523" fill="#a9bdd0" text-anchor="middle">A separate 1:1 chat with Muse</text>
+      <rect x="40" y="550" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="200" y="577" fill="#f6f9fc" font-weight="700" text-anchor="middle">Discord, via a custom bot</text>
+      <text x="200" y="599" fill="#a9bdd0" text-anchor="middle">Not built in; built on the API</text>
+    </g>
+
+    <!-- arrows surfaces -> VM -->
+    <g stroke="#1fefd7" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <line x1="360" y1="202" x2="428" y2="300"/>
+      <line x1="360" y1="354" x2="428" y2="340"/>
+      <line x1="360" y1="506" x2="428" y2="420"/>
+      <line x1="360" y1="582" x2="428" y2="470"/>
+    </g>
+    <text x="392" y="290" fill="#1fefd7" font-size="13" text-anchor="middle">messages</text>
+
+    <!-- column 2: VM -->
+    <rect x="432" y="110" width="336" height="560" rx="12" fill="#12202e" stroke="#1fefd7"/>
+    <text x="600" y="142" fill="#1fefd7" font-size="18" font-weight="700" text-anchor="middle">MUSE SECURE VM</text>
+    <text x="600" y="164" fill="#a9bdd0" font-size="13" text-anchor="middle">one dedicated Linux computer</text>
+    <g font-size="14">
+      <rect x="452" y="180" width="296" height="58" rx="10" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="204" fill="#f6f9fc" font-weight="700" text-anchor="middle">Model</text>
+      <text x="600" y="226" fill="#a9bdd0" text-anchor="middle">Muse Spark, or Muse Wonder</text>
+      <rect x="452" y="248" width="296" height="58" rx="10" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="272" fill="#f6f9fc" font-weight="700" text-anchor="middle">Memory</text>
+      <text x="600" y="294" fill="#a9bdd0" text-anchor="middle">Facts, preferences, daily notes</text>
+      <rect x="452" y="316" width="296" height="58" rx="10" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="340" fill="#f6f9fc" font-weight="700" text-anchor="middle">Tools</text>
+      <text x="600" y="362" fill="#a9bdd0" text-anchor="middle">Browser, files, code, media</text>
+      <rect x="452" y="384" width="296" height="58" rx="10" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="408" fill="#f6f9fc" font-weight="700" text-anchor="middle">Scheduler</text>
+      <text x="600" y="430" fill="#a9bdd0" text-anchor="middle">Crons, heartbeat, watches</text>
+      <rect x="452" y="452" width="296" height="58" rx="10" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="600" y="476" fill="#f6f9fc" font-weight="700" text-anchor="middle">Subagents</text>
+      <text x="600" y="498" fill="#a9bdd0" text-anchor="middle">Delegated work, handed back</text>
+      <rect x="452" y="520" width="296" height="58" rx="10" fill="#3a2f14" stroke="#c98f1b"/>
+      <text x="600" y="544" fill="#f6c453" font-weight="700" text-anchor="middle">Sentinel and approvals</text>
+      <text x="600" y="566" fill="#e8d9b0" text-anchor="middle">Egress gate; risky acts wait for yes</text>
+    </g>
+    <text x="600" y="612" fill="#a9bdd0" font-size="13" text-anchor="middle">Files, terminal and browser persist</text>
+    <text x="600" y="632" fill="#a9bdd0" font-size="13" text-anchor="middle">between conversations</text>
+
+    <!-- arrows VM -> services -->
+    <g stroke="#1fefd7" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <line x1="768" y1="300" x2="836" y2="240"/>
+      <line x1="768" y1="360" x2="836" y2="360"/>
+      <line x1="768" y1="430" x2="836" y2="470"/>
+      <line x1="768" y1="500" x2="836" y2="560"/>
+    </g>
+    <text x="800" y="290" fill="#1fefd7" font-size="13" text-anchor="middle">API calls</text>
+
+    <!-- column 3: services -->
+    <text x="1000" y="128" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">CONNECTED SERVICES</text>
+    <text x="1000" y="150" fill="#a9bdd0" font-size="13" text-anchor="middle">through connectors and OAuth</text>
+    <g font-size="15">
+      <rect x="840" y="170" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="197" fill="#f6f9fc" font-weight="700" text-anchor="middle">GitHub</text>
+      <text x="1000" y="219" fill="#a9bdd0" text-anchor="middle">Repos, issues, pull requests</text>
+      <rect x="840" y="246" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="273" fill="#f6f9fc" font-weight="700" text-anchor="middle">Gmail and Calendar</text>
+      <text x="1000" y="295" fill="#a9bdd0" text-anchor="middle">Mail, events, scheduling</text>
+      <rect x="840" y="322" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="349" fill="#f6f9fc" font-weight="700" text-anchor="middle">Discord</text>
+      <text x="1000" y="371" fill="#a9bdd0" text-anchor="middle">Custom bot, REST API only</text>
+      <rect x="840" y="398" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="425" fill="#f6f9fc" font-weight="700" text-anchor="middle">Spotify, Shopify, Stripe</text>
+      <text x="1000" y="447" fill="#a9bdd0" text-anchor="middle">Music, store, payments</text>
+      <rect x="840" y="474" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="501" fill="#f6f9fc" font-weight="700" text-anchor="middle">Tailscale</text>
+      <text x="1000" y="523" fill="#a9bdd0" text-anchor="middle">Private services on your network</text>
+      <rect x="840" y="550" width="320" height="64" rx="12" fill="#1c2733" stroke="#5b6b7d"/>
+      <text x="1000" y="577" fill="#f6f9fc" font-weight="700" text-anchor="middle">Custom connectors</text>
+      <text x="1000" y="599" fill="#a9bdd0" text-anchor="middle">Any API or MCP server, DIY</text>
+    </g>
+
+    <text x="40" y="722" fill="#7d8ea3" font-size="13">Sources: Meta, Introducing Muse (8 Sep 2026); Muse docs on surfaces, models and connectors. Discord is not a bundled connector; the bot in this setup is custom.</text>
+  </g>
+</svg>
