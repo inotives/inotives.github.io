@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Learning With Errors, in four equations</title>
+  <desc id="desc">A toy LWE instance modulo 17. Adding a small error to each answer turns trivial algebra into a lattice search.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Learning With Errors, in four equations</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">A toy LWE instance modulo 17. Adding a small error to each answer turns trivial algebra into a lattice search.</text>
+    <rect x="40" y="120" width="540" height="430" rx="14" fill="#1c2733" stroke="#223349" stroke-width="1.5"/>
+    <text x="64.0" y="156.0" fill="#4caf7d" font-size="19" font-weight="700" text-anchor="start">Without noise: school algebra</text>
+    <text x="64.0" y="184.0" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Public: the numbers on the left and the answers. Secret: s₁, s₂.</text>
+    <text x="84.0" y="236.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 3·s₁ +  5·s₂  =   6   (mod 17)</text>
+    <text x="84.0" y="280.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 7·s₁ +  2·s₂  =  12   (mod 17)</text>
+    <text x="84.0" y="324.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace">11·s₁ +  6·s₂  =  13   (mod 17)</text>
+    <text x="84.0" y="368.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 1·s₁ + 13·s₂  =   2   (mod 17)</text>
+    <text x="64.0" y="440.0" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">Any two lines pin down the secret exactly:</text>
+    <text x="64.0" y="468.0" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Gaussian elimination gives s₁ = 4, s₂ = 9 instantly.</text>
+    <text x="64.0" y="510.0" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Works the same in 1,000 dimensions. No security at all.</text>
+    <rect x="620" y="120" width="540" height="430" rx="14" fill="#1c2733" stroke="#f6c453" stroke-width="1.5"/>
+    <text x="644.0" y="156.0" fill="#f6c453" font-size="19" font-weight="700" text-anchor="start">With small noise: Learning With Errors</text>
+    <text x="644.0" y="184.0" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Each answer is nudged by a tiny secret error of -1, 0 or +1.</text>
+    <text x="664.0" y="236.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 3·s₁ +  5·s₂  ≈   7</text>
+    <text x="1010.0" y="236.0" fill="#f6c453" font-size="14" font-weight="400" text-anchor="start">(error +1)</text>
+    <text x="664.0" y="280.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 7·s₁ +  2·s₂  ≈  11</text>
+    <text x="1010.0" y="280.0" fill="#f6c453" font-size="14" font-weight="400" text-anchor="start">(error -1)</text>
+    <text x="664.0" y="324.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace">11·s₁ +  6·s₂  ≈  13</text>
+    <text x="1010.0" y="324.0" fill="#f6c453" font-size="14" font-weight="400" text-anchor="start">(error 0)</text>
+    <text x="664.0" y="368.0" fill="#f6f9fc" font-size="20" font-weight="400" text-anchor="start" font-family="ui-monospace,monospace"> 1·s₁ + 13·s₂  ≈   3</text>
+    <text x="1010.0" y="368.0" fill="#f6c453" font-size="14" font-weight="400" text-anchor="start">(error +1)</text>
+    <text x="644.0" y="440.0" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">Now the lines disagree with each other. Elimination</text>
+    <text x="644.0" y="462.0" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">amplifies the errors into garbage.</text>
+    <text x="644.0" y="500.0" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Recovering s means finding the closest lattice point:</text>
+    <text x="644.0" y="524.0" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">the problem in the previous figure, in disguise.</text>
+    <rect x="40" y="572" width="1120" height="92" rx="14" fill="#1c2733" stroke="#223349" stroke-width="1.5"/>
+    <text x="64.0" y="606.0" fill="#1fefd7" font-size="16" font-weight="700" text-anchor="start">In ML-KEM:</text>
+    <text x="170.0" y="606.0" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="start">the secret s is the private key; the matrix A and the noisy answers b = A·s + e are the public key.</text>
+    <text x="170.0" y="634.0" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">Real sizes: modulus q = 3,329, 256-entry polynomials, 512 to 1,024 hidden numbers instead of 2.</text>
+
+    <text x="40" y="692" fill="#7d8ea3" font-size="13">Toy example built for this article (secret s = (4, 9), errors e = (+1, -1, 0, +1)). ML-KEM parameters from NIST FIPS 203.</text>
+  </g>
+</svg>
