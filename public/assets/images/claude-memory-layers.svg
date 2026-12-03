@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 710" role="img" aria-labelledby="title desc">
+  <title id="title">Five layers of Claude Code memory</title>
+  <desc id="desc">Five rows. Instructions: CLAUDE.md files you write, loaded at every session start and re-injected after compaction. Auto memory: MEMORY.md index plus topic files that Claude writes per repository; the first 200 lines or 25KB of the index load at start, topic files on demand, never swept. Session: the JSONL transcript and live context window, compacted near the limit, kept 30 days. Checkpoints: file snapshots per prompt, used only by rewind, 100 per session. Subagent memory: opt-in per agent directory.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="710" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five layers of Claude Code memory</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">What each layer holds, where it sits on disk, who writes it, and when the model sees it. Claude Code 2.1.335.</text>
+    <text x="40" y="132" fill="#6f8aa3" font-size="14" font-weight="700">Layer</text>
+    <text x="290" y="132" fill="#6f8aa3" font-size="14" font-weight="700">Where it lives</text>
+    <text x="570" y="132" fill="#6f8aa3" font-size="14" font-weight="700">Who writes it</text>
+    <text x="730" y="132" fill="#6f8aa3" font-size="14" font-weight="700">When it reaches the model</text>
+    <text x="1000" y="132" fill="#6f8aa3" font-size="14" font-weight="700">How long it lasts</text>
+    <rect x="40" y="150" width="1120" height="96" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="150" width="8" height="96" rx="4" fill="#1fefd7"/>
+    <text x="64" y="188" fill="#f6f9fc" font-size="19" font-weight="700">Instructions</text>
+    <text x="64" y="212" fill="#a9bdd0" font-size="14">CLAUDE.md</text>
+    <text x="290" y="184" fill="#f6f9fc" font-size="14">managed, ~/.claude, project,</text>
+    <text x="290" y="204" fill="#f6f9fc" font-size="14">local, .claude/rules/</text>
+    <text x="570" y="184" fill="#f6f9fc" font-size="14">You</text>
+    <text x="730" y="178" fill="#f6f9fc" font-size="14">Every session start;</text>
+    <text x="730" y="198" fill="#f6f9fc" font-size="14">subfolder files on demand;</text>
+    <text x="730" y="218" fill="#f6f9fc" font-size="14">re-injected after compaction</text>
+    <text x="1000" y="184" fill="#f6f9fc" font-size="14">Until you</text>
+    <text x="1000" y="204" fill="#f6f9fc" font-size="14">edit it</text>
+    <rect x="40" y="258" width="1120" height="96" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="258" width="8" height="96" rx="4" fill="#f6c453"/>
+    <text x="64" y="296" fill="#f6f9fc" font-size="19" font-weight="700">Auto memory</text>
+    <text x="64" y="320" fill="#a9bdd0" font-size="14">MEMORY.md + topic files</text>
+    <text x="290" y="292" fill="#f6f9fc" font-size="14">~/.claude/projects/&lt;repo&gt;/</text>
+    <text x="290" y="312" fill="#f6f9fc" font-size="14">memory/</text>
+    <text x="570" y="292" fill="#f6f9fc" font-size="14">Claude</text>
+    <text x="730" y="286" fill="#f6f9fc" font-size="14">Index: first 200 lines</text>
+    <text x="730" y="306" fill="#f6f9fc" font-size="14">or 25KB at start;</text>
+    <text x="730" y="326" fill="#f6f9fc" font-size="14">topic files on demand</text>
+    <text x="1000" y="292" fill="#f6f9fc" font-size="14">Never swept</text>
+    <text x="1000" y="312" fill="#f6f9fc" font-size="14">by cleanup</text>
+    <rect x="40" y="366" width="1120" height="96" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="366" width="8" height="96" rx="4" fill="#e58fb0"/>
+    <text x="64" y="404" fill="#f6f9fc" font-size="19" font-weight="700">Session</text>
+    <text x="64" y="428" fill="#a9bdd0" font-size="14">transcript + context</text>
+    <text x="290" y="400" fill="#f6f9fc" font-size="14">~/.claude/projects/&lt;repo&gt;/</text>
+    <text x="290" y="420" fill="#f6f9fc" font-size="14">&lt;session-id&gt;.jsonl</text>
+    <text x="570" y="400" fill="#f6f9fc" font-size="14">The harness,</text>
+    <text x="570" y="420" fill="#f6f9fc" font-size="14">every turn</text>
+    <text x="730" y="394" fill="#f6f9fc" font-size="14">Live window; compacted</text>
+    <text x="730" y="414" fill="#f6f9fc" font-size="14">near the limit; replayed</text>
+    <text x="730" y="434" fill="#f6f9fc" font-size="14">on --resume</text>
+    <text x="1000" y="400" fill="#f6f9fc" font-size="14">30 days</text>
+    <text x="1000" y="420" fill="#f6f9fc" font-size="14">(cleanupPeriodDays)</text>
+    <rect x="40" y="474" width="1120" height="96" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="474" width="8" height="96" rx="4" fill="#8fa8ff"/>
+    <text x="64" y="512" fill="#f6f9fc" font-size="19" font-weight="700">Checkpoints</text>
+    <text x="64" y="536" fill="#a9bdd0" font-size="14">file snapshots</text>
+    <text x="290" y="508" fill="#f6f9fc" font-size="14">~/.claude/file-history/</text>
+    <text x="290" y="528" fill="#f6f9fc" font-size="14">&lt;session-id&gt;/</text>
+    <text x="570" y="508" fill="#f6f9fc" font-size="14">The harness,</text>
+    <text x="570" y="528" fill="#f6f9fc" font-size="14">every prompt</text>
+    <text x="730" y="502" fill="#f6f9fc" font-size="14">Only when you /rewind</text>
+    <text x="1000" y="508" fill="#f6f9fc" font-size="14">100 per session,</text>
+    <text x="1000" y="528" fill="#f6f9fc" font-size="14">about 30 days</text>
+    <rect x="40" y="582" width="1120" height="96" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="582" width="8" height="96" rx="4" fill="#a9bdd0"/>
+    <text x="64" y="620" fill="#f6f9fc" font-size="19" font-weight="700">Subagent memory</text>
+    <text x="64" y="644" fill="#a9bdd0" font-size="14">opt-in, per agent</text>
+    <text x="290" y="616" fill="#f6f9fc" font-size="14">.claude/agent-memory/</text>
+    <text x="290" y="636" fill="#f6f9fc" font-size="14">&lt;agent-name&gt;/</text>
+    <text x="570" y="616" fill="#f6f9fc" font-size="14">The subagent</text>
+    <text x="730" y="610" fill="#f6f9fc" font-size="14">Its own MEMORY.md at</text>
+    <text x="730" y="630" fill="#f6f9fc" font-size="14">the subagent&#x27;s start</text>
+    <text x="1000" y="616" fill="#f6f9fc" font-size="14">Never swept</text>
+    <text x="1000" y="636" fill="#f6f9fc" font-size="14">(unused on my box)</text>
+
+  </g>
+</svg>
