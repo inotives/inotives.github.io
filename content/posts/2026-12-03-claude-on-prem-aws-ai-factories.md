@@ -19,6 +19,7 @@ Short version:
 3. **The first buyers are buying sovereignty, not capability.** Akbank and Forlex both cite data sovereignty, and neither mentions model quality.
 4. **On-prem moves responsibility to you,** for what agents do and for the audit trail, without publishing who is liable when it goes wrong.
 5. **The federal door is open a crack, not wide.** There's a 40% GSA discount and FedRAMP High in GovCloud, but no approval for on-prem and no named agency.
+6. **Amazon's own Ergo is the other route.** Released as open weights a day earlier, it's not part of the on-prem offer, but you can run it yourself, disconnected and version-pinned.
 
 ## What AWS actually deploys
 
@@ -89,6 +90,20 @@ The US government is the obvious next buyer, and Nextgov framed the announcement
 
 About 500 government organisations already use Claude, according to Anthropic. On-prem is what could take that from sensitive-but-unclassified work to the records that today can't leave an agency's building at all. That step needs an authorisation nobody has announced.
 
+## The other route: Amazon Ergo, the same week
+
+A day before the Claude announcement, Amazon released **Ergo**, its own frontier coding model, as open weights. It isn't part of the on-prem offer. The Claude post, the AI Factories page and the Ergo model card don't mention each other: AI Factories lists "Anthropic Claude and OpenAI models through Amazon Bedrock", and Ergo isn't among them. Ergo still gives regulated teams a second way into their own building.
+
+![Comparison of three options. Claude in an AWS AI Factory: closed weights hidden by Nitro v7, operated by AWS on your floor, update path, disconnected use and price not stated. Ergo self-hosted: open weights you hold, you operate it, about 626 GB at MXFP4 on 8 H200 or B300 class GPUs, you choose updates, disconnected use possible, Amazon Ergo Open-Weights License. Ergo on Bedrock: US Geo or Global cross-Region inference with no In-Region option, 1 dollar in and 3 dollars out per million tokens, zero data retention and Zero Operator Access.](/assets/images/claude-onprem-two-routes.svg)
+
+The two answer the same need in opposite ways:
+
+- **Claude on-prem** means someone else runs a closed model in your building. You get frontier quality, and AWS handles the hardware, but you have to trust an isolation claim, and the update path and price aren't published.
+- **Ergo self-hosted** means you run an open model yourself. You hold the weights, so you choose when to update, you can pin a version, and you can run fully disconnected. You also own everything else: about 626 GB of weights at MXFP4, GPU servers in the 8× H200 or B300 class, and the people to run them.
+- **Ergo on Bedrock** is the cheap middle option at $1 in and $3 out per million tokens, but on data residency it's the weakest of the three. Bedrock serves it only through US Geo or Global cross-Region inference, and the model card says "In-Region inference is not supported."
+
+For a team whose regulator only asks where the data is processed, Claude on-prem is the shorter path. For a team that has to prove what model version answered, or that must run with no outside connection at all, open weights it controls itself are currently the only route with published answers. On quality, Amazon's own DeepSWE chart puts Ergo at 74.2 against 71.3 for Opus 5.5. Amazon picked those benchmarks, though, and Ergo is built for coding and agent work, while Claude covers a much broader range of tasks.
+
 ## What it means for regulated teams
 
 - **Treat on-prem as a residency answer, not a security answer.** It solves "where is the data processed?" It doesn't solve "what can the model do?" or "can we verify the isolation?"
@@ -104,6 +119,9 @@ For regulated teams, this may be the most consequential AI infrastructure announ
 - Amazon, "AWS AI Factories" announcement, 2 Dec 2025 — https://www.aboutamazon.com/news/aws/aws-data-centers-ai-factories
 - Amazon, Trainium3SR and Nitro v7, 1 Dec 2026 — https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip
 - AWS, AI Factories product page — https://aws.amazon.com/about-aws/global-infrastructure/ai-factories
+- Amazon, "Introducing Amazon Ergo", 1 Dec 2026 — https://www.aboutamazon.com/amazon-ergo
+- AWS, Amazon Bedrock model card for Amazon Ergo-1.0 — https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+- Hugging Face, Amazon-FMR/Ergo — https://huggingface.co/Amazon-FMR/Ergo
 - TechCrunch, "AWS is making Anthropic Claude available on-premises for the first time", 2 Dec 2026 — https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/
 - Nextgov/FCW, report on AWS bringing Claude on-site to customer facilities and the federal angle, 2 Dec 2026 — https://www.nextgov.com/artificial-intelligence/2026/12/aws-brings-claude-site-customer-facilities-marking-potential-boost-federal-clients/417460/
 - GSA, "GSA, Anthropic Reach OneGov Agreement on Discounted, Consumption-Based Pricing for Claude", 27 Oct 2026 — https://www.gsa.gov/about-gsa/newsroom/news-releases/gsa-anthropic-reach-onegov-agreement-on-discounted-consumptionbased-pricing-10272026
