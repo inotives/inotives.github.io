@@ -8,8 +8,6 @@ I'm Toni Lim, an AI and data lead working across crypto, fintech, operations, co
 
 Applied AI Engineer and Data Operations Lead with over a decade of experience in regulated fintech and web3. I design and deliver end-to-end AI-powered solutions: from multi-agent architectures and LLM-orchestrated workflows to production data infrastructure, for enterprise clients operating under strict compliance regimes.
 
-View my [resume](/resume), or find me on [LinkedIn](https://www.linkedin.com/in/inotives) and [GitHub](https://github.com/inotives).
-
 ## What I do
 
 I build clean data systems for messy operational problems. My work spans data pipelines, analytics models, compliance reporting, internal dashboards, onchain risk monitoring, and decision-support tools for regulated crypto platforms.
