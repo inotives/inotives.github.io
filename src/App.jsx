@@ -9,7 +9,6 @@ import Playground from './pages/Playground'
 import AdhocResearchesProject from './pages/AdhocResearchesProject'
 import StockPreOpenProject from './pages/StockPreOpenProject'
 import StockWeeklyReportsProject from './pages/StockWeeklyReportsProject'
-import Resume from './pages/Resume'
 import SeriesPage from './pages/SeriesPage'
 import CertificationGuides from './pages/CertificationGuides'
 import NotFound from './pages/NotFound'
@@ -47,7 +46,7 @@ function App() {
             path="/projects/research-stocks-weekly-summary"
             element={<StockWeeklyReportsProject />}
           />
-          <Route path="/resume" element={<Resume />} />
+          <Route path="/resume" element={<Navigate to="/about?tab=resume" replace />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

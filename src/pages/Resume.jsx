@@ -31,7 +31,8 @@ function highlightText(name, root, pattern) {
   if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges))
 }
 
-export default function Resume() {
+// `embedded`: shown inside the About page's Resume tab, under its own page title
+export default function Resume({ embedded = false }) {
   const { page, loading } = usePage('resume')
   const [skill, setSkill] = useState(null)
   const [selectedRole, setSelectedRole] = useState(null)
@@ -94,6 +95,7 @@ export default function Resume() {
     return <p className="empty-state">The resume is missing. Check content/pages/resume.md.</p>
   }
 
+  const Title = embedded ? 'h2' : 'h1'
   const info = resume.sections.find((s) => isInfo(s.title))
   const navSections = resume.sections.filter((s) => !isInfo(s.title))
   const matchingRoles = resume.companies.flatMap((c) => c.roles).filter(matchesRole).length
@@ -102,7 +104,7 @@ export default function Resume() {
     <div className="resume-page">
       <header className="resume-header">
         <div>
-          <h1 className="page-title">{resume.name || 'Resume'}</h1>
+          <Title className="page-title">{resume.name || 'Resume'}</Title>
           {resume.tagline && <p className="resume-tagline">{resume.tagline}</p>}
         </div>
         {info && (
