@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Will it fit? Two home setups</title><desc id="desc">Stacked memory bars. Mac mini M6 with 32 GB unified memory: 20.5 GB of UD-IQ4_XS weights, about 2.5 GB of cache and buffers, and about 9 GB left for macOS and apps; the GPU memory limit should be raised to about 26 GB; the 11.5 GB n-gram table is memory-mapped from SSD. RTX 4090 with 24 GB VRAM: 20.5 GB of weights and about 3 GB of cache, leaving about half a gigabyte. Its 32 GB of system RAM holds the 11.5 GB n-gram table and the OS with about 14.5 GB free. UD-Q4_K_XL at 24.7 GB does not fit in 24 GB; spilling to RAM has been reported at about 35 tokens per second.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start" >Will it fit? Two home setups</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start" >Recommended starting point on both machines: Unsloth UD-IQ4_XS (95.2% vs 95.3% for BF16 on Unsloth&#x27;s test).</text>
+<text x="40" y="136" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start" >Mac mini M6, 32 GB unified memory (170 GB/s)</text>
+<text x="40" y="158" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start" >GPU and CPU share one pool. n-gram table (11.5 GB at IQ4_NL) memory-mapped from SSD.</text>
+<rect x="40" y="170" width="864" height="46" rx="6" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5" />
+<rect x="40" y="170" width="553.5" height="46" rx="0" fill="#7ee0a1" opacity="0.85" />
+<text x="316.75" y="198" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >UD-IQ4_XS weights 20.5</text>
+<rect x="593.5" y="170" width="67.5" height="46" rx="0" fill="#6cb6ff" opacity="0.85" />
+<text x="627.25" y="198" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >KV+buf</text>
+<rect x="661.0" y="170" width="243" height="46" rx="0" fill="#3d5068" opacity="0.85" />
+<text x="782.5" y="198" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >macOS + apps ~9</text>
+<text x="914" y="199" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start" >32 GB</text>
+<rect x="742" y="220" width="3" height="14" rx="0" fill="#f5c26b" opacity="1" />
+<text x="742" y="250" fill="#f5c26b" font-size="12" font-weight="600" text-anchor="middle" >default GPU limit is lower: raise it to ~26 GB</text>
+<text x="40" y="296" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start" >RTX 4090, 24 GB VRAM (1,008 GB/s)</text>
+<text x="40" y="318" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start" >Backbone on the GPU; ~0.5 GB slack for CUDA buffers.</text>
+<rect x="40" y="330" width="648" height="46" rx="6" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5" />
+<rect x="40" y="330" width="553.5" height="46" rx="0" fill="#7ee0a1" opacity="0.85" />
+<text x="316.75" y="358" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >UD-IQ4_XS weights 20.5</text>
+<rect x="593.5" y="330" width="81.0" height="46" rx="0" fill="#6cb6ff" opacity="0.85" />
+<text x="634.0" y="358" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >KV</text>
+<text x="698" y="359" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start" >24 GB</text>
+<text x="40" y="416" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start" >… plus 32 GB system RAM</text>
+<text x="40" y="438" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start" >n-gram table pinned in RAM with -ot per_layer_token_embd=CPU.</text>
+<rect x="40" y="450" width="864" height="46" rx="6" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5" />
+<rect x="40" y="450" width="310.5" height="46" rx="0" fill="#f5c26b" opacity="0.85" />
+<text x="195.25" y="478" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >n-gram table 11.5</text>
+<rect x="350.5" y="450" width="162" height="46" rx="0" fill="#3d5068" opacity="0.85" />
+<text x="431.5" y="478" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >OS ~6</text>
+<rect x="512.5" y="450" width="391.5" height="46" rx="0" fill="#2a3d55" opacity="0.85" />
+<text x="708.25" y="478" fill="#0b1522" font-size="12" font-weight="700" text-anchor="middle" >free 14.5</text>
+<text x="914" y="479" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start" >32 GB</text>
+<text x="40" y="545" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >UD-Q4_K_XL (24.7 GB resident) does not fit in 24 GB with any context. Spilling MoE layers to RAM in plain llama.cpp</text>
+<text x="40" y="567" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >has been reported at ~35 tok/s; Unsloth&#x27;s expert cache claims 131–138 tok/s on 24 GB cards. IQ4_XS keeps it simple.</text>
+<text x="40" y="595" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start" >Sizes: Unsloth&#x27;s “weights with engram on disk” figures. KV assumes ~128K context with a q8_0 cache.</text>
+</g>
+</svg>

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+<title id="title">Why a 1M context fits: sparse attention and a small cache</title><desc id="desc">Illustration. Earlier tokens are grouped in fours. A small indexer averages keys per group and scores the groups; the query keeps the top 512 groups, up to 2,048 tokens, plus the open last group, and full attention runs only on those. The other 30 of 40 layers are Gated DeltaNet with fixed-size memory. Bar chart: cache memory for a 1M-token context is 80 GiB with BF16 full attention in all 40 layers versus 8 GiB for Qwen4&#x27;s 10 attention layers with an NVFP4 cache, per vLLM. In llama.cpp the cache is FP16 or q8_0, roughly 10 to 20 KiB per token.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="590" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start" >Why a 1M context fits: sparse attention and a small cache</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start" >Only 10 of the 40 layers keep a per-token cache, and each attends to at most about 2,048 chosen tokens.</text>
+<text x="40" y="130" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start" >Qwen Sparse Attention, simplified</text>
+<rect x="40" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="40" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="40" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="40" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="58" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="58" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="58" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="58" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="76" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="76" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="76" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="76" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="94" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="94" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="94" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="94" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="112" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="112" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="112" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="112" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="130" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="130" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="130" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="130" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="148" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="148" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="148" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="148" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="166" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="166" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="166" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="166" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="184" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="184" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="184" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="184" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="202" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="202" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="202" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="202" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="220" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="220" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="220" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="220" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="238" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="238" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="238" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="238" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="256" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="256" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="256" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="256" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="274" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="274" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="274" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="274" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="292" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="292" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="292" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="292" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="310" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="310" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="310" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="310" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="328" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="328" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="328" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="328" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="346" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="346" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="346" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="346" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="364" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="364" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="364" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="364" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="382" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="382" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="382" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="382" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="400" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="400" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="400" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="400" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="418" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="418" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="418" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="418" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="436" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="436" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="436" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="436" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="454" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="454" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="454" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="454" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="472" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="472" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="472" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="472" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="490" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="490" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="490" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="490" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="508" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="508" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="508" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="508" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="526" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="526" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="526" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="526" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="544" y="150" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="544" y="164" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="544" y="178" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="544" y="192" width="14" height="11" rx="2" fill="#7ee0a1" opacity="1" />
+<rect x="562" y="150" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="562" y="164" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="562" y="178" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<rect x="562" y="192" width="14" height="11" rx="2" fill="#2a3d55" opacity="0.7" />
+<line x1="40" y1="220" x2="580" y2="220" stroke="#223349" stroke-width="1.5"/>
+<text x="40" y="240" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start" >earlier tokens, in groups of 4 →</text>
+<text x="580" y="240" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="end" >now</text>
+<text x="620" y="150" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start" >1. A small indexer averages the keys in each</text>
+<text x="620" y="170" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start" >   group of 4 tokens and scores the groups.</text>
+<text x="620" y="198" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start" >2. The query keeps the top 512 groups</text>
+<text x="620" y="218" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start" >   (≤2,048 tokens) plus the open last group.</text>
+<text x="620" y="246" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start" >3. Full attention runs only on those tokens.</text>
+<text x="620" y="274" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >The other 30 of 40 layers are Gated DeltaNet:</text>
+<text x="620" y="294" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >a fixed-size memory, no growing KV cache.</text>
+<text x="40" y="350" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start" >Cache memory for one 1M-token conversation (vLLM&#x27;s figures)</text>
+<text x="40" y="406" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start" >40 full-attention layers, BF16 cache</text>
+<rect x="400" y="386" width="720.0" height="34" rx="4" fill="#ff8f8f" opacity="0.85" />
+<text x="1130.0" y="409" fill="#ff8f8f" font-size="15" font-weight="700" text-anchor="start" >80 GiB</text>
+<text x="40" y="470" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start" >Qwen4: 10 attention layers + DeltaNet, NVFP4</text>
+<rect x="400" y="450" width="72.0" height="34" rx="4" fill="#7ee0a1" opacity="0.85" />
+<text x="482.0" y="473" fill="#7ee0a1" font-size="15" font-weight="700" text-anchor="start" >8 GiB</text>
+<text x="40" y="530" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >For scale: at 1M tokens, the 80 GiB version needs more memory than any single consumer GPU; 8 GiB fits beside the weights.</text>
+<text x="40" y="552" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start" >In llama.cpp the cache is FP16 or q8_0 rather than NVFP4, so expect roughly 10–20 KiB per token (my arithmetic, see text).</text>
+</g>
+</svg>
