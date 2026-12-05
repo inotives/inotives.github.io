@@ -24,6 +24,11 @@ export const SERIES_META = {
     description:
       'A practical series on taking a local DuckDB proof of concept to a governed MotherDuck warehouse with S3, Prefect, dbt, and a deliberate path to larger-scale storage.',
   },
+  'llm-model-labs': {
+    title: 'LLM model labs',
+    description:
+      'One open-weight model per entry, taken apart and sized for a 32 GB Mac mini M6. Each lab covers where the model came from, what changed from its predecessor with diagrams, how it scores, and what it actually takes to run at home: memory, quants, speed, context and the cost of thinking.',
+  },
 }
 
 export const SERIES_SLUGS = Object.keys(SERIES_META)

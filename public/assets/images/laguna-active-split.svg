@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+<title id="title">What each token reads</title><desc id="desc">Stacked bar chart of the weights each model reads per generated token, in billions of parameters, from each config file. Laguna XS 2.1: attention 1.43, experts and dense block 1.15, output layer 0.21, about 2.8 in total. Gemma 4 26B-A4B: attention 1.11, experts 1.96, output layer 0.74, about 3.8. Nemotron 3.5 Lightning: attention and Mamba 1.27, experts 1.84, output layer 0.35, about 3.5. Laguna spends about half its per-token reads on attention, mostly in the 64-head sliding-window layers.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="470" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Where each token&#x27;s work goes</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Billions of parameters read per generated token (my arithmetic from each config.json).</text>
+<text x="40" y="160" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Laguna XS 2.1</text>
+<rect x="300" y="138" width="314.59999999999997" height="40" rx="0" fill="#f5c26b" opacity="0.85"/>
+<text x="457.29999999999995" y="163" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">attention 1.43</text>
+<rect x="614.5999999999999" y="138" width="252.99999999999997" height="40" rx="0" fill="#7ee0a1" opacity="0.85"/>
+<text x="741.0999999999999" y="163" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">experts + dense 1.15</text>
+<rect x="867.5999999999999" y="138" width="46.199999999999996" height="40" rx="0" fill="#c79bff" opacity="0.85"/>
+<text x="890.6999999999999" y="163" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">0.21</text>
+<text x="923.8" y="163" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start">≈ 2.8B</text>
+<text x="40" y="240" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Gemma 4 26B-A4B</text>
+<rect x="300" y="218" width="244.20000000000002" height="40" rx="0" fill="#f5c26b" opacity="0.85"/>
+<text x="422.1" y="243" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">attention 1.11</text>
+<rect x="544.2" y="218" width="431.2" height="40" rx="0" fill="#7ee0a1" opacity="0.85"/>
+<text x="759.8000000000001" y="243" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">experts 1.96</text>
+<rect x="975.4000000000001" y="218" width="162.8" height="40" rx="0" fill="#c79bff" opacity="0.85"/>
+<text x="1056.8000000000002" y="243" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">output layer 0.74</text>
+<text x="1148.2" y="243" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start">≈ 3.8B</text>
+<text x="40" y="320" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Nemotron 3.5 Lightning</text>
+<rect x="300" y="298" width="279.4" height="40" rx="0" fill="#f5c26b" opacity="0.85"/>
+<text x="439.7" y="323" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">attention + Mamba 1.27</text>
+<rect x="579.4" y="298" width="404.8" height="40" rx="0" fill="#7ee0a1" opacity="0.85"/>
+<text x="781.8" y="323" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">experts 1.84</text>
+<rect x="984.2" y="298" width="77.0" height="40" rx="0" fill="#c79bff" opacity="0.85"/>
+<text x="1022.7" y="323" fill="#0b1522" font-size="12" font-weight="800" text-anchor="middle">0.35</text>
+<text x="1071.2" y="323" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start">≈ 3.5B</text>
+<rect x="300" y="104" width="14" height="14" rx="3" fill="#f5c26b" opacity="1"/>
+<text x="320" y="116" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">attention (and Mamba)</text>
+<rect x="530" y="104" width="14" height="14" rx="3" fill="#7ee0a1" opacity="1"/>
+<text x="550" y="116" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">experts</text>
+<rect x="760" y="104" width="14" height="14" rx="3" fill="#c79bff" opacity="1"/>
+<text x="780" y="116" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">output layer</text>
+<text x="40" y="395" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">Laguna reads the fewest weights per token, and half of them are attention: its 30 sliding-window layers</text>
+<text x="40" y="418" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">have 64 query heads each. Fewer bytes per token should mean faster decoding on a bandwidth-limited Mac.</text>
+<text x="40" y="448" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Embedding lookups (one row per token) are excluded. Totals match vendors&#x27; stated active counts within rounding.</text>
+</g>
+</svg>

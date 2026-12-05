@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+<title id="title">Why long context is cheap on Lightning</title><desc id="desc">Illustration and bar chart. Mamba-2 layers keep a fixed-size state of about 48 MB per conversation however long it gets, while the 6 attention layers keep a key-value cache of about 6 KiB per token at FP16 or about 3 KiB at 8-bit. Cache size at FP16 for 32K, 128K, 256K and 1M tokens: Lightning 0.19, 0.75, 1.5 and 6 GiB; Qwen4-35B-A3B in llama.cpp about 0.6, 2.5, 5 and 20 GiB; a hypothetical version of Lightning with attention in all 52 layers would need about 1.6, 6.5, 13 and 52 GiB.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Why long context is cheap here</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Mamba layers carry a fixed-size summary; only 6 layers keep a cache that grows.</text>
+<rect x="40" y="120" width="470" height="400" rx="12" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<text x="60" y="152" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="start">Per conversation, as it grows</text>
+<text x="60" y="200" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">32K tokens</text>
+<rect x="60" y="212" width="60" height="40" rx="5" fill="#6cb6ff" opacity="0.85"/>
+<text x="90" y="238" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">48 MB</text>
+<rect x="130" y="212" width="85" height="40" rx="5" fill="#f5c26b" opacity="0.85"/>
+<text x="172.5" y="238" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">0.19 GiB</text>
+<text x="60" y="305" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">64K tokens</text>
+<rect x="60" y="317" width="60" height="40" rx="5" fill="#6cb6ff" opacity="0.85"/>
+<text x="90" y="343" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">48 MB</text>
+<rect x="130" y="317" width="170" height="40" rx="5" fill="#f5c26b" opacity="0.85"/>
+<text x="215.0" y="343" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">0.38 GiB</text>
+<text x="60" y="410" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">128K tokens</text>
+<rect x="60" y="422" width="60" height="40" rx="5" fill="#6cb6ff" opacity="0.85"/>
+<text x="90" y="448" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">48 MB</text>
+<rect x="130" y="422" width="340" height="40" rx="5" fill="#f5c26b" opacity="0.85"/>
+<text x="300.0" y="448" fill="#0b1522" font-size="11" font-weight="800" text-anchor="middle">0.75 GiB</text>
+<text x="60" y="498" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">blue: Mamba-2 state (constant)   amber: attention KV (grows)</text>
+<text x="560" y="140" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">KV cache at FP16, GiB (log scale)</text>
+<line x1="560.0" y1="170" x2="560.0" y2="500" stroke="#223349" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="560.0" y="518" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="middle">0.1</text>
+<line x1="746.6666666666666" y1="170" x2="746.6666666666666" y2="500" stroke="#223349" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="746.6666666666666" y="518" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="middle">1</text>
+<line x1="933.3333333333333" y1="170" x2="933.3333333333333" y2="500" stroke="#223349" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="933.3333333333333" y="518" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="middle">10</text>
+<line x1="1120.0" y1="170" x2="1120.0" y2="500" stroke="#223349" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="1120.0" y="518" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="middle">100</text>
+<text x="560" y="194" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="start">Lightning</text>
+<text x="760" y="194" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">6 attention layers, 6 KiB/token</text>
+<rect x="560.0" y="204" width="52.03400551119478" height="15" rx="3" fill="#7ee0a1" opacity="0.35"/>
+<text x="618.0340055111948" y="216" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">32K: 0.19</text>
+<rect x="560.0" y="224" width="163.34476916645065" height="15" rx="3" fill="#7ee0a1" opacity="0.52"/>
+<text x="729.3447691664506" y="236" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">128K: 0.75</text>
+<rect x="560.0" y="244" width="219.53703502372719" height="15" rx="3" fill="#7ee0a1" opacity="0.69"/>
+<text x="785.5370350237272" y="256" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">256K: 1.5</text>
+<rect x="560.0" y="264" width="331.92156673828015" height="15" rx="3" fill="#7ee0a1" opacity="0.86"/>
+<text x="897.9215667382801" y="276" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">1M: 6</text>
+<text x="560" y="302" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="start">Qwen4-35B-A3B</text>
+<text x="760" y="302" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">10 attention layers, ~20 KiB/token</text>
+<rect x="560.0" y="312" width="149.21023589800188" height="15" rx="3" fill="#6cb6ff" opacity="0.35"/>
+<text x="715.2102358980019" y="324" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">32K: 0.63</text>
+<rect x="560.0" y="332" width="260.9488016187804" height="15" rx="3" fill="#6cb6ff" opacity="0.52"/>
+<text x="826.9488016187804" y="344" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">128K: 2.5</text>
+<rect x="560.0" y="352" width="317.14106747605683" height="15" rx="3" fill="#6cb6ff" opacity="0.69"/>
+<text x="883.1410674760568" y="364" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">256K: 5</text>
+<rect x="560.0" y="372" width="429.5255991906099" height="15" rx="3" fill="#6cb6ff" opacity="0.86"/>
+<text x="995.5255991906099" y="384" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">1M: 20</text>
+<text x="560" y="410" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="start">All-attention Lightning</text>
+<text x="760" y="410" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">hypothetical: 52 attention layers</text>
+<rect x="560.0" y="420" width="224.76906342910593" height="15" rx="3" fill="#ff8a7a" opacity="0.35"/>
+<text x="790.7690634291059" y="432" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">32K: 1.6</text>
+<rect x="560.0" y="440" width="338.4104932399998" height="15" rx="3" fill="#ff8a7a" opacity="0.52"/>
+<text x="904.4104932399998" y="452" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">128K: 6.5</text>
+<rect x="560.0" y="460" width="394.60275909727625" height="15" rx="3" fill="#ff8a7a" opacity="0.69"/>
+<text x="960.6027590972762" y="472" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">256K: 13</text>
+<rect x="560.0" y="480" width="506.9872908118293" height="15" rx="3" fill="#ff8a7a" opacity="0.86"/>
+<text x="1072.9872908118293" y="492" fill="#a9bdd0" font-size="11" font-weight="600" text-anchor="start">1M: 52</text>
+<text x="40" y="578" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">My arithmetic from each config.json (layers × KV heads × head dim × 2 × 2 bytes). An 8-bit cache halves every bar.</text>
+</g>
+</svg>

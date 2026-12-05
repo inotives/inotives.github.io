@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" role="img" aria-labelledby="title desc">
+<title id="title">How Lightning was made from Nano 3</title><desc id="desc">Flow diagram of the training recipe. Start from the Nemotron 3 Nano 30B-A3B base model. Transplant a multi-token prediction head from Nemotron 3 Super Base, pruned from hidden size 4,096 to 2,688 and from 512 to 128 experts, and warm it up for 100B tokens with the backbone frozen. Distil for 1 trillion tokens from Nemotron 3 Super Base, using its top 128 logits per token. Extend to a 1M-token context with 21B tokens of long-context training. Post-train with one text-only supervised fine-tuning stage and reinforcement learning with verifiable rewards. Boost the MTP head for 48 thousand steps against the final model. Quantise to NVFP4 with 4-bit weights and 16-bit activations, keeping 99.24% median accuracy relative to BF16.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="580" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">How Lightning was made</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">The upgrade is training, not new layers: a bigger teacher, a drafting head and a 4-bit recipe.</text>
+<rect x="40" y="130" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="2"/>
+<circle cx="70" cy="162" r="16" fill="#6cb6ff"/>
+<text x="70" y="168" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">▶</text>
+<text x="98" y="168" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">Nano 3 Base</text>
+<text x="60" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">30B-A3B, Dec 2025</text>
+<rect x="450" y="130" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#c79bff" stroke-width="2"/>
+<circle cx="480" cy="162" r="16" fill="#c79bff"/>
+<text x="480" y="168" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">1</text>
+<text x="508" y="168" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">Transplant MTP head</text>
+<text x="470" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">from Super 3, pruned; 100B-token warm-up</text>
+<rect x="860" y="130" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="2"/>
+<circle cx="890" cy="162" r="16" fill="#7ee0a1"/>
+<text x="890" y="168" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">2</text>
+<text x="918" y="168" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">Distil 1T tokens</text>
+<text x="880" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">teacher: Super 3 Base (top-128 logits)</text>
+<rect x="860" y="290" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#f5c26b" stroke-width="2"/>
+<circle cx="890" cy="322" r="16" fill="#f5c26b"/>
+<text x="890" y="328" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">3</text>
+<text x="918" y="328" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">Long context</text>
+<text x="880" y="360" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">21B tokens at 1M context</text>
+<rect x="450" y="290" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="2"/>
+<circle cx="480" cy="322" r="16" fill="#7ee0a1"/>
+<text x="480" y="328" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">4</text>
+<text x="508" y="328" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">SFT + RLVR</text>
+<text x="470" y="360" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">one text-only SFT stage, then RL</text>
+<rect x="40" y="290" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#c79bff" stroke-width="2"/>
+<circle cx="70" cy="322" r="16" fill="#c79bff"/>
+<text x="70" y="328" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">5</text>
+<text x="98" y="328" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">MTP boosting</text>
+<text x="60" y="360" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">48k steps, backbone frozen</text>
+<rect x="40" y="430" width="300" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="2"/>
+<circle cx="70" cy="462" r="16" fill="#6cb6ff"/>
+<text x="70" y="468" fill="#0b1522" font-size="14" font-weight="800" text-anchor="middle">6</text>
+<text x="98" y="468" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="start">NVFP4 W4A16</text>
+<text x="60" y="500" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">4-bit weights; 99.24% accuracy kept</text>
+<line x1="340" y1="176" x2="448" y2="176" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="750" y1="176" x2="858" y2="176" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1010" y1="222" x2="1010" y2="288" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="858" y1="336" x2="752" y2="336" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="448" y1="336" x2="342" y2="336" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="190" y1="382" x2="190" y2="428" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="380" y="430" width="780" height="92" rx="10" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<text x="400" y="460" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">What it bought, on NVIDIA&#x27;s own harness (Nano 3 → Lightning):</text>
+<text x="400" y="486" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">SWE-bench Verified 34.1 → 51.6 · Terminal-Bench 2.1 8.3 → 24.6 · BrowseComp 13.7 → 37.0</text>
+<text x="400" y="508" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">AA-LCR (long context) 32.8 → 52.0 · GPQA 74.1 → 75.4 · IFBench 72.2 → 71.9 (flat)</text>
+<text x="40" y="558" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Source: Nemotron 3.5 technical report §2.1–2.4, §3.7, §4.9; Lightning model card benchmark table.</text>
+</g>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">Inside Nemotron 3.5 Lightning: 52 layers of three kinds</title><desc id="desc">Diagram of the 52 layers in order. 23 are Mamba-2 layers with a fixed-size state, 23 are mixture-of-experts layers using 6 of 128 routed experts plus one shared expert, and only 6 are attention layers, at positions 6, 13, 20, 27, 34 and 43. Hidden size 2,688; vocabulary 131,072; attention uses 32 query heads and 2 key-value heads of dimension 128. A one-layer multi-token prediction head, itself an attention plus MoE block, drafts extra tokens. Per token, about 3.5B of the roughly 31.6B parameters are used. Only the 6 attention layers keep a cache that grows with context: about 6 KiB per token at FP16. The Mamba layers keep about 48 MB of state in total regardless of context length.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Inside Lightning: 52 layers, only 6 of them attention</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Same layer pattern as Nemotron 3 Nano. Read left to right, top row first.</text>
+<rect x="40" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="60.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="84" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="104.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="128" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="148.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="172" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="192.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="216" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="236.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="260" y="130" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="280.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="280.0" y="218" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">6</text>
+<rect x="304" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="324.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="348" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="368.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="392" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="412.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="436" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="456.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="480" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="500.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="524" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="544.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="568" y="130" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="588.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="588.0" y="218" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">13</text>
+<rect x="612" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="632.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="656" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="676.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="700" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="720.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="744" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="764.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="788" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="808.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="832" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="852.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="876" y="130" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="896.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="896.0" y="218" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">20</text>
+<rect x="920" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="940.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="964" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="984.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="1008" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="1028.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="1052" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="1072.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="1096" y="130" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="1116.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="1140" y="130" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="1160.0" y="172.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="40" y="240" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="60.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="60.0" y="328" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">27</text>
+<rect x="84" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="104.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="128" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="148.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="172" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="192.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="216" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="236.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="260" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="280.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="304" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="324.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="348" y="240" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="368.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="368.0" y="328" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">34</text>
+<rect x="392" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="412.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="436" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="456.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="480" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="500.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="524" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="544.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="568" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="588.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="612" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="632.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="656" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="676.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="700" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="720.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="744" y="240" width="40" height="70" rx="5" fill="#f5c26b" opacity="0.9"/>
+<text x="764.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">A</text>
+<text x="764.0" y="328" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="middle">43</text>
+<rect x="788" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="808.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="832" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="852.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="876" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="896.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="920" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="940.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="964" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="984.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="1008" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="1028.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="1052" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="1072.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="1096" y="240" width="40" height="70" rx="5" fill="#6cb6ff" opacity="0.9"/>
+<text x="1116.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">M</text>
+<rect x="1140" y="240" width="40" height="70" rx="5" fill="#7ee0a1" opacity="0.9"/>
+<text x="1160.0" y="282.0" fill="#0b1522" font-size="18" font-weight="800" text-anchor="middle">E</text>
+<rect x="40" y="360" width="360" height="130" rx="10" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="58" y="390" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="start">M  Mamba-2 (23 layers)</text>
+<text x="58" y="418" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">Reads the sequence like a running summary.</text>
+<text x="58" y="440" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">64 heads, state size 128: a fixed ~2 MB per layer,</text>
+<text x="58" y="462" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">~48 MB in all (FP32), whatever the context length.</text>
+<rect x="420" y="360" width="360" height="130" rx="10" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="1.5"/>
+<text x="438" y="390" fill="#7ee0a1" font-size="16" font-weight="700" text-anchor="start">E  Mixture of experts (23 layers)</text>
+<text x="438" y="418" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">128 routed experts, 6 chosen per token,</text>
+<text x="438" y="440" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">plus 1 shared expert that always runs.</text>
+<text x="438" y="462" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">~93% of all weights live here.</text>
+<rect x="800" y="360" width="360" height="130" rx="10" fill="#101d2e" opacity="1" stroke="#f5c26b" stroke-width="1.5"/>
+<text x="818" y="390" fill="#f5c26b" font-size="16" font-weight="700" text-anchor="start">A  Attention (6 layers)</text>
+<text x="818" y="418" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">Exact look-back over the whole context.</text>
+<text x="818" y="440" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">32 query heads, 2 KV heads × 128 dims:</text>
+<text x="818" y="462" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">~6 KiB of KV cache per token at FP16.</text>
+<rect x="40" y="512" width="1120" height="70" rx="10" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<text x="60" y="540" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Plus: a 1-layer MTP head (attention + MoE) that drafts the next tokens for speculative decoding.</text>
+<text x="60" y="564" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">Hidden size 2,688 · vocab 131,072 · ~31.6B parameters stored · ~3.5B used per token (my arithmetic from config.json).</text>
+<text x="40" y="618" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Source: Lightning config.json (layers_block_type). Parameter split and cache sizes are my arithmetic.</text>
+</g>
+</svg>

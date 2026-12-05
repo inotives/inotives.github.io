@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">Gemma 4 26B-A4B and 31B side by side</title><desc id="desc">Comparison of the two larger Gemma 4 models. 26B-A4B: 30 layers, hidden size 2,816, each layer a mixture of experts with 128 small experts, 8 chosen per token, plus one shared expert three times larger; 25.2B parameters stored, 3.8B used per token. 31B: 60 layers, hidden size 5,376, a dense feed-forward block of width 21,504 in every layer; 30.7B parameters, all used per token. At 4-bit, the 26B-A4B reads about 2 GB of weights per token and the 31B about 17 GB, so on a Mac mini M6 with 170 GB/s the bandwidth ceilings are about 85 and 10 tokens per second; community runs measured about 49 and 8.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Same family, two very different machines</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Both hold ~25–31B parameters. What differs is how much of it each token has to read.</text>
+<rect x="40" y="115" width="550" height="470" rx="12" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="2"/>
+<text x="64" y="150" fill="#7ee0a1" font-size="19" font-weight="700" text-anchor="start">26B-A4B  (mixture of experts)</text>
+<text x="64" y="180" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">30 layers · hidden size 2,816</text>
+<text x="64" y="202" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">each layer: 128 experts, 8 chosen + 1 shared</text>
+<text x="64" y="224" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">25.2B stored · 3.8B used per token</text>
+<rect x="64" y="260" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="95" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="126" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="157" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="188" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="219" y="260" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="250" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="281" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="312" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="343" y="260" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="374" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="405" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="436" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="467" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="498" y="260" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="529" y="260" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="64" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="95" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="126" y="294" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="157" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="188" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="219" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="250" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="281" y="294" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="312" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="343" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="374" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="405" y="294" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="436" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="467" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="498" y="294" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="529" y="294" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="64" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="95" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="126" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="157" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="188" y="328" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="219" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="250" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="281" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="312" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="343" y="328" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="374" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="405" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="436" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="467" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="498" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="529" y="328" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="64" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="95" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="126" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="157" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="188" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="219" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="250" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="281" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="312" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="343" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="374" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="405" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="436" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="467" y="362" width="26" height="28" rx="4" fill="#2a3d55" opacity="0.6"/>
+<rect x="498" y="362" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<rect x="529" y="362" width="26" height="28" rx="4" fill="#7ee0a1" opacity="0.95"/>
+<text x="64" y="412" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">lit = weights read for one token (schematic)</text>
+<text x="64" y="450" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">At 4-bit, bytes read per token:</text>
+<text x="340" y="450" fill="#7ee0a1" font-size="16" font-weight="800" text-anchor="start">~2 GB</text>
+<text x="64" y="478" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Bandwidth ceiling on M6 (170 GB/s):</text>
+<text x="340" y="478" fill="#7ee0a1" font-size="16" font-weight="800" text-anchor="start">~85 tok/s</text>
+<text x="64" y="506" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Measured on a Mac mini M6 32 GB:</text>
+<text x="340" y="506" fill="#7ee0a1" font-size="16" font-weight="800" text-anchor="start">49 tok/s</text>
+<text x="64" y="540" fill="#6f8aa3" font-size="12.5" font-weight="400" text-anchor="start">The output layer (262K vocab) is read every token too:</text>
+<text x="64" y="558" fill="#6f8aa3" font-size="12.5" font-weight="400" text-anchor="start">~0.74B of the per-token reads.</text>
+<rect x="610" y="115" width="550" height="470" rx="12" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="2"/>
+<text x="634" y="150" fill="#6cb6ff" font-size="19" font-weight="700" text-anchor="start">31B  (dense)</text>
+<text x="634" y="180" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">60 layers · hidden size 5,376</text>
+<text x="634" y="202" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">each layer: one big feed-forward block (21,504)</text>
+<text x="634" y="224" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">30.7B stored · all 30.7B used per token</text>
+<rect x="634" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="665" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="696" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="727" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="758" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="789" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="820" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="851" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="882" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="913" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="944" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="975" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1006" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1037" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1068" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1099" y="260" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="634" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="665" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="696" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="727" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="758" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="789" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="820" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="851" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="882" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="913" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="944" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="975" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1006" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1037" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1068" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1099" y="294" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="634" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="665" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="696" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="727" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="758" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="789" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="820" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="851" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="882" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="913" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="944" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="975" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1006" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1037" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1068" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1099" y="328" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="634" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="665" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="696" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="727" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="758" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="789" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="820" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="851" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="882" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="913" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="944" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="975" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1006" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1037" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1068" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<rect x="1099" y="362" width="26" height="28" rx="4" fill="#6cb6ff" opacity="0.95"/>
+<text x="634" y="412" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">lit = weights read for one token (schematic)</text>
+<text x="634" y="450" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">At 4-bit, bytes read per token:</text>
+<text x="910" y="450" fill="#6cb6ff" font-size="16" font-weight="800" text-anchor="start">~17 GB</text>
+<text x="634" y="478" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Bandwidth ceiling on M6 (170 GB/s):</text>
+<text x="910" y="478" fill="#6cb6ff" font-size="16" font-weight="800" text-anchor="start">~10 tok/s</text>
+<text x="634" y="506" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Measured on a Mac mini M6 32 GB:</text>
+<text x="910" y="506" fill="#6cb6ff" font-size="16" font-weight="800" text-anchor="start">8 tok/s</text>
+<text x="634" y="540" fill="#6f8aa3" font-size="12.5" font-weight="400" text-anchor="start">Every token reads every weight. Quality is higher,</text>
+<text x="634" y="558" fill="#6f8aa3" font-size="12.5" font-weight="400" text-anchor="start">speed is limited by memory bandwidth.</text>
+<text x="40" y="618" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Sources: Gemma 4 config.json files and technical report Table 1. Bytes and ceilings are my arithmetic; measured speeds from llmcheck.net.</text>
+</g>
+</svg>

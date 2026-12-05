@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+<title id="title">Why Laguna broke on Macs</title><desc id="desc">Illustration. In Laguna&#x27;s residual stream, the largest activations stay small for about 30 layers and then grow sharply in the last 10, per poolside&#x27;s technical report. On Apple&#x27;s Metal backend, llama.cpp&#x27;s expert matrix multiply stored inputs as 16-bit floats, which top out at 65,504. Laguna&#x27;s activations exceeded that, producing garbage: the model repeated an assistant token or returned nothing. A fix, enabling input rescaling for Laguna, landed in llama.cpp on 26 October (PR #31147). poolside&#x27;s own 4-bit build keeps the last 10 layers at 8-bit for the same reason.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Why Laguna used to break on Macs</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Activation outliers in the last ten layers met 16-bit arithmetic on Metal.</text>
+<rect x="70" y="140" width="620" height="300" rx="8" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<polyline fill="none" stroke="#ff8a7a" stroke-width="3" points="85.0,401.9 99.8,400.7 114.5,399.6 129.2,398.4 144.0,397.3 158.8,396.1 173.5,395.0 188.2,393.8 203.0,392.6 217.8,391.5 232.5,390.3 247.2,389.2 262.0,388.0 276.8,386.9 291.5,385.7 306.2,384.6 321.0,383.4 335.8,382.2 350.5,381.1 365.2,379.9 380.0,378.8 394.8,377.6 409.5,376.5 424.2,375.3 439.0,374.2 453.8,373.0 468.5,371.8 483.2,370.7 498.0,369.5 512.8,368.4 527.5,367.2 542.2,364.6 557.0,357.5 571.8,346.3 586.5,331.0 601.2,311.9 616.0,289.0 630.8,262.4 645.5,232.1 660.2,198.2 675.0,160.7"/>
+<rect x="527.5" y="142" width="147.5" height="296" rx="0" fill="#ff8a7a" opacity="0.12"/>
+<text x="601.25" y="166" fill="#ff8a7a" font-size="13" font-weight="700" text-anchor="middle">layers 31–40</text>
+<text x="80" y="462" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">layer 1</text>
+<text x="680" y="462" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="end">layer 40</text>
+<text x="70" y="128" fill="#a9bdd0" font-size="13" font-weight="600" text-anchor="start">Largest activation in the residual stream (schematic of the report&#x27;s Figure 7)</text>
+<rect x="720" y="130" width="440" height="122" rx="10" fill="#101d2e" opacity="1" stroke="#ff8a7a" stroke-width="1.5"/>
+<text x="738" y="156" fill="#ff8a7a" font-size="15" font-weight="700" text-anchor="start">The bug (Jul–Oct 2026)</text>
+<text x="738" y="180" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Metal&#x27;s expert matmul cast inputs to 16-bit,</text>
+<text x="738" y="198" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">max 65,504. Laguna&#x27;s activations, scaled</text>
+<text x="738" y="216" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">up inside the experts, overflowed.</text>
+<text x="738" y="234" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Result: repeated &lt;assistant&gt; or empty output.</text>
+<rect x="720" y="265" width="440" height="122" rx="10" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="1.5"/>
+<text x="738" y="291" fill="#7ee0a1" font-size="15" font-weight="700" text-anchor="start">The fix (26 Oct 2026)</text>
+<text x="738" y="315" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">llama.cpp PR #31147 turns on input</text>
+<text x="738" y="333" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">rescaling for Laguna&#x27;s expert layers.</text>
+<text x="738" y="351" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Use a build from late October or later.</text>
+<text x="738" y="369" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Older builds: add -ub 31 or --cpu-moe.</text>
+<rect x="720" y="400" width="440" height="122" rx="10" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="738" y="426" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="start">Same cause, poolside&#x27;s own 4-bit</text>
+<text x="738" y="450" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Its INT4 checkpoint keeps the last 10</text>
+<text x="738" y="468" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">layers at INT8, because plain 4-bit</text>
+<text x="738" y="486" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">lost too much quality there.</text>
+<text x="738" y="504" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Community GGUFs don&#x27;t do this.</text>
+<text x="40" y="538" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Sources: Laguna technical report §5 and Figure 7; llama.cpp issue #30896, PRs #25389 and #31147.</text>
+</g>
+</svg>

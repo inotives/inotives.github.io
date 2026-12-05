@@ -33,6 +33,7 @@ function scanMarkdownDir(dir, category) {
           : null,
         tags: data.tags || [],
         series: data.series || null,
+        series_order: typeof data.series_order === 'number' ? data.series_order : null,
         summary: data.summary || '',
         featured_image: data.featured_image || null,
         draft: data.draft || false,
