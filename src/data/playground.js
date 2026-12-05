@@ -129,6 +129,15 @@ export const PLAYGROUND_LIBRARIES = [
     site: 'https://iztro.com',
     repo: 'SylarLong/iztro',
   },
+  {
+    id: 'forma',
+    name: 'Forma',
+    kind: '3D modelling engine',
+    description:
+      'A pure-Rust headless modelling engine built for AI agents: a short pipe language, watertight booleans, a CPU renderer and GLB/STL/3MF export. Runs here as ~1 MB of WebAssembly from npm (forma-3d).',
+    site: 'https://www.npmjs.com/package/forma-3d',
+    repo: 'wrong-nebula/forma',
+  },
 ]
 
 export const PLAYGROUND_MOCKS = [
@@ -463,6 +472,21 @@ export const PLAYGROUND_MOCKS = [
     sources: [
       { name: 'shadcn: AI SDK helper', href: 'https://ui.shadcn.com/docs/helpers/ai-sdk' },
       { name: 'AI SDK: useChat', href: 'https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat' },
+    ],
+  },
+  {
+    id: 'forma-galaxy',
+    project: 'Playground',
+    name: 'Forma Galaxy',
+    date: '2026-12-05',
+    href: '/mocks/forma-galaxy.html',
+    preview: '/mocks/previews/forma-galaxy.jpg',
+    description:
+      'The solar system and the Milky Way, where every solid is a Forma script run in your browser by its WebAssembly build: solar prominences from arc_tube(), Saturn’s C, B and A rings with the Encke Gap cut out, Earth’s continents, ice and clouds as intersected shells, and a Voyager-style probe. Pick a body on the scale strip to edit its highlighted script and run it again, see Forma’s checks and the text an agent reads back, or get its CPU-rendered 4-view image, blueprint and GLB, STL and 3MF files. Scroll out past Neptune to the Milky Way, whose spiral arms are a Forma list comprehension that Three.js scatters stars around. Not to scale.',
+    libraries: ['forma', 'threejs', 'tailwind', 'shadcn', 'flaticon'],
+    sources: [
+      { name: 'Forma on GitHub', href: 'https://github.com/wrong-nebula/forma' },
+      { name: 'NASA planetary fact sheets', href: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/' },
     ],
   },
 ]
