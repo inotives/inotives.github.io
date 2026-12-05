@@ -2,6 +2,7 @@
 title: "LLM model labs: Nemotron 3.5 Lightning, what NVIDIA changed and how it runs on a Mac mini M6"
 date: 2026-12-05
 series: llm-model-labs
+series_order: 2
 tags: [local-llm, nemotron, nvidia, open-weights, moe, mamba, hybrid, llama-cpp, mlx, apple-silicon, mac-mini, benchmarks, inference]
 summary: "Nemotron 3.5 Lightning is NVIDIA's 30B-total, 3B-active open model for local agents, released on 11 August. It keeps Nemotron 3 Nano's body, 52 layers of which only 6 are attention, and changes how it was trained: 1T tokens of distillation from Nemotron 3 Super, a built-in drafting head, a 1M-token context phase and a 4-bit recipe designed for local machines. On NVIDIA's own harness it beats Nano 3 by 17 to 25 points on agentic coding and still trails Qwen 3.6 on 13 of 14 rows. It fits a 32 GB Mac mini M6 with about 13 GB to spare, and community runs measure 45 to 61 tok/s there. This lab explains the architecture with diagrams, lays out the benchmarks and works through the Mac mini setup."
 ---

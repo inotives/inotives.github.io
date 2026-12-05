@@ -23,8 +23,16 @@ export function getAllPosts() {
   return contentIndex.posts
 }
 
+// Newest first, like the index. Posts in a series published on the same day
+// are ordered by their optional `series_order` frontmatter (higher = later).
 export function getPostsBySeries(seriesSlug) {
-  return contentIndex.posts.filter((p) => p.series === seriesSlug)
+  return contentIndex.posts
+    .filter((p) => p.series === seriesSlug)
+    .sort(
+      (a, b) =>
+        (b.date || '').localeCompare(a.date || '') ||
+        (b.series_order ?? 0) - (a.series_order ?? 0)
+    )
 }
 
 export function getAllPages() {

@@ -2,6 +2,7 @@
 title: "LLM model labs: Gemma 4, Google's first mixture of experts against its dense 31B on a Mac mini M6"
 date: 2026-12-05
 series: llm-model-labs
+series_order: 3
 tags: [local-llm, gemma, gemma4, google, open-weights, moe, dense, llama-cpp, mlx, apple-silicon, mac-mini, benchmarks, inference]
 summary: "Gemma 4 came out on 2 April under Apache 2.0, with two models that suit a 32 GB machine: the 26B-A4B, Google's first mixture of experts, and the dense 31B. Both keep Gemma 3's five-local-to-one-global attention pattern, but the global layers now use fewer, wider key-value heads and store keys and values as one tensor, which halves the growing cache. A thinking mode, 256K context and June add-ons (4-bit QAT checkpoints and MTP drafters) complete the upgrade. Against Gemma 3 27B, Google's scores jump by 15 to 80 points, though much of that comes from thinking. On a 32 GB Mac mini M6 the two models show the MoE-versus-dense trade-off clearly: the 26B-A4B runs at about 49 tok/s in 14 GB, while the 31B, though stronger, manages about 8 tok/s."
 ---

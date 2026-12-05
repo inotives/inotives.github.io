@@ -2,6 +2,7 @@
 title: "Qwen 4 is out: what's new, how it compares, and running it on a Mac mini M6 or an RTX 4090"
 date: 2026-12-04
 series: llm-model-labs
+series_order: 1
 tags: [local-llm, qwen, qwen4, open-weights, moe, llama-cpp, mlx, apple-silicon, rtx-4090, benchmarks, inference]
 summary: "Alibaba released Qwen4-35B-A3B today, the first open-weight Qwen 4 model, three weeks after the API-only Qwen4-Max. It keeps Qwen3.6's 35B-total, ~3B-active MoE backbone and adds four things: sparse attention, a 20.5B-parameter n-gram lookup table that can live in RAM or on SSD, four gated residual streams, and a native 1M-token context. On Qwen's own numbers it beats the dense Qwen3.8-27B on 10 of 12 benchmarks and trades blows with the 125B Qwen3.8-Flash-Next. This note explains each feature with diagrams, lays out the benchmarks and their caveats, and works through two home setups: a 32 GB Mac mini M6 and an RTX 4090 with 32 GB of RAM. Both run it at 4-bit; the 4090 is roughly four times faster."
 ---
