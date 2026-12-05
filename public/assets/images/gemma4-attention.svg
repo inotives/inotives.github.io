@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">Gemma 4 attention: five local layers, then one global</title><desc id="desc">Diagram of the attention pattern in the 31B model. Layers repeat in groups of six: five sliding-window layers that only see the last 1,024 tokens, then one global layer that sees everything, and the final layer is always global, giving 50 local and 10 global layers. Local layers use 16 key-value heads of dimension 256. Global layers use only 4 key-value heads of dimension 512, store keys and values as one tensor because values equal keys, and apply rotary position encoding to only a quarter of the dimensions, called p-RoPE. Result: the cache grows by 40 KiB per token at 16-bit, half of Gemma 3 27B&#x27;s 80 KiB, while the local layers hold a fixed 0.8 GiB.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Attention: five local layers, then one global</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Gemma 4 31B shown. The 26B-A4B uses the same pattern with 30 layers (25 local, 5 global).</text>
+<text x="40" y="128" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">What each layer type can see, at token 10,000 of a long chat</text>
+<rect x="40" y="140" width="1120" height="26" rx="4" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<rect x="1045" y="140" width="115" height="26" rx="4" fill="#f5c26b" opacity="0.85"/>
+<text x="1040" y="159" fill="#f5c26b" font-size="12" font-weight="700" text-anchor="end">local layers: last 1,024 tokens only</text>
+<rect x="40" y="176" width="1120" height="26" rx="4" fill="#6cb6ff" opacity="0.45"/>
+<text x="60" y="195" fill="#f6f9fc" font-size="12" font-weight="700" text-anchor="start">global layers: all 10,000 tokens</text>
+<text x="40" y="246" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Layer order (60 layers)</text>
+<rect x="40.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="58.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="77.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="95.80000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="114.4" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="133.0" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="151.60000000000002" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="170.20000000000002" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="188.8" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="207.4" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="226.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="244.60000000000002" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="263.20000000000005" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="281.8" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="300.40000000000003" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="319.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="337.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="356.20000000000005" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="374.8" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="393.40000000000003" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="412.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="430.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="449.20000000000005" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="467.8" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="486.40000000000003" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="505.00000000000006" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="523.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="542.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="560.8000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="579.4000000000001" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="598.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="616.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="635.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="653.8000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="672.4000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="691.0" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="709.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="728.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="746.8000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="765.4000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="784.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="802.6" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="821.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="839.8000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="858.4000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="877.0000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="895.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="914.2" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="932.8000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="951.4000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="970.0000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="988.6" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1007.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1025.8000000000002" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<rect x="1044.4" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1063.0" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1081.6000000000001" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1100.2" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1118.8000000000002" y="258" width="15" height="44" rx="3" fill="#f5c26b" opacity="0.9"/>
+<rect x="1137.4" y="258" width="15" height="44" rx="3" fill="#6cb6ff" opacity="0.9"/>
+<text x="40" y="322" fill="#6f8aa3" font-size="12" font-weight="400" text-anchor="start">amber: sliding window (50)   blue: global (10, including the last layer)</text>
+<rect x="40" y="345" width="550" height="160" rx="10" fill="#101d2e" opacity="1" stroke="#f5c26b" stroke-width="1.5"/>
+<text x="60" y="375" fill="#f5c26b" font-size="16" font-weight="700" text-anchor="start">Local (sliding-window) layers</text>
+<text x="60" y="404" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">Window: 1,024 tokens</text>
+<text x="60" y="427" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">16 KV heads × 256 dims, keys and values</text>
+<text x="60" y="450" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">Cache stops growing at 1,024 tokens:</text>
+<text x="60" y="473" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">a fixed ~0.8 GiB at 16-bit, whatever the length</text>
+<rect x="610" y="345" width="550" height="160" rx="10" fill="#101d2e" opacity="1" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="630" y="375" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="start">Global layers: three savings</text>
+<text x="630" y="404" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">Only 4 KV heads (local layers have 16), each 512 dims</text>
+<text x="630" y="427" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">Values = keys: one tensor stored, not two</text>
+<text x="630" y="450" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">p-RoPE: position info on 25% of dimensions,</text>
+<text x="630" y="473" fill="#a9bdd0" font-size="13.5" font-weight="400" text-anchor="start">which Google says helps at long range</text>
+<rect x="40" y="522" width="1120" height="74" rx="10" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<text x="60" y="552" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Growing cache per token at 16-bit:  Gemma 3 27B  80 KiB  →  Gemma 4 31B  40 KiB  →  Gemma 4 26B-A4B  10 KiB</text>
+<text x="60" y="576" fill="#a9bdd0" font-size="12.5" font-weight="400" text-anchor="start">Gemma 3 27B: 10 global layers × 16 KV heads × 128 × keys + values. Gemma 4 31B: 10 × 4 × 512, keys only. 26B-A4B: 5 × 2 × 512.</text>
+<text x="40" y="618" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Sources: config.json for each model; Gemma 4 technical report §2. Cache sizes are my arithmetic and match Google&#x27;s Table 3 at 32K tokens.</text>
+</g>
+</svg>

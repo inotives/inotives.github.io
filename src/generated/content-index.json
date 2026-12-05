@@ -44,6 +44,58 @@
       "draft": false
     },
     {
+      "slug": "2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6",
+      "filename": "2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6.md",
+      "category": "post",
+      "title": "LLM model labs: Gemma 4, Google's first mixture of experts against its dense 31B on a Mac mini M6",
+      "date": "2026-12-05",
+      "tags": [
+        "local-llm",
+        "gemma",
+        "gemma4",
+        "google",
+        "open-weights",
+        "moe",
+        "dense",
+        "llama-cpp",
+        "mlx",
+        "apple-silicon",
+        "mac-mini",
+        "benchmarks",
+        "inference"
+      ],
+      "series": "llm-model-labs",
+      "summary": "Gemma 4 came out on 2 April under Apache 2.0, with two models that suit a 32 GB machine: the 26B-A4B, Google's first mixture of experts, and the dense 31B. Both keep Gemma 3's five-local-to-one-global attention pattern, but the global layers now use fewer, wider key-value heads and store keys and values as one tensor, which halves the growing cache. A thinking mode, 256K context and June add-ons (4-bit QAT checkpoints and MTP drafters) complete the upgrade. Against Gemma 3 27B, Google's scores jump by 15 to 80 points, though much of that comes from thinking. On a 32 GB Mac mini M6 the two models show the MoE-versus-dense trade-off clearly: the 26B-A4B runs at about 49 tok/s in 14 GB, while the 31B, though stronger, manages about 8 tok/s.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-05-nemotron-35-lightning-features-benchmarks-mac-mini-m6",
+      "filename": "2026-12-05-nemotron-35-lightning-features-benchmarks-mac-mini-m6.md",
+      "category": "post",
+      "title": "LLM model labs: Nemotron 3.5 Lightning, what NVIDIA changed and how it runs on a Mac mini M6",
+      "date": "2026-12-05",
+      "tags": [
+        "local-llm",
+        "nemotron",
+        "nvidia",
+        "open-weights",
+        "moe",
+        "mamba",
+        "hybrid",
+        "llama-cpp",
+        "mlx",
+        "apple-silicon",
+        "mac-mini",
+        "benchmarks",
+        "inference"
+      ],
+      "series": "llm-model-labs",
+      "summary": "Nemotron 3.5 Lightning is NVIDIA's 30B-total, 3B-active open model for local agents, released on 11 August. It keeps Nemotron 3 Nano's body, 52 layers of which only 6 are attention, and changes how it was trained: 1T tokens of distillation from Nemotron 3 Super, a built-in drafting head, a 1M-token context phase and a 4-bit recipe designed for local machines. On NVIDIA's own harness it beats Nano 3 by 17 to 25 points on agentic coding and still trails Qwen 3.6 on 13 of 14 rows. It fits a 32 GB Mac mini M6 with about 13 GB to spare, and community runs measure 45 to 61 tok/s there. This lab explains the architecture with diagrams, lays out the benchmarks and works through the Mac mini setup.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
       "slug": "2026-12-04-freehand-minimal-agent-harness-vs-pi-opencode",
       "filename": "2026-12-04-freehand-minimal-agent-harness-vs-pi-opencode.md",
       "category": "post",
@@ -130,7 +182,7 @@
         "benchmarks",
         "inference"
       ],
-      "series": null,
+      "series": "llm-model-labs",
       "summary": "Alibaba released Qwen4-35B-A3B today, the first open-weight Qwen 4 model, three weeks after the API-only Qwen4-Max. It keeps Qwen3.6's 35B-total, ~3B-active MoE backbone and adds four things: sparse attention, a 20.5B-parameter n-gram lookup table that can live in RAM or on SSD, four gated residual streams, and a native 1M-token context. On Qwen's own numbers it beats the dense Qwen3.8-27B on 10 of 12 benchmarks and trades blows with the 125B Qwen3.8-Flash-Next. This note explains each feature with diagrams, lays out the benchmarks and their caveats, and works through two home setups: a 32 GB Mac mini M6 and an RTX 4090 with 32 GB of RAM. Both run it at 4-bit; the 4090 is roughly four times faster.",
       "featured_image": null,
       "draft": false

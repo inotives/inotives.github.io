@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+<title id="title">Gemma 4&#x27;s multi-token prediction drafter</title><desc id="desc">Illustration. Each Gemma 4 model ships with a small separate drafter: a 4-layer transformer of width 1,024, about 430M parameters for the 26B-A4B and 500M for the 31B. It reads the main model&#x27;s last activations and cross-attends to the main model&#x27;s cache, so it needs no cache of its own, and guesses the next tokens one by one. The main model then verifies them in one pass. Measured in llama.cpp on an M4 Pro MacBook Pro with the 26B-A4B: 40.2 tokens per second without the drafter and 45.3 with it, 13 percent faster; prefill rose from 112 to 154 tokens per second. Unsloth claims 1.4 to 2.2 times in general.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="500" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">The drafter: a small model that rides on the big one</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Every Gemma 4 size ships with its own MTP drafter for speculative decoding.</text>
+<rect x="40" y="125" width="420" height="190" rx="12" fill="#101d2e" opacity="1" stroke="#7ee0a1" stroke-width="2"/>
+<text x="250" y="160" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Main model (26B-A4B)</text>
+<rect x="70" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="95" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<rect x="130" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="155" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<rect x="190" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="215" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<rect x="250" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="275" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<rect x="310" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="335" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<rect x="370" y="185" width="50" height="70" rx="4" fill="#2a3d55" opacity="1"/>
+<text x="395" y="226" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">L</text>
+<text x="250" y="290" fill="#7ee0a1" font-size="13" font-weight="700" text-anchor="middle">its cache (KV) + last activations →</text>
+<line x1="462" y1="220" x2="548" y2="220" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="550" y="125" width="300" height="190" rx="12" fill="#101d2e" opacity="1" stroke="#c79bff" stroke-width="2"/>
+<text x="700" y="160" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Drafter</text>
+<rect x="590" y="185" width="46" height="70" rx="4" fill="#c79bff" opacity="0.75"/>
+<rect x="646" y="185" width="46" height="70" rx="4" fill="#c79bff" opacity="0.75"/>
+<rect x="702" y="185" width="46" height="70" rx="4" fill="#c79bff" opacity="0.75"/>
+<rect x="758" y="185" width="46" height="70" rx="4" fill="#c79bff" opacity="0.75"/>
+<text x="700" y="284" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">4 layers, width 1,024</text>
+<text x="700" y="302" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">~430M params (500M for 31B)</text>
+<line x1="852" y1="220" x2="918" y2="220" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="920" y="125" width="240" height="190" rx="12" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<text x="1040" y="160" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Guesses next tokens,</text>
+<text x="1040" y="182" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">main model checks</text>
+<text x="1040" y="204" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">them in one pass</text>
+<text x="1040" y="240" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">No cache of its own:</text>
+<text x="1040" y="260" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">it reads the main</text>
+<text x="1040" y="280" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">model&#x27;s cache instead</text>
+<text x="40" y="360" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Measured: 26B-A4B, llama.cpp, M4 Pro 48 GB (glaforge.dev, Jul 2026)</text>
+<text x="40" y="391" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">Without drafter</text>
+<rect x="310" y="378" width="640" height="30" rx="4" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1"/>
+<rect x="310" y="378" width="428.8" height="30" rx="4" fill="#6cb6ff" opacity="0.85"/>
+<text x="746.8" y="398.0" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="start">40.2 tok/s</text>
+<text x="40" y="435" fill="#f6f9fc" font-size="14" font-weight="600" text-anchor="start">With MTP drafter (4 drafts)</text>
+<rect x="310" y="422" width="640" height="30" rx="4" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1"/>
+<rect x="310" y="422" width="483.2" height="30" rx="4" fill="#7ee0a1" opacity="0.85"/>
+<text x="801.2" y="442.0" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="start">45.3 tok/s  (+13%)</text>
+<text x="40" y="478" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Sources: Gemma 4 technical report §2.6 and Table 1; glaforge.dev benchmark. Unsloth claims 1.4–2.2× in general; I found no M6 measurement.</text>
+</g>
+</svg>
