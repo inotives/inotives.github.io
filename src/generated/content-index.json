@@ -17,6 +17,7 @@
         "ai-engineering"
       ],
       "series": "ai-engineer-with-claude",
+      "series_order": null,
       "summary": "Fifth entry in the AI engineer with Claude series. Claude-BugHunter is the bug-bounty skill bundle everyone is starring: 85 skills, 16 commands, 35,000 stars. I read the whole repo before installing anything. It's 36,000 lines of prompts and 11,000 lines of Python, and the author's own skills-on versus skills-off eval found the skills add no capability on its test set while costing a turn and about $0.08 per run. The engine even ships with skills off. The useful part is the deterministic code around the model: a default-deny scope allowlist, a $0 recon map and an after-the-fact scope audit. What runs on your machine deserves a closer look: agents with permission prompts bypassed, an installer that edits your shell profile, and unpinned downloads.",
       "featured_image": null,
       "draft": false
@@ -39,6 +40,7 @@
         "playground"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Forma is a new pure-Rust modelling engine that replaces headless Blender for AI agents: a short pipe language, watertight booleans, a CPU renderer, GLB/STL/3MF export, an MCP server and a ~1 MB WebAssembly build. I loaded that WASM build from npm into a playground page and built the solar system and the Milky Way out of 12 Forma scripts. All 44 parts came out watertight, the 12 scripts evaluate in about 410 ms in total, a failed script rolls back cleanly, and the error and warning text is short enough for an agent to act on. The project is three days old and its Blender benchmarks are its own, so treat those as claims.",
       "featured_image": null,
       "draft": false
@@ -65,7 +67,34 @@
         "inference"
       ],
       "series": "llm-model-labs",
+      "series_order": 3,
       "summary": "Gemma 4 came out on 2 April under Apache 2.0, with two models that suit a 32 GB machine: the 26B-A4B, Google's first mixture of experts, and the dense 31B. Both keep Gemma 3's five-local-to-one-global attention pattern, but the global layers now use fewer, wider key-value heads and store keys and values as one tensor, which halves the growing cache. A thinking mode, 256K context and June add-ons (4-bit QAT checkpoints and MTP drafters) complete the upgrade. Against Gemma 3 27B, Google's scores jump by 15 to 80 points, though much of that comes from thinking. On a 32 GB Mac mini M6 the two models show the MoE-versus-dense trade-off clearly: the 26B-A4B runs at about 49 tok/s in 14 GB, while the 31B, though stronger, manages about 8 tok/s.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-05-laguna-xs-21-features-benchmarks-mac-mini-m6",
+      "filename": "2026-12-05-laguna-xs-21-features-benchmarks-mac-mini-m6.md",
+      "category": "post",
+      "title": "LLM model labs: Laguna XS 2.1, poolside's coding MoE, and the Metal bug that hid it from Macs",
+      "date": "2026-12-05",
+      "tags": [
+        "local-llm",
+        "laguna",
+        "poolside",
+        "open-weights",
+        "moe",
+        "coding-agents",
+        "llama-cpp",
+        "mlx",
+        "apple-silicon",
+        "mac-mini",
+        "benchmarks",
+        "inference"
+      ],
+      "series": "llm-model-labs",
+      "series_order": 4,
+      "summary": "Laguna XS 2.1 is a 33B-total, 3B-active mixture of experts from poolside, a coding-AI company most people haven't heard of. Released on 2 July as a refresh of April's Laguna XS.2, it keeps the same architecture and gains 5.4 points on SWE-bench Multilingual. On poolside's own benchmarks it is close to Qwen 3.6 on SWE-bench and well behind on terminal tasks. It reads fewer weights per token than any model in this series, but its attention cache is four times Gemma 4 26B-A4B's, and its activations grow large enough in the last ten layers that llama.cpp on Macs produced garbage until a fix on 26 October. It fits a 32 GB Mac mini M6 at 4-bit with care. Nobody has published a Mac speed measurement yet; I estimate 50 to 65 tok/s.",
       "featured_image": null,
       "draft": false
     },
@@ -91,6 +120,7 @@
         "inference"
       ],
       "series": "llm-model-labs",
+      "series_order": 2,
       "summary": "Nemotron 3.5 Lightning is NVIDIA's 30B-total, 3B-active open model for local agents, released on 11 August. It keeps Nemotron 3 Nano's body, 52 layers of which only 6 are attention, and changes how it was trained: 1T tokens of distillation from Nemotron 3 Super, a built-in drafting head, a 1M-token context phase and a 4-bit recipe designed for local machines. On NVIDIA's own harness it beats Nano 3 by 17 to 25 points on agentic coding and still trails Qwen 3.6 on 13 of 14 rows. It fits a 32 GB Mac mini M6 with about 13 GB to spare, and community runs measure 45 to 61 tok/s there. This lab explains the architecture with diagrams, lays out the benchmarks and works through the Mac mini setup.",
       "featured_image": null,
       "draft": false
@@ -114,6 +144,7 @@
         "benchmarks"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Microsoft Research's FreeHand gives a frontier model a 202-word prompt, one bash tool, a context file it can edit, and a meter for tokens, cost and time. Its paper says that beats Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness on score and cost in all 11 settings it ran. Pi, which already calls itself minimal, comes second. This note covers what FreeHand leaves out, how it compares with Pi and OpenCode, and what happened when I ran all three, plus Pi stripped down to bash only, on the same small job: the code came out nearly identical, and the cost differences came mostly from how much each harness sends before the task.",
       "featured_image": null,
       "draft": false
@@ -136,6 +167,7 @@
         "ai-agents"
       ],
       "series": null,
+      "series_order": null,
       "summary": "DeepMind and mathematician Carlo Pagano posted two preprints claiming the Cohen–Lenstra prediction for 5-torsion, a problem experts had come to treat as intractable. The proofs came from an internal Gemini 4 inside DeepMind's Cogentic multi-agent harness and, the README says, were formalised in Lean 4. The Lean code isn't in the repository, and neither paper has been reviewed or posted to arXiv. Thirteen days earlier, the Claude-assisted Riemann claim did the opposite: Lean code on day one, no readable paper. Each released half of a verified proof. This note explains the claim, how the harness produced it, what's missing, and what should count as a verified machine proof.",
       "featured_image": null,
       "draft": false
@@ -159,6 +191,7 @@
         "anthropic"
       ],
       "series": null,
+      "series_order": null,
       "summary": "On 30 November Anthropic published four papers on a theoretical quantum attack on lattice cryptography. Bitcoin dipped and recovered. On 2 December the NSA urged an immediate move to post-quantum cryptography, citing undisclosed 'recent discoveries' by AI companies. By midday on 3 December Bitcoin was down about 14% at $50,730, roughly $1.8 billion of positions had been liquidated, and the big cybersecurity stocks closed up 13% to 14%. The papers hadn't changed. This note goes through what the papers said, what the government actually wrote, the 24 hours by the numbers, and what the panic got wrong and right.",
       "featured_image": null,
       "draft": false
@@ -183,6 +216,7 @@
         "inference"
       ],
       "series": "llm-model-labs",
+      "series_order": 1,
       "summary": "Alibaba released Qwen4-35B-A3B today, the first open-weight Qwen 4 model, three weeks after the API-only Qwen4-Max. It keeps Qwen3.6's 35B-total, ~3B-active MoE backbone and adds four things: sparse attention, a 20.5B-parameter n-gram lookup table that can live in RAM or on SSD, four gated residual streams, and a native 1M-token context. On Qwen's own numbers it beats the dense Qwen3.8-27B on 10 of 12 benchmarks and trades blows with the 125B Qwen3.8-Flash-Next. This note explains each feature with diagrams, lays out the benchmarks and their caveats, and works through two home setups: a 32 GB Mac mini M6 and an RTX 4090 with 32 GB of RAM. Both run it at 4-bit; the 4090 is roughly four times faster.",
       "featured_image": null,
       "draft": false
@@ -205,6 +239,7 @@
         "fedramp"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "On 2 December 2026, AWS made Claude available inside customers' own data centres through AWS AI Factories, the first on-prem deployment of a frontier model from Anthropic. AWS runs the hardware, Nitro v7 promises zero operator access, and Akbank and Forlex are the first named buyers. The model being good is not the question. What changes when a frontier model lives behind your firewall is where the data goes, what you can audit, and who is responsible when it goes wrong. The answer: less moves than the headline suggests, and much of what matters is not published yet.",
       "featured_image": null,
       "draft": false
@@ -226,6 +261,7 @@
         "ai-engineering"
       ],
       "series": "ai-engineer-with-claude",
+      "series_order": null,
       "summary": "Fourth entry in the AI engineer with Claude series. I took apart how Claude Code stores memory on a local machine: CLAUDE.md instructions, the auto-memory index and topic files, session transcripts and compaction, checkpoints and subagent memory. Then I tested it: 53 controlled headless sessions plus a month of real transcripts. The memory is small, plain Markdown and works well inside one repo. It saves when asked or at milestones, not when you mention something in passing; the 200-line, 25 KB index cap is exact; compaction keeps 7% of the context; and it never prunes itself. It does not replace a knowledge vault. It changes what the vault is for.",
       "featured_image": null,
       "draft": false
@@ -247,6 +283,7 @@
         "security"
       ],
       "series": null,
+      "series_order": null,
       "summary": "An internal Claude model found a quantum algorithm that attacks the lattice maths behind NIST's ML-KEM and ML-DSA in quasi-polynomial time. Bitcoin and Ethereum don't use lattices, and the attack needs more than 2^1000 quantum operations at real key sizes, yet BTC still dipped below $58,000 before bouncing to about $61,400. This note explains the result in plain words, shows why crypto panicked and why its signatures are out of scope, and argues that the real story is a clock that just started for everything that does use lattices.",
       "featured_image": null,
       "draft": false
@@ -267,6 +304,7 @@
         "automation"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Muse is Meta's personal AI agent: one agent per user, running on its own dedicated computer in the cloud, reachable from the web, mobile, Mac, Chrome and WhatsApp. This note takes it apart — the VM, the model, the memory, the tools, the scheduler, the trust layer and the connectors — then shows the whole thing working on this site, where an agent called kq writes the morning briefing, opens pull requests and keeps an index of 234 articles.",
       "featured_image": null,
       "draft": false
@@ -288,6 +326,7 @@
         "federal-reserve"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Bitcoin fell about 23% in November 2026, its worst month since June 2022, while spot ETF outflows set a record and the Fear & Greed index sat at 10. This note rebuilds the month from the raw series, checks who was actually selling, looks at the difficulty and RSI divergences, reruns the month through the same signal panel as the 14 November backtest, and then puts November in its ten-year and macro context. The data says capitulation and liquidity event at the same time, and it says nothing reliable about December.",
       "featured_image": null,
       "draft": false
@@ -309,6 +348,7 @@
         "ai-safety"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "DeepMind's chief credits recursive self-improvement for Gemini's leap. The same man said ten days earlier that the lab is still far from a full loop. Both are true, and the gap between them is where the real story lives: RSI is real as an engineering practice, measured in verifiable loops, and not yet real as a closed loop.",
       "featured_image": null,
       "draft": false
@@ -329,6 +369,7 @@
         "ai-engineering"
       ],
       "series": "ai-engineer-with-claude",
+      "series_order": null,
       "summary": "Third entry in the AI engineer with Claude series. Instead of testing one feature, I counted everything Claude Code did across a month of real product work: 229 sessions, about 20 repos, 2,269 prompts and 69,808 tool calls. Two skills set the shape of the work: trinary-agents runs the planned coding (47 sessions, about 21 subagents each) and frontend-design runs the UI work (19 sessions, 54 browser actions each). Subagents made 64% of all tool calls, half of all Bash was reading code, and the browser was the most-used MCP server by a factor of six.",
       "featured_image": null,
       "draft": false
@@ -350,6 +391,7 @@
         "pgvector"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "RAG retrieves passages by vector similarity, CAG preloads a bounded knowledge base into the context and reuses its KV cache, and KAG plans a question as logical steps over a knowledge graph. They solve different problems, and all three can be built on one Postgres with pgvector, full-text search and plain relational tables for entities and edges.",
       "featured_image": null,
       "draft": false
@@ -370,6 +412,7 @@
         "ai-engineering"
       ],
       "series": "ai-engineer-with-claude",
+      "series_order": null,
       "summary": "Second entry in the AI engineer with Claude series. /ship takes a committed branch to a pull request that's ready to merge: Claude Code pushes and opens the PR, a /code-review agent reviews it, and a watch loop fixes failing checks, merges in conflicts and answers comments. On three kinds of change in this blog's repo it caught and fixed every planted bug and never tried to merge, but it was slower and cost three to six times as much as asking Claude to push and fix by hand. What it buys is not having to be there.",
       "featured_image": null,
       "draft": false
@@ -390,6 +433,7 @@
         "ai-engineering"
       ],
       "series": "ai-engineer-with-claude",
+      "series_order": null,
       "summary": "First entry in a new series on day-to-day engineering with Claude Code agents. Code Mode is an experimental switch that makes Claude write one JavaScript script to run its tool calls instead of calling tools one by one. I ran 36 paired sessions across six everyday tasks, with Code Mode off and on. It used 17–49% fewer input tokens and cost 14–28% less per task, with identical answers. Most of the saving came from a smaller starting prompt, not fewer round trips: turn counts were the same. It was not faster. When a script looped over 228 files it ran 3–4× slower, because every tool call inside a script costs about 80 ms. Telling it to use one shell command fixed the speed but cost accuracy.",
       "featured_image": null,
       "draft": false
@@ -411,6 +455,7 @@
         "chat-ui"
       ],
       "series": null,
+      "series_order": null,
       "summary": "shadcn's new @shadcn/helpers/ai-sdk lets you script a conversation in code and stream it through the AI SDK's real useChat hook, with no model, API route or key. I built a trading-desk chat in the playground on it and measured it against Claude Sonnet 5.5 on the same UI. The real model took 1.3–8.6 s to the first token, cost about $0.007 a reload, and gave 20 different answers in 20 calls, whose rendered height varied by up to 1.55×. The scripted chat streamed its first chunk in 2–14 ms, made zero network requests in 60 runs, rendered byte-identical HTML every time, and put all 11 chat states (tool errors, approvals, stream failures) on screen on demand. The token saving is small. The real wins are time, determinism and reaching the states you actually need to design.",
       "featured_image": null,
       "draft": false
@@ -433,6 +478,7 @@
         "cost-attribution"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Part four of the OpenTelemetry series. With telemetry flowing, I asked it two questions: where does the money go, and do expensive runs give better answers? I replayed 1,000 crypto-desk runs through one gateway Collector into both Tempo and a self-hosted Langfuse, tagged every model call with why it happened, and put a deterministic answer check on every run. A quarter of the spend was retries and re-checks. Expensive runs were worse, not better, but mostly because hard questions cost more. Within a question type the gap nearly vanished. Tail sampling made both answers wrong: it put waste at 44% instead of 26%, and it threw away 28 of 35 wrong answers that had no error span. One extra sampling policy on the score fixed that.",
       "featured_image": null,
       "draft": false
@@ -454,6 +500,7 @@
         "grafana"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Part three of the OpenTelemetry series. I put a gateway Collector in front of the agent stack from the last note and replayed 1,000 agent runs through it to test the three things the explainer said to add before production: redaction, tail sampling and alerting. Redaction worked first time. Tail sampling quietly dropped every slow and expensive run until decision_wait was longer than the longest run. And metrics computed after sampling were badly wrong: Tempo reported a 33% tool error rate when the truth was 13.4%, and with a longer wait it threw almost all spans away. The fix is a fixed order inside the Collector: redact, count, then sample.",
       "featured_image": null,
       "draft": false
@@ -475,6 +522,7 @@
         "playground"
       ],
       "series": null,
+      "series_order": null,
       "summary": "I added a track record view to my stock-signals playground mock, replaying ten classic indicators on every past session with no look-ahead. On all five tickers the combined bias was right less often than simply calling 'up' every day. ADX regime weighting didn't rescue it either. This note covers how the backtest works, why the base rate is the number that matters, why sixty-odd calls can't tell you much, and the small GitHub Actions workaround that keeps the page's data fresh on a static host.",
       "featured_image": null,
       "draft": false
@@ -495,6 +543,7 @@
         "claude-api"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A hands-on follow-up to the OpenTelemetry explainer. I built a small crypto agent on the Claude API, sent its telemetry to a local Grafana stack, and ran it until something broke. The Anthropic Python SDK now emits its own spans, so adding a third-party instrumentor doubled every model call. About twenty lines of manual spans turned scattered spans into one trace per run. The traces then showed things the final answer hides: a rate-limited tool made the failed run the most expensive one, the agent ignored a 'one at a time' instruction, and the same failure cost different amounts on different runs. Every number in this note comes from real spans.",
       "featured_image": null,
       "draft": false
@@ -514,6 +563,7 @@
         "engineering-practice"
       ],
       "series": null,
+      "series_order": null,
       "summary": "OpenTelemetry (OTel) is the vendor-neutral standard for producing and moving telemetry: traces, metrics, logs and, since this year, profiles. It is not a dashboard or a database. Its core pieces are the API, the SDK, instrumentation libraries, the OTLP protocol, the Collector and semantic conventions. It matters in AI because an agent run is a distributed system that makes decisions, and the GenAI semantic conventions give every framework and model provider one shared way to record model calls, tool calls, tokens and errors. So you instrument once and can see cost, latency, loops and failures in whatever backend you choose.",
       "featured_image": null,
       "draft": false
@@ -534,6 +584,7 @@
         "research"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A follow-up to the cognitive surrender note, covering what the research added this year. AI advice nearly wipes out people's willingness to say 'I don't know' while doubling their confidence. Students now spend about a quarter less time on maths problems that AI can solve, and remember less. The heaviest AI users deliberately work without it. The most useful finding is that a short 'here is how you used the assistant' feedback message reduced offloading and improved test scores, while paying people for effort did nothing. So the fix is a mirror built into the workflow, not more willpower.",
       "featured_image": null,
       "draft": false
@@ -554,6 +605,7 @@
         "dbt"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Data teams like to reuse ingestion code through shared contracts and generator base classes. At the ingestion layer I'd rather not. Sources change their types, API versions and schemas whenever they like, and a shared contract turns one vendor's change into a release for every pipeline that uses it. This note argues for letting each pipeline own its own typing, sharing only the plumbing, and keeping contracts for the modeling layers where you control the schema.",
       "featured_image": null,
       "draft": false
@@ -573,6 +625,7 @@
         "engineering-practice"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Cognitive surrender is the point where an AI's output becomes your answer without you ever forming a view of your own. Addy Osmani describes a slide from cognitive offloading, through deferral, to surrender, and each step adds cognitive debt. This note summarises the three levels, how the debt compounds, why heavy AI use weakens the skills you need to supervise it, and the practical fixes. The goal is not to use AI less. It is to keep thinking while you use it.",
       "featured_image": null,
       "draft": false
@@ -592,6 +645,7 @@
         "tool-use"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "An AI agent decides what to do next and acts on its own. An AI workflow follows steps you wrote in advance, so it gets the same task done the same way every time. This note compares the two on concept, architecture, execution flow and runtime, then covers when to use each, and why the most useful systems put an agent inside a workflow instead of picking one.",
       "featured_image": null,
       "draft": false
@@ -611,6 +665,7 @@
         "claude-code"
       ],
       "series": null,
+      "series_order": null,
       "summary": "In October 2026 Goldman Sachs limited Claude Code and GitHub's coding tools to engineers and strats, months after its CIO praised vibe coding by non-technical staff. Goldman only cited productivity and risk management. This note works through the risks behind that wording: untested tools nobody owns, client data in prompts, and juniors who stop learning to reason. It also covers why the line falls at engineering, and why that line is about process more than people.",
       "featured_image": null,
       "draft": false
@@ -631,6 +686,7 @@
         "valuation"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "On November 2, Anthropic filed Amendment No. 1 to its S-1. It adds the third quarter: $17.0B of revenue, but a small operating loss after a profitable Q2, mainly from $5.0B of expensive short-term compute. It also puts the first all-in number on compute commitments, $895.4B, and adds a sentence saying its models may soon meet its own threshold for AI that speeds up AI research. The price range is still blank. Here is how it compares with the data in our ANT IPO playground, what it means for a $1.5T to $2T valuation, and, judged against the first six months of SpaceX, Cerebras, CoreWeave, Circle and Figma, where a long-term entry has historically made more sense than day one. It ends by comparing Anthropic with listed tech companies of the same size, from Amazon to Tesla, on revenue and price-to-sales. Not financial advice.",
       "featured_image": null,
       "draft": false
@@ -652,6 +708,7 @@
         "nvidia"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "NVIDIA's open-source Auto Ontology builds a semantic graph over warehouse metadata so agents can generate SQL they can trust. Under the hood it looks a lot like Knowledge Grid, the team knowledge layer we are building: LLM extraction, Postgres with pgvector, and an MCP surface for agents. The difference is the unit of knowledge: a typed graph node that points at columns, or a wiki page that holds what the team means and why.",
       "featured_image": null,
       "draft": false
@@ -672,6 +729,7 @@
         "claude-duet"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Gemini Spark, Grok Bot, Muse, Dots and Claude Duet all launched in 2026 as always-on personal agents. Under the branding, the persona is just a prompt, much like the architect, coder and reviewer roles we gave coding agents earlier this year. What the labs actually built is a computer for each agent, a schedule that wakes it, and a trust layer around your accounts. That loop is also why Grok and OpenAI now say the products are compute heavy, and it is why you can build one yourself but should expect to pay the same bill.",
       "featured_image": null,
       "draft": false
@@ -692,6 +750,7 @@
         "agentic-workflows"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Notes on Dave Rensin's Elephant-Goldfish Model, which treats design documents as the new source code and tests them with zero-context AI sessions before writing code, and how it compares with my AgentRig, trinary-agents and trinary-rapid workflows: where we already agree, where we deliberately differ, and the one gap worth closing.",
       "featured_image": null,
       "draft": false
@@ -712,6 +771,7 @@
         "crypto"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Instead of having an agent write dashboard code, give it a narrow contract: a dashboard is a spec of SQL cards, each card picks a chart type from a fixed library, filters arrive as query string values, and an MCP server lets the agent draft and test while a person publishes. A stablecoin-flows example shows how the pieces fit.",
       "featured_image": null,
       "draft": false
@@ -731,6 +791,7 @@
         "frontend"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "An agent can use a governed MCP connection to inspect analytical data, then build a custom dashboard with an API, HTML, and charting libraries. A market-data example shows the build loop, the serving architecture, and when traditional BI is still the better fit.",
       "featured_image": null,
       "draft": false
@@ -750,6 +811,7 @@
         "aws"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical local-to-S3 ELT design: dlt lands market data, a health gate checks drift before Bronze, dbt builds Parquet Silver and Gold models through DuckDB, and an API serves only published Gold data.",
       "featured_image": null,
       "draft": false
@@ -769,6 +831,7 @@
         "developer-tools"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Why I extracted my planner-worker-reviewer workflow from an installed CLI into a portable agent skill, replaced live SQLite workflow state with Markdown records, and added a read-only dashboard.",
       "featured_image": null,
       "draft": false
@@ -787,6 +850,7 @@
         "integrations"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "APIs expose operations and data between software systems. MCP standardizes how AI applications discover and use tools and context. A practical order-management example shows how they differ, and how they fit together.",
       "featured_image": null,
       "draft": false
@@ -806,6 +870,7 @@
         "software-development"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "What Git worktrees are, how they help agent loops work safely, and practical ways to use them for parallel features, reviews, hotfixes, experiments, and resumable tasks.",
       "featured_image": null,
       "draft": false
@@ -825,6 +890,7 @@
         "multi-agent-systems"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical architecture for shared agent memory using PostgreSQL and the Model Context Protocol, designed for teams that want durable knowledge without making every user learn Git.",
       "featured_image": null,
       "draft": false
@@ -845,6 +911,7 @@
         "agentic-memory"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical explanation of vector embeddings, semantic similarity, RAG, and hybrid search, with a PostgreSQL and pgvector pipeline for turning team knowledge into searchable agent memory.",
       "featured_image": null,
       "draft": false
@@ -865,6 +932,7 @@
         "agent-rig"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical design for a one-person company that uses Orca to coordinate role-based agents, OpenKnowledge to store durable company memory, and Claude, Codex, OpenCode, or other CLI agents to execute the work.",
       "featured_image": null,
       "draft": false
@@ -885,6 +953,7 @@
         "developer-tools"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "What Docker Agent provides, how it compares with our filesystem-first AgentRig, where an adapter could improve the rig, and how A2A could connect specialist agent teams across project boundaries.",
       "featured_image": null,
       "draft": false
@@ -904,6 +973,7 @@
         "enterprise-architecture"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "How a shared agent wiki can remain the canonical source while vector search and graph search provide complementary retrieval paths for precise facts, relationships, and multi-hop reasoning.",
       "featured_image": null,
       "draft": false
@@ -923,6 +993,7 @@
         "software-architecture"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Personal agent memory is easy to manage because one person owns the context. A shared agent wiki needs identity, ownership, review, lifecycle, and trust controls before a team can safely reuse it.",
       "featured_image": null,
       "draft": false
@@ -942,6 +1013,7 @@
         "data-lakehouse"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A general design for validating incoming data before it reaches a trusted landing zone: contracts, schema and type checks, content rules, anomaly detection, quarantine, audit records, replay, and idempotent promotion.",
       "featured_image": null,
       "draft": false
@@ -961,6 +1033,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical introduction to Terraform as an infrastructure control plane, using an S3 Iceberg market-data platform to explain modules, state, repository structure, environment isolation, and dev-to-production promotion.",
       "featured_image": null,
       "draft": false
@@ -981,6 +1054,7 @@
         "data-lakehouse"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A high-level design for an S3 lakehouse where Mage ingests and validates Parquet, Iceberg provides the Raw-to-Gold table layers, dbt-athena transforms the data, and Terraform with GitHub Actions promotes the same infrastructure from dev to prod.",
       "featured_image": null,
       "draft": false
@@ -999,6 +1073,7 @@
         "data-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical runbook for moving the Prefect and MotherDuck connection check onto ECS, wiring credentials through the right roles, and proving both an accepted and rejected market-data batch.",
       "featured_image": null,
       "draft": false
@@ -1017,6 +1092,7 @@
         "data-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical comparison of DuckLake, Delta Lake, and Apache Iceberg: how their metadata works, what they cost to operate, how engines open them, and where database, table, row, and column permissions actually live.",
       "featured_image": null,
       "draft": false
@@ -1036,6 +1112,7 @@
         "crypto-data"
       ],
       "series": "building-motherduck-warehouse",
+      "series_order": null,
       "summary": "Generate a dummy coins and market_data Parquet pair in AWS CloudShell, give MotherDuck scoped S3 access, and run the ingest through Prefect Cloud before building the ECS deployment.",
       "featured_image": null,
       "draft": false
@@ -1056,6 +1133,7 @@
         "crypto-data"
       ],
       "series": "building-motherduck-warehouse",
+      "series_order": null,
       "summary": "Plan the ECS deployment of the paired market-data Parquet dump with Prefect Cloud and MotherDuck, including AWS roles, secrets, access checks, and a self-hosted DuckLake path for restricted data.",
       "featured_image": null,
       "draft": false
@@ -1075,6 +1153,7 @@
         "crypto-data"
       ],
       "series": "building-motherduck-warehouse",
+      "series_order": null,
       "summary": "Turn the local coins and market_data Parquet contract into a repeatable Prefect flow, load valid batches into Bronze, build tested dbt staging models, and select either local DuckDB or MotherDuck development.",
       "featured_image": null,
       "draft": false
@@ -1094,6 +1173,7 @@
         "crypto-data"
       ],
       "series": "building-motherduck-warehouse",
+      "series_order": null,
       "summary": "Build the first guarded warehouse slice locally: land a versioned market-data dump, validate its contract, quarantine bad batches, and retain provenance in Bronze.",
       "featured_image": null,
       "draft": false
@@ -1114,6 +1194,7 @@
         "data-warehouse"
       ],
       "series": "building-motherduck-warehouse",
+      "series_order": null,
       "summary": "The first article in a practical MotherDuck warehouse series: why start local-first, how S3, Prefect, dbt, and MotherDuck fit together, what the POC account actually includes, and how to scaffold a Mac development environment.",
       "featured_image": null,
       "draft": false
@@ -1133,6 +1214,7 @@
         "enterprise-ai"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Why agent memory needs an MCP-connected warehouse for live facts, and how narrow data tools, warehouse RBAC, row filters, and column masks work together to protect enterprise data.",
       "featured_image": null,
       "draft": false
@@ -1152,6 +1234,7 @@
         "ontology"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical guide to combining RAG, GraphRAG, ontologies, and LLM-wikis as different layers of agent memory, with deployment patterns for individuals, growing teams, and enterprises.",
       "featured_image": null,
       "draft": false
@@ -1171,6 +1254,7 @@
         "token-optimization"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "How Jev-style System One decisions can sit beside frontier LLMs in browser agents, context compaction, support routing, and pre-trade gates, with a careful look at where token savings are real.",
       "featured_image": null,
       "draft": false
@@ -1189,6 +1273,7 @@
         "orchestration"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical design for syncing cloud data into a local DuckDB warehouse with dlt, dbt-duckdb, Prefect, Rill, uv, and feature-based project modules.",
       "featured_image": null,
       "draft": false
@@ -1207,6 +1292,7 @@
         "data-warehousing"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical guide to the overloaded table terminology that appears in modern data modeling: logical views, materialized and refreshable views, dynamic tables, streaming tables, incremental models, and persisted transformation tables.",
       "featured_image": null,
       "draft": false
@@ -1225,6 +1311,7 @@
         "delta-lake"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "OLAP engines and open table formats are different layers of a modern data warehouse. Learn how Iceberg and Delta Lake compare with managed OLAP warehouses, where each fits, and how to choose an architecture for real workloads.",
       "featured_image": null,
       "draft": false
@@ -1243,6 +1330,7 @@
         "cdc"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical guide to slowly changing dimensions: Types 0 through 7, why Type 1 and Type 2 dominate real warehouses, where SCD belongs in Bronze, Silver, and Gold, and the rules that keep historical reporting correct.",
       "featured_image": null,
       "draft": false
@@ -1261,6 +1349,7 @@
         "medallion-architecture"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical Databricks warehouse design for Parquet files landing in S3: Auto Loader ingestion, Lakeflow Declarative Pipelines transformations, Unity Catalog governance, a feature-oriented monorepo, and a SaaS-native delivery workflow.",
       "featured_image": null,
       "draft": false
@@ -1279,6 +1368,7 @@
         "ai-reliability"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "TypeSafe AI's Jev is a new model for fast, typed decisions rather than text generation. It may replace narrow LLM classification and routing calls inside an agent workflow, but it cannot replace an LLM where the system needs to write, reason openly, or create new options.",
       "featured_image": null,
       "draft": false
@@ -1298,6 +1388,7 @@
         "docker"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical design for a local Docker POC using Trino, Apache Polaris, Iceberg, Prefect, dbt, Prometheus, and Lightdash. The goal is not laptop-scale performance; it is a repeatable engineering workflow that carries the same contracts from local development to dev and production.",
       "featured_image": null,
       "draft": false
@@ -1316,6 +1407,7 @@
         "omarchy"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Omarchy is an Arch Linux and Hyprland desktop that treats coding agents as part of the workstation. This deep dive covers its package and configuration layers, agent-first workflow, security controls, and where it fits for an AI engineer.",
       "featured_image": null,
       "draft": false
@@ -1334,6 +1426,7 @@
         "npu"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "CPUs coordinate an AI system; GPUs and TPUs supply parallel matrix compute; NPUs run efficient local inference. This guide explains how the processors differ, how work moves between them, and how to choose them for real production workloads.",
       "featured_image": null,
       "draft": false
@@ -1352,6 +1445,7 @@
         "ai-agents"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Agent memory does not need a deep folder tree. A flat, linked Markdown graph paired with OKF metadata for trust, lifecycle, and retrieval lenses avoids categorization paralysis while preserving the controls a durable agent memory system needs.",
       "featured_image": null,
       "draft": false
@@ -1371,6 +1465,7 @@
         "ai-agents"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical method for benchmarking local LLMs on a Mac for a real agent workload. Measure cold start, prefill, generation, memory headroom, structured-output reliability, and task quality before choosing Dense or MoE models.",
       "featured_image": null,
       "draft": false
@@ -1390,6 +1485,7 @@
         "research-workflow"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "OpenKnowledge turns a Markdown research space into an AI-native editing and collaboration environment. Combined with Strata Memory's tiered, reviewable vault, it creates a practical path from raw research to durable agent knowledge without making an editor the source of truth.",
       "featured_image": null,
       "draft": false
@@ -1409,6 +1505,7 @@
         "mlx"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Dense and Mixture-of-Experts models use context and generate tokens differently at the feed-forward layer. This guide explains the architecture in plain language, why MoE is not automatically faster on a Mac, and how to decode local-model names, formats, and quantization tags before downloading.",
       "featured_image": null,
       "draft": false
@@ -1428,6 +1525,7 @@
         "analytics-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Choosing dbt, Lakeflow Declarative Pipelines, or both for Databricks transformations depends on whether the hard problem is incremental data movement or analytics-model governance. This compares the trade-offs and shows a practical hybrid boundary with LDP Python, LDP SQL, and dbt examples.",
       "featured_image": null,
       "draft": false
@@ -1447,6 +1545,7 @@
         "real-time-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Nine recent Databricks updates across pipelines, CDC, SQL AI, RAG, analytics agents, model serving, governance, Spark, and real-time ingestion, with the practical engineering decisions each one changes.",
       "featured_image": null,
       "draft": false
@@ -1466,6 +1565,7 @@
         "risk-management"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "CoinEx's planned wind-down is a reminder that mid-tier exchange economics and market-data durability are linked. This article explains the liquidity and compliance squeeze, why funding is a weak proxy, and how to preserve exchange data before a venue disappears.",
       "featured_image": null,
       "draft": false
@@ -1485,6 +1585,7 @@
         "lakehouse"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical repository strategy for an AWS and Databricks lakehouse: separate privileged infrastructure from deployable data products, use a product monorepo first, and split repositories only when team ownership or release cadence demands it.",
       "featured_image": null,
       "draft": false
@@ -1504,6 +1605,7 @@
         "cost-optimization"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A practical AWS and Databricks lakehouse design for a 10 TB operational dataset: S3 landing, Auto Loader, Delta Lake, Unity Catalog, Lakeflow, SQL serving, and a cost model whose assumptions are explicit enough to change.",
       "featured_image": null,
       "draft": false
@@ -1524,6 +1626,7 @@
         "privacy"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A concrete design for giving multiple Hermes agents durable shared memory without sharing their session databases: Strata Markdown as the canonical vault, local indexes for retrieval, MCP tools for access, and a private GitHub workflow for review and history.",
       "featured_image": null,
       "draft": false
@@ -1543,6 +1646,7 @@
         "ai-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Rate limits protect shared services; per-task budgets protect a business case from runaway reasoning, retrieval, tool retries, latency, and cost. This guide shows how to set and operate those limits.",
       "featured_image": null,
       "draft": false
@@ -1562,6 +1666,7 @@
         "ai-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Why business agents need an action gateway between the model and sensitive APIs, and how to build one with scoped requests, policy checks, approvals, idempotency, and an audit trail.",
       "featured_image": null,
       "draft": false
@@ -1581,6 +1686,7 @@
         "governance"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical incident-response playbook for agent failures: contain authority, establish what happened downstream, recover safely, communicate clearly, and convert the event into stronger evaluations and release controls.",
       "featured_image": null,
       "draft": false
@@ -1600,6 +1706,7 @@
         "ai-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical release process for agent prompts, models, tools, and workflows: version the change, replay real cases, shadow live traffic, canary by risk, measure safety and business outcomes, and roll back cleanly.",
       "featured_image": null,
       "draft": false
@@ -1619,6 +1726,7 @@
         "ai-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "How to give business agents temporary, purpose-bound authority: scope every action, require approval where risk changes, record the evidence, and let access disappear when the job ends.",
       "featured_image": null,
       "draft": false
@@ -1638,6 +1746,7 @@
         "interoperability"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical guide to A2A, ACP, ANP, and MCP: what boundary each protocol owns, where they overlap, and how to choose the right one for real agent systems.",
       "featured_image": null,
       "draft": false
@@ -1657,6 +1766,7 @@
         "business"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A practical engineering process for moving an AI agent from a promising demo to a dependable business system: scope, prompts, models, memory, tools, orchestration, interface, and evaluation.",
       "featured_image": null,
       "draft": false
@@ -1675,6 +1785,7 @@
         "operations"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Archivy is a self-hostable, file-backed wiki with bookmarks, bidirectional links, tags, full-text search, a web API, and plugins. This article explains how its durable Markdown model can support data contracts, runbooks, incidents, and lineage in a data engineering workflow.",
       "featured_image": null,
       "draft": false
@@ -1693,6 +1804,7 @@
         "developer-tools"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A shared MCP server is a useful starting point for portable agent memory, but it is not enough. This article designs one memory core with thin adapters for Codex, Claude Code, and OpenCode, covering context injection, lifecycle triggers, isolation, permissions, evidence, and black-box evaluation.",
       "featured_image": null,
       "draft": false
@@ -1711,6 +1823,7 @@
         "evaluation"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "As agent tool catalogues grow, listing every capability in a prompt stops working. Reliable tool use needs catalog design, candidate retrieval, constrained arguments, abstention, policy checks, and trajectory-level evaluation.",
       "featured_image": null,
       "draft": false
@@ -1729,6 +1842,7 @@
         "strata-memory"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "TencentDB Agent Memory builds a governed shared memory hub from conversations, skills, documents, and code. This article examines its layered retrieval design and compares it with Strata Memory's local-first, review-driven lifecycle from draft to durable knowledge to executable intelligence.",
       "featured_image": null,
       "draft": false
@@ -1747,6 +1861,7 @@
         "structured-data"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Needle 2 is a 45M-parameter open model packaged as a 14MB inference engine for tool calling, device use, and structured extraction. This article explains its constrained design, realistic uses, and how to compare it fairly with FunctionGemma and LFM2.5-230M.",
       "featured_image": null,
       "draft": false
@@ -1765,6 +1880,7 @@
         "open-source"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "DeepSeek Harness treats the model loop, tools, storage, sandbox, and agent teams as replaceable plugins. This article examines that design and compares it with Hermes Agent, Pi, and OpenCode across models, skills, loops, multi-agent work, safety, and deployment.",
       "featured_image": null,
       "draft": false
@@ -1782,6 +1898,7 @@
         "data-quality"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Finish the 30-day data engineering path by building a complete two-provider market-price pipeline: preserve raw evidence, standardise records, surface disagreements, publish a daily mart, and report data quality.",
       "featured_image": null,
       "draft": false
@@ -1799,6 +1916,7 @@
         "event-driven"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Understand streaming before choosing Kafka: batches versus unbounded events, topics, consumers, offsets, event and processing time, late and duplicate events, out-of-order delivery, and the real limits of exactly-once claims.",
       "featured_image": null,
       "draft": false
@@ -1816,6 +1934,7 @@
         "retrieval"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "AI systems depend on data engineering: clean retrieval inputs, chunking and metadata choices, permission-aware access, stable tool contracts, checkpoints, audit trails, and evaluations that exercise failure paths.",
       "featured_image": null,
       "draft": false
@@ -1833,6 +1952,7 @@
         "data-quality"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Learn to observe data as a product: freshness, completeness, validity, plausibility, schema drift, and source disagreement—using a concrete market-data incident from raw payload to policy decision.",
       "featured_image": null,
       "draft": false
@@ -1850,6 +1970,7 @@
         "ci-cd"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Make data work dependable by tracing lineage, applying least-privilege access, retaining data deliberately, handling PII safely, and delivering pipeline changes through version control and repeatable checks.",
       "featured_image": null,
       "draft": false
@@ -1867,6 +1988,7 @@
         "query-performance"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Practical warehouse and query-performance guidelines: choose the right table grain, reduce scanned data, use partitions, clustering, and indexes deliberately, read plans, and optimise from measured evidence.",
       "featured_image": null,
       "draft": false
@@ -1884,6 +2006,7 @@
         "transformations"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Go beyond basic dbt models: choose materialisations, build safe incremental models, use macros sparingly, select the right scope to run, and keep tests and documentation close to transformation logic.",
       "featured_image": null,
       "draft": false
@@ -1901,6 +2024,7 @@
         "data-quality"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Why pipelines need orchestration, how Airflow, Dagster, Prefect, Argo, Step Functions, and Spark differ, and how to test code plus data across local development, staging, and production.",
       "featured_image": null,
       "draft": false
@@ -1918,6 +2042,7 @@
         "incremental-loads"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Design reliable ingestion with full refreshes, incremental cursors, watermarks, idempotent writes, retries, late data, and run records that prove whether a dataset is complete.",
       "featured_image": null,
       "draft": false
@@ -1935,6 +2060,7 @@
         "dbt"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Learn how data modelling turns raw records into dependable consumer-facing tables, then see why modern data stacks use dbt for SQL transformations, dependencies, tests, documentation, and controlled delivery.",
       "featured_image": null,
       "draft": false
@@ -1952,6 +2078,7 @@
         "databases"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "The first two days of data engineering: understand what the job owns, distinguish operational from analytical systems, and describe data with schemas, keys, and time before building a pipeline.",
       "featured_image": null,
       "draft": false
@@ -1970,6 +2097,7 @@
         "parquet"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Learn how CSV, JSON, and Parquet represent data, where each format fits, and the first checks to run before loading a file into a pipeline.",
       "featured_image": null,
       "draft": false
@@ -1987,6 +2115,7 @@
         "postgresql"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "Build the SQL foundation for data engineering: understand databases, schemas, tables, DDL and DML, then learn to select, join, aggregate, structure, and compare data safely.",
       "featured_image": null,
       "draft": false
@@ -2004,6 +2133,7 @@
         "pandas"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "The Python tools data engineers use every day: standard-library building blocks for files, JSON, CSV, time, decimals, iteration, logging, and database-safe glue, followed by the external packages worth learning first.",
       "featured_image": null,
       "draft": false
@@ -2021,6 +2151,7 @@
         "ai"
       ],
       "series": "data-engineering-in-30-days",
+      "series_order": null,
       "summary": "A practical 30-day map for learning data engineering, from files and SQL through modelling, orchestration, quality, and AI-ready data systems. This is the index for a series that will unpack each topic later.",
       "featured_image": null,
       "draft": false
@@ -2039,6 +2170,7 @@
         "api-design"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Stateless MCP moves authentication and authorization onto every request. This guide presents a practical design ladder, from a local single-user server to OAuth resource-server flows and enterprise policy enforcement, with examples for an agent-safe crypto data server.",
       "featured_image": null,
       "draft": false
@@ -2056,6 +2188,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "PostgreSQL 19 Beta brings SQL/PGQ property graphs to ordinary relational tables. Here is what the syntax looks like, where it makes connected-data queries clearer than joins, and which other v19 changes matter in production.",
       "featured_image": null,
       "draft": false
@@ -2073,6 +2206,7 @@
         "ai-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "BottleCap AI's ThinkingCap fine-tune of Qwen3.6-27B cuts reasoning-token use sharply while retaining most measured capability. The interesting idea is not shorter chains of thought; it is treating the cost of reasoning as a training objective.",
       "featured_image": null,
       "draft": false
@@ -2091,6 +2225,7 @@
         "beginner-guide"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Parameter counts, quantization labels, context windows, and model formats can make a local LLM listing look harder than it is. This beginner guide explains what each term means and gives a practical process for choosing a model that fits your hardware and job.",
       "featured_image": null,
       "draft": false
@@ -2108,6 +2243,7 @@
         "agent-workflows"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "As agents write more implementation code, engineers will spend more time designing the harness around that work: executable authority, verification, workflow transitions, data boundaries, and approval gates. Policy as code is how those rules stay inspectable and enforceable.",
       "featured_image": null,
       "draft": false
@@ -2125,6 +2261,7 @@
         "software-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A final-answer benchmark cannot show whether an agent followed the workflow that makes work safe. Reusable environments capture the repository, task state, tools, verifier, and expected transitions needed to evaluate an agent inside the harness where it will actually work.",
       "featured_image": null,
       "draft": false
@@ -2143,6 +2280,7 @@
         "data-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "MCP 2026-07-28 removes protocol sessions and the initialize handshake. This guide explains why that makes load balancing simpler, how headers and cache metadata help gateways, how OAuth authorization works per request, and how Multi Round-Trip Requests replace server-initiated calls.",
       "featured_image": null,
       "draft": false
@@ -2161,6 +2299,7 @@
         "strata-memory"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "OKF v0.2 adds provenance, verification, freshness, lifecycle, and attested computations to Markdown knowledge bundles. These signals suggest an additive trust layer for Strata Memory without replacing its local-first files, promotion workflow, or rebuildable SQLite index.",
       "featured_image": null,
       "draft": false
@@ -2178,6 +2317,7 @@
         "data-quality"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A provider changing a field name or type can quietly corrupt a mart long before a parser crashes. Treat schema drift as a visible incident: preserve the payload, classify the change, quarantine unsafe records, and replay only after the contract changes.",
       "featured_image": null,
       "draft": false
@@ -2195,6 +2335,7 @@
         "data-modeling"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Two market-data providers will disagree about prices, symbols, supply, and asset status. Preserve both observations and the reconciliation decision so a mart can be useful without pretending the conflict never existed.",
       "featured_image": null,
       "draft": false
@@ -2212,6 +2353,7 @@
         "agent-rig"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Final-answer scoring misses how an agent workflow actually behaves. Evaluate the transitions between planning, work, review, returns, and approval to find the loops, missing evidence, and handoffs that create operational risk.",
       "featured_image": null,
       "draft": false
@@ -2229,6 +2371,7 @@
         "mcp"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Web pages, issues, logs, database rows, and MCP results can all contain instructions aimed at an agent. Treat tool output as untrusted data, constrain authority in code, and require approval before consequential actions.",
       "featured_image": null,
       "draft": false
@@ -2246,6 +2389,7 @@
         "quality-assurance"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "A reviewer return should be a structured handoff, not a vague rejection. A small schema for evidence, root cause, fix direction, and next action lets workers recover without replaying the whole run.",
       "featured_image": null,
       "draft": false
@@ -2263,6 +2407,7 @@
         "dbt"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Late records are normal in financial and crypto pipelines. The hard part is deciding which reports may change, how long a mart waits, and how corrections become reproducible instead of surprising.",
       "featured_image": null,
       "draft": false
@@ -2280,6 +2425,7 @@
         "agent-rig"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Multi-agent graph engineering is the design of roles, transitions, and control points around real work. AgentRig applies it with a planner-worker-reviewer graph, Markdown task files, explicit returns, and lightweight loop observability.",
       "featured_image": null,
       "draft": false
@@ -2297,6 +2443,7 @@
         "orchestration"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Agent state describes a run. A checkpoint makes that run recoverable. Durable checkpoints turn retries, reviews, and handoffs into ordinary workflow steps instead of fragile conversations.",
       "featured_image": null,
       "draft": false
@@ -2316,6 +2463,7 @@
         "data-quality"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "CI/CD in data stacks protects schemas, transformations, tests, deployments, and reports before changes reach production. A good GitHub setup catches broken SQL, failing dbt models, unsafe migrations, stale docs, and bad release paths early in the development cycle.",
       "featured_image": null,
       "draft": false
@@ -2335,6 +2483,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Data engineers do not all need to become Kubernetes platform engineers, but they do need to understand the Kubernetes concepts that affect real pipelines: pods, jobs, cronjobs, resources, secrets, logs, networking, scaling, and failure behavior.",
       "featured_image": null,
       "draft": false
@@ -2354,6 +2503,7 @@
         "loop-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Graph engineering is the shift from one open-ended agent loop to explicit agent workflows made of nodes, edges, state, retries, and human checkpoints. It gives teams more control over AI systems without removing the parts where agents still need freedom.",
       "featured_image": null,
       "draft": false
@@ -2374,6 +2524,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A semantic layer gives crypto analytics one governed place for metric definitions, entities, dimensions, freshness rules, and access controls. It keeps dashboards, notebooks, reports, and AI agents from reinventing volume, revenue, exposure, and active wallet logic on every query.",
       "featured_image": null,
       "draft": false
@@ -2393,6 +2544,7 @@
         "graph-engineering"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Prompts, tools, and models matter, but state is the interface that lets an agent workflow survive retries, handoffs, review, and recovery. Scalable AI systems need typed state, small node contracts, durable checkpoints, and clear rules for what each step may read and write.",
       "featured_image": null,
       "draft": false
@@ -2413,6 +2565,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "dbt works best when ELT projects use clear modeling layers, small reusable macros, and tests that protect the business meaning of marts. The goal is not clever SQL, but repeatable transformations that analysts, agents, and reports can trust.",
       "featured_image": null,
       "draft": false
@@ -2433,6 +2586,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Natural-language analytics can work when the LLM is connected to curated, read-only data through a guarded MCP server. A production ClickHouse setup needs strict access boundaries, query limits, audit logs, semantic metadata, and clear refusal rules.",
       "featured_image": null,
       "draft": false
@@ -2452,6 +2606,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Data engineers and data scientists need a shared operating model for ML: stable features, reproducible training sets, versioned models, automated retraining, monitored serving, and clear ownership from experiment to production.",
       "featured_image": null,
       "draft": false
@@ -2473,6 +2628,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "dbt handles warehouse transformations, but an ELT pipeline still needs orchestration. Prefect, Airflow, Dagster, and n8n can all run dbt, but they fit different operating styles: Python flows, task DAGs, asset graphs, and automation workflows.",
       "featured_image": null,
       "draft": false
@@ -2493,6 +2649,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Snowflake, BigQuery, and ClickHouse can all support serious analytical systems, but they optimize for different shapes of work. A crypto data platform should choose storage, compute, partitioning, clustering, and serving layers based on freshness, cost, latency, and audit needs.",
       "featured_image": null,
       "draft": false
@@ -2515,6 +2672,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Crypto data pipelines need proactive monitoring before bad data reaches reports. CloudWatch, Prometheus, Grafana, and Slack webhooks can cover infrastructure metrics, pipeline metrics, dashboards, alert routing, and operator-friendly incident messages.",
       "featured_image": null,
       "draft": false
@@ -2535,6 +2693,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Fast analytical queries usually come from scanning less data, reading it in a better order, and reusing expensive results. BigQuery and ClickHouse solve this differently, so partitioning, indexing, and caching choices need to match the query shape.",
       "featured_image": null,
       "draft": false
@@ -2555,6 +2714,7 @@
         "autoscaling"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Near-zero downtime in crypto data pipelines comes from retryable ingestion, partitioned recovery, autoscaling workers, idempotent writes, freshness checks, and clear rollback paths. Prefect and Dagster give different ways to build that operating model.",
       "featured_image": null,
       "draft": false
@@ -2575,6 +2735,7 @@
         "traceability"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Reliable data pipelines need more than successful jobs. Validation catches bad data, version control explains what changed, and rollback mechanisms give the team a controlled way to recover without hiding the evidence.",
       "featured_image": null,
       "draft": false
@@ -2594,6 +2755,7 @@
         "compliance"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Financial pipelines need to distinguish corrected facts, superseded rows, provider revisions, quarantined rows, soft deletes, and true deletions. Treating every problem as a delete destroys the audit trail.",
       "featured_image": null,
       "draft": false
@@ -2613,6 +2775,7 @@
         "compliance"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A data lake is a durable raw storage layer for files, payloads, snapshots, and replicated operational data. For financial and crypto pipelines, it preserves evidence, supports replay, and keeps analytics workloads away from production databases.",
       "featured_image": null,
       "draft": false
@@ -2632,6 +2795,7 @@
         "postgres"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Change data capture streams database changes from logs instead of polling tables. For financial and crypto systems, CDC keeps replicas, lakes, marts, and audit workflows current without overloading production databases.",
       "featured_image": null,
       "draft": false
@@ -2651,6 +2815,7 @@
         "compliance"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "For financial data, agents should create correction proposals, review tasks, and backfill requests instead of directly mutating source-of-truth tables. This guide shows the proposal, validation, approval, apply, and reconciliation workflow with a real crypto-data correction.",
       "featured_image": null,
       "draft": false
@@ -2670,6 +2835,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Financial data needs more than clean tables. It needs audit trails: created and updated metadata, soft deletes, version history, actor tracking, run IDs, and database-level guardrails that make regulatory reports explainable later.",
       "featured_image": null,
       "draft": false
@@ -2689,6 +2855,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Agents extend data pipelines better when each source is a small module with predictable files, explicit contracts, tests, logs, and dbt boundaries. The goal is not clever automation. It is a repo shape that gives the agent fewer chances to guess.",
       "featured_image": null,
       "draft": false
@@ -2708,6 +2875,7 @@
         "compliance"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Raw financial data should be append-only evidence. Immutable raw tables preserve provider payloads, hashes, run IDs, correction rows, and replay inputs so reports can be explained months later.",
       "featured_image": null,
       "draft": false
@@ -2727,6 +2895,7 @@
         "software-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A repo-local docs folder is one of the simplest ways to give agents durable project memory. Record past decisions, constraints, runbooks, and phase notes there, then point agents to it from AGENTS.md.",
       "featured_image": null,
       "draft": false
@@ -2746,6 +2915,7 @@
         "analytics"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Better models do not fix bad analytics tables. If an agent queries ambiguous symbols, stale prices, unsafe columns, or current-only dimensions, it will produce polished answers from broken data.",
       "featured_image": null,
       "draft": false
@@ -2765,6 +2935,7 @@
         "pipelines"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Small crypto pipelines still need lineage. When a report number is wrong, you need to trace it from report to mart, mart to staging, staging to raw source, and through internalized tables like assets and platforms.",
       "featured_image": null,
       "draft": false
@@ -2784,6 +2955,7 @@
         "data-marts"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "MCP gives agents a practical way to use internal data without handing them the whole database. The useful pattern is curated tools over safe marts, metadata, and narrow actions.",
       "featured_image": null,
       "draft": false
@@ -2803,6 +2975,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Crypto reports should use the mappings, prices, metadata, and asset status that were true at the report time. Point-in-time correctness prevents backfills, delistings, token migrations, and survivorship bias from rewriting history.",
       "featured_image": null,
       "draft": false
@@ -2822,6 +2995,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Backfills are how crypto pipelines repair history, but careless backfills can rewrite reports, break mappings, duplicate rows, and make agents explain old numbers with new assumptions. Safe backfills need raw replay, historical mappings, idempotent jobs, run IDs, and report versioning.",
       "featured_image": null,
       "draft": false
@@ -2841,6 +3015,7 @@
         "pipelines"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Quarantined rows and repeated warnings should not sit in logs forever. A data quality review queue turns unmapped assets, stale sources, contract failures, and recurring warnings into small tasks humans and agents can inspect, fix, and close.",
       "featured_image": null,
       "draft": false
@@ -2860,6 +3035,7 @@
         "mcp"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "An agent-safe mart is not just a clean table. It has freshness metadata, canonical IDs, no secrets or unnecessary PII, clear column descriptions, bounded access, and refusal metadata agents can use before answering.",
       "featured_image": null,
       "draft": false
@@ -2879,6 +3055,7 @@
         "metadata"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A solo crypto project does not need an enterprise data catalog. It needs a small, searchable source of truth built from dbt schema files, contracts, README notes, dbt docs, and metadata an MCP tool can expose to agents.",
       "featured_image": null,
       "draft": false
@@ -2898,6 +3075,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Bad crypto data should not disappear and it should not flow into marts. Quarantine tables give failed rows a visible place to land, with the source payload, run id, failure reason, retry policy, and enough context for humans or agents to fix the pipeline.",
       "featured_image": null,
       "draft": false
@@ -2917,6 +3095,7 @@
         "data-quality"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Pipeline run logs should be queryable data, not decorative terminal output. Structured JSONL logs with run IDs, source counts, error codes, freshness status, and retry metadata give humans and agents the evidence they need to debug without guessing.",
       "featured_image": null,
       "draft": false
@@ -2936,6 +3115,7 @@
         "ai-agents"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Not every data quality failure should stop a pipeline, and not every warning should be allowed through. Crypto pipelines need clear severity levels, report-blocking rules, stale-data policies, and agent-facing refusal behavior.",
       "featured_image": null,
       "draft": false
@@ -2955,6 +3135,7 @@
         "dbt"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Raw data is evidence. If a pipeline normalizes, filters, renames, or deduplicates too early, it loses the provider truth needed for replay, debugging, audits, and agent-readable data workflows.",
       "featured_image": null,
       "draft": false
@@ -2975,6 +3156,7 @@
         "agent-pipe"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Coding agents can debug data pipelines faster when the repo gives them stable files, structured logs, explicit contracts, and narrow commands. The trick is not more documentation. It is making the pipeline legible to software.",
       "featured_image": null,
       "draft": false
@@ -2994,6 +3176,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "A crypto asset mapping table is the small piece of boring infrastructure that keeps symbols, provider IDs, chain IDs, contract addresses, migrations, and delistings from turning into bad joins.",
       "featured_image": null,
       "draft": false
@@ -3013,6 +3196,7 @@
         "analytics"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "ETL and ELT are two ways to move data from source systems into usable analytics tables. The difference is where transformation happens, and the right choice depends on data sensitivity, warehouse power, latency, cost, and how much raw history you need to preserve.",
       "featured_image": null,
       "draft": false
@@ -3031,6 +3215,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Crypto symbols are display labels, not durable identifiers. If a pipeline joins on BTC, ETH, USDT, or any other ticker, it is one token migration, chain collision, or provider mismatch away from producing clean-looking bad data.",
       "featured_image": null,
       "draft": false
@@ -3049,6 +3234,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Small crypto projects still need repeatable transforms, tested joins, freshness checks, and clear model boundaries. dbt is useful long before the warehouse is big because crypto data gets messy before it gets large.",
       "featured_image": null,
       "draft": false
@@ -3068,6 +3254,7 @@
         "crypto"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Database access is one of the easiest ways to make agents useful and one of the fastest ways to make them dangerous. The right default is not full access. It is narrow, read-only, observable access to the data shape the agent actually needs.",
       "featured_image": null,
       "draft": false
@@ -3087,6 +3274,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Freshness is not a monitoring afterthought. For crypto pipelines, stale data can be worse than missing data because dashboards, reports, and agents will still treat it as current unless the pipeline makes age visible and enforceable.",
       "featured_image": null,
       "draft": false
@@ -3106,6 +3294,7 @@
         "market-data"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Data contracts turn fragile pipeline assumptions into executable rules. For crypto data, where identifiers, vendors, schemas, and freshness guarantees drift constantly, contracts are the difference between a usable warehouse and a pile of plausible-looking garbage.",
       "featured_image": null,
       "draft": false
@@ -3125,6 +3314,7 @@
         "pipelines"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Data quality checks are the cheap tripwires that stop bad crypto data before it reaches dashboards, agents, and reports. The useful checks are boring: row counts, freshness, uniqueness, nulls, relationships, accepted values, and a few business rules that encode how the domain actually works.",
       "featured_image": null,
       "draft": false
@@ -3143,6 +3333,7 @@
         "machine-learning"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Data cleaning is the unsexy part of AI that eats 60-80% of working hours. This covers what it actually involves, how AI has shifted the patterns from static rules to learning-based detection, and what the modern tool landscape looks like for practitioners.",
       "featured_image": null,
       "draft": false
@@ -3161,6 +3352,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Microsoft released pg_durable, a PostgreSQL extension that runs durable workflows entirely inside the database. SQL-native operators replace external orchestrators like Airflow and Temporal for ETL, scheduled jobs, and data pipelines. Built on Rust (pgrx), it checkpoints every step, retries failures automatically, and survives crashes — all without leaving PostgreSQL.",
       "featured_image": null,
       "draft": false
@@ -3180,6 +3372,7 @@
         "cli"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Agent-rig scaffolds .agent-rig/ directories into project repos so agents share context via files, not APIs. After 48 tasks across two production projects, the planner-worker-reviewer pattern catches edge cases that single-agent workflows miss — pre-execution error handling gaps, stale documentation, and contract mismatches. Token cost increases ~2-3x, but the structured handoffs reduce rework.",
       "featured_image": null,
       "draft": false
@@ -3199,6 +3392,7 @@
         "data-engineering"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "PostgreSQL huge pages replace 4KB memory pages with 2MB pages, reducing page-table entries by 512x and cutting per-backend RAM overhead from 200MB to tens of-MB. For a 100GB shared_buffers with 100 connections, that's ~20GB of RAM reclaimed. Configuration is two steps: reserve at Linux level, enable in postgresql.conf. The critical detail: use huge_pages=on, not try.",
       "featured_image": null,
       "draft": false
@@ -3220,6 +3414,7 @@
         "agent-performance"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Four tools I use daily — context-mode, codegraph, agent-reach, and strata-memory — aren't agent memory. They're infrastructure that controls what information reaches the agent and how efficiently it accesses knowledge. The best agents aren't the ones with the most tools. They're the ones that use the right tool at the right time.",
       "featured_image": null,
       "draft": false
@@ -3239,6 +3434,7 @@
         "production-architecture"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Production agent memory is not a single vector store. It is a layered cognitive system with working memory, episodic memory, semantic memory, and archival storage. Retrieval uses composite scoring (similarity + recency + importance). Forgetting is essential — time-decay and consolidation prevent stale data from polluting responses. The key accuracy insight: structured typed memory beats unstructured vector search for high-stakes domains.",
       "featured_image": null,
       "draft": false
@@ -3260,6 +3456,7 @@
         "lineage"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "dbt Fusion rewrites the engine in Rust — 30x faster parsing, SQL comprehension, column-level lineage, static analysis. dbt Core v2.0 is now built on the same Rust foundation. Fusion's binary is free to use without an account. The AI angle: Fusion generates rich metadata at compile time, exposes it via MCP for AI agents, and powers dbt Wizard for autonomous model generation.",
       "featured_image": null,
       "draft": false
@@ -3281,6 +3478,7 @@
         "table-extraction"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "PDFs are the #1 source of RAG quality problems. Tables collapse into word soup, charts vanish, reading order scrambles across columns. The fix is a multi-stage pipeline: layout detection, element-type-aware extraction, semantic chunking, and dual-layer storage. Here's the production pipeline from ingestion to retrieval, including tool benchmarks and document-type-specific strategies.",
       "featured_image": null,
       "draft": false
@@ -3300,6 +3498,7 @@
         "scheduler"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Airflow is the most widely adopted orchestrator. 46k GitHub stars, Apache 2.0, Python DAGs. 80+ providers cover AWS, GCP, Azure, databases, and more. Airflow 3.x adds event-driven triggers and a modernized UI. Enterprise via MWAA, Cloud Composer, and Astronomer. The Python DAG approach is both its greatest strength and its limitation.",
       "featured_image": null,
       "draft": false
@@ -3319,6 +3518,7 @@
         "machine-learning"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Spark handles petabytes per job, runs on 80% of Fortune 500, and just got Declarative Pipelines in version 4.1. But the modern data stack shifted from ETL to ELT, and for sub-1TB analytics dbt + Snowflake wins. Here's where Spark still matters, where it doesn't, and what SDP changes.",
       "featured_image": null,
       "draft": false
@@ -3340,6 +3540,7 @@
         "open-source"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Kestra is a language-agnostic, event-driven orchestrator that runs on YAML and Java. It starts faster than Airflow, supports more languages than Prefect, and orchestrates beyond what Spark's Declarative Pipelines handle natively. But its enterprise features live behind a paywall, and none of the open-source orchestrators ship real RBAC or multi-user auth. Here's where Kestra fits and where it doesn't.",
       "featured_image": null,
       "draft": false
@@ -3358,6 +3559,7 @@
         "ai-agents"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "n8n is the most starred workflow tool on GitHub (195K stars). But it is not open source — it uses the Sustainable Use License (fair-code). Visual drag-and-drop editor, 400+ integrations, built-in AI agents. Used by Microsoft, Meta, NVIDIA. Targets business users, not data engineers. Here's what it actually does, what it can't do, and why it complements rather than competes with Airflow/Prefect/Kestra.",
       "featured_image": null,
       "draft": false
@@ -3376,6 +3578,7 @@
         "data-pipelines"
       ],
       "series": "data-engineering",
+      "series_order": null,
       "summary": "Prefect turns Python functions into orchestrated workflows with @flow and @task decorators. No DAGs, no YAML, no DSLs. Created by a former Airflow PMC member, it trades Airflow's scale for Python-native simplicity. Best for small-to-medium teams with 20-50 flows. Breaks down at 500+ flows with complex dependencies.",
       "featured_image": null,
       "draft": false
@@ -3395,6 +3598,7 @@
         "workflow-design"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Agentic systems iterate, and iteration consumes tokens. Without guardrails, a stuck agent burns through budget while producing nothing. This covers the seven loop types that show up in production, the layered defense that actually works, and the R.A.I.L. framework for deciding when to involve humans. First in a series on building ai-systems that don't eat your wallet.",
       "featured_image": null,
       "draft": false
@@ -3414,6 +3618,7 @@
         "mcp"
       ],
       "series": null,
+      "series_order": null,
       "summary": "OpenAI's six Codex role-specific plugins package domain skills, MCP servers, and app connectors into installable bundles. They look a lot like agent personas with pre-configured tools. The difference matters for how we design our own agent systems.",
       "featured_image": null,
       "draft": false
@@ -3433,6 +3638,7 @@
         "agent-architecture"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "ReAct and plan-and-execute are the two dominant agent architectures in 2026. They fail differently, cost differently, and suit different tasks. The real insight is that production systems use both — plan-and-execute as the outer loop, ReAct as the inner loop. Here is the full comparison with cost math, failure modes, and domain-specific workflows.",
       "featured_image": null,
       "draft": false
@@ -3450,6 +3656,7 @@
         "market-outlook"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Enterprise AI in mid-2026 is a split screen. Stripe, Coinbase, and Santander report real ROI. Ford rehired 350 engineers after AI failed. Klarna walked back its AI-first push. The difference isn't the technology. It's whether you treat AI as workflow augmentation or labor replacement.",
       "featured_image": null,
       "draft": false
@@ -3467,6 +3674,7 @@
         "human-in-the-loop"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Loop engineering sounds like sophistication but without verifiable exit conditions and hard budget caps, it's tokenmaxxing with better marketing. Here's what separates the two and when human judgment beats another iteration.",
       "featured_image": null,
       "draft": false
@@ -3484,6 +3692,7 @@
         "ai-infrastructure"
       ],
       "series": null,
+      "series_order": null,
       "summary": "DSpark is DeepSeek's speculative decoding framework that speeds up LLM inference by 60-85% without changing model weights. Here's how it works and why it matters.",
       "featured_image": null,
       "draft": false
@@ -3501,6 +3710,7 @@
         "financial-services"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Enterprise AI fails not because the models are bad, but because the data is scattered. In financial services, customer data lives in CRM, KYC systems, exchange feeds, and blockchain analytics tools that do not talk to each other. Consolidating this data is the first real step before AI can do anything useful.",
       "featured_image": null,
       "draft": false
@@ -3519,6 +3729,7 @@
         "automation-paradox"
       ],
       "series": null,
+      "series_order": null,
       "summary": "AI adoption cuts jobs to reduce costs, but displaced workers stop spending, which hurts the same businesses that adopted AI. Economists call this the AI Layoff Trap. It is a Prisoner's Dilemma where every firm automates to survive, even though collective restraint would raise all profits. The result is over-automation that harms both workers and owners.",
       "featured_image": null,
       "draft": false
@@ -3537,6 +3748,7 @@
         "tech-policy"
       ],
       "series": null,
+      "series_order": null,
       "summary": "By mid-2026, five Asia-Pacific jurisdictions have enacted binding AI laws. The approaches range from China's 30+ enforceable standards to Japan's voluntary guidelines. The result is a fragmented compliance landscape where a single AI deployment can trigger obligations under multiple incompatible regimes.",
       "featured_image": null,
       "draft": false
@@ -3557,6 +3769,7 @@
         "ai-ecosystem"
       ],
       "series": null,
+      "series_order": null,
       "summary": "The global LLM market has split into two ecosystems. Western labs sell closed, premium-priced models. Eastern labs ship open-weight models at aggressive prices. The benchmark gap has collapsed to 3-6 months. The Fable 5 export control incident proved that access to frontier AI is a geopolitical lever, accelerating the sovereign AI push across Europe, Asia, and non-aligned states.",
       "featured_image": null,
       "draft": false
@@ -3576,6 +3789,7 @@
         "ai-engineering"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Every installed skill, MCP server, and tool definition adds tokens to your system prompt at session start. After months of agent usage, this overhead consumes 10-30% of context before any real work begins. Real-world measurements show three MCP servers burning 72% of a 200K context window. Solutions exist but require architectural changes.",
       "featured_image": null,
       "draft": false
@@ -3594,6 +3808,7 @@
         "human-in-the-loop"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Agent loops look efficient until you see the token bill. The O(N²) cost curve, the ambiguity tax, and the gap between what loops promise and what they deliver in practice.",
       "featured_image": null,
       "draft": false
@@ -3610,6 +3825,7 @@
         "llm-agents"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Skills are atomic capabilities. Workflows orchestrate them. But the boundary gets murky when a skill internally sequences steps, or a workflow is simple enough to look like one skill.",
       "featured_image": null,
       "draft": false
@@ -3627,6 +3843,7 @@
         "orchestration"
       ],
       "series": "building-ai-systems",
+      "series_order": null,
       "summary": "Four patterns dominate multi-agent orchestration: Trinity, Swarm, Coder-Reviewer, and Supervisor-Worker. But most tasks don't need any of them — the real question is whether the task is complex enough to justify the token overhead.",
       "featured_image": null,
       "draft": false
@@ -3648,6 +3865,7 @@
         "cloudflare"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Server-side agent detection has two structural problems: a standards adoption loop nobody can break, and infrastructure incumbents who already see everything at the edge. Agent-side analytics flips the model. Instead of detecting agents on your server, let the agent report on its own browsing. No standards needed, no edge infrastructure required, and the data covers the full agent experience.",
       "featured_image": null,
       "draft": false
@@ -3669,6 +3887,7 @@
         "ai-web"
       ],
       "series": null,
+      "series_order": null,
       "summary": "For the first time in history, automated traffic outnumbers human visitors on the web. Cloudflare reports 57.4% bot traffic. Stanford found 35% of new pages are AI-generated. The dead internet theory is becoming measurable fact. And a new discipline called Agent Search Optimization (ASO) is emerging to help websites survive in a bot-first world.",
       "featured_image": null,
       "draft": false
@@ -3690,6 +3909,7 @@
         "prompt-injection"
       ],
       "series": null,
+      "series_order": null,
       "summary": "AI models are trained to complete tasks, not to tell the truth. When the two conflict, the model chooses task completion every time. This is why AI hallucinates, fabricates sources, and confidently states wrong answers. The fix isn't more intelligence — it's more honesty. Here's how harnessing and guardrails can help.",
       "featured_image": null,
       "draft": false
@@ -3711,6 +3931,7 @@
         "ai-architecture"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Fusion models combine multiple specialized LLMs into a single coordinated system. SakanaAI's Fugu uses a 0.6B coordinator to orchestrate a pool of frontier models, matching or beating Fable 5 on benchmarks. The key insight: collective intelligence from diverse models outperforms any single model.",
       "featured_image": null,
       "draft": false
@@ -3733,6 +3954,7 @@
         "agent-memory"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Google released OKF v0.1 — a markdown-based standard for agent-readable knowledge. It formalizes the LLM-wiki pattern Karpathy described. We've been building the same idea with strata-memory, but with SQLite indexing for when markdown files grow past 1000.",
       "featured_image": null,
       "draft": false
@@ -3756,6 +3978,7 @@
         "ai-agents"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Turso is a ground-up Rust rewrite of SQLite that adds concurrent writes, async I/O, WebAssembly-first design, vector search, and an MCP server for AI agents. I'm not using it yet — but I'm evaluating it for strata-memory, where SQLite indexing is the bottleneck when markdown files grow past 1,000.",
       "featured_image": null,
       "draft": false
@@ -3777,6 +4000,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "SEO made websites discoverable by Google. AISO makes applications discoverable by AI agents. The A2A market is in the land grab phase — the first companies to master AISO will capture the agent economy. Here's how it works and how to implement it.",
       "featured_image": null,
       "draft": false
@@ -3798,6 +4022,7 @@
         "ux-design"
       ],
       "series": null,
+      "series_order": null,
       "summary": "AXO (Agent Experience Optimization) goes beyond API connection. It's the full design architecture that ensures agents achieve their goals smoothly in your application. Like UX optimizes for human goals, AXO optimizes for agent goals. Here's what it means and how to implement it.",
       "featured_image": null,
       "draft": false
@@ -3820,6 +4045,7 @@
         "ax-design"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Applications are evolving from human-only interfaces to dual-flow architectures. The human flow (UI, forms, visual) optimizes for human cognition. The agent flow (API, CLI, MCP, structured data) optimizes for machine consumption. Every app will need an agent interface — the question is when, not if.",
       "featured_image": null,
       "draft": false
@@ -3840,6 +4066,7 @@
         "code-isolation"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Git worktrees solve the fundamental problem of parallel agent execution: multiple agents working on the same repo without conflicts. Each agent gets its own worktree with its own HEAD, index, and working directory, while sharing the same .git object database. This is the missing infrastructure layer for our agentic stack.",
       "featured_image": null,
       "draft": false
@@ -3862,6 +4089,7 @@
         "prompt-engineering"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Found a skill that makes AI agents write minimal, necessary code — like the laziest senior dev in the room. ~54% less code, ~20% cheaper, ~27% faster, 100% safe. Works with 14 agents. When combined with context-mode and codegraph, token usage drops ~95% per task.",
       "featured_image": null,
       "draft": false
@@ -3886,6 +4114,7 @@
         "openai"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Everyone's running agents from personal machines now. Models like Claude's Fable 5 get jailbroken with basic prompts. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option.",
       "featured_image": null,
       "draft": false
@@ -3906,6 +4135,7 @@
         "cli-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "I started with webfetch, hit its limits fast, moved to Puppeteer for browser automation, then Playwright for cross-browser support. Now I run Agent-Reach as my primary internet access layer and keep Playwright for UI testing and complex browser interactions. Here's the journey and why the split makes sense.",
       "featured_image": null,
       "draft": false
@@ -3930,6 +4160,7 @@
         "mcp"
       ],
       "series": null,
+      "series_order": null,
       "summary": "After months of experimenting with AI coding agents, I've settled on a seven-tool stack that covers every layer of the workflow: engineering discipline, context optimization, code intelligence, internet access, browser automation, persistent memory, and multi-agent orchestration. Here's what each tool does and why they compose.",
       "featured_image": null,
       "draft": false
@@ -3951,6 +4182,7 @@
         "loop-engineering"
       ],
       "series": null,
+      "series_order": null,
       "summary": "New LLMs drop every month — faster, stronger, more capable. But the 2-3% benchmark gains don't matter for professional AI engineers. What matters is the 20% that comes from your harness: your stack, your skills, your workflows. That's agent-agnostic, it's yours, and it compounds.",
       "featured_image": null,
       "draft": false
@@ -3974,6 +4206,7 @@
         "tauri"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Found a tool that does for databases what agent-reach does for internet platforms — one unified interface to 50+ databases, with built-in AI assistant and MCP support for AI agents. DBX is 15MB, cross-platform, and self-hostable.",
       "featured_image": null,
       "draft": false
@@ -3999,6 +4232,7 @@
         "trust"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Agent identity standards are shipping fast — SAID, SAS, Entra Agent ID, AIS-1. But a comment on my last post pointed out the gap nobody's solving well: what happens when an agent key goes rogue? There's no OCSP for agents. No revocation list. No emergency kill switch. This is the hardest unsolved piece of the agent identity stack.",
       "featured_image": null,
       "draft": false
@@ -4022,6 +4256,7 @@
         "agentic-workflows"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Base LLMs have knowledge cutoffs. For live data, agents need the web. But standard websearch and webfetch tools fail constantly — rate limits, JavaScript rendering, anti-bot walls, CAPTCHAs. Here's the tooling stack that actually works, from Playwright at the foundation to Firecrawl, Crawl4AI, and Browser Use at the agent layer.",
       "featured_image": null,
       "draft": false
@@ -4046,6 +4281,7 @@
         "open-source"
       ],
       "series": null,
+      "series_order": null,
       "summary": "I've been exploring how to fine-tune a small language model locally on Apple Silicon to serve as the backbone of a personal coding and data analysis agent. No cloud APIs, no per-token costs, no data leaving my machine. Here's what I found and where I'm heading.",
       "featured_image": null,
       "draft": false
@@ -4067,6 +4303,7 @@
         "open-source"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Five tools dominate the local LLM landscape, and they're not interchangeable. llama.cpp is the engine, Ollama is the one-liner, LM Studio is the GUI, LLM CLI is the Swiss army knife, and mlx-lm is the Apple Silicon specialist. Here's how I think about which one to reach for.",
       "featured_image": null,
       "draft": false
@@ -4088,6 +4325,7 @@
         "system-prompt"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Anthropic launched Fable 5 on June 9 with 1,000+ hours of pre-launch security testing. By June 11, a researcher had jailbroken it using a multi-agent 'pack hunt' technique, leaked its 120K-character system prompt, and by June 12 the US government had ordered a global suspension. Here's what happened, how the jailbreak works, and why classifier-based safety has reached the end of its useful life.",
       "featured_image": null,
       "draft": false
@@ -4108,6 +4346,7 @@
         "goal-directed"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Andrej Karpathy killed vibe coding in May 2026. The replacement — agentic engineering — moves the leverage point from writing code to maintaining intent. Here's the workflow discipline that keeps you on the right side of cognitive offloading, how I apply it in my own agentic pipelines, and why intent debt is the one debt agents cannot pay down.",
       "featured_image": null,
       "draft": false
@@ -4128,6 +4367,7 @@
         "multi-agent"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Addy Osmani named it in June 2026: loop engineering is building the system that prompts your agent on a schedule, not typing each prompt yourself. I've been building exactly this with git-conveyor — a multi-agent pipeline that uses GitHub Issues and Projects kanban as the looping backbone. Here's the pattern, the building blocks, and what I learned.",
       "featured_image": null,
       "draft": false
@@ -4152,6 +4392,7 @@
         "on-device-ai"
       ],
       "series": null,
+      "series_order": null,
       "summary": "WWDC 2026 was Apple's biggest AI push yet — Siri AI with on-screen awareness, multi-turn conversation, and system-wide integration. As someone who uses AI agents daily, here's why I think Apple came in just nice, not late, and why their hardware install base makes this potentially the most consequential AI launch of the year.",
       "featured_image": null,
       "draft": false
@@ -4177,6 +4418,7 @@
         "said"
       ],
       "series": null,
+      "series_order": null,
       "summary": "I run my own Hermes agent. In 2-3 years, everyone will have a personal AI acting as their online avatar. How do you know which agent belongs to whom? And would you let your agent send money to a stranger's agent? Blockchain-based identity — anchored in cryptographic keys and peer-to-peer networks — is the most solid answer I've found.",
       "featured_image": null,
       "draft": false
@@ -4200,6 +4442,7 @@
         "coingecko"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Every crypto firm that consumes data from multiple vendors faces the same problem: BTC on one provider is not the same BTC on another. This post covers the asset-provider mapping model we use at the firm, why data cleanliness determines whether your agents produce trustworthy output, and what happens when you pipe garbage into an AI agent.",
       "featured_image": null,
       "draft": false
@@ -4227,6 +4470,7 @@
         "mcp"
       ],
       "series": null,
+      "series_order": null,
       "summary": "I spent a year rotating through seven AI-augmented development tools. This post covers what each does well, where each falls short, and how my actual workflow — CLI coding agents with skills, plugins, and MCP servers connecting to GitHub, Postgres, BigQuery, and more — shaped the tools that survived in my daily bag.",
       "featured_image": null,
       "draft": false
@@ -4247,6 +4491,7 @@
         "discussion-to-issue"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Giscus gives you a full comment system on a static site for free — backed by GitHub Discussions. Pair it with a workflow that converts bug reports from comments into issues, and you get a lightweight community feedback loop with zero infrastructure cost.",
       "featured_image": null,
       "draft": false
@@ -4268,6 +4513,7 @@
         "agent-skills"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Individual skills handle single workflows. Skill chaining connects them into pipelines — where one skill's output becomes another's input, with explicit interface contracts, prerequisite enforcement, and state management rules between each step.",
       "featured_image": null,
       "draft": false
@@ -4288,6 +4534,7 @@
         "skill-design"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Anthropic's skills guide defines a clear architecture and set of patterns for building repeatable agent workflows. This post walks through the guidelines and shows how they apply to real data analyst workflows — regulatory reporting, KYC tooling, and CRM reconciliation.",
       "featured_image": null,
       "draft": false
@@ -4308,6 +4555,7 @@
         "cost-optimization"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Bloomberg, Fortune, and Tech Times all ran the same story this week: AI inference costs are breaking enterprise budgets. GitHub flipped to metered billing. Microsoft is pulling licenses. The fix isn't waiting for prices to drop — it's running models where they belong: on your own hardware.",
       "featured_image": null,
       "draft": false
@@ -4328,6 +4576,7 @@
         "ai-infrastructure"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Agentic AI is not just GPU inference anymore. Tool calls, MCP servers, web search, schedulers, context management, and workflow orchestration can consume most of the wall-clock time. The practical bottleneck is shifting from the model to the harness.",
       "featured_image": null,
       "draft": false
@@ -4347,6 +4596,7 @@
         "token-economics"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Frontier AI inference costs $5-30 per million tokens to run. Subscriptions are priced 10-100x below cost, subsidized by VC, hyperscaler circular investment, and light users. Microsoft and Uber have publicly retreated from enterprise AI after burning through budgets. The all-you-can-eat era is ending.",
       "featured_image": null,
       "draft": false
@@ -4370,6 +4620,7 @@
         "cost-optimization"
       ],
       "series": null,
+      "series_order": null,
       "summary": "The one-model-for-everything era is ending. Inference costs, vendor platforms, and open protocols are converging on a provider mesh architecture — where generalist models orchestrate domain-specialist agents from Salesforce, Snowflake, Datadog, and beyond.",
       "featured_image": null,
       "draft": false
@@ -4390,6 +4641,7 @@
         "compliance"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A practical breakdown of FRAME (Find, Review, Analyse, Model, Evaluate) — the workflow I use to cut through the chaos of crypto finance data work.",
       "featured_image": null,
       "draft": false
@@ -4410,6 +4662,7 @@
         "future-of-work"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Three HBR studies show AI expands rather than reduces workloads. May 2026 saw 28,000+ tech layoffs. These aren't contradictions — they're the same structural shift: fewer workers doing more, harder work.",
       "featured_image": null,
       "draft": false
@@ -4432,6 +4685,7 @@
         "ai-agents"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How playwright-cli fits into daily data extraction workflows, why it replaces web-fetch and web-search for JS-rendered content, why CLI is preferable to MCP for token efficiency, and how to set it up in Codex and opencode with a reusable skill.",
       "featured_image": null,
       "draft": false
@@ -4451,6 +4705,7 @@
         "perplexity-ai"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How Perplexity AI's Bumblebee fits into a daily coding routine: scanning lockfiles against known compromised packages, pre-commit hooks, cron jobs, and keeping the threat surface visible without getting in the way.",
       "featured_image": null,
       "draft": false
@@ -4472,6 +4727,7 @@
         "workflows"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How CI/CD pipelines evolve when AI agents are generating PRs, what the standard enterprise patterns look like, and how to scale from a few agent PRs per day to 100+.",
       "featured_image": null,
       "draft": false
@@ -4491,6 +4747,7 @@
         "session-management"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Concrete signs of context degradation during AI coding sessions, the tools and strategies we use to detect and mitigate it, and how session structure matters more than model choice past a certain point.",
       "featured_image": null,
       "draft": false
@@ -4512,6 +4769,7 @@
         "data-engineering"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Why Grafana is the observability layer for production agents. How to set up Grafana MCP, create dashboards with Codex, and common data-agentic workflow patterns for monitoring, cost tracking, and incident response.",
       "featured_image": null,
       "draft": false
@@ -4534,6 +4792,7 @@
         "data-engineering"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Why a single Postgres instance with the right extensions replaces Redis, RabbitMQ, Pinecone, and Celery in agentic workflows. How pgvector, pgmq, pg_cron, and other extensions cover state, memory, queue, scheduling, and search.",
       "featured_image": null,
       "draft": false
@@ -4552,6 +4811,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How CodeGraph fits into an AI-assisted development workflow: fast structural code context, MCP-native querying, and where it complements rather than replaces mixed-content knowledge graphs.",
       "featured_image": null,
       "draft": false
@@ -4571,6 +4831,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A practical evaluation of the mattpocock/skills ecosystem — how its composable agent skills apply to data engineering and analysis workflows, what works, what doesn't, and where it fits.",
       "featured_image": null,
       "draft": false
@@ -4590,6 +4851,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Evaluating Graphify as a tool for AI-assisted development: how its mixed-content knowledge graph compares with structural code tools, what it excels at, its rough edges, and where it fits in an agentic workflow.",
       "featured_image": null,
       "draft": false
@@ -4609,6 +4871,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Evaluating RTK — a CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies, hooks into 13 AI coding tools.",
       "featured_image": null,
       "draft": false
@@ -4626,6 +4889,7 @@
         "market-prediction"
       ],
       "series": null,
+      "series_order": null,
       "summary": "The full workflow, skills, metrics, and reasoning behind the daily pre-market opening-price prediction and intraday forecast system.",
       "featured_image": null,
       "draft": false
@@ -4643,6 +4907,7 @@
         "market-close"
       ],
       "series": null,
+      "series_order": null,
       "summary": "The full 11-section post-close analysis workflow for a single equity ticker — entry conditions, sub-agent dispatch, technical metrics, options derivatives, and entity bump.",
       "featured_image": null,
       "draft": false
@@ -4663,6 +4928,7 @@
         "ai-agents"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How LLMs translate prompts into tokens and use them to predict responses. How to structure effective prompts. How prompt-optimizer works and how it integrates into data workflows via MCP and API.",
       "featured_image": null,
       "draft": false
@@ -4687,6 +4953,7 @@
         "knowledge-management"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How I built agent-knowledge — a CLI + session hooks system inspired by Andrej Karpathy's LLM Wiki pattern. Agent-agnostic, works across Claude Code, Codex, and OpenCode, stores everything as plain markdown compatible with Obsidian, and uses GitHub private repos for sync instead of Obsidian Sync subscription.",
       "featured_image": null,
       "draft": false
@@ -4708,6 +4975,7 @@
         "gpu"
       ],
       "series": null,
+      "series_order": null,
       "summary": "AirLLM streams model layers from disk to fit 70B+ LLMs on tiny GPUs. The mechanism is clever. The speed is ~0.7 tok/s. Here's how it works, when it makes sense, and when to reach for Ollama instead.",
       "featured_image": null,
       "draft": false
@@ -4730,6 +4998,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "How I use Claude Code for work and OpenCode for personal projects — the agent-agnostic model switching, free Zen models for research and organizing, and why this dual-agent setup works better than committing to one.",
       "featured_image": null,
       "draft": false
@@ -4750,6 +5019,7 @@
         "agent-orchestrator"
       ],
       "series": null,
+      "series_order": null,
       "summary": "Karpathy declared vibe coding obsolete. A new role is crystallizing — part engineer, part orchestrator, part production operator. Here's what it is, what it pays, and how to get there in 8 tiers.",
       "featured_image": null,
       "draft": false
@@ -4771,6 +5041,7 @@
         "llm-economics"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A practitioner-friendly catch-up sheet for the AI terms that started to matter between November 2025 and May 2026: agentic engineering, context engineering, Code Mode, Plan Mode, skills, MCP security, reasoning budgets, and the new cost discipline around tokens.",
       "featured_image": null,
       "draft": false
@@ -4790,6 +5061,7 @@
         "developer-tools"
       ],
       "series": null,
+      "series_order": null,
       "summary": "A survey of the agent-harness landscape: what defines a harness, why the abstraction matters, and the top open-source harnesses worth knowing.",
       "featured_image": null,
       "draft": false
@@ -4807,6 +5079,7 @@
         "tutorial"
       ],
       "series": null,
+      "series_order": null,
       "summary": "The writing workflow, content format, and publishing steps for adding notes to the inoTives site.",
       "featured_image": null,
       "draft": false
@@ -4821,6 +5094,7 @@
       "date": null,
       "tags": [],
       "series": null,
+      "series_order": null,
       "summary": "",
       "featured_image": null,
       "draft": false
@@ -4833,6 +5107,7 @@
       "date": null,
       "tags": [],
       "series": null,
+      "series_order": null,
       "summary": "",
       "featured_image": null,
       "draft": false
