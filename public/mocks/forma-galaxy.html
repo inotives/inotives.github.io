@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Forma Galaxy</title>
+<!--
+  Playground mock: a solar system and the Milky Way where every solid is built by Forma, a
+  pure-Rust 3D modelling engine for AI agents (github.com/wrong-nebula/forma), running as
+  WebAssembly in the page (forma-3d 0.4.5 from jsDelivr). Each body is a short Forma-Pipe
+  script: the page evaluates it, exports a GLB and hands it to Three.js. Edit a script and
+  run it again to rebuild that body; the panel shows Forma's own checks (watertight, genus,
+  volume, timing), its built-in 4-view render and blueprint, and the text an agent reads back.
+  Three.js only places, spins and orbits the Forma meshes, lights them, and scatters the
+  Milky Way's particle stars around the spiral-arm points the galaxy script produces.
+  Sizes, distances and speeds are not to scale. The fact figures (radius, distance, period)
+  are NASA planetary fact sheet values; Milky Way size and Sun's distance from the centre are
+  rounded textbook values. Edits are kept in this browser's IndexedDB.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+<!-- Optional, uncomment what the mock needs (same versions as the mocks that use them):
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-brands/css/uicons-brands.css" />   brand logos, e.g. fi-brands-bitcoin (block-explorer)
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />                  street maps (sg-hdb-3d, sg-pulse)
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>                   Chart.js charts (chartjs-3d)
+-->
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-background: #15171b;
+    --color-foreground: #e4e1d8;
+    --color-card: #1d2026;
+    --color-muted: #23262d;
+    --color-muted-foreground: #8b9099;
+    --color-accent: #2a2e36;
+    --color-border: #2b2f37;
+    --color-input: #343943;
+    --color-primary: #1fefd7;
+    --color-primary-foreground: #0c1614;
+    --color-ring: #1fefd7;
+    --color-amber: #f6c453;
+    --color-pink: #e58fb0;
+    --color-danger: #ff7a7a;
+    --color-ink-2: #b8b5ac;
+    --color-sky: #7cc4dc;
+    --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;
+    --font-brand: "VT323", "Source Code Pro", monospace;
+  }
+  @layer base { *, ::before, ::after { border-color: var(--color-border); } }
+</style>
+<style>
+  body { margin: 0; background: #15171b; }
+  .fi { display: inline-flex; line-height: 1; }
+  #stage { isolation: isolate; background: radial-gradient(ellipse 80% 70% at 60% 48%, #12141a 0%, #08090c 75%); touch-action: none; }
+  #stage canvas { display: block; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .lbl { font: 400 10.5px "Source Code Pro", monospace; color: #8b9099; white-space: nowrap; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
+  .code { font: 12px/1.5 "Source Code Pro", monospace; tab-size: 2; }
+  .lbl.you { color: #1fefd7; }
+  .lbl.planet { color: #8b9099; transition: color .2s; }
+  .lbl.planet.sel { color: #1fefd7; }
+  #code { color: transparent; -webkit-text-fill-color: transparent; caret-color: #e4e1d8; }
+  #code::selection { background: rgb(31 239 215 / 0.22); }
+  #drawer { --pg-panel-w: 400px; --pg-drawer-w: 400px; }   /* desktop panel width for this mock */
+
+  /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
+     Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
+     drawer that slides in from the left over a scrim, with the stage legend folded into it.
+     Keep this block identical across mocks; check.mjs compares it with the template. */
+  .pg-drawer { display: flex; flex-direction: column; min-height: 0; }
+  .pg-drawer-head, .pg-drawer-legend, .pg-drawer-btn, .pg-scrim { display: none; }
+  @media (min-width: 900px) {
+    .pg-float { position: absolute; z-index: 10; left: 1.5rem; top: 4.5rem; width: var(--pg-panel-w, 360px); max-height: calc(100% - 6rem); }
+  }
+  @media (max-width: 899px) {
+    .pg-drawer { position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(var(--pg-drawer-w, 360px), 88vw); height: auto; max-height: none; border: 0; border-right: 1px solid #2b2f37; border-radius: 0 0.75rem 0.75rem 0; background: #1d2026; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); transform: translateX(-104%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+    body[data-drawer="open"] .pg-drawer { transform: none; visibility: visible; transition: transform 0.22s ease; }
+    body[data-drawer="open"] .pg-scrim { display: block; position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.5); }
+    .pg-drawer-head { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; height: 3.5rem; padding: 0 0.75rem 0 1rem; border-bottom: 1px solid #2b2f37; }
+    .pg-drawer-legend:not(:empty) { display: block; flex-shrink: 0; padding: 0.75rem 1rem; border-top: 1px solid #2b2f37; font-size: 0.75rem; color: #8b9099; }
+    .pg-drawer-btn { display: inline-flex; }
+    .pg-hide-mobile, .pg-legend { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pg-drawer { transition: none !important; } }
+  /* </pg-layout> */
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<div class="fixed inset-0 overflow-hidden">
+  <div id="stage" class="absolute inset-0"></div>
+  <header class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 py-3 sm:px-6">
+    <button id="drawer-btn" type="button" class="pg-drawer-btn pointer-events-auto size-9 shrink-0 items-center justify-center rounded-md border bg-background/80 text-base backdrop-blur hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the panel"><i class="fi fi-rr-menu-burger"></i></button>
+    <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
+    <span class="hidden text-sm text-muted-foreground xl:inline">Playground · Forma Galaxy</span>
+    <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
+    <button id="action" type="button" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-document text-primary"></i><span class="hidden sm:inline">Agent spec</span></button>
+  </header>
+  <aside id="drawer" class="pg-drawer pg-float overflow-hidden rounded-xl border bg-card/90 shadow backdrop-blur" aria-label="Panel">
+    <div class="pg-drawer-head">
+      <a href="/playground" class="font-brand text-[24px] leading-none hover:text-primary" title="Back to the Playground">inoTives</a>
+      <span class="min-w-0 flex-1 truncate text-sm text-muted-foreground">Forma Galaxy</span>
+      <button id="drawer-close" type="button" class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Close the panel"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <div id="panel" class="scroll-thin min-h-0 flex-1 overflow-auto p-4"></div>
+    <div id="drawer-legend" class="pg-drawer-legend"></div>
+  </aside>
+  <div id="scrim" class="pg-scrim"></div>
+  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
+</div>
+<div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
+
+<script>
+/* <pg-layout-js v1> Playground layout standard: the mobile drawer (scripts/mocks/template/playground.html).
+   Opens from #drawer-btn; closes from #drawer-close, the scrim, Escape, links to #anchors or
+   [data-drawer-close] inside it, and when the window grows past 900px. Mirrors #legend into
+   #drawer-legend. Mocks can call window.pgDrawer.open() / .close(). Keep identical across mocks. */
+(() => {
+  const body = document.body, btn = document.getElementById('drawer-btn');
+  const set = (open) => { body.dataset.drawer = open ? 'open' : ''; btn?.setAttribute('aria-expanded', String(open)); };
+  const close = (refocus) => { if (body.dataset.drawer !== 'open') return; set(false); if (refocus) btn?.focus(); };
+  btn?.addEventListener('click', () => set(body.dataset.drawer !== 'open'));
+  document.getElementById('drawer-close')?.addEventListener('click', () => close(true));
+  document.getElementById('scrim')?.addEventListener('click', () => close(false));
+  document.getElementById('drawer')?.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"], [data-drawer-close]')) close(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.dataset.drawer === 'open') { e.stopImmediatePropagation(); close(true); } }, true);
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  const legend = document.getElementById('legend'), copy = document.getElementById('drawer-legend');
+  if (legend && copy) {
+    const sync = () => { copy.innerHTML = legend.hidden ? '' : legend.innerHTML.trim(); };
+    new MutationObserver(sync).observe(legend, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+  window.pgDrawer = { open: () => set(true), close: () => close(false) };
+})();
+/* </pg-layout-js> */
+</script>
+
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// Forma, pinned: the browser loader and the ~1 MB WebAssembly engine, straight from npm via jsDelivr
+const FORMA = 'https://cdn.jsdelivr.net/npm/forma-3d@0.4.5';
+
+// ================= helpers =================
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B = { paper: '#15171b', raise: '#1d2026', muted: '#23262d', line: '#2b2f37', ink: '#e4e1d8', ink2: '#b8b5ac', fog: '#8b9099', signal: '#1fefd7', amber: '#f6c453', pink: '#e58fb0', sky: '#7cc4dc' };
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x, a, b) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+let toastTimer;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
+const btn = (attrs, html, primary = false) => `<button type="button" ${attrs} class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md ${primary ? 'bg-primary px-3 text-primary-foreground hover:bg-primary/90' : 'border bg-background/60 px-2.5 hover:bg-accent'} text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50">${html}</button>`;
+
+// ================= browser datastore (IndexedDB): your script edits =================
+const IDB = { name: 'inotives-forma-galaxy', store: 'kv' };
+function idbOpen() {
+  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+async function idb(mode, fn) {
+  const db = await idbOpen();
+  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const store = {
+  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
+  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); } catch { /* private mode or quota */ } },
+  del: async (key) => { try { await idb('readwrite', (s) => s.delete(key)); } catch { /* blocked */ } },
+};
+
+// ================= the bodies: one Forma-Pipe script each =================
+// Forma is Z-up; its GLB export is glTF Y-up, so a Forma rot(27, 0, 0) tilts a ring toward the viewer.
+// Sizes are compressed for viewing. Facts are NASA planetary fact sheet values.
+const BODIES = [
+  { id: "sun", name: "Sun", kind: "Star", r: 3, spin: 0.05, swatch: "#ff9f2e",
+    blurb: "Sunspots are an intersect() of a thin shell with three small spheres. Prominences are one arc_tube() rotated into three places with add().",
+    facts: [["Radius","695,700 km"],["Surface","5,500 °C"],["Share of mass","99.86%"]],
+    code: `sun = sphere(3) | subsurf(1)
+  | mat("photosphere", color=(1, 0.62, 0.18), emissive=(1, 0.5, 0.1))
+spots = sphere(3.01) | subsurf(1)
+  | intersect(sphere(0.32) | move(1.6, -2.2, 1.0) | add(sphere(0.2) | move(1.95, -1.9, 1.15)) | add(sphere(0.24) | move(-0.9, -2.5, -1.3)))
+  | mat("sunspot", color=(0.45, 0.16, 0.04), emissive=(0.4, 0.12, 0.02))
+_arch = arc_tube(center=(0, 0, 2.95), rx=0.7, rz=0.9, start=0, end=180, r=0.11)
+prominences = _arch | rot(40, 0, 0)
+  | add(_arch | rot(-55, 0, 0) | rot(0, 0, 70))
+  | add(_arch | rot(75, 0, 0) | rot(0, 0, -120))
+  | mat("plasma", color=(1, 0.5, 0.15), emissive=(1, 0.5, 0.12))` },
+  { id: "mercury", name: "Mercury", kind: "Planet", r: 0.38, orbit: 8, period: 88, spin: 0.3, swatch: "#8d8780",
+    blurb: "Two cut() calls with several at= placements each: big craters first, then small ones.",
+    facts: [["Radius","2,440 km"],["From the Sun","0.39 AU"],["Year","88 days"]],
+    code: `mercury = sphere(0.38) | subsurf(1)
+  | cut(sphere(0.11), at=[(0.36, 0.05, 0.12), (-0.1, 0.35, 0.16)])
+  | cut(sphere(0.06), at=[(0.05, -0.31, 0.24), (-0.22, -0.2, -0.27), (0.2, 0.2, -0.28), (-0.35, 0.08, -0.1)])
+  | mat("rock", color=(0.55, 0.53, 0.5), roughness=0.95)` },
+  { id: "venus", name: "Venus", kind: "Planet", r: 0.9, orbit: 11, period: 224.7, spin: -0.05, swatch: "#efd59a", atmo: "#f6dca0",
+    blurb: "A rocky sphere under a translucent haze shell (alpha=0.82), with two cloud streaks cut from a third shell.",
+    facts: [["Radius","6,052 km"],["From the Sun","0.72 AU"],["Year","224.7 days"]],
+    code: `venus = sphere(0.9) | subsurf(1) | mat("surface", color=(0.8, 0.55, 0.3), roughness=0.9)
+haze = sphere(0.94) | subsurf(1) | mat("haze", color=(0.96, 0.86, 0.62), roughness=1, alpha=0.82)
+_band = sphere(0.943) | subsurf(1)
+streak_a = _band | intersect(box(3, 3, 0.16) | rot(14, 0, 0) | move(0, 0, 0.25)) | mat("cloud", color=(1, 0.96, 0.85))
+streak_b = _band | intersect(box(3, 3, 0.12) | rot(-10, 0, 0) | move(0, 0, -0.3)) | mat("cloud", color=(1, 0.96, 0.85))` },
+  { id: "earth", name: "Earth", kind: "Planet", r: 1, orbit: 14.5, period: 365.2, spin: 0.4, swatch: "#2f6fd0", atmo: "#7cc4ff",
+    blurb: "Continents, ice caps and clouds are the same trick three times: a slightly larger shell, intersect()-ed with blobs or slabs.",
+    facts: [["Radius","6,371 km"],["From the Sun","1.00 AU"],["Year","365.2 days"]],
+    code: `earth = sphere(1) | subsurf(1) | mat("ocean", color=(0.1, 0.3, 0.66), roughness=0.55)
+_blobs = sphere(0.42) | move(0.8, 0.35, 0.4)
+  | add(sphere(0.34) | move(0.55, 0.8, -0.3))
+  | add(sphere(0.38) | move(-0.6, 0.6, 0.35))
+  | add(sphere(0.3) | move(-0.3, -0.85, -0.25))
+  | add(sphere(0.26) | move(0.7, -0.6, 0.1))
+land = sphere(1.01) | subsurf(1) | intersect(_blobs)
+  | mat("land", color=(0.32, 0.5, 0.26), roughness=0.9)
+ice = sphere(1.012) | subsurf(1)
+  | intersect(box(3, 3, 0.2) | move(0, 0, 1.0) | add(box(3, 3, 0.2) | move(0, 0, -1.0)))
+  | mat("ice", color=(0.95, 0.97, 1), roughness=0.6)
+_sky = sphere(1.02) | subsurf(1)
+clouds = _sky | intersect(sphere(0.3) | scale(2.4, 0.7, 0.5) | move(0.2, 0.9, 0.45)
+    | add(sphere(0.28) | scale(2.2, 0.6, 0.5) | rot(0, 0, 60) | move(-0.5, -0.4, -0.75))
+    | add(sphere(0.25) | scale(2, 0.6, 0.5) | rot(0, 0, -30) | move(0.85, -0.2, -0.45))
+    | add(sphere(0.22) | scale(2.2, 0.6, 0.5) | rot(0, 0, 110) | move(-0.9, 0.3, 0.2)))
+  | mat("cloud", color=(1, 1, 1), roughness=1, alpha=0.85)` },
+  { id: "moon", name: "Moon", kind: "Moon", r: 0.27, parent: "earth", orbit: 1.9, period: 27.3, spin: 0, swatch: "#b8b6b0",
+    blurb: "Craters are cut(); the dark maria are a thin shell intersected with two spheres.",
+    facts: [["Radius","1,737 km"],["From Earth","384,400 km"],["Orbit","27.3 days"]],
+    code: `moon = sphere(0.27) | subsurf(1)
+  | cut(sphere(0.08), at=[(0.25, 0.06, 0.06), (-0.08, 0.25, 0.1)])
+  | cut(sphere(0.04), at=[(0.04, -0.21, 0.17), (-0.2, -0.12, -0.15), (0.15, 0.12, -0.2)])
+  | mat("regolith", color=(0.72, 0.71, 0.68), roughness=1)
+maria = sphere(0.272) | subsurf(1) | intersect(sphere(0.08) | move(0.17, -0.18, 0.1) | add(sphere(0.065) | move(0.24, -0.04, -0.1)))
+  | mat("basalt", color=(0.42, 0.42, 0.42), roughness=1)` },
+  { id: "mars", name: "Mars", kind: "Planet", r: 0.55, orbit: 18, period: 687, spin: 0.38, swatch: "#c45a33",
+    blurb: "Olympus Mons is a cone joined with add(). Valles Marineris is a torus arc cut() into the surface.",
+    facts: [["Radius","3,390 km"],["From the Sun","1.52 AU"],["Year","687 days"]],
+    code: `mars = sphere(0.55) | subsurf(1)
+  | add(cone(0.16, 0.03, 0.14) | rot(0, 90, 0) | move(0.5, 0, 0.12))
+  | cut(torus(0.56, 0.025) | intersect(box(1.4, 0.7, 0.2) | move(0, -0.55, 0)) | rot(0, 0, 40))
+  | mat("dust", color=(0.76, 0.36, 0.2), roughness=0.95)
+dark = sphere(0.553) | subsurf(1) | intersect(sphere(0.25) | move(-0.4, 0.3, -0.1))
+  | mat("basalt", color=(0.5, 0.24, 0.15), roughness=0.95)
+cap = sphere(0.556) | subsurf(1) | intersect(box(2, 2, 0.16) | move(0, 0, 0.56))
+  | mat("ice", color=(0.95, 0.95, 0.95))` },
+  { id: "jupiter", name: "Jupiter", kind: "Planet", r: 2.2, orbit: 26, period: 4331, spin: 0.6, swatch: "#d8b98f",
+    blurb: "Four belts from one intersect() of a shell with four stacked slabs, a pale equator, and the Great Red Spot as a squashed sphere.",
+    facts: [["Radius","69,911 km"],["From the Sun","5.20 AU"],["Year","4,331 days"]],
+    code: `jupiter = sphere(2.2) | subsurf(1) | mat("zone", color=(0.9, 0.8, 0.64))
+_shell = sphere(2.21) | subsurf(1)
+belts = _shell | intersect(box(5, 5, 0.32) | move(0, 0, 0.62)
+    | add(box(5, 5, 0.4) | move(0, 0, -0.5))
+    | add(box(5, 5, 0.18) | move(0, 0, 1.35))
+    | add(box(5, 5, 0.16) | move(0, 0, -1.3)))
+  | mat("belt", color=(0.62, 0.44, 0.32))
+equator = _shell | intersect(box(5, 5, 0.12) | move(0, 0, 0.05)) | mat("pale", color=(0.96, 0.9, 0.78))
+red_spot = sphere(0.3) | scale(1.6, 1, 0.6) | move(1.36, -1.58, -0.6)
+  | mat("spot", color=(0.78, 0.32, 0.2))` },
+  { id: "saturn", name: "Saturn", kind: "Planet", r: 1.9, ring: 4.3, orbit: 35, period: 10747, spin: 0, swatch: "#e0c88f",
+    blurb: "The C, B and A rings are pipe() tubes. The Cassini Division is the space between B and A; the Encke Gap is cut() out of the A ring.",
+    facts: [["Radius","58,232 km"],["From the Sun","9.54 AU"],["Year","10,747 days"]],
+    code: `saturn = sphere(1.9) | subsurf(1) | scale(1, 1, 0.9) | mat("gas", color=(0.88, 0.78, 0.56))
+band = sphere(1.91) | subsurf(1) | scale(1, 1, 0.9) | intersect(box(5, 5, 0.3) | move(0, 0, 0.55))
+  | mat("band", color=(0.76, 0.64, 0.44))
+ring_c = pipe(2.55, 2.25, 0.02, segs=128) | rot(27, 0, 0) | mat("ring_c", color=(0.5, 0.46, 0.4), alpha=0.6, emissive=(0.12, 0.11, 0.09))
+ring_b = pipe(3.45, 2.6, 0.03, segs=128) | rot(27, 0, 0) | mat("ring_b", color=(0.86, 0.79, 0.64), roughness=0.8, emissive=(0.26, 0.23, 0.18))
+ring_a = pipe(4.3, 3.65, 0.03, segs=128) | cut(pipe(4.08, 4.03, 0.2, segs=128)) | rot(27, 0, 0)
+  | mat("ring_a", color=(0.74, 0.68, 0.56), roughness=0.8, emissive=(0.2, 0.18, 0.14))` },
+  { id: "uranus", name: "Uranus", kind: "Planet", r: 1.3, ring: 2.05, orbit: 43, period: 30589, spin: 0, swatch: "#9fdde0", atmo: "#bff0f2",
+    blurb: "Three thin rings joined with add() and turned 98°, so the planet rolls on its side. A polar haze cap faces the Sun.",
+    facts: [["Radius","25,362 km"],["From the Sun","19.19 AU"],["Year","30,589 days"]],
+    code: `uranus = sphere(1.3) | subsurf(1) | mat("ice_giant", color=(0.62, 0.86, 0.88), roughness=0.7)
+haze = sphere(1.31) | subsurf(1) | intersect(box(3, 3, 0.5) | move(0, 0, 1.15)) | mat("polar", color=(0.72, 0.92, 0.93))
+rings = pipe(2.05, 2.0, 0.01, segs=128) | add(pipe(1.85, 1.83, 0.01, segs=128)) | add(pipe(1.7, 1.69, 0.01, segs=128))
+  | rot(98, 0, 0) | mat("ring", color=(0.45, 0.5, 0.52), emissive=(0.12, 0.14, 0.15))` },
+  { id: "neptune", name: "Neptune", kind: "Planet", r: 1.25, orbit: 50, period: 59800, spin: 0.5, swatch: "#3a66d8", atmo: "#6f9bff",
+    blurb: "A darker southern band, a dark storm and the small white cloud Voyager 2 nicknamed Scooter.",
+    facts: [["Radius","24,622 km"],["From the Sun","30.07 AU"],["Year","59,800 days"]],
+    code: `neptune = sphere(1.25) | subsurf(1) | mat("ice_giant", color=(0.22, 0.4, 0.86), roughness=0.6)
+band = sphere(1.26) | subsurf(1) | intersect(box(3, 3, 0.25) | move(0, 0, -0.45)) | mat("band", color=(0.16, 0.3, 0.72))
+storm = sphere(0.2) | scale(1.6, 1, 0.55) | move(0.95, -0.72, -0.25) | mat("storm", color=(0.08, 0.14, 0.4))
+scooter = sphere(0.08) | scale(2.2, 1, 0.5) | move(0.75, -0.62, -0.68) | mat("cloud", color=(0.92, 0.95, 1))` },
+  { id: "probe", name: "Deep-space probe", kind: "Spacecraft", r: 0.8, at: [64, 7, -22], spin: 0.08, swatch: "#c9c9c9",
+    blurb: "A Voyager-style probe: a 10-sided bus, a revolve() dish with its feed, a gold record, three RTGs from radial() and array(), and two tube() booms.",
+    facts: [["Parts","8"],["Dish","revolve()"],["RTGs","radial() × array()"]],
+    code: `bus = cyl(0.32, 0.22, segs=10) | mat("bus", color=(0.55, 0.55, 0.58), metallic=0.8, roughness=0.35)
+dish = revolve([(0.04, 0.24), (0.7, 0.46), (0.72, 0.48), (0.05, 0.27)], segs=64)
+  | mat("dish", color=(0.94, 0.94, 0.92), roughness=0.4)
+feed = cyl(0.03, 0.4) | move(0, 0, 0.5) | add(cone(0.06, 0.02, 0.08) | move(0, 0, 0.72))
+  | mat("feed", color=(0.8, 0.8, 0.78))
+record = cyl(0.12, 0.012, axis=x) | move(0.33, 0, 0) | mat("gold", color=(0.95, 0.72, 0.3), metallic=1, roughness=0.25)
+mag_boom = tube([(0.3, 0.1, 0), (2.4, 0.4, -0.15)], r=0.012) | mat("boom", color=(0.4, 0.4, 0.42))
+rtg_boom = tube([(-0.3, 0, 0), (-1.2, -0.3, -0.05)], r=0.025) | mat("boom", color=(0.4, 0.4, 0.42))
+rtgs = cyl(0.07, 0.16, axis=x) | radial(8, r=0.07, axis=x) | array(3, (-0.2, -0.065, 0)) | move(-0.85, -0.18, -0.04)
+  | mat("rtg", color=(0.28, 0.28, 0.3), metallic=0.7)
+science = tube([(0, -0.25, 0), (0.25, -1.3, 0.1)], r=0.02) | add(box(0.22, 0.18, 0.16) | move(0.27, -1.35, 0.12))
+  | mat("science", color=(0.62, 0.6, 0.55), metallic=0.5)` },
+  { id: 'milkyway', name: 'Milky Way', kind: 'Galaxy', galaxy: true, swatch: '#b9d2ff',
+    blurb: 'Bulge, bar and two spiral arms written as list comprehensions feeding inst(). Three.js scatters particle stars around the arm points, so editing the spiral reshapes the whole galaxy.',
+    facts: [['Diameter', '~100,000 ly'], ['Sun from centre', '~26,000 ly'], ['Stars', '100–400 bn']],
+    code: `bulge = sphere(1) | subsurf(1) | scale(1.3, 1, 0.4)
+  | mat("core", color=(1, 0.86, 0.6), emissive=(1, 0.72, 0.4))
+bar = cyl(0.35, 2.6, axis=x) | scale(1, 1, 0.5) | rot(0, 0, 25)
+  | mat("core", color=(1, 0.86, 0.6), emissive=(1, 0.72, 0.4))
+_star = sphere(0.09) | mat("star", color=(0.75, 0.85, 1), emissive=(0.55, 0.7, 1))
+arm_1 = inst(_star, at=[((1.2 + 0.11 * i) * cos(0.11 * i), (1.2 + 0.11 * i) * sin(0.11 * i), 0) for i in range(90)], name="arm_a")
+arm_2 = inst(_star, at=[(-(1.2 + 0.11 * i) * cos(0.11 * i), -(1.2 + 0.11 * i) * sin(0.11 * i), 0) for i in range(90)], name="arm_b")
+sun_here = sphere(0.18) | move(6.2, 3.1, 0)
+  | mat("you", color=(0.12, 0.94, 0.84), emissive=(0.12, 0.94, 0.84))` },
+];
+const byId = Object.fromEntries(BODIES.map((b) => [b.id, b]));
+const G = 3500;   // Milky Way script units -> scene units (the solar system is ~60 units across)
+
+// ================= stage =================
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer(); labelR.domElement.className = 'labels'; stage.appendChild(labelR.domElement);
+const label = (parent, html, x, y, z, cls = '') => {
+  const el = document.createElement('div'); el.className = `lbl ${cls}`; el.innerHTML = html;
+  const o = new CSS2DObject(el); o.position.set(x, y, z); parent.add(o); return o;
+};
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight('#9fb4d0', 0.32));
+const sunLight = new THREE.PointLight('#fff4e0', 3.2, 0, 0); scene.add(sunLight);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2e6);
+camera.position.set(0, 52, 92);
+if (innerWidth < 600) camera.position.set(0, 95, 170);   // phones: fit the outer planets in the narrow view
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 2; controls.maxDistance = 220000; controls.zoomSpeed = 1.2;
+
+const panelOffset = () => (innerWidth >= 900 ? ($('#drawer').offsetWidth + 24) / 2 : 0);
+const resize = () => {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h;
+  const off = panelOffset();
+  if (off) camera.setViewOffset(w, h, -off, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+};
+addEventListener('resize', resize);
+
+// distant background stars that stay put as you zoom (Three.js, not Forma)
+const sky = (() => {
+  const n = 3000, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(9e5); pos.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: '#8b9099', size: 1.3, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
+})();
+scene.add(sky);
+
+// solar system layer
+const solar = new THREE.Group(); scene.add(solar);
+// the Sun's glow: two additive sprites, a tight bright core and a wide faint corona (Three.js)
+const glowTex = (stops) => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+};
+const sprite = (tex, size, opacity = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity })); sp.scale.setScalar(size); return sp; };
+solar.add(sprite(glowTex([[0, 'rgba(255,214,150,0.9)'], [0.22, 'rgba(255,160,70,0.45)'], [0.5, 'rgba(255,120,40,0.08)'], [1, 'rgba(255,110,30,0)']]), 15));
+solar.add(sprite(glowTex([[0, 'rgba(255,170,90,0.35)'], [0.4, 'rgba(255,120,50,0.06)'], [1, 'rgba(255,100,30,0)']]), 46, 0.8));
+
+// a thin atmosphere rim on planets with air (Three.js fresnel shell, not part of the Forma mesh)
+const rim = (color, radius) => new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), new THREE.ShaderMaterial({
+  uniforms: { c: { value: new THREE.Color(color) } },
+  vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); n = normalize(normalMatrix*normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float f = pow(1.0 - max(dot(n, v), 0.0), 3.4); gl_FragColor = vec4(c, f * 0.7); }',
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+}));
+
+// limb darkening on the Sun (Three.js): the disc's edge is cooler and darker than its centre
+const limb = (radius) => new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), new THREE.ShaderMaterial({
+  vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); n = normalize(normalMatrix*normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'varying vec3 n; varying vec3 v; void main(){ float f = pow(1.0 - max(dot(n, v), 0.0), 1.25); gl_FragColor = vec4(0.5, 0.1, 0.0, f * 0.9); }',
+  transparent: true, depthWrite: false,
+}));
+
+const orbitMat = new THREE.LineBasicMaterial({ color: '#3a3f4a', transparent: true, opacity: 0.55 });
+const orbitSel = new THREE.LineBasicMaterial({ color: B.signal, transparent: true, opacity: 0.45 });
+const orbitLine = (r) => {
+  const pts = []; for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), orbitMat);
+};
+// selection: a thin signal-coloured ring in the orbital plane around the chosen body
+const selRing = new THREE.Mesh(new THREE.RingGeometry(1, 1.012, 128), new THREE.MeshBasicMaterial({ color: B.signal, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
+
+// galaxy layer: its holder is moved so the script's sun_here point sits on the real Sun
+const galaxy = new THREE.Group(); galaxy.scale.setScalar(G); scene.add(galaxy);
+const galacticCentre = new THREE.Vector3();
+const youAreHere = label(scene, '<span class="text-primary">●</span> You are here: the Sun', 0, 0, 0, 'you');
+const centreLabel = label(scene, 'Galactic centre · Sagittarius A*', 0, 0, 0);
+
+BODIES.forEach((b, i) => {
+  b.pivot = new THREE.Group();      // orbit position
+  b.holder = new THREE.Group();     // the Forma meshes, spun in place
+  b.pivot.add(b.holder);
+  b.angle = i * 1.7;
+  if (b.galaxy) { galaxy.add(b.pivot); return; }
+  solar.add(b.pivot);
+  if (b.at) b.pivot.position.set(...b.at);
+  if (b.orbit) { b.orbitLine = orbitLine(b.orbit); solar.add(b.orbitLine); }
+  if (b.atmo) b.pivot.add(rim(b.atmo, b.r * 1.045));
+  if (b.id === 'sun') b.pivot.add(limb(b.r * 1.004));
+  b.label = label(b.pivot, esc(b.name), 0, (b.r || 1) + 0.5, 0, 'planet');
+});
+
+// ================= Forma =================
+let engine = null;
+const loader = new GLTFLoader();
+const state = { sel: 'earth', ptab: 'script', focus: null, fly: null, spec: false, loadMs: 0, error: '' };
+
+function disposeTree(o) {
+  o.traverse((c) => { if (c.element instanceof Element) c.element.remove(); c.geometry?.dispose(); (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => { m?.map?.dispose(); m?.dispose(); }); });
+}
+
+// Evaluate a body's script in a fresh Forma session, export the scene as GLB, hand it to Three.js
+async function build(b) {
+  const session = engine.createSession();
+  let obs;
+  try { obs = session.eval(b.current, { strict: true }); }
+  catch (e) { session.free?.(); throw e; }
+  const t0 = performance.now();
+  const glb = session.exportSceneBytes('glb');
+  const exportMs = performance.now() - t0;
+  const gltf = await loader.parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
+  b.session?.free?.();
+  b.session = session; b.obs = obs; b.glbBytes = glb.length; b.exportMs = exportMs; b.err = '';
+  b.holder.children.slice().forEach((c) => { b.holder.remove(c); disposeTree(c); });
+  gltf.scene.traverse((m) => { if (m.isMesh) { m.userData.body = b.id; if (b.galaxy) { m.material.transparent = true; m.material.depthWrite = false; } } });
+  b.holder.add(gltf.scene);
+  if (b.galaxy) rebuildGalaxy(b, gltf.scene);
+  return obs;
+}
+
+// Three.js particle stars, scattered around the spiral-arm points the Forma script made
+let dust = null;
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c);
+})();
+function rebuildGalaxy(b, root) {
+  galaxy.updateMatrixWorld(true);
+  // positions in the galaxy's own (script) units: Forma's Z-up arrives as glTF Y-up, so the disc lies in x/z
+  const local = (o) => galaxy.worldToLocal(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()));
+  const arms = [];
+  let here = null;
+  root.traverse((o) => {
+    if (/^arm_/.test(o.name)) arms.push(local(o));
+    if (o.name === 'sun_here') here = local(o);
+  });
+  here = here || new THREE.Vector3(6.2, 0, -3.1);
+  galaxy.position.copy(here).multiplyScalar(-G);
+  galacticCentre.copy(galaxy.position);
+  centreLabel.position.copy(galacticCentre).add(new THREE.Vector3(0, 4500, 0));
+  if (dust) { galaxy.remove(dust); disposeTree(dust); }
+  const per = arms.length ? Math.round(30000 / arms.length) : 0, bulgeN = 8000, discN = 12000;
+  const n = arms.length * per + bulgeN + discN, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  const cBlue = new THREE.Color('#b9d2ff'), cWhite = new THREE.Color('#f4efe6'), cPink = new THREE.Color(B.pink), cWarm = new THREE.Color('#ffd49a');
+  let k = 0;
+  arms.forEach((a) => {
+    const rad = Math.hypot(a.x, a.z), s = 0.35 + 0.07 * rad;
+    for (let j = 0; j < per; j++, k++) {
+      pos.set([a.x + gauss() * s, gauss() * 0.12, a.z + gauss() * s], k * 3);
+      const c = Math.random() < 0.03 ? cPink : (Math.random() < 0.5 ? cBlue : cWhite);
+      col.set([c.r, c.g, c.b], k * 3);
+    }
+  });
+  // a faint disc between the arms, thinning out toward the edge
+  for (let j = 0; j < discN; j++, k++) {
+    const r = 1 + Math.abs(gauss()) * 9, a = Math.random() * Math.PI * 2;
+    pos.set([Math.cos(a) * r, gauss() * 0.15, Math.sin(a) * r], k * 3);
+    const f = 0.35 + Math.random() * 0.25; col.set([cWhite.r * f, cWhite.g * f, cWhite.b * f], k * 3);
+  }
+  for (let j = 0; j < bulgeN; j++, k++) {
+    pos.set([gauss() * 2.2, gauss() * 0.7, gauss() * 1.6], k * 3);
+    col.set([cWarm.r, cWarm.g, cWarm.b], k * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  dust = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.4 * Math.min(devicePixelRatio, 2), sizeAttenuation: false, map: dotTex, alphaTest: 0.02, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  dust.userData.count = n;
+  galaxy.add(dust);
+}
+
+async function run(b, { quiet = false } = {}) {
+  try {
+    await build(b);
+    if (!quiet) toast(`Ran ${b.name}'s script: built in ${fmt(b.obs.elapsed_ms, 1)} ms`);
+  } catch (e) {
+    b.err = String(e.message || e);
+    if (!quiet) toast(`Forma rejected ${b.name}'s script: ${b.err}`);
+  }
+  updateLegend();
+  if (state.sel === b.id) renderPanel();
+}
+
+// ================= camera: follow, fly, and the zoom from planets to the Milky Way =================
+const ORIGIN = new THREE.Vector3();
+const bodyPos = (b) => b.pivot.getWorldPosition(new THREE.Vector3());
+const dist = () => camera.position.distanceTo(controls.target);
+// Where to look from: for a planet, between it and the Sun and a little to the side and above,
+// so it arrives three-quarters lit instead of showing its night side.
+const UP = new THREE.Vector3(0, 1, 0);
+function viewDir(b) {
+  if (!b || b.galaxy) return null;
+  if (b.id === 'sun') return new THREE.Vector3(0, 0.45, 1).normalize();
+  const sunward = bodyPos(b).negate().setY(0).normalize();
+  const side = new THREE.Vector3().crossVectors(UP, sunward);
+  return sunward.multiplyScalar(0.8).addScaledVector(side, 0.55).addScaledVector(UP, 0.42).normalize();
+}
+function flyTo(d, focus) {
+  state.focus = focus ?? null;
+  const dir1 = viewDir(focus);
+  const dir0 = camera.position.clone().sub(controls.target).normalize();
+  if (reduceMotion) { camera.position.copy(controls.target).addScaledVector(dir1 || dir0, d); return; }
+  state.fly = { from: dist(), to: d, t0: performance.now(), ms: 1800, dir0, dir1 };
+}
+const viewDist = (b) => b.galaxy ? 125000 : b.id === 'sun' ? 26 : Math.max(5, (b.ring || b.r || 1) * 6.5);
+
+// ================= panel =================
+const totals = () => {
+  const built = BODIES.filter((b) => b.obs);
+  let tris = 0, parts = 0, ms = 0;
+  built.forEach((b) => { ms += b.obs.elapsed_ms; Object.values(b.obs.parts || {}).forEach((p) => { tris += p.tris; parts++; }); });
+  return { n: built.length, tris, parts, ms };
+};
+function updateLegend() {
+  const t = totals();
+  $('#legend').innerHTML = `<div class="mb-1 font-medium text-foreground">Built by Forma in this browser</div>
+    <div class="font-mono text-[11px]">${t.n} scripts · ${t.parts} parts · ${fmt(t.tris)} triangles</div>
+    <div class="font-mono text-[11px]">eval ${fmt(t.ms, 0)} ms total · engine load ${fmt(state.loadMs)} ms</div>
+    <div class="mt-1.5 border-t pt-1.5">Three.js adds lights, orbits and particle stars<br>Drag to orbit · scroll out to the Milky Way<br>Not to scale</div>`;
+}
+
+// ---------- the editor: a transparent textarea over a highlighted copy, with line numbers ----------
+// Highlights Forma-Pipe: the part being defined, function calls, keyword arguments, numbers, strings, pipes.
+const TOKEN = /(&quot;[^&]*?&quot;)|^(\s*)([A-Za-z_]\w*)(?=\s*=[^=])|\b([a-z_]\w*)(?=\()|\b([a-z_]\w*)(?==)|(\b\d+(?:\.\d+)?\b)|(\|)/g;
+const hlLine = (line) => esc(line).replace(TOKEN, (m, str, ws, target, fn, kw, num, pipe) =>
+  str ? `<span class="text-pink">${str}</span>`
+  : target ? `${ws}<span class="font-medium text-foreground">${target}</span>`
+  : fn ? `<span class="text-sky">${fn}</span>`
+  : kw ? `<span class="text-muted-foreground">${kw}</span>`
+  : num ? `<span class="text-amber">${num}</span>`
+  : `<span class="text-muted-foreground">${pipe}</span>`);
+const errLine = (err) => Number(/line (\d+)/.exec(err || '')?.[1]) || 0;
+function paintEditor(b) {
+  const ta = $('#code'); if (!ta) return;
+  const lines = ta.value.split('\n'), bad = ta.value === b.current ? errLine(b.err) : 0;
+  $('#hl').innerHTML = lines.map((l, i) => `<span class="block min-h-[1.6em] ${i + 1 === bad ? 'bg-danger/15' : ''}">${hlLine(l) || ' '}</span>`).join('');
+  $('#gutter').innerHTML = lines.map((_, i) => `<div class="${i + 1 === bad ? 'text-danger' : ''}">${i + 1}</div>`).join('');
+  syncScroll();
+}
+function syncScroll() {
+  const ta = $('#code'); if (!ta) return;
+  $('#hl').scrollTop = ta.scrollTop; $('#hl').scrollLeft = ta.scrollLeft; $('#gutter').scrollTop = ta.scrollTop;
+}
+
+// ---------- the scale strip: every body from the Sun outward, dot size follows its size on stage ----------
+function strip(sel) {
+  const SUN = byId.sun;
+  const dot = (b) => {
+    const d = Math.round(5 + b.r * 6.5), on = b.id === sel;
+    const ring = b.ring ? `<span class="pointer-events-none absolute left-1/2 top-1/2 rounded-[50%] border" style="width:${Math.round(d * 1.9)}px;height:${Math.round(d * 0.42)}px;border-color:color-mix(in srgb, ${b.swatch} 70%, transparent);transform:translate(-50%,-50%) rotate(${b.id === 'uranus' ? 82 : -16}deg)"></span>` : '';
+    return `<button type="button" data-sel="${b.id}" title="${esc(b.name)}" aria-label="${esc(b.name)}" aria-pressed="${on}" class="group relative flex h-full shrink-0 items-center justify-center rounded-md px-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+      <span class="block rounded-full transition-shadow ${on ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : 'group-hover:ring-1 group-hover:ring-ink-2/50 group-hover:ring-offset-2 group-hover:ring-offset-card'}" style="width:${d}px;height:${d}px;background:radial-gradient(circle at 34% 30%, ${b.swatch}, color-mix(in srgb, ${b.swatch} 40%, #000))"></span>${ring}</button>`;
+  };
+  const icon = (b, ic) => `<button type="button" data-sel="${b.id}" title="${esc(b.name)}" aria-label="${esc(b.name)}" aria-pressed="${b.id === sel}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-base ${b.id === sel ? 'bg-background text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground'} focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi ${ic}"></i></button>`;
+  const planets = BODIES.filter((b) => b.r && b.id !== 'sun' && b.id !== 'probe');
+  return `<div class="flex h-14 items-center gap-1" role="group" aria-label="Bodies, from the Sun outward">
+    <button type="button" data-sel="sun" title="Sun" aria-label="Sun" aria-pressed="${sel === 'sun'}" class="relative -ml-4 h-14 w-7 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+      <span class="absolute top-1/2 block size-24 -translate-y-1/2 rounded-full" style="right:2px;background:radial-gradient(circle at 70% 50%, #ffd27a, ${SUN.swatch} 45%, #b4520f);box-shadow:${sel === 'sun' ? `0 0 0 2px ${B.paper}, 0 0 0 4px ${B.signal}` : '0 0 18px rgba(255,150,60,.35)'}"></span></button>
+    <div class="flex h-full min-w-0 flex-1 items-center justify-between">${planets.map(dot).join('')}</div>
+    <span class="mx-1 h-6 w-px shrink-0 bg-border"></span>
+    ${icon(byId.probe, 'fi-rr-satellite')}${icon(byId.milkyway, 'fi-rr-galaxy')}
+  </div>`;
+}
+
+// ---------- panel ----------
+const PTABS = { script: 'Script', checks: 'Checks', output: 'Output' };
+const h2 = (t) => `<h2 class="mb-1.5 mt-4 text-xs font-medium text-ink-2">${esc(t)}</h2>`;
+function partsTable(obs) {
+  const rows = Object.entries(obs.parts || {}).map(([n, p]) => `<tr class="border-t"><td class="py-1 pr-2 font-mono">${esc(n)}</td><td class="py-1 pr-2 text-right font-mono">${fmt(p.tris)}</td><td class="py-1 pr-2 text-center">${p.watertight ? '<span class="text-primary">yes</span>' : '<span class="text-danger">no</span>'}</td><td class="py-1 pr-2 text-right font-mono">${p.genus}</td><td class="py-1 text-right font-mono">${fmt(p.volume, 3)}</td></tr>`).join('');
+  const inst = obs.text?.match(/^instances: .*$/m)?.[0];
+  return `<table class="w-full text-xs"><thead class="text-muted-foreground"><tr><th class="pb-1 text-left font-normal">Part</th><th class="pb-1 text-right font-normal">Triangles</th><th class="pb-1 font-normal">Watertight</th><th class="pb-1 text-right font-normal">Genus</th><th class="pb-1 text-right font-normal">Volume</th></tr></thead><tbody>${rows}</tbody></table>${inst ? `<p class="mt-2 font-mono text-[11px] text-muted-foreground">${esc(inst)}</p><p class="text-[11px] text-muted-foreground">Instances share one mesh, so they are counted here rather than as parts.</p>` : ''}`;
+}
+
+function status(b) {
+  const o = b.obs;
+  if (b.err) return ['bg-danger', `Last run failed. Showing the previous build.`];
+  if (!o) return ['bg-muted-foreground', 'Not built yet'];
+  const wt = Object.values(o.parts || {}).every((p) => p.watertight);
+  if (o.warnings?.length) return ['bg-amber', `Built in ${fmt(o.elapsed_ms, 1)} ms with ${o.warnings.length === 1 ? 'a warning' : `${o.warnings.length} warnings`}`];
+  return [wt ? 'bg-primary' : 'bg-danger', `Built in ${fmt(o.elapsed_ms, 1)} ms, ${wt ? 'every part watertight' : 'not all parts watertight'}`];
+}
+
+function renderPanel() {
+  const P = $('#panel');
+  if (state.spec) {
+    P.innerHTML = `<div class="flex items-center justify-between gap-2"><h1 class="text-lg font-semibold">What an agent is given</h1>${btn('data-act="spec-close"', '<i class="fi fi-rr-cross-small"></i>Close')}</div>
+      <p class="mt-1 text-xs leading-relaxed text-muted-foreground">Forma's whole language reference, as <span class="font-mono">engine.spec()</span> returns it from this WASM build: ${fmt(engine.spec().length)} characters. An agent reads this before writing scripts like the ones on this page.</p>
+      <pre class="code scroll-thin mt-3 max-h-[70vh] overflow-auto whitespace-pre-wrap rounded-lg border bg-background/60 p-3 text-[11px]">${esc(engine.spec())}</pre>`;
+    return;
+  }
+  if (!engine) {
+    P.innerHTML = `${strip(state.sel)}<h1 class="mt-3 text-lg font-semibold">Forma Galaxy</h1><p class="mt-2 text-xs text-muted-foreground">${state.error ? `<span class="text-danger">Could not load Forma: ${esc(state.error)}. Check your connection and reload the page.</span>` : 'Loading the Forma engine (about 1 MB of WebAssembly) and building every body…'}</p>`;
+    return;
+  }
+  const b = byId[state.sel], o = b.obs, [dotCls, statusText] = status(b), text = b.draft ?? b.current, edited = text !== b.code;
+  const tabs = Object.entries(PTABS).map(([k, v]) => `<button type="button" role="tab" data-ptab="${k}" aria-selected="${k === state.ptab}" data-state="${k === state.ptab ? 'active' : ''}" class="flex-1 rounded-md px-3 py-1 text-[13px] font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow">${v}</button>`).join('');
+  let body = '';
+  if (state.ptab === 'script') {
+    body = `<div class="mt-3 flex h-64 overflow-hidden rounded-lg border bg-background/60 focus-within:ring-1 focus-within:ring-ring">
+        <div id="gutter" aria-hidden="true" class="code w-8 shrink-0 select-none overflow-hidden border-r py-2.5 pr-1.5 text-right text-[11px] leading-[1.6] text-muted-foreground/70"></div>
+        <div class="relative min-w-0 flex-1">
+          <pre id="hl" aria-hidden="true" class="code pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre p-2.5 text-[12px] leading-[1.6] text-ink-2"></pre>
+          <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Forma-Pipe script for ${esc(b.name)}" class="code scroll-thin absolute inset-0 block h-full w-full resize-none whitespace-pre bg-transparent p-2.5 text-[12px] leading-[1.6] outline-none">${esc(text)}</textarea>
+        </div>
+      </div>
+      ${b.err ? `<p class="mt-2 rounded-md border border-danger/40 bg-danger/10 px-2.5 py-1.5 font-mono text-[11px] text-danger">${esc(b.err)}</p><p class="mt-1 text-[11px] text-muted-foreground">Forma rejects the whole script, so nothing on stage changed. Fix the marked line and run it again.</p>` : ''}
+      ${!b.err && o?.warnings?.length ? `<p class="mt-2 rounded-md border border-amber/40 bg-amber/10 px-2.5 py-1.5 font-mono text-[11px] text-amber">${o.warnings.map(esc).join('<br>')}</p>` : ''}
+      <div class="mt-2.5 flex items-center gap-2">${btn('data-act="run"', '<i class="fi fi-rr-play"></i>Run script', true)}${edited ? btn('data-act="reset"', '<i class="fi fi-rr-undo"></i>Reset to original') : ''}<span class="ml-auto text-[11px] text-muted-foreground"><kbd class="font-mono">⌘</kbd>/<kbd class="font-mono">Ctrl</kbd> + <kbd class="font-mono">Enter</kbd></span></div>
+      <p class="mt-2 text-[11px] text-muted-foreground">Your edits are kept in this browser until you reset them.</p>`;
+  } else if (state.ptab === 'checks' && o) {
+    const tris = Object.values(o.parts || {}).reduce((s, p) => s + p.tris, 0);
+    body = `<div class="mt-3 grid grid-cols-2 gap-2">
+        ${kpi('Eval', `<span class="font-mono">${fmt(o.elapsed_ms, 1)} ms</span>`, 'parse, booleans, checks')}
+        ${kpi('GLB export', `<span class="font-mono">${fmt(b.exportMs, 1)} ms</span>`, `${fmt(b.glbBytes / 1024)} KB file`)}
+        ${kpi('Triangles', `<span class="font-mono">${fmt(tris)}</span>`, `${Object.keys(o.parts || {}).length} named parts`)}
+        ${kpi('Mode', 'Strict', 'non-manifold output fails')}
+      </div>
+      ${h2('Each part')}${partsTable(o)}
+      ${h2('What the agent reads back')}
+      <pre class="code scroll-thin max-h-60 overflow-auto whitespace-pre rounded-lg border bg-background/60 p-2.5 text-[10.5px] text-ink-2">${esc(o.text)}</pre>
+      <p class="mt-1 text-[11px] text-muted-foreground">After every run an agent gets this text, not a screenshot.</p>`;
+  } else if (state.ptab === 'output' && o) {
+    body = `${h2("Forma's own render")}<div id="render" class="aspect-square w-full rounded-lg border bg-background/40"></div>
+      <p id="render-note" class="mt-1 text-[11px] text-muted-foreground">Four views drawn on the CPU inside the WASM engine, with no GPU.</p>
+      ${h2('Files')}<div class="flex flex-wrap gap-2">${btn('data-act="svg"', '<i class="fi fi-rr-ruler-triangle"></i>Open blueprint')}${btn('data-act="dl" data-fmt="glb"', '<i class="fi fi-rr-download"></i>GLB')}${btn('data-act="dl" data-fmt="stl"', '<i class="fi fi-rr-download"></i>STL')}${btn('data-act="dl" data-fmt="3mf"', '<i class="fi fi-rr-download"></i>3MF')}</div>
+      <p class="mt-1 text-[11px] text-muted-foreground">Every part is watertight, so STL and 3MF open in a slicer without repair.</p>
+      ${h2('About this page')}<p class="text-xs leading-relaxed text-muted-foreground">Every solid here is a script run in your browser by <a class="text-primary hover:underline" href="https://github.com/wrong-nebula/forma" target="_blank" rel="noopener">Forma</a> 0.4.5, a pure-Rust modelling engine for AI agents, compiled to WebAssembly. Three.js places, spins and lights the meshes, draws the atmosphere rims, the Sun's glow and the selection ring, and scatters the Milky Way's particle stars around the arm points the galaxy script makes. Sizes, distances and speeds are not to scale. Facts come from NASA's planetary fact sheets; Milky Way figures are rounded.</p>`;
+  }
+  P.innerHTML = `${strip(b.id)}
+    <div class="mt-2 flex items-baseline justify-between gap-3"><h1 class="text-[22px] font-semibold leading-tight tracking-tight">${esc(b.name)}</h1><span class="text-xs text-muted-foreground">${esc(b.kind)}</span></div>
+    <p class="mt-1 text-[13px] leading-snug text-ink-2">${esc(b.blurb)}</p>
+    <dl class="mt-3 grid grid-cols-3 border-y">${b.facts.map(([l, v], i) => `<div class="py-2 ${i ? 'border-l pl-2.5' : ''}"><dd class="font-mono text-[13px]">${esc(v)}</dd><dt class="mt-0.5 text-[11px] text-muted-foreground">${esc(l)}</dt></div>`).join('')}</dl>
+    <p class="mt-2.5 flex items-center gap-2 text-xs text-ink-2"><span class="size-2 shrink-0 rounded-full ${dotCls}"></span>${esc(statusText)}</p>
+    <div role="tablist" aria-label="Body details" class="mt-3 flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">${tabs}</div>
+    ${body}`;
+  if (state.ptab === 'script') {
+    const ta = $('#code');
+    paintEditor(b);
+    ta.addEventListener('input', () => paintEditor(b));
+    ta.addEventListener('scroll', syncScroll);
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); P.querySelector('[data-act="run"]').click(); }
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); paintEditor(b); }
+    });
+  }
+  if (state.ptab === 'output' && o) renderPreview(b);
+}
+
+function renderPreview(b) {
+  try {
+    const t0 = performance.now(), png = b.session.exportScenePngBytes(512, 'quad'), ms = performance.now() - t0;
+    const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+    $('#render').innerHTML = `<img src="${url}" alt="Forma's 4-view render of ${esc(b.name)}: front, right, top and isometric" class="size-full rounded-lg object-contain">`;
+    $('#render-note').textContent = `Four views drawn on the CPU inside the WASM engine, with no GPU: a ${fmt(png.length / 1024)} KB PNG in ${fmt(ms, 1)} ms.`;
+  } catch (err) { $('#render-note').textContent = `Forma could not render this body: ${err.message}`; }
+}
+
+const download = (bytes, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+
+$('#panel').addEventListener('click', async (e) => {
+  const s = e.target.closest('[data-sel]');
+  if (s) { select(s.dataset.sel, true); return; }
+  const t = e.target.closest('[data-ptab]');
+  if (t) { if (state.ptab === 'script' && $('#code')) byId[state.sel].draft = $('#code').value; state.ptab = t.dataset.ptab; renderPanel(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const b = byId[state.sel];
+  try {
+    if (a.dataset.act === 'run') {
+      b.current = $('#code').value; b.draft = null;
+      if (b.current === b.code) store.del(`code:${b.id}`); else store.put(`code:${b.id}`, b.current);
+      await run(b);
+    } else if (a.dataset.act === 'reset') {
+      b.current = b.code; b.draft = null; store.del(`code:${b.id}`); await run(b);
+    } else if (a.dataset.act === 'svg') {
+      const svg = b.session.exportSceneSvg();
+      const w = window.open(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), '_blank', 'noopener');
+      if (!w) download(svg, `${b.id}-blueprint.svg`, 'image/svg+xml');
+    } else if (a.dataset.act === 'dl') {
+      const f = a.dataset.fmt, bytes = b.session.exportSceneBytes(f);
+      download(bytes, `${b.id}.${f}`, f === 'glb' ? 'model/gltf-binary' : 'application/octet-stream');
+      toast(`Downloaded ${b.id}.${f} (${fmt(bytes.length / 1024)} KB)`);
+    } else if (a.dataset.act === 'spec-close') { state.spec = false; renderPanel(); }
+  } catch (err) { toast(String(err.message || err)); }
+});
+$('#action').addEventListener('click', () => { if (!engine) return; state.spec = !state.spec; renderPanel(); window.pgDrawer.open(); });
+
+function select(id, fly) {
+  const prev = byId[state.sel];
+  if (prev && state.ptab === 'script' && $('#code')) prev.draft = $('#code').value;
+  state.sel = id; state.spec = false;
+  const b = byId[id];
+  BODIES.forEach((x) => { if (x.orbitLine) x.orbitLine.material = x.id === id ? orbitSel : orbitMat; x.label?.element.classList.toggle('sel', x.id === id); });
+  renderPanel();
+  if (fly) flyTo(viewDist(b), b.galaxy ? null : b);
+}
+
+// ================= tabs: the two scales =================
+const VIEWS = { solar: { name: 'Solar system', icon: 'fi-rr-planet-ringed' }, galaxy: { name: 'Milky Way', icon: 'fi-rr-galaxy' } };
+let activeView = 'solar';
+const renderTabs = () => {
+  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === activeView}" data-state="${k === activeView ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
+};
+$('#tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]'); if (!t) return;
+  if (t.dataset.tab === 'galaxy') select('milkyway', true);
+  else { if (state.sel === 'milkyway') state.sel = 'earth'; renderPanel(); flyTo(105, null); }
+});
+
+// ================= picking =================
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const pick = (e) => {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (!solar.visible) return null;
+  const hit = ray.intersectObjects(BODIES.filter((b) => !b.galaxy).map((b) => b.holder), true)[0];
+  return hit ? byId[hit.object.userData.body] : null;
+};
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const b = pick(e); if (b) select(b.id, true);
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const tip = $('#tip');
+  if (e.pointerType !== 'mouse' || e.buttons) { tip.hidden = true; return; }
+  const b = pick(e);
+  if (!b) { tip.hidden = true; renderer.domElement.style.cursor = ''; return; }
+  renderer.domElement.style.cursor = 'pointer';
+  tip.innerHTML = `<b>${esc(b.name)}</b> <span class="text-muted-foreground">· ${b.obs ? `${Object.keys(b.obs.parts).length} Forma parts` : b.kind}</span>`;
+  tip.style.left = `${e.clientX + 14}px`; tip.style.top = `${e.clientY + 12}px`; tip.hidden = false;
+});
+renderer.domElement.addEventListener('pointerleave', () => { $('#tip').hidden = true; });
+
+// ================= loop =================
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  // orbits: Earth laps in 40 s; other speeds follow the square root of the real period ratio
+  BODIES.forEach((b) => {
+    if (b.galaxy) return;
+    if (!reduceMotion) {
+      if (b.period) b.angle += dt * (2 * Math.PI) / (40 * Math.sqrt(b.period / 365.25));
+      b.holder.rotation.y += dt * (b.spin || 0);
+    }
+    if (b.orbit) {
+      const c = b.parent ? byId[b.parent].pivot.position : ORIGIN;
+      b.pivot.position.set(c.x + Math.cos(b.angle) * b.orbit, 0, c.z - Math.sin(b.angle) * b.orbit);
+      if (b.orbitLine) b.orbitLine.position.copy(c);
+    }
+  });
+  // selection ring follows the chosen body
+  const sb = byId[state.sel];
+  if (sb && !sb.galaxy && solar.visible && dist() > viewDist(sb) * 1.6) { selRing.visible = true; selRing.position.copy(bodyPos(sb)); selRing.scale.setScalar((sb.ring || sb.r || 1) * 1.3 + 0.3); }
+  else selRing.visible = false;
+  // camera flight (log-space, so zooming 1,000x feels even)
+  if (state.fly) {
+    const f = state.fly, k = clamp01((performance.now() - f.t0) / f.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const d = Math.exp(Math.log(f.from) + (Math.log(f.to) - Math.log(f.from)) * e);
+    let dir;
+    if (f.dir1) dir = f.dir0.clone().lerp(f.dir1, e).normalize();
+    else { dir = camera.position.clone().sub(controls.target).normalize(); if (dir.y < 0.35) dir.y += (0.35 - dir.y) * 0.04, dir.normalize(); }
+    camera.position.copy(controls.target).addScaledVector(dir, d);
+    if (k >= 1) state.fly = null;
+  }
+  // target: follow the focused body up close, slide to the galactic centre far out
+  const d = dist(), ld = Math.log10(d);
+  const tCentre = smooth(ld, Math.log10(2500), Math.log10(50000));
+  const base = state.focus && !state.focus.galaxy ? bodyPos(state.focus) : ORIGIN;
+  const want = tmp.copy(base).lerp(galacticCentre, tCentre);
+  const shift = want.clone().sub(controls.target);
+  controls.target.add(shift); camera.position.add(shift);
+  if (state.focus && !state.fly && tCentre > 0.05) state.focus = null;   // you scrolled away from it
+  // fade the two layers by distance
+  const tGal = smooth(ld, Math.log10(500), Math.log10(9000));
+  galaxy.visible = tGal > 0.01;
+  galaxy.traverse((o) => { if (o.material) o.material.opacity = o.isPoints ? tGal * 0.7 : tGal; });
+  solar.visible = d < 30000;
+  const showNames = d < 220;
+  BODIES.forEach((b) => { if (b.label) b.label.visible = showNames && solar.visible; });
+  youAreHere.visible = tGal > 0.35; centreLabel.visible = tGal > 0.6;
+  sky.position.copy(camera.position);
+  const v = tGal > 0.5 ? 'galaxy' : 'solar';
+  if (v !== activeView) { activeView = v; renderTabs(); }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+});
+
+// ================= boot =================
+(async () => {
+  resize(); renderTabs(); renderPanel(); updateLegend();
+  for (const b of BODIES) b.current = (await store.get(`code:${b.id}`)) || b.code;
+  try {
+    const t0 = performance.now();
+    const { loadForma } = await import(`${FORMA}/lib/edge.mjs`);
+    engine = await loadForma(fetch(`${FORMA}/wasm/forma.wasm`));
+    state.loadMs = performance.now() - t0;
+  } catch (e) { state.error = String(e.message || e); renderPanel(); return; }
+  for (const b of BODIES) await run(b, { quiet: true });
+  select(state.sel, false); updateLegend();
+  const broken = BODIES.filter((b) => b.err);
+  if (broken.length) toast(`${broken.map((b) => b.name).join(', ')}: your saved edit failed, press Reset`);
+})();
+</script>
+</body>
+</html>
