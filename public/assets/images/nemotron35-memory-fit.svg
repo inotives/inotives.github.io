@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+<title id="title">Will it fit? Nemotron 3.5 Lightning on a 32 GB Mac mini M6</title><desc id="desc">Stacked memory bar for a 32 GB Mac mini M6: MLX 4-bit weights and runtime peaked at 18.7 GB in a measured run, leaving about 13 GB for macOS and apps; KV cache for 128K tokens adds about 0.75 GiB at FP16. A second chart lists GGUF file sizes: Unsloth&#x27;s low-bit files from UD-IQ1_M to UD-IQ3_XXS are all about 19.4 to 19.8 GB because llama.cpp cannot use I- or K-quants on this model&#x27;s expert tensors and falls back to IQ4_NL; bartowski IQ4_XS 18.9 GB and Q4_0 19.1 GB; MXFP4_MOE 23.2 GB; Unsloth UD-Q4_K_M 25.3 GB; Q8_0 35 GB, which does not fit.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Will it fit? Yes, with room to spare</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">Mac mini M6, 32 GB unified memory (170 GB/s). Default GPU limit is roughly 22 GB.</text>
+<text x="40" y="136" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="start">Measured: oMLX, MLX 4-bit, 4K context (omlx.ai via llmcheck)</text>
+<rect x="40" y="150" width="864" height="50" rx="6" fill="#101d2e" opacity="1" stroke="#223349" stroke-width="1.5"/>
+<rect x="40" y="150" width="504.9" height="50" rx="0" fill="#7ee0a1" opacity="0.85"/>
+<text x="292.45" y="181" fill="#0b1522" font-size="13" font-weight="800" text-anchor="middle">model + runtime, peak 18.7 GB</text>
+<rect x="544.9" y="150" width="359.1" height="50" rx="0" fill="#3d5068" opacity="0.85"/>
+<text x="724.45" y="181" fill="#0b1522" font-size="13" font-weight="800" text-anchor="middle">macOS + apps ~13</text>
+<text x="914" y="181" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="start">32 GB</text>
+<rect x="634.0" y="204" width="3" height="14" rx="0" fill="#f5c26b" opacity="1"/>
+<text x="634.0" y="234" fill="#f5c26b" font-size="12" font-weight="600" text-anchor="middle">default GPU limit ≈ 22 GB: no sysctl needed</text>
+<text x="40" y="280" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="start">GGUF files (download size, GB)</text>
+<text x="40" y="314" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">bartowski IQ4_XS</text>
+<rect x="330" y="300" width="378.40000000000003" height="20" rx="4" fill="#7ee0a1" opacity="0.85"/>
+<text x="716.4000000000001" y="315" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">18.92</text>
+<text x="40" y="346" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">bartowski Q4_0</text>
+<rect x="330" y="332" width="381.2" height="20" rx="4" fill="#7ee0a1" opacity="0.85"/>
+<text x="719.2" y="347" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">19.06</text>
+<text x="40" y="378" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">Unsloth UD-IQ1_M / IQ2_XXS / IQ2_M</text>
+<rect x="330" y="364" width="388.0" height="20" rx="4" fill="#f5c26b" opacity="0.85"/>
+<text x="726.0" y="379" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">19.4  · all really IQ4_NL experts</text>
+<text x="40" y="410" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">Unsloth UD-IQ3_XXS</text>
+<rect x="330" y="396" width="396.0" height="20" rx="4" fill="#f5c26b" opacity="0.85"/>
+<text x="734.0" y="411" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">19.8</text>
+<text x="40" y="442" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">Unsloth MXFP4_MOE</text>
+<rect x="330" y="428" width="464.0" height="20" rx="4" fill="#6cb6ff" opacity="0.85"/>
+<text x="802.0" y="443" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">23.2  · raise GPU limit</text>
+<text x="40" y="474" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">Unsloth UD-Q4_K_M</text>
+<rect x="330" y="460" width="506.0" height="20" rx="4" fill="#6cb6ff" opacity="0.85"/>
+<text x="844.0" y="475" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">25.3  · raise GPU limit; experts become Q5_0</text>
+<text x="40" y="506" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">Q8_0</text>
+<rect x="330" y="492" width="700.0" height="20" rx="4" fill="#ff8a7a" opacity="0.85"/>
+<text x="1038.0" y="507" fill="#a9bdd0" font-size="12" font-weight="600" text-anchor="start">35  · does not fit</text>
+<line x1="970" y1="292" x2="970" y2="520" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="966" y="536" fill="#ff8a7a" font-size="12" font-weight="700" text-anchor="end">32 GB</text>
+<text x="40" y="578" fill="#6f8aa3" font-size="13" font-weight="400" text-anchor="start">Why the low-bit files are the same size: expert tensors are 1,856 and 2,688 wide, not multiples of 256, so llama.cpp falls back to IQ4_NL.</text>
+</g>
+</svg>
