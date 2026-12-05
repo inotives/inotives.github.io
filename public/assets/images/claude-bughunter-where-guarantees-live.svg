@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" role="img" aria-labelledby="title desc">
+  <title id="title">Where Claude-BugHunter's guarantees live</title>
+  <desc id="desc">The engine's five stages, from left to right. Scope allowlist: enforced in code, default deny. Recon and map: deterministic code, no agents, zero dollars. Hunt, opt-in: a headless claude -p agent with permission prompts bypassed and curl and python3 allowed; staying in scope and read-only is an instruction in its prompt. Scope audit: code checks the hosts in the agent's proof of concept, after the run. Validate and report: the 7-Question Gate and a verifier agent, then a human. Code-enforced stages are outlined in teal, prompt-only stages in amber.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="450" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where the guarantees live</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">The engine checks scope in code before and after an agent runs. While the agent runs, scope is an instruction.</text>
+
+    <!-- 1: scope -->
+    <rect x="30" y="130" width="200" height="200" rx="12" fill="#1b2d43" stroke="#3fd0b8" stroke-width="2.5"/>
+    <text x="48" y="164" fill="#f6f9fc" font-size="18" font-weight="700">Scope allowlist</text>
+    <text x="48" y="192" fill="#3fd0b8" font-size="14" font-weight="700">Code · scope.py</text>
+    <text x="48" y="222" fill="#d5e0ea" font-size="14">Default deny.</text>
+    <text x="48" y="244" fill="#d5e0ea" font-size="14">Exclusions win.</text>
+    <text x="48" y="266" fill="#d5e0ea" font-size="14">Checked before any</text>
+    <text x="48" y="288" fill="#d5e0ea" font-size="14">agent gets a target.</text>
+
+    <path d="M 232 230 L 260 230" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- 2: recon + map -->
+    <rect x="262" y="130" width="200" height="200" rx="12" fill="#1b2d43" stroke="#3fd0b8" stroke-width="2.5"/>
+    <text x="280" y="164" fill="#f6f9fc" font-size="18" font-weight="700">Recon and map</text>
+    <text x="280" y="192" fill="#3fd0b8" font-size="14" font-weight="700">Code · no agents · $0</text>
+    <text x="280" y="222" fill="#d5e0ea" font-size="14">Finds endpoints and</text>
+    <text x="280" y="244" fill="#d5e0ea" font-size="14">parameters, maps each</text>
+    <text x="280" y="266" fill="#d5e0ea" font-size="14">to a skill. The default</text>
+    <text x="280" y="288" fill="#d5e0ea" font-size="14">run stops here.</text>
+
+    <path d="M 464 230 L 492 230" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- 3: hunt -->
+    <rect x="494" y="130" width="212" height="200" rx="12" fill="#2b2a22" stroke="#f6c453" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <text x="512" y="164" fill="#f6f9fc" font-size="18" font-weight="700">Hunt (opt-in)</text>
+    <text x="512" y="192" fill="#f6c453" font-size="14" font-weight="700">Agent · prompt rules</text>
+    <text x="512" y="222" fill="#d5e0ea" font-size="14">Headless claude -p,</text>
+    <text x="512" y="244" fill="#d5e0ea" font-size="14">permissions bypassed,</text>
+    <text x="512" y="266" fill="#d5e0ea" font-size="14">curl and python3 allowed.</text>
+    <text x="512" y="288" fill="#d5e0ea" font-size="14">Scope and read-only are</text>
+    <text x="512" y="310" fill="#d5e0ea" font-size="14">told, not enforced.</text>
+
+    <path d="M 708 230 L 736 230" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- 4: scope audit -->
+    <rect x="738" y="130" width="200" height="200" rx="12" fill="#1b2d43" stroke="#3fd0b8" stroke-width="2.5"/>
+    <text x="756" y="164" fill="#f6f9fc" font-size="18" font-weight="700">Scope audit</text>
+    <text x="756" y="192" fill="#3fd0b8" font-size="14" font-weight="700">Code · after the run</text>
+    <text x="756" y="222" fill="#d5e0ea" font-size="14">Flags any host in the</text>
+    <text x="756" y="244" fill="#d5e0ea" font-size="14">agent's proof that is</text>
+    <text x="756" y="266" fill="#d5e0ea" font-size="14">out of scope. It reports;</text>
+    <text x="756" y="288" fill="#d5e0ea" font-size="14">it can't un-send.</text>
+
+    <path d="M 940 230 L 968 230" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- 5: validate -->
+    <rect x="970" y="130" width="200" height="200" rx="12" fill="#2b2a22" stroke="#f6c453" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <text x="988" y="164" fill="#f6f9fc" font-size="18" font-weight="700">Validate, report</text>
+    <text x="988" y="192" fill="#f6c453" font-size="14" font-weight="700">Agent + human</text>
+    <text x="988" y="222" fill="#d5e0ea" font-size="14">7-Question Gate and a</text>
+    <text x="988" y="244" fill="#d5e0ea" font-size="14">verifier agent, then you</text>
+    <text x="988" y="266" fill="#d5e0ea" font-size="14">approve what gets</text>
+    <text x="988" y="288" fill="#d5e0ea" font-size="14">reported.</text>
+
+    <!-- legend -->
+    <rect x="40" y="372" width="26" height="18" rx="4" fill="#1b2d43" stroke="#3fd0b8" stroke-width="2.5"/>
+    <text x="78" y="386" fill="#d5e0ea" font-size="15">Enforced in code: the same input always gets the same answer</text>
+    <rect x="620" y="372" width="26" height="18" rx="4" fill="#2b2a22" stroke="#f6c453" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="658" y="386" fill="#d5e0ea" font-size="15">Instruction to a model: usually followed, not guaranteed</text>
+    <text x="40" y="420" fill="#a9bdd0" font-size="13">Source: engine/agent.py, engine/scope.py, engine/engine.py in elementalsouls/Claude-BugHunter at commit 841096d (4 Dec 2026).</text>
+  </g>
+</svg>
