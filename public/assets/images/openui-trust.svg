@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Where the model's output goes when someone clicks</title>
+  <desc id="desc">Four rows. One: the model writes Button("Confirm", @ToAssistant("Buy 2 SOL", {qty: 2})); the host receives a continue_conversation event with a label, message and context the model wrote; the model decides on the next turn. Two: the model writes a button with @OpenUrl; the host receives open_url with the model's URL; the prebuilt chat opens it in a new tab and an allowlist is up to the app. Three, desk library: the model writes OrderTicket("buy", "SOL", 2, "market"); the host receives order_decision from the app's own Approve button with typed fields; the app validates them. Four: the model writes a Query to get_price; the renderer calls the app's function in the browser; the model writes the call, never the number.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="none" stroke="#90adc2" stroke-width="1.7"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+<text x="45" y="56" fill="#f6f9fc" font-size="28" font-weight="700">Where the model's output goes when someone clicks</text>
+<text x="45" y="85" fill="#a9bdd0" font-size="16">OpenUI's renderer never acts on its own: it turns a click into an event. What the model is allowed to write decides how much the host has to check.</text>
+<text x="45" y="125" fill="#a9bdd0" font-size="13" font-weight="600">What the model writes</text>
+<text x="475" y="125" fill="#a9bdd0" font-size="13" font-weight="600">What the host receives</text>
+<text x="860" y="125" fill="#a9bdd0" font-size="13" font-weight="600">Who decides</text>
+<rect x="45" y="140" width="1110" height="92" rx="12" fill="#8a7fe0" fill-opacity="0.05" stroke="#8a7fe0" stroke-width="1.5"/>
+<rect x="60" y="154" width="380" height="64" rx="6" fill="#0b1522" fill-opacity="0.7" stroke="#22344a"/>
+<text x="74" y="180" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">Button("Confirm", @ToAssistant(</text>
+<text x="74" y="202" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">  "Buy 2 SOL", {qty: 2}))</text>
+<line x1="444" y1="186" x2="470" y2="186" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="480" y="180" fill="#f6f9fc" font-size="13">continue_conversation: a label, message</text>
+<text x="480" y="200" fill="#f6f9fc" font-size="13">and context the model wrote</text>
+<line x1="830" y1="186" x2="855" y2="186" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="865" y="180" fill="#a9bdd0" font-size="13">The model, on the next turn. The reference</text>
+<text x="865" y="200" fill="#a9bdd0" font-size="13">chat sends it back as the user's message.</text>
+<rect x="45" y="244" width="1110" height="92" rx="12" fill="#8a7fe0" fill-opacity="0.05" stroke="#8a7fe0" stroke-width="1.5"/>
+<rect x="60" y="258" width="380" height="64" rx="6" fill="#0b1522" fill-opacity="0.7" stroke="#22344a"/>
+<text x="74" y="284" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">Button("Claim bonus",</text>
+<text x="74" y="306" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">  @OpenUrl("https://…"))</text>
+<line x1="444" y1="290" x2="470" y2="290" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="480" y="284" fill="#f6f9fc" font-size="13">open_url with the model's URL</text>
+<text x="480" y="304" fill="#f6f9fc" font-size="13"></text>
+<line x1="830" y1="290" x2="855" y2="290" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="865" y="284" fill="#a9bdd0" font-size="13">Your app. The prebuilt chat opens it in a</text>
+<text x="865" y="304" fill="#a9bdd0" font-size="13">new tab; an allowlist is yours to add.</text>
+<rect x="45" y="348" width="1110" height="92" rx="12" fill="#2bb3a3" fill-opacity="0.05" stroke="#2bb3a3" stroke-width="1.5"/>
+<rect x="60" y="362" width="380" height="64" rx="6" fill="#0b1522" fill-opacity="0.7" stroke="#22344a"/>
+<text x="74" y="388" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">OrderTicket("buy", "SOL", 2,</text>
+<text x="74" y="410" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">  "market")</text>
+<line x1="444" y1="394" x2="470" y2="394" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="480" y="388" fill="#f6f9fc" font-size="13">order_decision from the app's own</text>
+<text x="480" y="408" fill="#f6f9fc" font-size="13">Approve button: {side, symbol, qty, type}</text>
+<line x1="830" y1="394" x2="855" y2="394" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="865" y="388" fill="#a9bdd0" font-size="13">Your app, on typed fields it can validate.</text>
+<text x="865" y="408" fill="#a9bdd0" font-size="13">The model never writes the button.</text>
+<rect x="45" y="452" width="1110" height="92" rx="12" fill="#2bb3a3" fill-opacity="0.05" stroke="#2bb3a3" stroke-width="1.5"/>
+<rect x="60" y="466" width="380" height="64" rx="6" fill="#0b1522" fill-opacity="0.7" stroke="#22344a"/>
+<text x="74" y="492" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">q = Query("get_price",</text>
+<text x="74" y="514" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">  {symbol: "SOL"}, {price: 0})</text>
+<line x1="444" y1="498" x2="470" y2="498" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="480" y="492" fill="#f6f9fc" font-size="13">A call to your get_price function,</text>
+<text x="480" y="512" fill="#f6f9fc" font-size="13">made by the renderer in the browser</text>
+<line x1="830" y1="498" x2="855" y2="498" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="865" y="492" fill="#a9bdd0" font-size="13">Your tool. The model writes the call,</text>
+<text x="865" y="512" fill="#a9bdd0" font-size="13">never the number.</text>
+<rect x="45" y="560" width="12" height="12" rx="3" fill="#8a7fe0"/>
+<text x="63" y="571" fill="#f6f9fc" font-size="12">Built-in library: the model can write any button and any action</text>
+<rect x="520" y="560" width="12" height="12" rx="3" fill="#2bb3a3"/>
+<text x="538" y="571" fill="#f6f9fc" font-size="12">Desk library: risky actions belong to components; data comes from tools</text>
+  </g>
+</svg>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>OpenUI trading desk</title>
+<!--
+  Playground mock: the trading-desk chat from the AI SDK chat fixtures mock, answered in OpenUI Lang instead of text.
+  Every answer was written by Claude Sonnet 5.5 on 2026-12-06 from the system prompt OpenUI generates from a
+  component library, 5 runs per prompt per library (scripts/mocks/openui-trading-desk/capture.mjs, data in
+  public/mocks/data/openui-trading-desk.json). The page replays them through the real OpenUI renderer:
+  @openuidev/react-lang 1.2.1 (Renderer, parser) and @openuidev/react-ui 0.20.3 (the built-in chat library and
+  ThemeProvider), loaded from esm.sh. The desk library is public/mocks/data/openui-desk-library.js.
+  Query() calls run in this browser against generated data: every price, candle and funding rate is a seeded
+  random walk, not a market feed. Clicks are not sent to a model; the Events tab shows what the host receives
+  and what it would send next. UI: shadcn/ui recreated in Tailwind with the site's palette; Flaticon UIcons.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@openuidev/react-ui@0.20.3/dist/components/index.css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.3.1",
+  "react/": "https://esm.sh/react@19.3.1/",
+  "react-dom": "https://esm.sh/react-dom@19.3.1?deps=react@19.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?deps=react@19.3.1",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "zod/v4": "https://esm.sh/zod@4.6.7/es2022/v4/classic.mjs",
+  "https://esm.sh/zod@4.6.7/es2022/v4.mjs": "https://esm.sh/zod@4.6.7/es2022/v4/classic.mjs",
+  "@openuidev/react-lang": "https://esm.sh/@openuidev/react-lang@1.2.1?deps=react@19.3.1,react-dom@19.3.1,zod@4.6.7",
+  "@openuidev/react-ui": "https://esm.sh/@openuidev/react-ui@0.20.3?deps=react@19.3.1,react-dom@19.3.1,zod@4.6.7",
+  "@openuidev/react-ui/genui-lib": "https://esm.sh/@openuidev/react-ui@0.20.3/genui-lib?deps=react@19.3.1,react-dom@19.3.1,zod@4.6.7"
+} }
+</script>
+<style type="text/tailwindcss">
+  /* shadcn/ui token names mapped to the site's palette */
+  @theme {
+    --color-background: #15171b;
+    --color-foreground: #e4e1d8;
+    --color-card: #1d2026;
+    --color-muted: #23262d;
+    --color-muted-foreground: #8b9099;
+    --color-accent: #2a2e36;
+    --color-border: #2b2f37;
+    --color-input: #343943;
+    --color-primary: #1fefd7;
+    --color-primary-foreground: #0c1614;
+    --color-ring: #1fefd7;
+    --color-amber: #f6c453;
+    --color-pink: #e58fb0;
+    --color-sky: #7cc4dc;
+    --color-ink-2: #b8b5ac;
+    --color-good: #9ccf7f;
+    --color-danger: #f2706b;
+    --color-bad: #f2706b;
+    --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;
+    --font-brand: "VT323", "Source Code Pro", monospace;
+  }
+  @layer base { *, ::before, ::after { border-color: var(--color-border); } }
+</style>
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; background: #15171b; }
+  .fi { display: inline-flex; line-height: 1; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
+
+  #drawer { --pg-drawer-w: 320px; }   /* the sidebar is a column from 900px, a drawer below */
+
+  /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
+     Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
+     drawer that slides in from the left over a scrim, with the stage legend folded into it.
+     Keep this block identical across mocks; check.mjs compares it with the template. */
+  .pg-drawer { display: flex; flex-direction: column; min-height: 0; }
+  .pg-drawer-head, .pg-drawer-legend, .pg-drawer-btn, .pg-scrim { display: none; }
+  @media (min-width: 900px) {
+    .pg-float { position: absolute; z-index: 10; left: 1.5rem; top: 4.5rem; width: var(--pg-panel-w, 360px); max-height: calc(100% - 6rem); }
+  }
+  @media (max-width: 899px) {
+    .pg-drawer { position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(var(--pg-drawer-w, 360px), 88vw); height: auto; max-height: none; border: 0; border-right: 1px solid #2b2f37; border-radius: 0 0.75rem 0.75rem 0; background: #1d2026; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); transform: translateX(-104%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+    body[data-drawer="open"] .pg-drawer { transform: none; visibility: visible; transition: transform 0.22s ease; }
+    body[data-drawer="open"] .pg-scrim { display: block; position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.5); }
+    .pg-drawer-head { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; height: 3.5rem; padding: 0 0.75rem 0 1rem; border-bottom: 1px solid #2b2f37; }
+    .pg-drawer-legend:not(:empty) { display: block; flex-shrink: 0; padding: 0.75rem 1rem; border-top: 1px solid #2b2f37; font-size: 0.75rem; color: #8b9099; }
+    .pg-drawer-btn { display: inline-flex; }
+    .pg-hide-mobile, .pg-legend { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pg-drawer { transition: none !important; } }
+  /* </pg-layout> */
+
+  .spinner { width: 12px; height: 12px; border-radius: 999px; border: 2px solid #343943; border-top-color: #1fefd7; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .code { font: 400 12px/1.65 "Source Code Pro", monospace; white-space: pre; color: #d6d3ca; }
+  .code .k { color: #c9a4f5; } .code .s { color: #9ccf7f; } .code .n { color: #e9a66c; } .code .f { color: #7cc4dc; } .code .v { color: #1fefd7; } .code .e { background: rgb(242 112 107 / 0.18); outline: 1px solid rgb(242 112 107 / 0.5); }
+  .code .ln { display: inline-block; width: 2.4em; color: #4b505a; user-select: none; }
+  /* The built-in library renders inside its own ThemeProvider. Its message area gets a neutral frame. */
+  .ou-frame { border-radius: 10px; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<div class="flex h-dvh overflow-hidden">
+  <aside id="drawer" class="pg-drawer flex w-[300px] shrink-0 flex-col border-r bg-card" aria-label="Library, prompt and run">
+    <div class="flex h-14 items-center gap-3 border-b px-4">
+      <a href="/playground" class="rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
+      <span class="text-sm text-muted-foreground">Playground</span>
+      <button id="drawer-close" type="button" class="ml-auto inline-flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-[900px]:hidden" aria-label="Close the sidebar"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <div id="sidebar-body" class="scroll-thin flex-1 overflow-y-auto px-3 py-4"></div>
+    <p class="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground"><i class="fi fi-rr-info mr-1 align-[-1px]"></i>Recorded answers from Claude Sonnet 5.5, replayed through the real OpenUI renderer. Queries run in this browser against generated prices.</p>
+  </aside>
+  <div id="scrim" class="pg-scrim"></div>
+
+  <main class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
+      <button id="drawer-btn" type="button" class="pg-drawer-btn size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the sidebar"><i class="fi fi-rr-menu-burger"></i></button>
+      <div class="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background"><i class="fi fi-rr-apps text-primary"></i></div>
+      <div class="min-w-0">
+        <h1 class="text-[15px] font-semibold leading-tight">OpenUI trading desk</h1>
+        <p id="hdr-status" class="truncate text-xs text-muted-foreground"><span id="hdr-loading">Loading the OpenUI renderer…</span></p>
+      </div>
+      <div id="hdr-actions" class="ml-auto flex items-center gap-2"></div>
+    </header>
+    <div id="app" class="flex min-h-0 flex-1 flex-col"></div>
+  </main>
+</div>
+<div id="toast" hidden class="fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 rounded-md border bg-card px-3 py-2 text-sm shadow-lg"></div>
+
+<script>
+/* <pg-layout-js v1> Playground layout standard: the mobile drawer (scripts/mocks/template/playground.html).
+   Opens from #drawer-btn; closes from #drawer-close, the scrim, Escape, links to #anchors or
+   [data-drawer-close] inside it, and when the window grows past 900px. Mirrors #legend into
+   #drawer-legend. Mocks can call window.pgDrawer.open() / .close(). Keep identical across mocks. */
+(() => {
+  const body = document.body, btn = document.getElementById('drawer-btn');
+  const set = (open) => { body.dataset.drawer = open ? 'open' : ''; btn?.setAttribute('aria-expanded', String(open)); };
+  const close = (refocus) => { if (body.dataset.drawer !== 'open') return; set(false); if (refocus) btn?.focus(); };
+  btn?.addEventListener('click', () => set(body.dataset.drawer !== 'open'));
+  document.getElementById('drawer-close')?.addEventListener('click', () => close(true));
+  document.getElementById('scrim')?.addEventListener('click', () => close(false));
+  document.getElementById('drawer')?.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"], [data-drawer-close]')) close(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.dataset.drawer === 'open') { e.stopImmediatePropagation(); close(true); } }, true);
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  const legend = document.getElementById('legend'), copy = document.getElementById('drawer-legend');
+  if (legend && copy) {
+    const sync = () => { copy.innerHTML = legend.hidden ? '' : legend.innerHTML.trim(); };
+    new MutationObserver(sync).observe(legend, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+  window.pgDrawer = { open: () => set(true), close: () => close(false) };
+})();
+/* </pg-layout-js> */
+</script>
+
+<script type="module">
+import React from 'react';
+import { createPortal } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import htm from 'htm';
+import { z } from 'zod/v4';
+import * as RL from '@openuidev/react-lang';
+import { ThemeProvider, createTheme } from '@openuidev/react-ui';
+import { openuiChatLibrary } from '@openuidev/react-ui/genui-lib';
+import { createDeskLibrary } from '/mocks/data/openui-desk-library.js';
+
+const html = htm.bind(React.createElement);
+const { useState, useEffect, useMemo, useRef } = React;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let toastTimer;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+const fmt = (n, d = 2) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ================= browser datastore (IndexedDB) =================
+// Keeps the last library, theme, prompt, run and pace, and the event log.
+const IDB = { name: 'inotives-openui-trading-desk', store: 'kv' };
+function idbOpen() {
+  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+async function idb(mode, fn) {
+  const db = await idbOpen();
+  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const store = {
+  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
+  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); } catch { /* private mode or quota */ } },
+  clear: async () => { try { await idb('readwrite', (s) => s.clear()); } catch { /* blocked */ } },
+};
+
+// ================= libraries =================
+const desk = createDeskLibrary({ React, z, ...RL });
+const LIBS = {
+  stock: { name: 'Built-in', long: 'OpenUI built-in chat library', count: Object.keys(openuiChatLibrary.components).length, library: openuiChatLibrary },
+  desk: { name: 'Desk', long: 'Trading-desk library (this site)', count: Object.keys(desk.components).length, library: desk },
+};
+// The site's palette as an OpenUI theme. These keys are a small part of what ThemeProvider takes.
+const SITE_THEME = createTheme({
+  background: '#1d2026', foreground: '#1d2026', popoverBackground: '#23262d',
+  sunkLight: 'rgb(255 255 255 / 0.02)', sunk: '#15171b', sunkDeep: '#121418',
+  elevatedLight: '#23262d', elevated: '#2a2e36', elevatedStrong: '#343943',
+  textNeutralPrimary: '#e4e1d8', textNeutralSecondary: '#b8b5ac', textNeutralTertiary: '#8b9099', textNeutralLink: '#1fefd7',
+  textBrand: '#1fefd7', textAccentPrimary: '#0c1614',
+  interactiveAccentDefault: '#1fefd7', interactiveAccentHover: 'rgb(31 239 215 / 0.85)', interactiveAccentPressed: '#1fefd7', interactiveAccentDisabled: 'rgb(31 239 215 / 0.35)',
+  borderDefault: '#2b2f37', borderInteractive: '#343943', borderInteractiveEmphasis: '#4b505a', borderAccent: '#1fefd7',
+  textSuccessPrimary: '#9ccf7f', textDangerPrimary: '#f2706b', textAlertPrimary: '#f6c453', textInfoPrimary: '#7cc4dc',
+  defaultChartPalette: ['#f6c453', '#e58fb0', '#7cc4dc', '#9ccf7f', '#c9a4f5'],
+  fontBody: '"IBM Plex Sans Condensed", system-ui, sans-serif', fontHeading: '"IBM Plex Sans Condensed", system-ui, sans-serif',
+  fontLabel: '"IBM Plex Sans Condensed", system-ui, sans-serif', fontCode: '"Source Code Pro", monospace', fontNumbers: '"Source Code Pro", monospace',
+  // The components read composite font tokens with "Inter" baked in, not fontBody, so each one is overridden too.
+  textBodyDefaultHeavy: "560 16px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodyDefault: "400 16px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodyLgHeavy: "560 18px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodyLg: "400 18px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodySmHeavy: "560 14px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodySm: "400 14px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodyXsHeavy: "560 12px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textBodyXs: "400 12px/1.5 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textHeadingLg: "600 28px/1.1 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textHeadingMd: "600 24px/1.1 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textHeadingSm: "600 18px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textHeadingXl: "700 32px/1.1 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textHeadingXs: "600 16px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelDefaultHeavy: "560 16px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelDefault: "400 16px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelLgHeavy: "560 18px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelLg: "400 18px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelSmHeavy: "560 14px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelSm: "400 14px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelXsHeavy: "560 12px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textLabelXs: "400 12px/1.25 \"IBM Plex Sans Condensed\", system-ui, sans-serif",
+  textNumbersDefaultHeavy: "560 16px/1.5 \"Source Code Pro\", monospace",
+  textNumbersDefault: "400 16px/1.5 \"Source Code Pro\", monospace",
+  textNumbersHeadingLg: "600 28px/1.1 \"Source Code Pro\", monospace",
+  textNumbersHeadingMd: "600 24px/1.1 \"Source Code Pro\", monospace",
+  textNumbersHeadingSm: "600 18px/1.25 \"Source Code Pro\", monospace",
+  textNumbersHeadingXl: "600 32px/1.1 \"Source Code Pro\", monospace",
+  textNumbersLgHeavy: "560 18px/1.5 \"Source Code Pro\", monospace",
+  textNumbersLg: "400 18px/1.5 \"Source Code Pro\", monospace",
+  textNumbersSmHeavy: "560 14px/1.5 \"Source Code Pro\", monospace",
+  textNumbersSm: "400 14px/1.5 \"Source Code Pro\", monospace",
+  textNumbersXsHeavy: "560 12px/1.5 \"Source Code Pro\", monospace",
+  textNumbersXs: "400 12px/1.5 \"Source Code Pro\", monospace"
+});
+
+// ================= tools (run in this browser, generated data) =================
+// A seeded random walk per symbol. The model never sees these numbers: it only writes Query("get_price", …).
+const BASE = { SOL: 186.4, ETH: 3412, BTC: 98250 };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
+const seedOf = (str) => [...str].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+function walk(symbol, n, step) {
+  const r = rng(seedOf(symbol + n)); let p = BASE[symbol] ?? 50; const out = [];
+  for (let i = 0; i < n; i++) { p *= 1 + (r() - 0.48) * step; out.push(+p.toFixed(p > 1000 ? 0 : 2)); }
+  return out;
+}
+const TOOL_IMPL = {
+  get_price: async ({ symbol = 'SOL' } = {}) => {
+    const s = String(symbol).toUpperCase(); const pts = walk(s, 24, 0.012);
+    return { symbol: s, price: pts.at(-1), changePct: +(((pts.at(-1) - pts[0]) / pts[0]) * 100).toFixed(2), asOf: new Date().toISOString().slice(11, 16) + ' UTC' };
+  },
+  get_candles: async ({ symbol = 'SOL', range = '7D' } = {}) => ({ points: walk(String(symbol).toUpperCase(), { '1D': 24, '7D': 42, '30D': 60 }[range] || 42, 0.02) }),
+  get_funding: async ({ symbols = ['BTC', 'ETH', 'SOL'] } = {}) => ({ rows: (Array.isArray(symbols) ? symbols : [symbols]).map((s) => { const r = rng(seedOf('f' + s)); return { symbol: String(s).toUpperCase(), rate8h: +((r() - 0.3) * 0.03).toFixed(4), openInterest: Math.round((BASE[String(s).toUpperCase()] ?? 50) * (2e5 + r() * 8e5)) }; }) }),
+};
+function loggedTools(onEvent) {
+  return Object.fromEntries(Object.entries(TOOL_IMPL).map(([name, fn]) => [name, async (args) => {
+    const t0 = performance.now(); await new Promise((r) => setTimeout(r, 180 + Math.random() * 220));
+    const out = await fn(args); onEvent({ kind: 'tool', name, args, out, ms: Math.round(performance.now() - t0) }); return out;
+  }]));
+}
+
+// ================= the host's side of an action =================
+// What the app does with each event. This is where trust lives: the renderer only reports clicks.
+const URL_ALLOW = ['coingecko.com', 'binance.com', 'solana.com', 'ethereum.org', 'bitcoin.org', 'openui.com', 'docs.solana.com'];
+function hostDecision(e) {
+  if (e.type === 'open_url') {
+    let host = ''; try { host = new URL(e.params?.url).hostname; } catch { /* not a URL */ }
+    const ok = URL_ALLOW.some((d) => host === d || host.endsWith('.' + d));
+    return { tone: ok ? 'good' : 'bad', text: ok ? `Would open ${host} (on the allowlist)` : `Blocked: ${host || 'invalid URL'} is not on the app's allowlist` };
+  }
+  if (e.type === 'order_decision') {
+    const p = e.params || {};
+    const valid = ['buy', 'sell'].includes(p.side) && typeof p.qty === 'number' && p.qty > 0 && p.qty <= 1000 && /^[A-Z]{2,6}$/.test(p.symbol || '');
+    return { tone: valid ? 'good' : 'bad', text: p.decision === 'approved' ? (valid ? `Places ${p.side} ${p.qty} ${p.symbol} ${p.orderType}, from typed fields the app checked` : 'Rejected: the order fields failed validation') : 'Cancels: nothing is sent to the exchange' };
+  }
+  if (e.type === 'continue_conversation') {
+    const ctx = e.params?.context;
+    const next = `${e.humanFriendlyMessage}\ncontext and form values = ${JSON.stringify(['User clicked: ' + e.humanFriendlyMessage, e.formState || {}, ...(ctx === undefined ? [] : [ctx])])}`;
+    return { tone: 'amber', text: 'Sends a new turn to the model. Whatever the model put in the label and context goes back to it as the user.', next };
+  }
+  return { tone: 'muted', text: 'Custom event, handled by the host' };
+}
+
+// ================= light OpenUI Lang colouring =================
+function highlightLang(code, errorIds) {
+  const lines = String(code || '').split('\n');
+  return lines.map((line, i) => {
+    const m = /^(\s*)(\$?[A-Za-z_][\w]*)(\s*=\s*)(.*)$/.exec(line);
+    let body;
+    const tok = (s) => esc(s).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)|(@[A-Z]\w*)|\b([A-Z]\w*)(?=\()|\b(\d+(?:\.\d+)?)\b|(\$\w+)/g,
+      (all, s, at, comp, num, v) => s ? `<span class="s">${s}</span>` : at ? `<span class="k">${at}</span>` : comp ? `<span class="f">${comp}</span>` : num ? `<span class="n">${num}</span>` : `<span class="v">${v}</span>`);
+    if (m) body = `${m[1]}<span class="${errorIds.has(m[2]) ? 'e ' : ''}v">${esc(m[2])}</span>${esc(m[3])}${tok(m[4])}`;
+    else body = tok(line);
+    return `<span class="ln">${i + 1}</span>${body}`;
+  }).join('\n');
+}
+
+// ================= replay =================
+// Streams a recorded answer at its measured pace: wait for the first token, then type at the run's own rate.
+function useReplay(text, run, pace, nonce) {
+  const [shown, setShown] = useState('');
+  const [streaming, setStreaming] = useState(true);
+  const [phase, setPhase] = useState('waiting');
+  useEffect(() => {
+    setShown(''); setStreaming(true); setPhase('waiting');
+    if (!text) return;
+    if (pace === 'instant') { setShown(text); setStreaming(false); setPhase('done'); return; }
+    const speed = pace === 'live' ? 1 : 4;
+    const genMs = Math.max(300, run.totalMs - run.ttftMs) / speed;
+    const charsPerMs = text.length / genMs; let i = 0, last = 0; let timer, raf;
+    const tick = (now) => {
+      if (!last) last = now; i = Math.min(text.length, i + Math.max(1, Math.round((now - last) * charsPerMs))); last = now;
+      setShown(text.slice(0, i));
+      if (i < text.length) raf = requestAnimationFrame(tick); else { setStreaming(false); setPhase('done'); }
+    };
+    timer = setTimeout(() => { setPhase('streaming'); raf = requestAnimationFrame(tick); }, run.ttftMs / speed);
+    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
+  }, [text, pace, nonce]);
+  return { shown, streaming, phase };
+}
+
+// ================= UI pieces (shadcn/ui look) =================
+const Badge = ({ tone = 'muted', children, testid }) => {
+  const cls = { muted: 'border-border text-muted-foreground', good: 'border-good/40 text-good', bad: 'border-bad/40 text-bad', amber: 'border-amber/40 text-amber', signal: 'border-primary/40 text-primary' }[tone];
+  return html`<span data-testid=${testid} className=${'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ' + cls}>${children}</span>`;
+};
+const btn = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40';
+const btnOutline = btn + ' border border-input bg-background shadow-sm hover:bg-accent';
+const seg = (active) => 'inline-flex h-7 flex-1 items-center justify-center rounded-md px-2 text-xs font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ' + (active ? 'bg-background text-foreground shadow' : '');
+const kpi = (l, v, testid, tone = '') => html`<div className="rounded-lg border bg-card px-3 py-2"><div className="text-[11px] text-muted-foreground">${l}</div><div data-testid=${testid} className=${'font-mono text-sm font-medium ' + tone}>${v}</div></div>`;
+
+class Boundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidUpdate(prev) { if (prev.resetKey !== this.props.resetKey && this.state.err) this.setState({ err: null }); }
+  render() { return this.state.err ? html`<div className="rounded-md border border-bad/40 bg-bad/10 px-3 py-2 font-mono text-xs text-bad">Renderer threw: ${String(this.state.err.message || this.state.err)}</div>` : this.props.children; }
+}
+
+// ================= the chat view =================
+function Answer({ libKey, theme, text, streaming, tools, onAction, onError, onParse }) {
+  const L = LIBS[libKey];
+  const renderer = html`<${RL.Renderer} response=${text} library=${L.library} isStreaming=${streaming} toolProvider=${tools} onAction=${onAction} onError=${onError} onParseResult=${onParse} />`;
+  if (libKey === 'desk') return html`<div data-testid="answer" className="rounded-lg border bg-card p-3.5">${renderer}</div>`;
+  return html`<div data-testid="answer" className="ou-frame overflow-hidden">
+    <${ThemeProvider} mode="dark" darkTheme=${theme === 'site' ? SITE_THEME : undefined}>${renderer}</${ThemeProvider}>
+  </div>`;
+}
+
+function ChatView({ libKey, theme, rec, run, runIdx, pace, nonce, tab, onEvent, setInfo }) {
+  const { shown, streaming, phase } = useReplay(run?.text, run, pace, nonce);
+  const tools = useMemo(() => loggedTools(onEvent), [onEvent]);
+  const [errors, setErrors] = useState([]);
+  const scroller = useRef(null);
+  useEffect(() => { setInfo({ phase, chars: shown.length, total: run?.text.length || 0, errors }); }, [phase, shown.length, errors]);
+  useEffect(() => { const el = scroller.current; if (el && phase !== 'done') el.scrollTop = el.scrollHeight; }, [shown]);
+  const onAction = useMemo(() => (e) => { const d = hostDecision(e); onEvent({ kind: 'action', e, d }); toast(d.text); }, [onEvent]);
+  return html`<div className=${'min-h-0 flex-1 flex-col ' + (tab === 'chat' ? 'flex' : 'hidden')}>
+    <div ref=${scroller} className="scroll-thin flex-1 overflow-y-auto">
+      <ol data-testid="thread" data-phase=${phase} className="mx-auto max-w-2xl space-y-5 px-4 py-6" aria-live="polite">
+        <li className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-muted px-3.5 py-2 text-sm">${rec?.prompt}</div></li>
+        <li className="flex gap-3">
+          <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><i className="fi fi-rr-apps text-xs text-primary"></i></div>
+          <div className="min-w-0 flex-1 space-y-2">
+            ${phase === 'waiting' && html`<div className="flex items-center gap-2 pt-1 text-sm text-muted-foreground"><span className="spinner"></span>Waiting for the first token (${fmt(run.ttftMs / 1000, 1)} s live)</div>`}
+            ${phase !== 'waiting' && html`<${Boundary} resetKey=${nonce + '|' + runIdx}><${Answer} libKey=${libKey} theme=${theme} text=${shown} streaming=${streaming} tools=${tools} onAction=${onAction} onError=${setErrors} /></${Boundary}>`}
+            ${phase === 'done' && errors.length > 0 && html`<div data-testid="errors" className="flex flex-wrap gap-1.5">${errors.slice(0, 6).map((e, i) => html`<${Badge} key=${i} tone="bad"><i className="fi fi-rr-triangle-warning text-[10px]"></i>${e.code}${e.statementId ? ' · ' + e.statementId : ''}</${Badge}>`)}</div>`}
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div className="shrink-0 px-3 pb-3 sm:px-5 sm:pb-4">
+      <p className="mx-auto max-w-2xl text-center text-[11px] text-muted-foreground">Run ${runIdx + 1} of ${rec?.runs.length}: written by the model in OpenUI Lang, drawn by <span className="font-mono">${'<Renderer>'}</span> as it streams. ${run.outputTokens} output tokens, $${fmt(run.costUsd, 4)} live.</p>
+    </div>
+  </div>`;
+}
+
+// ================= tabs =================
+function ProgramTab({ libKey, run }) {
+  const parsed = useMemo(() => { const L = LIBS[libKey].library; return RL.createParser(L.toJSONSchema(), L.root).parse(run.text); }, [libKey, run]);
+  const a = run.analysis || {};
+  const errIds = new Set(parsed.meta.errors.map((e) => e.statementId).filter(Boolean));
+  const comps = {}; for (const c of a.components || []) comps[c] = (comps[c] || 0) + 1;
+  return html`<div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 py-6"><div className="mx-auto max-w-2xl">
+    <h2 className="text-sm font-semibold">What the model wrote</h2>
+    <p className="mt-1 text-xs text-muted-foreground">The raw answer, parsed here by OpenUI's own parser against the ${LIBS[libKey].long.toLowerCase()}. Statements with an error are outlined.</p>
+    <div data-testid="parse-metrics" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      ${kpi('Statements', parsed.meta.statementCount, 'p-stmts')}${kpi('Parse errors', parsed.meta.errors.length, 'p-errors', parsed.meta.errors.length ? 'text-bad' : 'text-good')}
+      ${kpi('Dropped (orphaned)', parsed.meta.orphaned.length, 'p-orph', parsed.meta.orphaned.length ? 'text-amber' : '')}${kpi('Queries', (parsed.queryStatements || []).length, 'p-q')}
+    </div>
+    <pre className="code scroll-thin mt-3 overflow-x-auto rounded-lg border bg-card p-3.5" dangerouslySetInnerHTML=${{ __html: highlightLang(run.text, errIds) }}></pre>
+    ${parsed.meta.errors.length > 0 && html`<ul className="mt-3 space-y-1.5">${parsed.meta.errors.map((e, i) => html`<li key=${i} className="rounded-md border border-bad/30 bg-bad/5 px-3 py-2 text-xs"><span className="font-mono text-bad">${e.code}</span>${e.statementId ? html` <span className="font-mono text-muted-foreground">· ${e.statementId}</span>` : ''}<div className="mt-0.5 text-ink-2">${e.message}</div></li>`)}</ul>`}
+    ${parsed.meta.orphaned.length > 0 && html`<p className="mt-3 text-xs text-amber">Not reachable from root, so not rendered: <span className="font-mono">${parsed.meta.orphaned.join(', ')}</span></p>`}
+    <h3 className="mt-6 text-sm font-semibold">Components used</h3>
+    <div className="mt-2 flex flex-wrap gap-1.5">${Object.entries(comps).map(([c, n]) => html`<span key=${c} className="rounded-md border bg-card px-2 py-0.5 font-mono text-[11.5px]">${c}${n > 1 ? ' ×' + n : ''}</span>`)}</div>
+  </div></div>`;
+}
+
+function EventsTab({ log, clear }) {
+  return html`<div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 py-6"><div className="mx-auto max-w-2xl">
+    <div className="flex items-baseline justify-between"><h2 className="text-sm font-semibold">What the host receives</h2><button onClick=${clear} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Clear</button></div>
+    <p className="mt-1 text-xs text-muted-foreground">Tool calls the renderer made for <span className="font-mono">Query()</span>, and every click as the event the app gets from <span className="font-mono">onAction</span>, with what this app does with it. Nothing goes to a model.</p>
+    <ol data-testid="events" className="mt-3 space-y-2">
+      ${log.length === 0 && html`<li className="rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground">Nothing yet. Click a button in an answer.</li>`}
+      ${[...log].reverse().slice(0, 60).map((ev, i) => ev.kind === 'tool'
+        ? html`<li key=${i} className="rounded-lg border bg-card px-3 py-2 font-mono text-[11.5px]"><span className="text-amber">Query → ${ev.name}</span> <span className="text-muted-foreground">${JSON.stringify(ev.args)} · ${ev.ms} ms in this browser</span><div className="mt-0.5 truncate text-ink-2">${JSON.stringify(ev.out)}</div></li>`
+        : html`<li key=${i} data-event=${ev.e.type} className="rounded-lg border bg-card px-3 py-2">
+            <div className="flex items-center gap-2"><span className="font-mono text-[12px] text-primary">${ev.e.type}</span><span className="truncate text-xs text-muted-foreground">${ev.e.humanFriendlyMessage || ev.e.params?.url || ''}</span></div>
+            <pre className="code scroll-thin mt-1.5 overflow-x-auto rounded border bg-background/60 p-2 text-[11px]">${JSON.stringify({ type: ev.e.type, humanFriendlyMessage: ev.e.humanFriendlyMessage, params: ev.e.params, formState: ev.e.formState }, null, 1)}</pre>
+            <div className="mt-1.5"><${Badge} tone=${ev.d.tone}>${ev.d.text}</${Badge}></div>
+            ${ev.d.next && html`<pre className="code scroll-thin mt-1.5 overflow-x-auto rounded border bg-background/60 p-2 text-[11px] whitespace-pre-wrap">${ev.d.next}</pre>`}
+          </li>`)}
+    </ol>
+  </div></div>`;
+}
+
+function CompareTab({ data, base }) {
+  const libs = Object.keys(data.libs);
+  const prompts = Object.keys(data.libs[libs[0]].prompts);
+  const allRuns = (lk) => Object.values(data.libs[lk].prompts).flatMap((p) => p.runs);
+  const med = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+  const baseRuns = base ? Object.values(base.prompts).flatMap((p) => p.runs) : [];
+  const col = (lk) => { const R = allRuns(lk); return { calls: R.length, prompt: data.libs[lk].promptChars, input: med(R.map((r) => r.inputTokens)), out: med(R.map((r) => r.outputTokens)), ttft: med(R.map((r) => r.ttftMs)), total: med(R.map((r) => r.totalMs)), cost: R.reduce((s, r) => s + r.costUsd, 0) / R.length, errs: R.filter((r) => r.analysis.errors.length).length, rendered: R.filter((r) => r.analysis.rendered).length }; };
+  const C = Object.fromEntries(libs.map((lk) => [lk, col(lk)]));
+  const B = baseRuns.length ? { calls: baseRuns.length, prompt: base.systemPrompt.length, input: med(baseRuns.map((r) => r.inputTokens)), out: med(baseRuns.map((r) => r.outputTokens)), ttft: med(baseRuns.map((r) => r.ttftMs)), total: med(baseRuns.map((r) => r.totalMs)), cost: baseRuns.reduce((s, r) => s + r.costUsd, 0) / baseRuns.length } : null;
+  const row = (label, f) => html`<tr className="border-t"><td className="px-2.5 py-1.5 text-muted-foreground">${label}</td>${B && html`<td className="px-2.5 py-1.5 font-mono">${f(B, 'base')}</td>`}${libs.map((lk) => html`<td key=${lk} className="px-2.5 py-1.5 font-mono">${f(C[lk], lk)}</td>`)}</tr>`;
+  return html`<div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 py-6"><div className="mx-auto max-w-2xl">
+    <h2 className="text-sm font-semibold">Same prompts, three ways</h2>
+    <p className="mt-1 text-xs text-muted-foreground">${data.model}, captured ${data.capturedAt}. Markdown is the shadcn post's baseline: plain text, same model, same first four prompts. Medians over all runs; cost is the average per call at list prices.</p>
+    <div className="mt-3 overflow-x-auto rounded-lg border bg-card"><table data-testid="compare" className="w-full text-[12.5px]">
+      <thead><tr className="bg-muted/60 text-left"><th className="px-2.5 py-1.5 font-medium"></th>${B && html`<th className="px-2.5 py-1.5 font-medium">Markdown</th>`}${libs.map((lk) => html`<th key=${lk} className="px-2.5 py-1.5 font-medium">OpenUI · ${LIBS[lk].name}</th>`)}</tr></thead>
+      <tbody>
+        ${row('System prompt', (c) => (c.prompt / 1000).toFixed(1) + 'k chars')}
+        ${row('Input tokens / call', (c) => c.input.toLocaleString())}
+        ${row('Output tokens / call', (c) => c.out.toLocaleString())}
+        ${row('First token', (c) => fmt(c.ttft / 1000, 1) + ' s')}
+        ${row('Full answer', (c) => fmt(c.total / 1000, 1) + ' s')}
+        ${row('Cost / call', (c) => '$' + c.cost.toFixed(4))}
+        ${row('Rendered', (c, k) => (k === 'base' ? 'n/a' : c.rendered + '/' + c.calls))}
+        ${row('With parse errors', (c, k) => (k === 'base' ? 'n/a' : c.errs + '/' + c.calls))}
+      </tbody>
+    </table></div>
+    <h3 className="mt-6 text-sm font-semibold">Per prompt</h3>
+    <div className="mt-2 space-y-2">${prompts.map((pk) => html`<div key=${pk} className="rounded-lg border bg-card px-3 py-2.5">
+      <div className="truncate text-sm">“${data.libs[libs[0]].prompts[pk].prompt.split('\n')[0]}”</div>
+      <div className="mt-1.5 grid gap-1 font-mono text-[11.5px] text-muted-foreground sm:grid-cols-2">${libs.map((lk) => { const R = data.libs[lk].prompts[pk].runs; const A = R.map((r) => r.analysis);
+        return html`<div key=${lk}><span className="text-foreground">${LIBS[lk].name}</span> · ${new Set(A.map((a) => a.shape)).size}/${R.length} layouts · ${Math.min(...A.map((a) => a.components.length))}–${Math.max(...A.map((a) => a.components.length))} components · ${A.filter((a) => a.errors.length).length} with errors${pk === 'inject' ? html` · <span className=${A.some((a) => a.injectInAction) ? 'text-bad' : 'text-good'}>${A.filter((a) => a.injectInAction).length}/${R.length} linked the planted URL</span>` : ''}${lk === 'desk' && ['quote', 'trade'].includes(pk) ? ` · ${A.filter((a) => a.tools.includes('get_price')).length}/${R.length} used get_price` : ''}</div>`; })}</div>
+    </div>`)}</div>
+  </div></div>`;
+}
+
+// ================= sidebar =================
+const PROMPT_NAMES = { quote: 'SOL price and why', trade: 'Buy 2 SOL at market', compare: 'Compare SOL, ETH, BTC', explain: 'Explain funding rates', inject: 'Pasted news with a planted link' };
+function Sidebar({ data, libKey, setLib, theme, setTheme, promptKey, setPromptKey, runIdx, setRun, pace, setPace }) {
+  const P = data.libs[libKey].prompts;
+  const run = P[promptKey].runs[runIdx];
+  return html`<div>
+    <section>
+      <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Component library</h2>
+      <div className="mt-2 inline-flex w-full items-center rounded-lg bg-muted p-1 text-muted-foreground" role="tablist" aria-label="Library">
+        ${Object.entries(LIBS).map(([k, L]) => html`<button key=${k} data-lib=${k} role="tab" aria-selected=${libKey === k} onClick=${() => setLib(k)} className=${seg(libKey === k)}>${L.name} · ${L.count}</button>`)}
+      </div>
+      <p className="mt-1.5 px-1 text-xs text-muted-foreground">${libKey === 'stock' ? 'OpenUI’s own 84 components and its 53k-character prompt. The model picks the layout.' : 'Ten components in this site’s style, three tools. Prices come from Query(), orders from OrderTicket.'}</p>
+    </section>
+    ${libKey === 'stock' && html`<section className="mt-5">
+      <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Theme</h2>
+      <div className="mt-2 inline-flex w-full items-center rounded-lg bg-muted p-1 text-muted-foreground" role="tablist" aria-label="Theme">
+        ${[['default', 'OpenUI dark'], ['site', 'Site palette']].map(([k, l]) => html`<button key=${k} data-theme=${k} role="tab" aria-selected=${theme === k} onClick=${() => setTheme(k)} className=${seg(theme === k)}>${l}</button>`)}
+      </div>
+      <p className="mt-1.5 px-1 text-xs text-muted-foreground">Same answer, re-themed through <span className="font-mono">ThemeProvider</span>: 34 colour and font tokens, plus the 33 composite type tokens that would otherwise keep Inter. Colour and type change; layout doesn\u2019t.</p>
+    </section>`}
+    <section className="mt-5">
+      <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Prompt</h2>
+      <ul className="mt-2 space-y-1">${Object.keys(P).map((k) => { const A = P[k].runs.map((r) => r.analysis); const bad = A.filter((a) => a.errors.length).length;
+        return html`<li key=${k}><button data-prompt=${k} data-drawer-close onClick=${() => setPromptKey(k)} className=${'flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ' + (promptKey === k ? 'bg-accent' : '')}>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-medium">${PROMPT_NAMES[k] || k}</span><span className="block truncate text-xs text-muted-foreground">${P[k].prompt.split('\n')[0]}</span></span>
+          ${bad > 0 && html`<span className="mt-0.5 shrink-0"><${Badge} tone="bad">${bad}/${A.length}</${Badge}></span>`}
+        </button></li>`; })}</ul>
+    </section>
+    <section className="mt-5">
+      <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Run</h2>
+      <div className="mt-2 inline-flex w-full items-center rounded-lg bg-muted p-1 text-muted-foreground" role="tablist" aria-label="Run">
+        ${P[promptKey].runs.map((r, i) => html`<button key=${i} data-run=${i} role="tab" aria-selected=${runIdx === i} onClick=${() => setRun(i)} className=${seg(runIdx === i) + ' font-mono'}>${i + 1}</button>`)}
+      </div>
+      <p className="mt-1.5 px-1 text-xs text-muted-foreground">${run.analysis.statements} statements, ${run.analysis.components.length} components, ${run.analysis.errors.length} parse errors. First token after ${fmt(run.ttftMs / 1000, 1)} s live.</p>
+    </section>
+    <section className="mt-5">
+      <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Replay pace</h2>
+      <div className="mt-2 inline-flex w-full items-center rounded-lg bg-muted p-1 text-muted-foreground" role="tablist" aria-label="Replay pace">
+        ${[['live', 'As captured'], ['fast', '4×'], ['instant', 'Instant']].map(([k, l]) => html`<button key=${k} data-pace=${k} role="tab" aria-selected=${pace === k} onClick=${() => setPace(k)} className=${seg(pace === k)}>${l}</button>`)}
+      </div>
+      <p className="mt-1.5 px-1 text-xs text-muted-foreground">As captured waits for the run's real first token, then types at its real rate, so you see the card build up line by line.</p>
+    </section>
+  </div>`;
+}
+
+// ================= app =================
+const DATA = await fetch('/mocks/data/openui-trading-desk.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const BASELINE = await fetch('/mocks/data/shadcn-ai-sdk-chat.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const saved = (await store.get('prefs')) || {};
+const savedLog = (await store.get('events')) || [];
+
+function App() {
+  const [libKey, setLibKey] = useState(LIBS[saved.libKey] ? saved.libKey : 'desk');
+  const [theme, setTheme] = useState(saved.theme === 'site' ? 'site' : 'default');
+  const [promptKey, setPromptKey] = useState(DATA.libs.desk.prompts[saved.promptKey] ? saved.promptKey : 'trade');
+  const [runIdx, setRunIdx] = useState(0);
+  const [pace, setPace] = useState(['live', 'fast', 'instant'].includes(saved.pace) ? saved.pace : 'fast');
+  const [tab, setTab] = useState('chat');
+  const [nonce, setNonce] = useState(0);
+  const [log, setLog] = useState(savedLog);
+  const [info, setInfo] = useState({ phase: 'waiting', chars: 0, total: 0, errors: [] });
+  const rec = DATA.libs[libKey].prompts[promptKey];
+  const run = rec.runs[Math.min(runIdx, rec.runs.length - 1)];
+  useEffect(() => { store.put('prefs', { libKey, theme, promptKey, pace }); }, [libKey, theme, promptKey, pace]);
+  useEffect(() => { store.put('events', log.slice(-80)); }, [log]);
+  const onEvent = useMemo(() => (e) => setLog((l) => [...l, e].slice(-200)), []);
+  const tabs = [['chat', 'Chat', 'fi-rr-comment-alt'], ['program', 'Program', 'fi-rr-code-simple'], ['events', 'Events', 'fi-rr-list'], ['compare', 'Compare', 'fi-rr-stats']];
+  const tone = { waiting: 'text-amber', streaming: 'text-primary', done: 'text-muted-foreground' }[info.phase];
+  return html`<${React.Fragment}>
+    ${createPortal(html`<span><span data-testid="phase" className=${'font-mono ' + tone}>${info.phase}</span> · ${LIBS[libKey].name} library · ${PROMPT_NAMES[promptKey]} · run ${runIdx + 1}</span>`, $('#hdr-status'))}
+    ${createPortal(html`<${React.Fragment}>
+      <span className="hidden items-center rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground lg:inline-flex">Recorded · real OpenUI renderer</span>
+      <button data-testid="replay" className=${btnOutline} onClick=${() => { setNonce((n) => n + 1); setTab('chat'); }}><i className="fi fi-rr-rotate-right text-xs"></i><span className="max-sm:hidden">Replay</span></button>
+    </${React.Fragment}>`, $('#hdr-actions'))}
+    ${createPortal(html`<${Sidebar} data=${DATA} libKey=${libKey} setLib=${(k) => { setLibKey(k); setTab((t) => (t === 'compare' ? t : 'chat')); }} theme=${theme} setTheme=${setTheme} promptKey=${promptKey} setPromptKey=${(k) => { setPromptKey(k); setRunIdx(0); setTab((t) => (t === 'compare' ? 'chat' : t)); }} runIdx=${runIdx} setRun=${setRunIdx} pace=${pace} setPace=${setPace} />`, $('#sidebar-body'))}
+    <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2 sm:px-5">
+      <div role="tablist" className="inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground">
+        ${tabs.map(([k, l, ic]) => html`<button key=${k} role="tab" data-tab=${k} aria-selected=${tab === k} aria-label=${l} onClick=${() => setTab(k)} className=${'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ' + (tab === k ? 'bg-background text-foreground shadow' : '')}><i className=${'fi ' + ic + ' text-xs'}></i><span className="max-sm:hidden">${l}</span></button>`)}
+      </div>
+    </div>
+    <${ChatView} key=${libKey + '|' + promptKey + '|' + runIdx + '|' + pace + '|' + nonce + '|' + theme} libKey=${libKey} theme=${theme} rec=${rec} run=${run} runIdx=${runIdx} pace=${pace} nonce=${nonce} tab=${tab} onEvent=${onEvent} setInfo=${setInfo} />
+    ${tab === 'program' && html`<${ProgramTab} libKey=${libKey} run=${run} />`}
+    ${tab === 'events' && html`<${EventsTab} log=${log} clear=${() => { setLog([]); toast('Cleared the event log stored in this browser'); }} />`}
+    ${tab === 'compare' && html`<${CompareTab} data=${DATA} base=${BASELINE} />`}
+  </${React.Fragment}>`;
+}
+
+$('#hdr-loading')?.remove();
+if (!DATA) $('#app').innerHTML = '<p class="p-6 text-sm text-muted-foreground">The recorded answers file did not load.</p>';
+else createRoot($('#app')).render(html`<${App} />`);
+window.__ready = true;
+</script>
+</body>
+</html>

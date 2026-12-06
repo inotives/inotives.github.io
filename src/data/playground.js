@@ -489,4 +489,19 @@ export const PLAYGROUND_MOCKS = [
       { name: 'NASA planetary fact sheets', href: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/' },
     ],
   },
+  {
+    id: 'openui-trading-desk',
+    project: 'Chat analytics',
+    name: 'OpenUI trading desk',
+    date: '2026-12-06',
+    href: '/mocks/openui-trading-desk.html',
+    preview: '/mocks/previews/openui-trading-desk.jpg',
+    description:
+      "The AI SDK fixtures' trading-desk chat, answered in OpenUI Lang instead of text. Claude Sonnet 5.5 wrote every answer from the system prompt OpenUI generates from a component library: OpenUI's own 84-component chat library, or a 10-component desk library in this site's style whose prices come from Query() and whose orders go through a ticket the app confirms. The real OpenUI renderer replays each run at its captured pace. The Program tab shows what the model wrote, with parse errors. The Events tab shows every tool call and click as the host receives it, including a planted link the app blocks. Compare puts both next to the plain-text baseline. Recorded answers, generated prices.",
+    libraries: ['openui', 'react', 'shadcn', 'tailwind', 'flaticon'],
+    sources: [
+      { name: 'OpenUI: specification 1.0', href: 'https://github.com/thesysdev/openui/tree/main/spec' },
+      { name: 'OpenUI: docs', href: 'https://www.openui.com' },
+    ],
+  },
 ]
