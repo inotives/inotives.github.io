@@ -114,7 +114,7 @@ Memory:  follows total parameters   (26B-A4B needs about as much RAM as a 26B de
 Speed:   follows active parameters  (26B-A4B generates at roughly the pace of a 4B model)
 ```
 
-In my [Gemma 4 lab on a 32 GB Mac mini M6](/notes/2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6), the 26B-A4B MoE ran at about 49 tokens per second in 14 GB, while the dense 31B was stronger but managed about 8 tokens per second. If you have enough memory but your machine feels slow, an MoE model is often the best trade.
+In my [Gemma 4 lab on a 32 GB Mac mini M6](/notes/2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6), the 26B-A4B MoE ran at about 49 tokens per second in 14 GB, while the dense 31B was stronger but managed about 8 tokens per second. If you have enough memory but your machine feels slow, an MoE model is often the best trade. [Dense vs MoE Models: Choosing a Local LLM for macOS](/notes/2026-09-17-dense-vs-moe-local-llms-macos) covers the architecture and the measurements in depth.
 
 The `E` in names such as Gemma 4 `E4B` is a different idea: "effective" parameters. Part of those models' parameters are per-layer embeddings: cheap table lookups rather than full layers. The model computes like a 4B-class model, while the file counts closer to 8B. Read the model card when you see an unfamiliar letter.
 
@@ -369,7 +369,7 @@ If you are new to local models, do not chase the largest parameter count or long
 
 Choose an instruct model that fits your machine at a common 4-bit quantization, with its weights using no more than about half of your free memory. Run it through Ollama or another runner you can inspect easily. Use 8K to 16K of context first. Give it three tasks you actually perform. Check `ollama ps` and the tokens-per-second figure. Then decide whether you need more parameters, more context, or better tools around the model.
 
-This guide is the primer for the **LLM model labs** series. Each lab takes one open-weight model and applies these labels to a real 32 GB Mac mini M6: memory, quants, speed, context, and the cost of thinking.
+This guide is one of four primers in the **LLM model labs** series, alongside [the runner toolbox](/notes/2026-06-14-local-llm-tools-comparison), [Dense vs MoE](/notes/2026-09-17-dense-vs-moe-local-llms-macos) and [how to benchmark on Apple Silicon](/notes/2026-09-18-benchmarking-local-llms-apple-silicon). Each lab then takes one open-weight model and applies these labels to a real 32 GB Mac mini M6: memory, quants, speed, context, and the cost of thinking.
 
 Local LLM selection is less about finding the best model in the abstract. It is about finding the smallest model, quantization, context setting, and harness that does your real job reliably.
 
