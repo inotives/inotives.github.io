@@ -11,6 +11,8 @@ I use playwright-cli almost daily for data extraction tasks. It fills a gap that
 
 The setup is simple. The skill is reusable. The token cost is minimal. This note covers the why and how.
 
+> **Updated December 2026.** I've added diagrams for the main ideas, and a note on two browser tools that have arrived since: Google's Chrome DevTools MCP and Anthropic's Claude in Chrome. [Chrome DevTools MCP vs Claude in Chrome](/notes/2026-12-07-chrome-devtools-mcp-vs-claude-in-chrome) compares them. playwright-cli is still what I use for extracting data.
+
 ## What playwright-cli Is
 
 playwright-cli is a bash-callable CLI wrapper around Microsoft's Playwright framework. It exposes atomic browser commands as one-liners: `open`, `goto`, `click`, `fill`, `eval`, `snapshot`, `close`. Browser state persists across commands within a named session.
@@ -29,6 +31,12 @@ Each command is a short bash invocation — no JSON-RPC, no tool definition sche
 
 The built-in tools are read-only and stateless. They make a GET request, receive server-rendered HTML, and return text. That works fine for static documentation, blog posts, and REST API responses.
 
+The problem is that many data-heavy sites don't put the data in the HTML. The server sends a near-empty shell and a bundle of JavaScript, and the browser builds the table after the page loads:
+
+![Two panels for the same JavaScript-rendered page. Left, web-fetch makes one GET request and gets the server HTML: an empty root div and two script tags, so the result has no rows, no prices and no dates, because the data only exists after the scripts run. Right, a browser loads the HTML and scripts, the scripts call the data API, build the table in the DOM, show a cookie dialog on top, and load 30 rows with a Load More button for the rest. playwright-cli works on this rendered page: click, wait and eval, giving 800+ rows as JSON in one session.](/assets/images/pw-static-vs-rendered.svg)
+
+A static fetch can only see the left panel. Anything that runs a real browser sees the right one.
+
 They break on anything that requires:
 
 | Scenario | web-fetch | playwright-cli |
@@ -41,6 +49,8 @@ They break on anything that requires:
 | Structured data extraction | Text-only | eval + --raw to JSON |
 
 The concrete example that sold me: CoinMarketCap historical OHLCV data. The table is rendered client-side by JavaScript. The page has a cookie dialog that blocks content access. Data is loaded in chunks via "Load More" buttons. web-fetch returns nothing useful. playwright-cli extracts 800+ rows in one session:
+
+![One named session with six commands: open launches the browser and loads the page; click Accept dismisses the cookie dialog; click Load More repeats until all rows are loaded; eval with --raw turns the DOM into JSON with no metadata; Python or jq turns the JSON into CSV; close ends the session. The browser stays alive between commands, so cookies, clicks and loaded rows carry over. Below, the eval command that serialises every table row to raw.json.](/assets/images/pw-session-flow.svg)
 
 ```bash
 playwright-cli open https://coinmarketcap.com/currencies/verge/historical-data/
@@ -56,7 +66,13 @@ The Playwright team ships both a CLI (`@playwright/cli`) and an MCP server (`@pl
 
 **1. Token efficiency.** MCP loads full tool schemas into context at connect time (`browser_navigate` with parameter types, `browser_click`, `browser_evaluate`, etc.). Each snapshot response includes the full accessibility tree (roles, names, states, bounding boxes). That burns hundreds to thousands of tokens per turn. CLI commands are raw bash — four tokens for `playwright-cli eval "..."`.
 
+![Schematic of context use over a five-step extraction. With a browser MCP, tool schemas are in context on every turn and a page snapshot is added after every action, so the column grows with each step. With the CLI and a skill, the skill loads once, the five bash commands are tiny, and the output is only the --raw data. Snapshots describe the whole page when extraction needs one table, and --raw can write data to a file the model never reads. The gap grows with every extra step. Heights are illustrative.](/assets/images/pw-context-per-turn.svg)
+
+The chart is a sketch, not a measurement: real sizes depend on the server, the page and the client. As a reference point, the 20 Claude in Chrome tool definitions I counted in a Claude Code session come to roughly 6,000 tokens before a single page has been read. [Context bloat](/notes/2026-06-27-context-bloat-from-skills-tools-mcp) goes into why schemas that are always present add up.
+
 **2. No background server.** MCP runs as a persistent process that must be started, stopped, and restarted. The CLI spawns the browser on demand and closes when done. No state leaks, no zombie processes, no transport config.
+
+![Two lanes. A browser MCP server: the agent client registers the server at startup, the server is a long-running process speaking JSON-RPC over stdio, and it drives the browser; tools are always in context and results are structured, which gives richer state for exploring. playwright-cli: the agent's existing bash tool calls it, with the skill loaded on demand; it runs one command per step with named sessions and a browser that lives from open to close; nothing goes in the agent's config, and output is plain text or raw JSON that pipes into jq, Python or files. Example: playwright-cli -s data eval with --raw piped into jq and written to rows.json.](/assets/images/pw-process-model.svg)
 
 **3. Pipe-friendly output.** The `--raw` flag strips all metadata and returns pure output. You can pipe directly into `jq`, redirect to a file, or feed into a Python script. MCP returns structured JSON that requires parsing before piping.
 
@@ -149,6 +165,8 @@ playwright-cli click e7
 
 ## When to Use What
 
+![Decision table. Static page, docs or REST API, where the server HTML has the content: web-fetch, zero setup. Find something recent when you don't know the URL: web-search. JavaScript-rendered data, clicks or logins, and you want a file: playwright-cli with eval --raw. An agent exploring an unfamiliar app that needs to see the page each step: Playwright MCP with its accessibility tree. Debug or measure a site with traces, Lighthouse, heap snapshots or network bodies: Chrome DevTools MCP. A task as yourself in a signed-in browser such as an inbox, dashboards or tickets: Claude in Chrome with per-site approval. Rule of thumb: if the data is in the server's HTML, a browser is overkill; if it isn't, a static fetch can't help.](/assets/images/pw-picker.svg)
+
 | Task | Tool |
 |---|---|
 | Fetch a static URL | web-fetch (zero setup) |
@@ -160,6 +178,10 @@ playwright-cli click e7
 | Network request inspection | playwright-cli requests / console |
 | Long-running autonomous agent | @playwright/mcp |
 | Cookie / localStorage management | playwright-cli cookie-* / localstorage-* |
+| Performance trace, Lighthouse, memory leak *(added Dec 2026)* | Chrome DevTools MCP |
+| Task in your signed-in browser *(added Dec 2026)* | Claude in Chrome |
+
+The two newer rows are not data-extraction tools. DevTools MCP is for measuring and debugging a site, and Claude in Chrome is for doing tasks as yourself. For turning a JavaScript-heavy page into a CSV, playwright-cli is still the lightest option.
 
 ## Verdict
 
@@ -173,3 +195,5 @@ If you do data extraction from the web, playwright-cli is worth the install.
 
 - [playwright-cli](https://github.com/microsoft/playwright-cli) — CLI wrapper repository
 - [@playwright/mcp](https://github.com/microsoft/playwright-mcp) — MCP server repository
+- [Chrome DevTools MCP vs Claude in Chrome](/notes/2026-12-07-chrome-devtools-mcp-vs-claude-in-chrome) — the two newer browser tools compared
+- [Context Bloat: How Skills, Tools, and MCP Servers Eat Your Agent's Working Memory](/notes/2026-06-27-context-bloat-from-skills-tools-mcp)

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">One playwright-cli session from page to CSV</title>
+  <desc id="desc">Six steps in one named session: open launches the browser and loads the page; click Accept dismisses the cookie dialog; click Load More repeats until all rows are loaded; eval with --raw turns the DOM into JSON with no metadata; Python or jq converts JSON to CSV; close ends the session. Browser state, cookies and the loaded rows persist between commands, so each step is a short bash call instead of one large script.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One session, six short commands</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">The browser stays alive between commands, so cookies, clicks and loaded rows carry over from step to step.</text>
+    <rect x="30" y="116" width="1140" height="200" rx="16" fill="none" stroke="#6f8aa3" stroke-dasharray="6 6"/>
+    <text x="50" y="140" fill="#6f8aa3" font-size="13">named session (-s data): one browser, state kept between calls</text>
+    <rect x="46" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="60" y="186" fill="#1fefd7" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">open</text>
+    <text x="60" y="220" fill="#a9bdd0" font-size="13">launch browser</text>
+    <text x="60" y="242" fill="#a9bdd0" font-size="13">load the page</text>
+    <line x1="217" y1="226" x2="230" y2="226" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="232" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="246" y="186" fill="#f6c453" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">click Accept</text>
+    <text x="246" y="220" fill="#a9bdd0" font-size="13">dismiss the</text>
+    <text x="246" y="242" fill="#a9bdd0" font-size="13">cookie dialog</text>
+    <line x1="403" y1="226" x2="416" y2="226" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="418" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="432" y="186" fill="#f6c453" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">click Load More</text>
+    <text x="432" y="220" fill="#a9bdd0" font-size="13">repeat until all</text>
+    <text x="432" y="242" fill="#a9bdd0" font-size="13">rows are loaded</text>
+    <line x1="589" y1="226" x2="602" y2="226" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="604" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="618" y="186" fill="#4caf7d" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">eval --raw</text>
+    <text x="618" y="220" fill="#a9bdd0" font-size="13">DOM → JSON,</text>
+    <text x="618" y="242" fill="#a9bdd0" font-size="13">no metadata</text>
+    <line x1="775" y1="226" x2="788" y2="226" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="790" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#8fa8d8"/>
+    <text x="804" y="186" fill="#8fa8d8" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">python / jq</text>
+    <text x="804" y="220" fill="#a9bdd0" font-size="13">JSON → CSV,</text>
+    <text x="804" y="242" fill="#a9bdd0" font-size="13">clean types</text>
+    <line x1="961" y1="226" x2="974" y2="226" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="976" y="156" width="170" height="140" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="990" y="186" fill="#e58fb0" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">close</text>
+    <text x="990" y="220" fill="#a9bdd0" font-size="13">browser exits,</text>
+    <text x="990" y="242" fill="#a9bdd0" font-size="13">session ends</text>
+    <path d="M 450 300 C 450 336, 400 336, 400 302" fill="none" stroke="#f6c453" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="4 4"/>
+    <text x="470" y="336" fill="#f6c453" font-size="12">loop</text>
+    <rect x="30" y="346" width="1140" height="84" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="50" y="378" fill="#f6f9fc" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">playwright-cli eval "JSON.stringify([...document.querySelectorAll('table tr')]</text>
+    <text x="50" y="402" fill="#f6f9fc" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">  .map(r =&gt; [...r.children].map(c =&gt; c.textContent)))" <tspan fill="#4caf7d">--raw</tspan> &gt; raw.json</text>
+  </g>
+</svg>

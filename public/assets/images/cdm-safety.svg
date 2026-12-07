@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Safety and privacy model of each tool</title>
+  <desc id="desc">Two columns. Chrome DevTools MCP: the safety controls are launch flags you set yourself, including --isolated for a throwaway profile, --allowedUrlPattern and --blockedUrlPattern on Chrome 149 and later, --javascriptEvaluation=false, --redactNetworkHeaders and --no-performance-crux. Defaults to watch: usage statistics go to Google unless you opt out, and performance traces send URLs to the CrUX API. There is no per-site prompt; approval comes from your agent&#x27;s own permission system. Claude in Chrome: per-site permission prompts, confirmation before purchases, publishing or sharing personal data, blocked site categories, and prompt-injection classifiers. Anthropic&#x27;s 2025 testing cut attack success from 23.6% to 11.2%, and from 35.7% to 0% on browser-specific attacks, and says the protections aren&#x27;t foolproof. Traffic goes through Anthropic&#x27;s bridge; not available for zero-data-retention organisations.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Who guards the browser?</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">DevTools MCP gives you switches. Claude in Chrome gives you a gatekeeper. Neither is a sandbox.</text>
+    <rect x="40" y="116" width="540" height="480" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="62" y="150" fill="#1fefd7" font-size="19" font-weight="700">Chrome DevTools MCP</text>
+    <text x="62" y="184" fill="#f6c453" font-size="14" font-weight="700">Controls you configure</text>
+    <text x="62" y="212" fill="#f6f9fc" font-size="14">• --isolated: throwaway profile, cleaned up</text>
+    <text x="62" y="240" fill="#f6f9fc" font-size="14">• --allowedUrlPattern / --blockedUrlPattern (Chrome 149+)</text>
+    <text x="62" y="268" fill="#f6f9fc" font-size="14">• --javascriptEvaluation=false (&quot;not a JavaScript sandbox&quot;)</text>
+    <text x="62" y="296" fill="#f6f9fc" font-size="14">• --redactNetworkHeaders: hides some sensitive headers</text>
+    <text x="62" y="324" fill="#f6f9fc" font-size="14">• No per-site prompt: your agent&#x27;s permissions decide</text>
+    <text x="62" y="370" fill="#f0a35e" font-size="14" font-weight="700">Defaults to change</text>
+    <text x="62" y="398" fill="#f6f9fc" font-size="14">• Usage statistics to Google: on (--no-usage-statistics)</text>
+    <text x="62" y="426" fill="#f6f9fc" font-size="14">• Trace URLs to the CrUX API: on (--no-performance-crux)</text>
+    <text x="62" y="454" fill="#f6f9fc" font-size="14">• --autoConnect hands over your real, signed-in Chrome</text>
+    <rect x="62" y="500" width="496" height="74" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <rect x="620" y="116" width="540" height="480" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="642" y="150" fill="#e58fb0" font-size="19" font-weight="700">Claude in Chrome</text>
+    <text x="642" y="184" fill="#f6c453" font-size="14" font-weight="700">Controls built in</text>
+    <text x="642" y="212" fill="#f6f9fc" font-size="14">• Per-site permission prompt before acting</text>
+    <text x="642" y="240" fill="#f6f9fc" font-size="14">• Confirms purchases, publishing, sharing personal data</text>
+    <text x="642" y="268" fill="#f6f9fc" font-size="14">• Blocks financial, adult and pirated-content sites (2025)</text>
+    <text x="642" y="296" fill="#f6f9fc" font-size="14">• Classifiers for prompt injection in page content</text>
+    <text x="642" y="324" fill="#f6f9fc" font-size="14">• Pauses at logins and CAPTCHAs for you</text>
+    <text x="642" y="370" fill="#f0a35e" font-size="14" font-weight="700">Limits to know</text>
+    <text x="642" y="398" fill="#f6f9fc" font-size="14">• 2025 tests: attacks 23.6% → 11.2%; 35.7% → 0% (browser-specific)</text>
+    <text x="642" y="426" fill="#f6f9fc" font-size="14">• &quot;aren&#x27;t foolproof&quot;; traffic via Anthropic&#x27;s bridge</text>
+    <text x="642" y="454" fill="#f6f9fc" font-size="14">• Not for zero-data-retention orgs; paid plans only</text>
+    <rect x="642" y="500" width="496" height="74" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="62" y="530" fill="#4caf7d" font-size="14" font-weight="700">Safe default: an isolated profile with no logins.</text>
+    <text x="62" y="554" fill="#e5534b" font-size="14" font-weight="700">Risky mode: --autoConnect to the browser you live in.</text>
+    <text x="642" y="530" fill="#4caf7d" font-size="14" font-weight="700">Safe default: per-site prompts, logins stay yours.</text>
+    <text x="642" y="554" fill="#e5534b" font-size="14" font-weight="700">Risky mode: auto-approving every action on every site.</text>
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Sources: chrome-devtools-mcp README and configuration docs; Claude in Chrome docs, support article and the August 2025 launch post (attack-rate figures are from that post).</text>
+  </g>
+</svg>
