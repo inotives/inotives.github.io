@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">The four parts of a local LLM setup</title>
+  <desc id="desc">Nested boxes. The outer harness holds tools, tests, policy and workflow. Inside it the context holds system instructions, chat history, retrieved documents, tool results and your prompt. The runner, such as Ollama, llama.cpp, LM Studio or MLX, loads the model into GPU VRAM or unified memory and turns the context into tokens. At the core the model weights file, for example a GGUF, predicts the next token. Arrows show a request flowing inward and generated text flowing back out.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A local model is one part of four</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Swapping the model changes only the core. Most reliability comes from the layers around it.</text>
+    <rect x="40" y="116" width="1120" height="370" rx="16" fill="#13233a" stroke="#1fefd7"/>
+    <text x="60" y="148" fill="#1fefd7" font-size="19" font-weight="700">Harness</text>
+    <text x="210" y="148" fill="#f6f9fc" font-size="15">tools, file access, tests, policy, retries, the completion contract</text>
+    <text x="210" y="172" fill="#a9bdd0" font-size="14">e.g. Claude Code, OpenCode, your own script</text>
+    <rect x="70" y="196" width="1060" height="280" rx="16" fill="#13233a" stroke="#f6c453"/>
+    <text x="90" y="228" fill="#f6c453" font-size="19" font-weight="700">Context</text>
+    <text x="240" y="228" fill="#f6f9fc" font-size="15">system prompt + history + retrieved docs + tool results + your prompt</text>
+    <text x="240" y="252" fill="#a9bdd0" font-size="14">what the model can see this turn, measured in tokens</text>
+    <rect x="100" y="276" width="1000" height="190" rx="16" fill="#13233a" stroke="#4caf7d"/>
+    <text x="120" y="308" fill="#4caf7d" font-size="19" font-weight="700">Runner</text>
+    <text x="270" y="308" fill="#f6f9fc" font-size="15">loads weights into VRAM or unified memory, tokenizes, schedules, holds the KV cache</text>
+    <text x="270" y="332" fill="#a9bdd0" font-size="14">e.g. Ollama, llama.cpp, LM Studio, MLX, vLLM</text>
+    <rect x="130" y="356" width="940" height="100" rx="16" fill="#1b2b42" stroke="#e58fb0"/>
+    <text x="150" y="388" fill="#e58fb0" font-size="19" font-weight="700">Model weights</text>
+    <text x="300" y="388" fill="#f6f9fc" font-size="15">billions of numbers in a file (GGUF, safetensors) that predict the next token</text>
+    <text x="300" y="412" fill="#a9bdd0" font-size="14">e.g. gemma-4-e4b-it Q4_0, about 4.5 GB</text>
+  </g>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
+  <title id="title">Dense model versus mixture of experts</title>
+  <desc id="desc">Left, a dense model: every token passes through all weights, so a 31B dense model reads all 31B parameters per token. Right, a mixture-of-experts model: a router sends each token to a few experts, so a 26B-A4B model stores 26B parameters but reads about 4B per token. Memory follows total parameters; speed follows active parameters.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="480" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Dense vs mixture of experts (MoE)</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Names like 26B-A4B mean 26B stored, about 4B active per token. Memory follows the first number, speed the second.</text>
+    <rect x="40" y="116" width="540" height="330" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="64" y="152" fill="#f0a35e" font-size="19" font-weight="700">Dense · e.g. 31B</text>
+    <text x="64" y="176" fill="#a9bdd0" font-size="14">every token uses every weight</text>
+    <rect x="110" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="162" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="214" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="266" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="318" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="370" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="422" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="474" y="204" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="110" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="162" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="214" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="266" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="318" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="370" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="422" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="474" y="250" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="110" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="162" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="214" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="266" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="318" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="370" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="422" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="474" y="296" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="110" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="162" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="214" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="266" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="318" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="370" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="422" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <rect x="474" y="342" width="40" height="34" rx="6" fill="#f0a35e" fill-opacity="0.8"/>
+    <text x="64" y="410" fill="#f6f9fc" font-size="15">Memory ≈ 31B × bits   ·   Speed ≈ 31B read per token</text>
+    <rect x="620" y="116" width="540" height="330" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="644" y="152" fill="#4caf7d" font-size="19" font-weight="700">MoE · e.g. 26B-A4B</text>
+    <text x="644" y="176" fill="#a9bdd0" font-size="14">a router picks a few experts per token</text>
+    <rect x="644" y="250" width="80" height="60" rx="10" fill="#1b2b42" stroke="#1fefd7"/>
+    <text x="684" y="285" fill="#1fefd7" font-size="15" font-weight="700" text-anchor="middle">router</text>
+    <path d="M 724 280 C 760 280, 760 221, 934 221" fill="none" stroke="#4caf7d" stroke-width="2.5"/>
+    <path d="M 724 280 C 760 280, 760 313, 1102 313" fill="none" stroke="#4caf7d" stroke-width="2.5"/>
+    <rect x="800" y="204" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="856" y="204" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="912" y="204" width="44" height="34" rx="6" fill="#4caf7d"/>
+    <rect x="968" y="204" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1024" y="204" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1080" y="204" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="800" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="856" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="912" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="968" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1024" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1080" y="250" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="800" y="296" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="856" y="296" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="912" y="296" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="968" y="296" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1024" y="296" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1080" y="296" width="44" height="34" rx="6" fill="#4caf7d"/>
+    <rect x="800" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="856" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="912" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="968" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1024" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <rect x="1080" y="342" width="44" height="34" rx="6" fill="#24364d"/>
+    <text x="644" y="410" fill="#f6f9fc" font-size="15">Memory ≈ 26B × bits   ·   Speed ≈ 4B read per token</text>
+  </g>
+</svg>

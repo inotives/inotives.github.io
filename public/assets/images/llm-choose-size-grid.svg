@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Approximate weight memory by parameter count and quantization</title>
+  <desc id="desc">Grid of weight sizes, weights only. 1B: Q4_K_M 0.6 GB, Q5_K_M 0.7 GB, Q8_0 1.1 GB, F16 / BF16 2.0 GB; 3B: Q4_K_M 1.8 GB, Q5_K_M 2.1 GB, Q8_0 3.2 GB, F16 / BF16 6.0 GB; 4B: Q4_K_M 2.4 GB, Q5_K_M 2.8 GB, Q8_0 4.2 GB, F16 / BF16 8.0 GB; 8B: Q4_K_M 4.9 GB, Q5_K_M 5.7 GB, Q8_0 8.5 GB, F16 / BF16 16.0 GB; 14B: Q4_K_M 8.6 GB, Q5_K_M 10.0 GB, Q8_0 14.9 GB, F16 / BF16 28.0 GB; 27B: Q4_K_M 16.5 GB, Q5_K_M 19.2 GB, Q8_0 28.7 GB, F16 / BF16 54.0 GB; 32B: Q4_K_M 19.6 GB, Q5_K_M 22.8 GB, Q8_0 34.0 GB, F16 / BF16 64.0 GB; 70B: Q4_K_M 42.8 GB, Q5_K_M 49.8 GB, Q8_0 74.4 GB, F16 / BF16 140.0 GB. Green fits a 16 GB machine with room for context, yellow needs 24 to 32 GB, orange needs 48 to 64 GB, red needs more than 64 GB or a multi-GPU setup.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Will it fit? Weight size at a glance</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Weights only. Add roughly 2–4 GB for the runner and context, plus whatever your OS and apps already use.</text>
+    <text x="190" y="154" fill="#6f8aa3" font-size="15" font-weight="700" text-anchor="end">Params</text>
+    <text x="335.0" y="154" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q4_K_M</text>
+    <text x="335.0" y="174" fill="#6f8aa3" font-size="12" text-anchor="middle">4.9 bits/weight</text>
+    <text x="565.0" y="154" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q5_K_M</text>
+    <text x="565.0" y="174" fill="#6f8aa3" font-size="12" text-anchor="middle">5.7 bits/weight</text>
+    <text x="795.0" y="154" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q8_0</text>
+    <text x="795.0" y="174" fill="#6f8aa3" font-size="12" text-anchor="middle">8.5 bits/weight</text>
+    <text x="1025.0" y="154" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">F16 / BF16</text>
+    <text x="1025.0" y="174" fill="#6f8aa3" font-size="12" text-anchor="middle">16.0 bits/weight</text>
+    <text x="190" y="222" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">1B</text>
+    <rect x="226" y="194" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="226" y="194" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="335.0" y="223" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">0.6 GB</text>
+    <rect x="456" y="194" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="456" y="194" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="565.0" y="223" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">0.7 GB</text>
+    <rect x="686" y="194" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="686" y="194" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="795.0" y="223" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">1.1 GB</text>
+    <rect x="916" y="194" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="916" y="194" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="1025.0" y="223" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">2.0 GB</text>
+    <text x="190" y="274" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">3B</text>
+    <rect x="226" y="246" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="226" y="246" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="335.0" y="275" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">1.8 GB</text>
+    <rect x="456" y="246" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="456" y="246" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="565.0" y="275" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">2.1 GB</text>
+    <rect x="686" y="246" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="686" y="246" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="795.0" y="275" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">3.2 GB</text>
+    <rect x="916" y="246" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="916" y="246" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="1025.0" y="275" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">6.0 GB</text>
+    <text x="190" y="326" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">4B</text>
+    <rect x="226" y="298" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="226" y="298" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="335.0" y="327" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">2.4 GB</text>
+    <rect x="456" y="298" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="456" y="298" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="565.0" y="327" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">2.8 GB</text>
+    <rect x="686" y="298" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="686" y="298" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="795.0" y="327" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">4.2 GB</text>
+    <rect x="916" y="298" width="218" height="44" rx="8" fill="#f6c453" fill-opacity="0.22"/>
+    <rect x="916" y="298" width="6" height="44" rx="3" fill="#f6c453"/>
+    <text x="1025.0" y="327" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">8.0 GB</text>
+    <text x="190" y="378" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">8B</text>
+    <rect x="226" y="350" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="226" y="350" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="335.0" y="379" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">4.9 GB</text>
+    <rect x="456" y="350" width="218" height="44" rx="8" fill="#4caf7d" fill-opacity="0.22"/>
+    <rect x="456" y="350" width="6" height="44" rx="3" fill="#4caf7d"/>
+    <text x="565.0" y="379" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">5.7 GB</text>
+    <rect x="686" y="350" width="218" height="44" rx="8" fill="#f6c453" fill-opacity="0.22"/>
+    <rect x="686" y="350" width="6" height="44" rx="3" fill="#f6c453"/>
+    <text x="795.0" y="379" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">8.5 GB</text>
+    <rect x="916" y="350" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="916" y="350" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="1025.0" y="379" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">16.0 GB</text>
+    <text x="190" y="430" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">14B</text>
+    <rect x="226" y="402" width="218" height="44" rx="8" fill="#f6c453" fill-opacity="0.22"/>
+    <rect x="226" y="402" width="6" height="44" rx="3" fill="#f6c453"/>
+    <text x="335.0" y="431" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">8.6 GB</text>
+    <rect x="456" y="402" width="218" height="44" rx="8" fill="#f6c453" fill-opacity="0.22"/>
+    <rect x="456" y="402" width="6" height="44" rx="3" fill="#f6c453"/>
+    <text x="565.0" y="431" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">10.0 GB</text>
+    <rect x="686" y="402" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="686" y="402" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="795.0" y="431" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">14.9 GB</text>
+    <rect x="916" y="402" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="916" y="402" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="1025.0" y="431" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">28.0 GB</text>
+    <text x="190" y="482" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">27B</text>
+    <rect x="226" y="454" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="226" y="454" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="335.0" y="483" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">16.5 GB</text>
+    <rect x="456" y="454" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="456" y="454" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="565.0" y="483" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">19.2 GB</text>
+    <rect x="686" y="454" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="686" y="454" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="795.0" y="483" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">28.7 GB</text>
+    <rect x="916" y="454" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="916" y="454" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="1025.0" y="483" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">54.0 GB</text>
+    <text x="190" y="534" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">32B</text>
+    <rect x="226" y="506" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="226" y="506" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="335.0" y="535" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">19.6 GB</text>
+    <rect x="456" y="506" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="456" y="506" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="565.0" y="535" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">22.8 GB</text>
+    <rect x="686" y="506" width="218" height="44" rx="8" fill="#f0a35e" fill-opacity="0.22"/>
+    <rect x="686" y="506" width="6" height="44" rx="3" fill="#f0a35e"/>
+    <text x="795.0" y="535" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">34.0 GB</text>
+    <rect x="916" y="506" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="916" y="506" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="1025.0" y="535" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">64.0 GB</text>
+    <text x="190" y="586" fill="#f6f9fc" font-size="19" font-weight="700" text-anchor="end">70B</text>
+    <rect x="226" y="558" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="226" y="558" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="335.0" y="587" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">42.8 GB</text>
+    <rect x="456" y="558" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="456" y="558" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="565.0" y="587" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">49.8 GB</text>
+    <rect x="686" y="558" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="686" y="558" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="795.0" y="587" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">74.4 GB</text>
+    <rect x="916" y="558" width="218" height="44" rx="8" fill="#e5534b" fill-opacity="0.22"/>
+    <rect x="916" y="558" width="6" height="44" rx="3" fill="#e5534b"/>
+    <text x="1025.0" y="587" fill="#f6f9fc" font-size="18" font-weight="600" text-anchor="middle">140.0 GB</text>
+    <rect x="60" y="636" width="18" height="18" rx="4" fill="#4caf7d"/>
+    <text x="88" y="650" fill="#a9bdd0" font-size="15">≤ 6 GB: 16 GB machine</text>
+    <rect x="340" y="636" width="18" height="18" rx="4" fill="#f6c453"/>
+    <text x="368" y="650" fill="#a9bdd0" font-size="15">≤ 14 GB: 24–32 GB</text>
+    <rect x="620" y="636" width="18" height="18" rx="4" fill="#f0a35e"/>
+    <text x="648" y="650" fill="#a9bdd0" font-size="15">≤ 40 GB: 48–64 GB</text>
+    <rect x="900" y="636" width="18" height="18" rx="4" fill="#e5534b"/>
+    <text x="928" y="650" fill="#a9bdd0" font-size="15">&gt; 40 GB: 96 GB+ or multi-GPU</text>
+  </g>
+</svg>

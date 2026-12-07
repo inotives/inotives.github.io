@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How an LLM generates text one token at a time</title>
+  <desc id="desc">The prompt &#x27;SELECT name FROM users WHERE&#x27; is split into tokens: SELECT, space name, space FROM, space users, space WHERE. The model outputs a probability for every token in its vocabulary. In this illustrative example &#x27; id&#x27; scores 0.38, &#x27; email&#x27; 0.21, &#x27; created&#x27; 0.14, &#x27; name&#x27; 0.09, &#x27; age&#x27; 0.06 and everything else 0.12. The runner samples one, appends it to the input, and repeats until a stop token.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">An LLM is a next-token predictor, run in a loop</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Illustrative numbers. Real vocabularies hold 32K to 260K tokens; the runner samples from this distribution every step.</text>
+    <text x="40" y="140" fill="#1fefd7" font-size="18" font-weight="700">1. Text becomes tokens</text>
+    <rect x="40" y="160" width="109.0" height="48" rx="8" fill="#10243a" stroke="#1fefd7"/>
+    <text x="94" y="191" fill="#f6f9fc" font-size="20" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle" xml:space="preserve">SELECT</text>
+    <text x="94.5" y="230" fill="#6f8aa3" font-size="12" text-anchor="middle">token 1</text>
+    <rect x="159.0" y="160" width="94.5" height="48" rx="8" fill="#10243a" stroke="#1fefd7"/>
+    <text x="206" y="191" fill="#f6f9fc" font-size="20" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle" xml:space="preserve">␣name</text>
+    <text x="206.25" y="230" fill="#6f8aa3" font-size="12" text-anchor="middle">token 2</text>
+    <rect x="263.5" y="160" width="94.5" height="48" rx="8" fill="#10243a" stroke="#1fefd7"/>
+    <text x="311" y="191" fill="#f6f9fc" font-size="20" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle" xml:space="preserve">␣FROM</text>
+    <text x="310.75" y="230" fill="#6f8aa3" font-size="12" text-anchor="middle">token 3</text>
+    <rect x="368.0" y="160" width="109.0" height="48" rx="8" fill="#10243a" stroke="#1fefd7"/>
+    <text x="422" y="191" fill="#f6f9fc" font-size="20" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle" xml:space="preserve">␣users</text>
+    <text x="422.5" y="230" fill="#6f8aa3" font-size="12" text-anchor="middle">token 4</text>
+    <rect x="487.0" y="160" width="109.0" height="48" rx="8" fill="#10243a" stroke="#1fefd7"/>
+    <text x="542" y="191" fill="#f6f9fc" font-size="20" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle" xml:space="preserve">␣WHERE</text>
+    <text x="541.5" y="230" fill="#6f8aa3" font-size="12" text-anchor="middle">token 5</text>
+    <text x="616.0" y="192" fill="#a9bdd0" font-size="28">→</text>
+    <rect x="656.0" y="156" width="150" height="56" rx="10" fill="#1b2b42" stroke="#e58fb0"/>
+    <text x="731.0" y="191" fill="#e58fb0" font-size="19" font-weight="700" text-anchor="middle">model</text>
+    <text x="40" y="290" fill="#f6c453" font-size="18" font-weight="700">2. The model scores every possible next token</text>
+    <text x="200" y="332" fill="#f6f9fc" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">␣id</text>
+    <rect x="214" y="316" width="468.0" height="24" rx="5" fill="#f6c453"/>
+    <text x="692.0" y="334" fill="#a9bdd0" font-size="15">0.38</text>
+    <text x="200" y="368" fill="#f6f9fc" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">␣email</text>
+    <rect x="214" y="352" width="258.63157894736844" height="24" rx="5" fill="#3b5677"/>
+    <text x="482.63157894736844" y="370" fill="#a9bdd0" font-size="15">0.21</text>
+    <text x="200" y="404" fill="#f6f9fc" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">␣created</text>
+    <rect x="214" y="388" width="172.42105263157896" height="24" rx="5" fill="#3b5677"/>
+    <text x="396.42105263157896" y="406" fill="#a9bdd0" font-size="15">0.14</text>
+    <text x="200" y="440" fill="#f6f9fc" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">␣name</text>
+    <rect x="214" y="424" width="110.84210526315789" height="24" rx="5" fill="#3b5677"/>
+    <text x="334.8421052631579" y="442" fill="#a9bdd0" font-size="15">0.09</text>
+    <text x="200" y="476" fill="#f6f9fc" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">␣age</text>
+    <rect x="214" y="460" width="73.89473684210527" height="24" rx="5" fill="#3b5677"/>
+    <text x="297.89473684210526" y="478" fill="#a9bdd0" font-size="15">0.06</text>
+    <text x="200" y="512" fill="#a9bdd0" font-size="17" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end" xml:space="preserve">everything else</text>
+    <rect x="214" y="496" width="147.78947368421055" height="24" rx="5" fill="#3b5677"/>
+    <text x="371.7894736842105" y="514" fill="#a9bdd0" font-size="15">0.12</text>
+    <text x="800" y="290" fill="#4caf7d" font-size="18" font-weight="700">3. Pick one, append, repeat</text>
+    <rect x="800" y="312" width="360" height="140" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="820" y="350" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">… WHERE<tspan fill="#f6c453"> id</tspan></text>
+    <text x="820" y="380" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">… WHERE id<tspan fill="#f6c453"> =</tspan></text>
+    <text x="820" y="410" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">… WHERE id =<tspan fill="#f6c453"> 42</tspan></text>
+    <text x="820" y="438" fill="#a9bdd0" font-size="14">until a stop token or max length</text>
+    <path d="M 1150 308 C 1185 200, 960 184, 812.0 184" fill="none" stroke="#4caf7d" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 6"/>
+    <text x="40" y="576" fill="#6f8aa3" font-size="14">Fluent is not the same as correct: a high-probability token can still be the wrong fact. Give it tools and tests when accuracy matters.</text>
+  </g>
+</svg>

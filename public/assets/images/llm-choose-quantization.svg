@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">What quantization does to one weight and to a whole 8B model</title>
+  <desc id="desc">Left: the same weight, 0.7823, stored at 16-bit as 0.7822, at 8-bit as one of 256 levels giving 0.7804, and at 4-bit as one of 16 levels giving 0.8000. Right: approximate weight file size for an 8 billion parameter model by llama.cpp quantization type, using bits per weight: F16 16.0 bits 16.0 GB, Q8_0 8.5 bits 8.5 GB, Q6_K 6.6 bits 6.6 GB, Q5_K_M 5.7 bits 5.7 GB, Q4_K_M 4.9 bits 4.9 GB, Q4_0 4.5 bits 4.5 GB, Q3_K_M 3.9 bits 3.9 GB, Q2_K 3.0 bits 3.0 GB. Lower bits mean a smaller file and more rounding error.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Quantization: fewer bits per weight</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Each weight is rounded to the nearest of a small set of levels. Fewer levels, smaller file, more rounding error.</text>
+    <rect x="40" y="116" width="500" height="490" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="64" y="152" fill="#f6f9fc" font-size="18" font-weight="700">One weight, three precisions</text>
+    <text x="64" y="208" fill="#1fefd7" font-size="17" font-weight="700">16-bit</text>
+    <text x="160" y="208" fill="#a9bdd0" font-size="14">65,536 levels</text>
+    <rect x="64" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="90" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="116" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="142" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="168" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="194" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="220" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="246" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="272" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="298" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="324" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="350" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="376" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="402" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="428" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <rect x="454" y="222" width="22" height="22" rx="4" fill="#1fefd7" opacity="0.85"/>
+    <line x1="64" y1="276" x2="420" y2="276" stroke="#3b5677" stroke-width="2"/>
+    <circle cx="342.5" cy="276" r="5" fill="#f6f9fc"/>
+    <circle cx="342.5" cy="276" r="7" fill="none" stroke="#1fefd7" stroke-width="2.5"/>
+    <text x="440" y="281" fill="#1fefd7" font-size="16" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">→ 0.7822</text>
+    <text x="64" y="338" fill="#f6c453" font-size="17" font-weight="700">8-bit</text>
+    <text x="160" y="338" fill="#a9bdd0" font-size="14">256 levels</text>
+    <rect x="64" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="90" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="116" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="142" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="168" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="194" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="220" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <rect x="246" y="352" width="22" height="22" rx="4" fill="#f6c453" opacity="0.85"/>
+    <line x1="64" y1="406" x2="420" y2="406" stroke="#3b5677" stroke-width="2"/>
+    <line x1="64.0" y1="400" x2="64.0" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="70.98039215686275" y1="400" x2="70.98039215686275" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="77.9607843137255" y1="400" x2="77.9607843137255" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="84.94117647058823" y1="400" x2="84.94117647058823" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="91.92156862745098" y1="400" x2="91.92156862745098" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="98.90196078431373" y1="400" x2="98.90196078431373" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="105.88235294117646" y1="400" x2="105.88235294117646" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="112.86274509803921" y1="400" x2="112.86274509803921" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="119.84313725490196" y1="400" x2="119.84313725490196" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="126.8235294117647" y1="400" x2="126.8235294117647" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="133.80392156862746" y1="400" x2="133.80392156862746" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="140.7843137254902" y1="400" x2="140.7843137254902" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="147.76470588235293" y1="400" x2="147.76470588235293" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="154.7450980392157" y1="400" x2="154.7450980392157" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="161.72549019607843" y1="400" x2="161.72549019607843" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="168.70588235294116" y1="400" x2="168.70588235294116" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="175.68627450980392" y1="400" x2="175.68627450980392" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="182.66666666666669" y1="400" x2="182.66666666666669" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="189.6470588235294" y1="400" x2="189.6470588235294" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="196.62745098039215" y1="400" x2="196.62745098039215" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="203.6078431372549" y1="400" x2="203.6078431372549" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="210.58823529411765" y1="400" x2="210.58823529411765" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="217.5686274509804" y1="400" x2="217.5686274509804" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="224.54901960784315" y1="400" x2="224.54901960784315" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="231.52941176470588" y1="400" x2="231.52941176470588" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="238.50980392156862" y1="400" x2="238.50980392156862" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="245.49019607843138" y1="400" x2="245.49019607843138" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="252.47058823529412" y1="400" x2="252.47058823529412" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="259.45098039215685" y1="400" x2="259.45098039215685" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="266.4313725490196" y1="400" x2="266.4313725490196" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="273.4117647058823" y1="400" x2="273.4117647058823" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="280.3921568627451" y1="400" x2="280.3921568627451" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="287.37254901960785" y1="400" x2="287.37254901960785" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="294.3529411764706" y1="400" x2="294.3529411764706" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="301.33333333333337" y1="400" x2="301.33333333333337" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="308.3137254901961" y1="400" x2="308.3137254901961" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="315.2941176470588" y1="400" x2="315.2941176470588" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="322.27450980392155" y1="400" x2="322.27450980392155" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="329.2549019607843" y1="400" x2="329.2549019607843" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="336.2352941176471" y1="400" x2="336.2352941176471" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="343.2156862745098" y1="400" x2="343.2156862745098" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="350.19607843137254" y1="400" x2="350.19607843137254" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="357.1764705882353" y1="400" x2="357.1764705882353" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="364.15686274509807" y1="400" x2="364.15686274509807" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="371.1372549019608" y1="400" x2="371.1372549019608" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="378.11764705882354" y1="400" x2="378.11764705882354" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="385.0980392156863" y1="400" x2="385.0980392156863" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="392.078431372549" y1="400" x2="392.078431372549" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="399.05882352941177" y1="400" x2="399.05882352941177" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="406.03921568627453" y1="400" x2="406.03921568627453" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="413.01960784313724" y1="400" x2="413.01960784313724" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="420.0" y1="400" x2="420.0" y2="412" stroke="#5b6b7d" stroke-width="1"/>
+    <circle cx="342.5" cy="406" r="5" fill="#f6f9fc"/>
+    <circle cx="341.8" cy="406" r="7" fill="none" stroke="#f6c453" stroke-width="2.5"/>
+    <text x="440" y="411" fill="#f6c453" font-size="16" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">→ 0.7804</text>
+    <text x="64" y="468" fill="#e58fb0" font-size="17" font-weight="700">4-bit</text>
+    <text x="160" y="468" fill="#a9bdd0" font-size="14">16 levels</text>
+    <rect x="64" y="482" width="22" height="22" rx="4" fill="#e58fb0" opacity="0.85"/>
+    <rect x="90" y="482" width="22" height="22" rx="4" fill="#e58fb0" opacity="0.85"/>
+    <rect x="116" y="482" width="22" height="22" rx="4" fill="#e58fb0" opacity="0.85"/>
+    <rect x="142" y="482" width="22" height="22" rx="4" fill="#e58fb0" opacity="0.85"/>
+    <line x1="64" y1="536" x2="420" y2="536" stroke="#3b5677" stroke-width="2"/>
+    <line x1="64.0" y1="530" x2="64.0" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="87.73333333333333" y1="530" x2="87.73333333333333" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="111.46666666666667" y1="530" x2="111.46666666666667" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="135.2" y1="530" x2="135.2" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="158.93333333333334" y1="530" x2="158.93333333333334" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="182.66666666666669" y1="530" x2="182.66666666666669" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="206.4" y1="530" x2="206.4" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="230.13333333333333" y1="530" x2="230.13333333333333" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="253.86666666666667" y1="530" x2="253.86666666666667" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="277.6" y1="530" x2="277.6" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="301.33333333333337" y1="530" x2="301.33333333333337" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="325.06666666666666" y1="530" x2="325.06666666666666" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="348.8" y1="530" x2="348.8" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="372.53333333333336" y1="530" x2="372.53333333333336" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="396.26666666666665" y1="530" x2="396.26666666666665" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <line x1="420.0" y1="530" x2="420.0" y2="542" stroke="#5b6b7d" stroke-width="1"/>
+    <circle cx="342.5" cy="536" r="5" fill="#f6f9fc"/>
+    <circle cx="348.8" cy="536" r="7" fill="none" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="440" y="541" fill="#e58fb0" font-size="16" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">→ 0.8000</text>
+    <text x="64" y="586" fill="#6f8aa3" font-size="13">White dot: true value 0.7823. Ring: what gets stored.</text>
+    <rect x="560" y="116" width="600" height="490" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="584" y="152" fill="#f6f9fc" font-size="18" font-weight="700">Weight file size for an 8B model</text>
+    <text x="584" y="176" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">≈ parameters × bits per weight ÷ 8</text>
+    <text x="672" y="222" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">F16</text>
+    <rect x="684" y="206" width="300.0" height="24" rx="5" fill="#1fefd7" opacity="0.9"/>
+    <text x="994.0" y="224" fill="#a9bdd0" font-size="13">16.0 GB · 16.0 bpw</text>
+    <text x="672" y="266" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q8_0</text>
+    <rect x="684" y="250" width="159.375" height="24" rx="5" fill="#f6c453" opacity="0.9"/>
+    <text x="853.375" y="268" fill="#a9bdd0" font-size="13">8.5 GB · 8.5 bpw</text>
+    <text x="672" y="310" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q6_K</text>
+    <rect x="684" y="294" width="122.99999999999999" height="24" rx="5" fill="#f6c453" opacity="0.9"/>
+    <text x="817.0" y="312" fill="#a9bdd0" font-size="13">6.6 GB · 6.6 bpw</text>
+    <text x="672" y="354" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q5_K_M</text>
+    <rect x="684" y="338" width="106.68750000000001" height="24" rx="5" fill="#4caf7d" opacity="0.9"/>
+    <text x="800.6875" y="356" fill="#a9bdd0" font-size="13">5.7 GB · 5.7 bpw</text>
+    <text x="672" y="398" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q4_K_M</text>
+    <rect x="684" y="382" width="91.6875" height="24" rx="5" fill="#4caf7d" opacity="0.9"/>
+    <text x="785.6875" y="400" fill="#a9bdd0" font-size="13">4.9 GB · 4.9 bpw</text>
+    <text x="672" y="442" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q4_0</text>
+    <rect x="684" y="426" width="85.3125" height="24" rx="5" fill="#4caf7d" opacity="0.9"/>
+    <text x="779.3125" y="444" fill="#a9bdd0" font-size="13">4.5 GB · 4.5 bpw</text>
+    <text x="672" y="486" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q3_K_M</text>
+    <rect x="684" y="470" width="73.3125" height="24" rx="5" fill="#f0a35e" opacity="0.9"/>
+    <text x="767.3125" y="488" fill="#a9bdd0" font-size="13">3.9 GB · 3.9 bpw</text>
+    <text x="672" y="530" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Q2_K</text>
+    <rect x="684" y="514" width="56.25" height="24" rx="5" fill="#e5534b" opacity="0.9"/>
+    <text x="750.25" y="532" fill="#a9bdd0" font-size="13">3.0 GB · 3.0 bpw</text>
+    <text x="584" y="572" fill="#6f8aa3" font-size="13">Q5–Q4_K_M is the usual sweet spot. Below Q4, code and JSON break first.</text>
+    <text x="584" y="592" fill="#6f8aa3" font-size="13">Bits per weight from llama.cpp quant types; real files vary slightly by model.</text>
+  </g>
+</svg>
