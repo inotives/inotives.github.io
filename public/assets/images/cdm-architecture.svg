@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How each tool reaches Chrome</title>
+  <desc id="desc">Two lanes. Top, Chrome DevTools MCP: any MCP client such as Claude Code, Codex, Cursor, Gemini CLI or Copilot talks over stdio to a local Node server, which drives Chrome through Puppeteer and the Chrome DevTools Protocol. By default it launches its own Chrome with a dedicated profile in ~/.cache/chrome-devtools-mcp; --isolated uses a temporary profile; --autoConnect or --browserUrl attach to a Chrome you already run, after you enable remote debugging. Bottom, Claude in Chrome: Claude Code, the Claude app or the Chrome side panel call browser tools that travel through Anthropic&#x27;s bridge and a native-messaging host to the Claude extension in your everyday Chrome, which works in its own tab group with your sign-ins and asks per site before acting.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two ways into the browser</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">DevTools MCP drives a Chrome it controls from outside. Claude in Chrome works from inside the browser you already use.</text>
+    <text x="40" y="130" fill="#1fefd7" font-size="17" font-weight="700">Chrome DevTools MCP (Google, Apache 2.0)</text>
+    <rect x="40" y="146" width="255" height="120" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="56" y="176" fill="#f6f9fc" font-size="16" font-weight="700">Any MCP client</text>
+    <text x="56" y="202" fill="#a9bdd0" font-size="13">Claude Code · Codex · Cursor</text>
+    <text x="56" y="222" fill="#a9bdd0" font-size="13">Gemini CLI · Copilot · OpenCode</text>
+    <line x1="297" y1="206" x2="323" y2="206" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="325" y="146" width="255" height="120" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="341" y="176" fill="#f6f9fc" font-size="16" font-weight="700">chrome-devtools-mcp</text>
+    <text x="341" y="202" fill="#a9bdd0" font-size="13">local Node server (npx)</text>
+    <text x="341" y="222" fill="#a9bdd0" font-size="13">stdio · 63 tools</text>
+    <line x1="582" y1="206" x2="608" y2="206" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="610" y="146" width="255" height="120" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="626" y="176" fill="#f6f9fc" font-size="16" font-weight="700">Puppeteer + CDP</text>
+    <text x="626" y="202" fill="#a9bdd0" font-size="13">DevTools protocol:</text>
+    <text x="626" y="222" fill="#a9bdd0" font-size="13">traces, network, heap</text>
+    <line x1="867" y1="206" x2="893" y2="206" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="895" y="146" width="255" height="120" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="911" y="176" fill="#f6f9fc" font-size="16" font-weight="700">A Chrome it controls</text>
+    <text x="911" y="202" fill="#a9bdd0" font-size="13">own profile by default</text>
+    <text x="911" y="222" fill="#a9bdd0" font-size="13">--isolated: temp profile</text>
+    <text x="911" y="242" fill="#a9bdd0" font-size="13">--autoConnect: your Chrome</text>
+    <text x="40" y="340" fill="#e58fb0" font-size="17" font-weight="700">Claude in Chrome (Anthropic, paid Claude plans)</text>
+    <rect x="40" y="356" width="255" height="120" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="56" y="386" fill="#f6f9fc" font-size="16" font-weight="700">Claude surfaces</text>
+    <text x="56" y="412" fill="#a9bdd0" font-size="13">Claude Code (--chrome)</text>
+    <text x="56" y="432" fill="#a9bdd0" font-size="13">Claude app · side panel</text>
+    <line x1="297" y1="416" x2="323" y2="416" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="325" y="356" width="255" height="120" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="341" y="386" fill="#f6f9fc" font-size="16" font-weight="700">Anthropic bridge</text>
+    <text x="341" y="412" fill="#a9bdd0" font-size="13">bridge.claudeusercontent.com</text>
+    <text x="341" y="432" fill="#a9bdd0" font-size="13">+ native messaging host</text>
+    <line x1="582" y1="416" x2="608" y2="416" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="610" y="356" width="255" height="120" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="626" y="386" fill="#f6f9fc" font-size="16" font-weight="700">Claude extension</text>
+    <text x="626" y="412" fill="#a9bdd0" font-size="13">per-site permission prompts</text>
+    <text x="626" y="432" fill="#a9bdd0" font-size="13">safety classifiers · 20 tools</text>
+    <line x1="867" y1="416" x2="893" y2="416" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="895" y="356" width="255" height="120" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="911" y="386" fill="#f6f9fc" font-size="16" font-weight="700">Your everyday Chrome</text>
+    <text x="911" y="412" fill="#a9bdd0" font-size="13">your sign-ins and cookies</text>
+    <text x="911" y="432" fill="#a9bdd0" font-size="13">works in its own tab group</text>
+    <text x="911" y="452" fill="#a9bdd0" font-size="13">pauses at logins, CAPTCHAs</text>
+    <rect x="40" y="510" width="1120" height="70" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="60" y="540" fill="#f6f9fc" font-size="15" font-weight="700">The key difference: where the logins are.</text>
+    <text x="60" y="564" fill="#a9bdd0" font-size="14">DevTools MCP starts logged out unless you attach it to your own Chrome. Claude in Chrome starts logged in, and guards that with per-site approval.</text>
+  </g>
+</svg>
