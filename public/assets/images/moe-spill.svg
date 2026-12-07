@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">What happens when an MoE model does not fit</title>
+  <desc id="desc">User reports for Qwen4-35B-A3B on a 24 GB RX 7900 XTX with 32 GB of system RAM. A 4-bit build that fits in VRAM: over 100 tok/s at 180K context. The dense Qwen 27B on the same card: 50 to 60 tok/s. A larger 4-bit build at 24.7 GB that spills experts into system RAM: about 35 tok/s at 131K context, slower than the dense model.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="430" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">When an MoE spills out of fast memory, its advantage disappears</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Qwen4-35B-A3B on a 24 GB GPU with 32 GB of system RAM (user reports, from the Qwen 4 lab).</text>
+    <text x="40" y="162" fill="#f6f9fc" font-size="16" font-weight="700">MoE, 4-bit build that fits in VRAM</text>
+    <rect x="470" y="140" width="480.0" height="36" rx="6" fill="#4caf7d" fill-opacity="0.9"/>
+    <text x="962.0" y="164" fill="#f6f9fc" font-size="15" font-weight="700">100+ tok/s, 180K ctx</text>
+    <text x="40" y="246" fill="#f6f9fc" font-size="16" font-weight="700">Dense 27B on the same card</text>
+    <rect x="470" y="224" width="264.0" height="36" rx="6" fill="#f0a35e" fill-opacity="0.9"/>
+    <text x="746.0" y="248" fill="#f6f9fc" font-size="15" font-weight="700">50–60 tok/s</text>
+    <text x="40" y="330" fill="#f6f9fc" font-size="16" font-weight="700">MoE, larger 4-bit build spilling to RAM</text>
+    <rect x="470" y="308" width="168.0" height="36" rx="6" fill="#e5534b" fill-opacity="0.9"/>
+    <text x="650.0" y="332" fill="#f6f9fc" font-size="15" font-weight="700">~35 tok/s, 131K ctx</text>
+    <text x="40" y="400" fill="#6f8aa3" font-size="14">The same applies on a Mac: if total weights plus cache push macOS into swap, routed experts are read from SSD and speed collapses.</text>
+  </g>
+</svg>

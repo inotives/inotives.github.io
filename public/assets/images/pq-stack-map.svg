@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Where post-quantum migration touches a typical stack</title>
+  <desc id="desc">Table of nine places. Browser ↔ edge TLS: key exchange, change to X25519MLKEM768 (hybrid); ~70% of browser traffic at Cloudflare; when: now; Edge ↔ origin, APIs: key exchange, change to hybrid ML-KEM, TLS 1.3; ~15% of origins Cloudflare reaches; when: now; Web certificates: signatures, change to P-256 CA → P-384/RSA now; MTC later; Chrome deadline 15 Mar 2027; when: Mar 2027; Service mesh / mTLS: both, change to hybrid KEM; internal CA re-keyed; you own both ends: easiest win; when: 2027; SSH: key exchange, change to mlkem768x25519-sha256; default since OpenSSH 10.0; when: done*; VPN / IPsec: key exchange, change to ML-KEM via IKEv2 extra exchanges; vendor firmware dependent; when: 2027; Code + firmware signing: signatures, change to ML-DSA, or LMS/XMSS for firmware; roots of trust live 10+ years; when: start now; Tokens (JWT, SAML): signatures, change to short-lived: classical OK for now; watch JOSE/COSE PQ specs; when: later; Data at rest, backups: key wrapping, change to AES-256 fine; rewrap RSA/ECC-wrapped keys; harvest-now risk if keys travel; when: 2027. Key exchange protects against harvest-now-decrypt-later and is urgent everywhere; signatures matter most where keys live for years.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where the migration lands in a real stack</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Key exchange is urgent everywhere (recorded traffic). Signatures are urgent where keys live for years.</text>
+    <text x="40" y="128" fill="#6f8aa3" font-size="14" font-weight="700">Component</text>
+    <text x="300" y="128" fill="#6f8aa3" font-size="14" font-weight="700">Protects</text>
+    <text x="440" y="128" fill="#6f8aa3" font-size="14" font-weight="700">Target</text>
+    <text x="790" y="128" fill="#6f8aa3" font-size="14" font-weight="700">Status / note</text>
+    <text x="1080" y="128" fill="#6f8aa3" font-size="14" font-weight="700">When</text>
+    <rect x="40" y="144" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="144" width="7" height="50" rx="3" fill="#4caf7d"/>
+    <text x="60" y="175" fill="#f6f9fc" font-size="15" font-weight="700">Browser ↔ edge TLS</text>
+    <text x="300" y="175" fill="#a9bdd0" font-size="14">key exchange</text>
+    <text x="440" y="175" fill="#f6f9fc" font-size="14">X25519MLKEM768 (hybrid)</text>
+    <text x="790" y="175" fill="#a9bdd0" font-size="13">~70% of browser traffic at Cloudflare</text>
+    <text x="1080" y="175" fill="#4caf7d" font-size="14" font-weight="700">now</text>
+    <rect x="40" y="202" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="202" width="7" height="50" rx="3" fill="#e5534b"/>
+    <text x="60" y="233" fill="#f6f9fc" font-size="15" font-weight="700">Edge ↔ origin, APIs</text>
+    <text x="300" y="233" fill="#a9bdd0" font-size="14">key exchange</text>
+    <text x="440" y="233" fill="#f6f9fc" font-size="14">hybrid ML-KEM, TLS 1.3</text>
+    <text x="790" y="233" fill="#a9bdd0" font-size="13">~15% of origins Cloudflare reaches</text>
+    <text x="1080" y="233" fill="#e5534b" font-size="14" font-weight="700">now</text>
+    <rect x="40" y="260" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="260" width="7" height="50" rx="3" fill="#e5534b"/>
+    <text x="60" y="291" fill="#f6f9fc" font-size="15" font-weight="700">Web certificates</text>
+    <text x="300" y="291" fill="#a9bdd0" font-size="14">signatures</text>
+    <text x="440" y="291" fill="#f6f9fc" font-size="14">P-256 CA → P-384/RSA now; MTC later</text>
+    <text x="790" y="291" fill="#a9bdd0" font-size="13">Chrome deadline 15 Mar 2027</text>
+    <text x="1080" y="291" fill="#e5534b" font-size="14" font-weight="700">Mar 2027</text>
+    <rect x="40" y="318" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="318" width="7" height="50" rx="3" fill="#f6c453"/>
+    <text x="60" y="349" fill="#f6f9fc" font-size="15" font-weight="700">Service mesh / mTLS</text>
+    <text x="300" y="349" fill="#a9bdd0" font-size="14">both</text>
+    <text x="440" y="349" fill="#f6f9fc" font-size="14">hybrid KEM; internal CA re-keyed</text>
+    <text x="790" y="349" fill="#a9bdd0" font-size="13">you own both ends: easiest win</text>
+    <text x="1080" y="349" fill="#f6c453" font-size="14" font-weight="700">2027</text>
+    <rect x="40" y="376" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="376" width="7" height="50" rx="3" fill="#4caf7d"/>
+    <text x="60" y="407" fill="#f6f9fc" font-size="15" font-weight="700">SSH</text>
+    <text x="300" y="407" fill="#a9bdd0" font-size="14">key exchange</text>
+    <text x="440" y="407" fill="#f6f9fc" font-size="14">mlkem768x25519-sha256</text>
+    <text x="790" y="407" fill="#a9bdd0" font-size="13">default since OpenSSH 10.0</text>
+    <text x="1080" y="407" fill="#4caf7d" font-size="14" font-weight="700">done*</text>
+    <rect x="40" y="434" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="434" width="7" height="50" rx="3" fill="#f6c453"/>
+    <text x="60" y="465" fill="#f6f9fc" font-size="15" font-weight="700">VPN / IPsec</text>
+    <text x="300" y="465" fill="#a9bdd0" font-size="14">key exchange</text>
+    <text x="440" y="465" fill="#f6f9fc" font-size="14">ML-KEM via IKEv2 extra exchanges</text>
+    <text x="790" y="465" fill="#a9bdd0" font-size="13">vendor firmware dependent</text>
+    <text x="1080" y="465" fill="#f6c453" font-size="14" font-weight="700">2027</text>
+    <rect x="40" y="492" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="492" width="7" height="50" rx="3" fill="#f0a35e"/>
+    <text x="60" y="523" fill="#f6f9fc" font-size="15" font-weight="700">Code + firmware signing</text>
+    <text x="300" y="523" fill="#a9bdd0" font-size="14">signatures</text>
+    <text x="440" y="523" fill="#f6f9fc" font-size="14">ML-DSA, or LMS/XMSS for firmware</text>
+    <text x="790" y="523" fill="#a9bdd0" font-size="13">roots of trust live 10+ years</text>
+    <text x="1080" y="523" fill="#f0a35e" font-size="14" font-weight="700">start now</text>
+    <rect x="40" y="550" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="550" width="7" height="50" rx="3" fill="#8fa8d8"/>
+    <text x="60" y="581" fill="#f6f9fc" font-size="15" font-weight="700">Tokens (JWT, SAML)</text>
+    <text x="300" y="581" fill="#a9bdd0" font-size="14">signatures</text>
+    <text x="440" y="581" fill="#f6f9fc" font-size="14">short-lived: classical OK for now</text>
+    <text x="790" y="581" fill="#a9bdd0" font-size="13">watch JOSE/COSE PQ specs</text>
+    <text x="1080" y="581" fill="#8fa8d8" font-size="14" font-weight="700">later</text>
+    <rect x="40" y="608" width="1120" height="50" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="608" width="7" height="50" rx="3" fill="#f6c453"/>
+    <text x="60" y="639" fill="#f6f9fc" font-size="15" font-weight="700">Data at rest, backups</text>
+    <text x="300" y="639" fill="#a9bdd0" font-size="14">key wrapping</text>
+    <text x="440" y="639" fill="#f6f9fc" font-size="14">AES-256 fine; rewrap RSA/ECC-wrapped keys</text>
+    <text x="790" y="639" fill="#a9bdd0" font-size="13">harvest-now risk if keys travel</text>
+    <text x="1080" y="639" fill="#f6c453" font-size="14" font-weight="700">2027</text>
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">* if both ends run OpenSSH 10.0+. Figures: Cloudflare (Sep 2026), OpenSSH, Chrome. &quot;When&quot; is a suggested order, not a mandate.</text>
+  </g>
+</svg>

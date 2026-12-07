@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Bytes on the wire: classical versus post-quantum</title>
+  <desc id="desc">Key exchange, client share and server share in bytes: X25519 32 and 32; ML-KEM-768 1184 and 1088; X25519MLKEM768 1216 and 1120. Signatures, public key and signature in bytes: ECDSA P-256 64 and 64; RSA-2048 256 and 256; Falcon-512 897 and 666; ML-DSA-44 1312 and 2420; ML-DSA-65 1952 and 3309; ML-DSA-87 2592 and 4627; SLH-DSA-128s 32 and 7856. A TLS handshake carries about two public keys and five signatures (two certificates, two certificate transparency timestamps, one handshake signature): about 0.5 KB with ECDSA P-256 and about 14.7 KB with ML-DSA-44.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Why key exchange shipped first and certificates didn&#x27;t</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Bytes on the wire. Post-quantum key exchange adds ~2 KB per handshake; post-quantum certificates add ~14 KB.</text>
+    <text x="40" y="132" fill="#1fefd7" font-size="16" font-weight="700">Key exchange (client share / server reply)</text>
+    <text x="250" y="169" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">X25519</text>
+    <rect x="262" y="152" width="24.2525745583589" height="14" rx="4" fill="#1fefd7"/>
+    <rect x="262" y="168" width="24.2525745583589" height="10" rx="3" fill="#1fefd7" fill-opacity="0.5"/>
+    <text x="294.2525745583589" y="170" fill="#a9bdd0" font-size="13">32 / 32 B</text>
+    <text x="250" y="209" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">ML-KEM-768</text>
+    <rect x="262" y="192" width="147.52265178684945" height="14" rx="4" fill="#1fefd7"/>
+    <rect x="262" y="208" width="141.4155955759398" height="10" rx="3" fill="#1fefd7" fill-opacity="0.5"/>
+    <text x="417.52265178684945" y="210" fill="#a9bdd0" font-size="13">1,184 / 1,088 B</text>
+    <text x="250" y="249" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">X25519MLKEM768</text>
+    <rect x="262" y="232" width="149.50291021559678" height="14" rx="4" fill="#1fefd7"/>
+    <rect x="262" y="248" width="143.4801660328232" height="10" rx="3" fill="#1fefd7" fill-opacity="0.5"/>
+    <text x="419.5029102155968" y="250" fill="#a9bdd0" font-size="13">1,216 / 1,120 B</text>
+    <text x="40" y="300" fill="#f6c453" font-size="16" font-weight="700">Signatures (public key / signature)</text>
+    <text x="250" y="337" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">ECDSA P-256</text>
+    <rect x="262" y="320" width="34.29831986289584" height="14" rx="4" fill="#4caf7d"/>
+    <rect x="262" y="336" width="34.29831986289584" height="10" rx="3" fill="#4caf7d" fill-opacity="0.5"/>
+    <text x="304.2983198628958" y="338" fill="#a9bdd0" font-size="13">64 / 64 B</text>
+    <text x="250" y="377" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RSA-2048</text>
+    <rect x="262" y="360" width="68.59663972579168" height="14" rx="4" fill="#4caf7d"/>
+    <rect x="262" y="376" width="68.59663972579168" height="10" rx="3" fill="#4caf7d" fill-opacity="0.5"/>
+    <text x="338.59663972579165" y="378" fill="#a9bdd0" font-size="13">256 / 256 B</text>
+    <text x="250" y="417" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Falcon-512</text>
+    <rect x="262" y="400" width="128.40415605128348" height="14" rx="4" fill="#f6c453"/>
+    <rect x="262" y="416" width="110.64198884013707" height="10" rx="3" fill="#f6c453" fill-opacity="0.5"/>
+    <text x="398.4041560512835" y="418" fill="#a9bdd0" font-size="13">897 / 666 B</text>
+    <text x="250" y="457" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">ML-DSA-44</text>
+    <rect x="262" y="440" width="155.29224797477517" height="14" rx="4" fill="#f6c453"/>
+    <rect x="262" y="456" width="210.9067805005325" height="10" rx="3" fill="#f6c453" fill-opacity="0.5"/>
+    <text x="480.9067805005325" y="458" fill="#a9bdd0" font-size="13">1,312 / 2,420 B</text>
+    <text x="250" y="497" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">ML-DSA-65</text>
+    <rect x="262" y="480" width="189.4186625843246" height="14" rx="4" fill="#f6c453"/>
+    <rect x="262" y="496" width="246.62167485678336" height="10" rx="3" fill="#f6c453" fill-opacity="0.5"/>
+    <text x="516.6216748567833" y="498" fill="#a9bdd0" font-size="13">1,952 / 3,309 B</text>
+    <text x="250" y="537" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">ML-DSA-87</text>
+    <rect x="262" y="520" width="218.27317102523014" height="14" rx="4" fill="#f6c453"/>
+    <rect x="262" y="536" width="291.63027607333044" height="10" rx="3" fill="#f6c453" fill-opacity="0.5"/>
+    <text x="561.6302760733304" y="538" fill="#a9bdd0" font-size="13">2,592 / 4,627 B</text>
+    <text x="250" y="577" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">SLH-DSA-128s</text>
+    <rect x="262" y="560" width="24.2525745583589" height="14" rx="4" fill="#f6c453"/>
+    <rect x="262" y="576" width="380.0" height="10" rx="3" fill="#f6c453" fill-opacity="0.5"/>
+    <text x="650.0" y="578" fill="#a9bdd0" font-size="13">32 / 7,856 B</text>
+    <rect x="760" y="120" width="400" height="330" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="780" y="152" fill="#f6f9fc" font-size="15" font-weight="700">Authentication bytes per TLS handshake</text>
+    <text x="780" y="174" fill="#a9bdd0" font-size="13">≈ 2 public keys + 5 signatures</text>
+    <text x="780" y="212" fill="#f6f9fc" font-size="14" font-weight="700">ECDSA P-256</text>
+    <rect x="780" y="220" width="6.5724485304904885" height="18" rx="4" fill="#4caf7d"/>
+    <text x="796.5724485304905" y="235" fill="#f6f9fc" font-size="14" font-weight="700">0.4 KB</text>
+    <text x="780" y="270" fill="#f6f9fc" font-size="14" font-weight="700">RSA-2048</text>
+    <rect x="780" y="278" width="26.289794121961954" height="18" rx="4" fill="#4caf7d"/>
+    <text x="816.2897941219619" y="293" fill="#f6f9fc" font-size="14" font-weight="700">1.8 KB</text>
+    <text x="780" y="328" fill="#f6f9fc" font-size="14" font-weight="700">ML-DSA-44</text>
+    <rect x="780" y="336" width="216.0105628637097" height="18" rx="4" fill="#f6c453"/>
+    <text x="1006.0105628637098" y="351" fill="#f6f9fc" font-size="14" font-weight="700">14.7 KB</text>
+    <text x="780" y="386" fill="#f6f9fc" font-size="14" font-weight="700">ML-DSA-65</text>
+    <rect x="780" y="394" width="300.0" height="18" rx="4" fill="#f0a35e"/>
+    <text x="1090.0" y="409" fill="#f6f9fc" font-size="14" font-weight="700">20.4 KB</text>
+    <text x="780" y="436" fill="#a9bdd0" font-size="13">One TCP packet carries ~1.4 KB.</text>
+    <rect x="760" y="470" width="400" height="150" rx="12" fill="#12301f" stroke="#4caf7d"/>
+    <text x="780" y="502" fill="#4caf7d" font-size="15" font-weight="700">The fix being built: Merkle Tree</text>
+    <text x="780" y="524" fill="#f6f9fc" font-size="14">Certificates. Chrome and Mozilla back</text>
+    <text x="780" y="546" fill="#f6f9fc" font-size="14">them; Chrome expects CA availability</text>
+    <text x="780" y="568" fill="#f6f9fc" font-size="14">early 2027. No publicly trusted PQ CA</text>
+    <text x="780" y="590" fill="#f6f9fc" font-size="14">exists yet (Mozilla, 3 Dec).</text>
+    <text x="40" y="650" fill="#6f8aa3" font-size="12">Sizes from FIPS 203/204/205 and the Falcon spec; square-root bar scale. Handshake estimate assumes leaf + intermediate certs and two SCTs.</text>
+  </g>
+</svg>

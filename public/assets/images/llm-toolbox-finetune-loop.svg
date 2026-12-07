@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Train with mlx-lm, serve with Ollama</title>
+  <desc id="desc">Five boxes in a loop. Base model from Hugging Face in safetensors. Dataset of your code, docs and conventions as JSONL. mlx_lm.lora runs QLoRA on a 4-bit copy and writes an adapter. Fuse the adapter and convert to GGUF. Import into Ollama with ollama create and a Modelfile. Then evaluate on your own tasks and loop back to improve the dataset.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The two-layer stack: train with mlx-lm, serve with Ollama</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Training and serving are separate jobs. The GGUF file is the hand-off between them.</text>
+    <rect x="40" y="130" width="200" height="150" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="130" width="200" height="6" rx="3" fill="#8fa8d8"/>
+    <text x="60" y="172" fill="#8fa8d8" font-size="18" font-weight="700">Base model</text>
+    <text x="60" y="210" fill="#a9bdd0" font-size="15">Hugging Face</text>
+    <text x="60" y="234" fill="#a9bdd0" font-size="15">safetensors</text>
+    <line x1="242" y1="205" x2="266" y2="205" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="270" y="130" width="200" height="150" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="270" y="130" width="200" height="6" rx="3" fill="#f6c453"/>
+    <text x="290" y="172" fill="#f6c453" font-size="18" font-weight="700">Dataset</text>
+    <text x="290" y="210" fill="#a9bdd0" font-size="15">your code, docs,</text>
+    <text x="290" y="234" fill="#a9bdd0" font-size="15">conventions (JSONL)</text>
+    <line x1="472" y1="205" x2="496" y2="205" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="500" y="130" width="200" height="150" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="500" y="130" width="200" height="6" rx="3" fill="#4caf7d"/>
+    <text x="520" y="172" fill="#4caf7d" font-size="18" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">mlx_lm.lora</text>
+    <text x="520" y="210" fill="#a9bdd0" font-size="15">QLoRA on a 4-bit</text>
+    <text x="520" y="234" fill="#a9bdd0" font-size="15">copy → adapter</text>
+    <line x1="702" y1="205" x2="726" y2="205" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="730" y="130" width="200" height="150" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="730" y="130" width="200" height="6" rx="3" fill="#e58fb0"/>
+    <text x="750" y="172" fill="#e58fb0" font-size="18" font-weight="700">Fuse + export</text>
+    <text x="750" y="210" fill="#a9bdd0" font-size="15">merge adapter,</text>
+    <text x="750" y="234" fill="#a9bdd0" font-size="15">convert to GGUF</text>
+    <line x1="932" y1="205" x2="956" y2="205" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="960" y="130" width="200" height="150" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="960" y="130" width="200" height="6" rx="3" fill="#1fefd7"/>
+    <text x="980" y="172" fill="#1fefd7" font-size="18" font-weight="700">Ollama</text>
+    <text x="980" y="210" fill="#a9bdd0" font-size="15">ollama create</text>
+    <text x="980" y="234" fill="#a9bdd0" font-size="15">-f Modelfile</text>
+    <path d="M 1060 284 C 1060 370, 370 370, 370 290" fill="none" stroke="#4caf7d" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 6"/>
+    <text x="715" y="372" fill="#4caf7d" font-size="15" font-weight="600" text-anchor="middle">evaluate on your own tasks → fix the dataset → train again</text>
+  </g>
+</svg>

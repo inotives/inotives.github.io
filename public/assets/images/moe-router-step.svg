@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">One token through one MoE layer</title>
+  <desc id="desc">A token&#x27;s hidden state leaves attention and reaches the router. The router scores eight experts, illustrative scores: expert 1 0.04, expert 2 0.31, expert 3 0.06, expert 4 0.03, expert 5 0.19, expert 6 0.05, expert 7 0.02, expert 8 0.30. The top two, experts 2 and 8, are selected; their weights are renormalised to 0.51 and 0.49. A shared expert runs for every token. The outputs are combined by weighted sum and passed to the next layer. The other six experts do no work for this token but must still be in memory.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One token through one MoE layer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Illustrative: 8 experts, top-2 routing plus a shared expert. Real models use 64–128+ experts and pick 4–8.</text>
+    <rect x="40" y="250" width="150" height="70" rx="12" fill="#10243a" stroke="#1fefd7"/>
+    <text x="115" y="280" fill="#1fefd7" font-size="15" font-weight="700" text-anchor="middle">token state</text>
+    <text x="115" y="302" fill="#a9bdd0" font-size="13" text-anchor="middle">from attention</text>
+    <line x1="192" y1="285" x2="236" y2="285" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="240" y="230" width="120" height="110" rx="12" fill="#1b2b42" stroke="#f6c453"/>
+    <text x="300" y="280" fill="#f6c453" font-size="18" font-weight="700" text-anchor="middle">router</text>
+    <text x="300" y="304" fill="#a9bdd0" font-size="13" text-anchor="middle">scores + top-k</text>
+    <path d="M 362 285 C 410 285, 420 138, 466 138" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="118" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="144" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 1</text>
+    <rect x="626" y="130" width="28.38709677419355" height="16" rx="4" fill="#3b5677"/>
+    <text x="664.3870967741935" y="144" fill="#6f8aa3" font-size="13">0.04</text>
+    <path d="M 362 285 C 410 285, 420 190, 466 190" fill="none" stroke="#4caf7d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <rect x="470" y="170" width="140" height="40" rx="8" fill="#4caf7d"/>
+    <text x="540" y="196" fill="#0b1522" font-size="15" font-weight="700" text-anchor="middle">expert 2</text>
+    <rect x="626" y="182" width="220.0" height="16" rx="4" fill="#f6c453"/>
+    <text x="856.0" y="196" fill="#f6f9fc" font-size="13">0.31</text>
+    <path d="M 610 190 C 960 190, 940 290, 1004 290" fill="none" stroke="#4caf7d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <path d="M 362 285 C 410 285, 420 242, 466 242" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="222" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="248" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 3</text>
+    <rect x="626" y="234" width="42.58064516129032" height="16" rx="4" fill="#3b5677"/>
+    <text x="678.5806451612904" y="248" fill="#6f8aa3" font-size="13">0.06</text>
+    <path d="M 362 285 C 410 285, 420 294, 466 294" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="274" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="300" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 4</text>
+    <rect x="626" y="286" width="21.29032258064516" height="16" rx="4" fill="#3b5677"/>
+    <text x="657.2903225806451" y="300" fill="#6f8aa3" font-size="13">0.03</text>
+    <path d="M 362 285 C 410 285, 420 346, 466 346" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="326" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="352" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 5</text>
+    <rect x="626" y="338" width="134.83870967741936" height="16" rx="4" fill="#3b5677"/>
+    <text x="770.8387096774194" y="352" fill="#6f8aa3" font-size="13">0.19</text>
+    <path d="M 362 285 C 410 285, 420 398, 466 398" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="378" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="404" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 6</text>
+    <rect x="626" y="390" width="35.483870967741936" height="16" rx="4" fill="#3b5677"/>
+    <text x="671.483870967742" y="404" fill="#6f8aa3" font-size="13">0.05</text>
+    <path d="M 362 285 C 410 285, 420 450, 466 450" fill="none" stroke="#2a3d55" stroke-width="1.2"/>
+    <rect x="470" y="430" width="140" height="40" rx="8" fill="#2a3d55" fill-opacity="0.8"/>
+    <text x="540" y="456" fill="#a9bdd0" font-size="15" font-weight="700" text-anchor="middle">expert 7</text>
+    <rect x="626" y="442" width="14.193548387096776" height="16" rx="4" fill="#3b5677"/>
+    <text x="650.1935483870968" y="456" fill="#6f8aa3" font-size="13">0.02</text>
+    <path d="M 362 285 C 410 285, 420 502, 466 502" fill="none" stroke="#4caf7d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <rect x="470" y="482" width="140" height="40" rx="8" fill="#4caf7d"/>
+    <text x="540" y="508" fill="#0b1522" font-size="15" font-weight="700" text-anchor="middle">expert 8</text>
+    <rect x="626" y="494" width="212.90322580645162" height="16" rx="4" fill="#f6c453"/>
+    <text x="848.9032258064516" y="508" fill="#f6f9fc" font-size="13">0.30</text>
+    <path d="M 610 502 C 960 502, 940 290, 1004 290" fill="none" stroke="#4caf7d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="626" y="106" fill="#6f8aa3" font-size="13">router score</text>
+    <rect x="470" y="540" width="140" height="40" rx="8" fill="#8fa8d8"/>
+    <text x="540" y="566" fill="#0b1522" font-size="14" font-weight="700" text-anchor="middle">shared expert</text>
+    <text x="626" y="566" fill="#a9bdd0" font-size="13">always runs</text>
+    <path d="M 610 548 C 960 548, 940 330, 1004 320" fill="none" stroke="#8fa8d8" stroke-width="2.5" marker-end="url(#arr)"/>
+    <rect x="1008" y="250" width="152" height="90" rx="12" fill="#12301f" stroke="#4caf7d"/>
+    <text x="1084" y="282" fill="#4caf7d" font-size="15" font-weight="700" text-anchor="middle">weighted sum</text>
+    <text x="1084" y="304" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.51·e2 + 0.49·e8</text>
+    <text x="1084" y="322" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">+ shared</text>
+    <text x="1084" y="380" fill="#a9bdd0" font-size="15" text-anchor="middle">→ next layer</text>
+    <text x="40" y="420" fill="#a9bdd0" font-size="14">Grey experts do no</text>
+    <text x="40" y="442" fill="#a9bdd0" font-size="14">arithmetic for this</text>
+    <text x="40" y="464" fill="#a9bdd0" font-size="14">token, but the next</text>
+    <text x="40" y="486" fill="#a9bdd0" font-size="14">token may need any</text>
+    <text x="40" y="508" fill="#a9bdd0" font-size="14">of them, so all stay</text>
+    <text x="40" y="530" fill="#a9bdd0" font-size="14">in memory.</text>
+  </g>
+</svg>

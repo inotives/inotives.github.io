@@ -2,8 +2,9 @@
 title: "Dense vs MoE Models: Choosing a Local LLM for macOS"
 date: 2026-09-17
 tags: [local-llm, llm-architecture, mixture-of-experts, macos, apple-silicon, mlx]
-series: building-ai-systems
-summary: "Dense and Mixture-of-Experts models use context and generate tokens differently at the feed-forward layer. This guide explains the architecture in plain language, why MoE is not automatically faster on a Mac, and how to decode local-model names, formats, and quantization tags before downloading."
+series: llm-model-labs
+series_order: 0
+summary: "Dense and Mixture-of-Experts models use context and generate tokens differently at the feed-forward layer. This guide explains the architecture in plain language, shows with measurements from the LLM model labs why a 30B-class MoE runs five to eight times faster than a dense 31B on a 32 GB Mac (and when it doesn't), and how to decode local-model names, formats, and quantization tags before downloading."
 ---
 
 Local-model names have become hard to read. A download called `Qwen3-30B-A3B-Instruct-GGUF-Q4_K_M.gguf` looks like a password until you know what each segment means. It also hides an important architectural choice: the model may be dense, or it may be a Mixture-of-Experts (MoE) model.
@@ -13,6 +14,8 @@ That choice affects quality, memory, speed, and which Mac can run the model comf
 The short version is this: a dense model uses the same main weights for every token. An MoE model has a router that selects a small number of specialist feed-forward networks for each token. MoE can use far fewer parameters per generated token than its total parameter count suggests. It still has to keep most or all expert weights available in memory.
 
 Apple Silicon makes larger local models possible because CPU and GPU share unified memory. It does not repeal the memory requirement. A 30B-A3B MoE model may compute like roughly 3B active parameters in its expert layers, but it is still a roughly 30B-parameter model to store.
+
+> **Updated December 2026.** This note is now part of the [LLM model labs](/series/llm-model-labs) series. Since I first wrote it, the labs have measured four MoE models and one dense model on the same 32 GB Mac mini M6, so I've added charts built from those numbers. They sharpened one conclusion in the original: against a dense model of the *same total size*, MoE is dramatically faster on a Mac. The caveat still holds against a dense model of the same *active* size.
 
 ![Dense and MoE local LLM architecture: both preload weights and grow a KV cache, but MoE routes token computation to selected experts.](/assets/images/dense-vs-moe-local-llm-macos.png)
 
@@ -42,23 +45,17 @@ Tokenizer -> token IDs -> transformer layer
 
 An MoE model replaces some dense feed-forward networks with a pool of experts and a router. The router scores the experts for a token and selects the top one, two, or another small number. The selected experts process the token and their outputs are combined.
 
-```text
-Prompt token representation
-    |
-    v
-attention reads KV cache
-    |
-    v
-router scores available experts
-    |
-    +--> expert 2  --+
-    |                +--> combine weighted outputs -> next layer
-    +--> expert 5  --+
+![One token through one MoE layer, illustrative. The token's state leaves attention and reaches a router, which scores eight experts: 0.04, 0.31, 0.06, 0.03, 0.19, 0.05, 0.02 and 0.30. The top two, experts 2 and 8, are selected and their weights renormalised to 0.51 and 0.49. A shared expert always runs. The outputs are combined by weighted sum and passed to the next layer. The six grey experts do no arithmetic for this token, but the next token may need any of them, so all stay in memory.](/assets/images/moe-router-step.svg)
 
-Experts 1, 3, 4, 6... are not used for this token's FFN calculation.
-```
+Two details in that picture matter on real hardware. First, the router picks again **for every token, in every MoE layer**, so over a paragraph of text nearly every expert gets used somewhere. That is why the whole pool has to stay in memory. Second, most current MoE models add a **shared expert** that runs for every token alongside the routed ones, to hold the knowledge every token needs. Gemma 4 26B-A4B, for example, has 128 small experts per layer, picks 8, and adds one shared expert; Nemotron 3.5 Lightning has 128 and picks 6, plus a shared one.
 
 "Expert" is a slightly misleading name. It does not mean one expert knows tax law and another knows Python. During training, the model learns routing patterns that can look like specialisation, but there is no dependable menu of human-labelled skills. The router is an optimisation mechanism that lets a model have more total capacity without running every feed-forward weight for every token.
+
+The models in the labs show how lopsided the split has become:
+
+![Paired bars in billions of parameters for the five models in the LLM model labs. Gemma 4 31B, dense: 30.7B stored and 30.7B used per token. Gemma 4 26B-A4B: 25.2B stored, 3.8B per token, 15 percent active. Nemotron 3.5 Lightning: 31.6B stored, 3.5B per token, 11 percent. Laguna XS 2.1: 33B stored, 3B per token, 9 percent. Qwen4-35B-A3B: 35B stored, 3B per token, 9 percent.](/assets/images/moe-params-split.svg)
+
+The grey bar decides whether the model fits. The coloured bar decides how fast it runs. In a dense model they're the same bar.
 
 The Switch Transformer paper describes the general idea as sparse activation: different inputs select different parameters while keeping per-token compute bounded. Modern MoE models vary in the number of experts and how many are selected, but the trade-off stays the same.
 
@@ -92,13 +89,26 @@ Apple Silicon has unified memory: the CPU and GPU access the same memory pool. T
 
 This makes an MoE model attractive when it offers much higher total capacity without asking the GPU to perform dense computation across every parameter per token. A model labelled `30B-A3B` is commonly read as about 30 billion total parameters with about 3 billion active parameters per token. Compared with a dense 30B model, the MoE may need much less expert-layer arithmetic to generate the next token.
 
-That is a quality-per-active-compute argument. It is not a promise of faster tokens per second.
+On a Mac, generation is mostly constrained by memory bandwidth: to produce each token, the chip reads every weight that token uses. That makes the speed ceiling simple arithmetic, and it's where MoE earns its place:
 
-On a Mac, inference is often constrained by memory bandwidth. The runtime must read weights for every layer. MoE routing introduces extra work and can create less regular memory access. More importantly, the complete expert pool still needs to be resident, memory-mapped, or paged from storage. If a model barely fits and macOS starts swapping, the theoretical MoE advantage disappears quickly.
+![Bar chart for a Mac mini M6 at 170 GB/s with 4-bit weights. Gemma 4 31B, dense, reads about 17 GB per token: ceiling 10 tok/s, measured 8. Gemma 4 26B-A4B reads about 2 GB: ceiling 85, measured 49. Nemotron 3.5 Lightning reads about 2 GB: ceiling 85, measured 60.9. Laguna XS 2.1 reads about 1.7 GB: ceiling 100, estimated 50 to 65, not yet measured. Measured runs land at 55 to 80 percent of the ceiling.](/assets/images/moe-ceiling-vs-measured.svg)
+
+Put memory and speed on one chart and the trade-off is plain. The MoE models use as much memory as the dense 31B and run five to eight times faster:
+
+![Scatter of memory in use against decode speed on a 32 GB Mac mini M6. Gemma 4 26B-A4B: 14.3 GB, 49 tok/s. Nemotron 3.5 Lightning: 18.7 GB, 60.9 tok/s. Gemma 4 31B dense: about 20 GB, 8 tok/s. Laguna XS 2.1: about 20 GB, estimated 50 to 65 tok/s. Qwen4-35B-A3B: about 23 GB, estimated 25 to 40 tok/s, past the default GPU memory limit of about 22 GB.](/assets/images/moe-memory-vs-speed.svg)
+
+So the comparison you make matters:
+
+- **MoE vs a dense model of the same total size** (26B-A4B vs 31B): MoE wins on speed by a wide margin, usually at some cost in quality. In the [Gemma 4 lab](/notes/2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6) the dense 31B is the stronger model, but at about 8 tok/s it's a batch-job model, not an interactive one.
+- **MoE vs a dense model of the same active size** (30B-A3B vs a dense 3–4B): the dense model is far smaller and usually somewhat faster. The MoE buys more knowledge and capability with memory you'd otherwise leave unused.
+
+Routing does add overhead. Measured MoE speeds reach roughly 55–75% of their bandwidth ceiling, while the dense 31B reaches about 80%, because the expert reads are smaller and less regular. And the complete expert pool still has to be resident. If a model barely fits and spills, the advantage disappears quickly:
+
+![User reports for Qwen4-35B-A3B on a 24 GB RX 7900 XTX with 32 GB of system RAM. A 4-bit build that fits in VRAM: over 100 tok/s at 180K context. The dense Qwen 27B on the same card: 50 to 60 tok/s. A larger 4-bit build that spills experts into system RAM: about 35 tok/s at 131K context, slower than the dense model. The same applies on a Mac when weights and cache push macOS into swap.](/assets/images/moe-spill.svg)
 
 Use this rule instead:
 
-> MoE is often a good way to fit more model capacity into a Mac's unified memory while limiting active compute. It is not automatically a faster replacement for a smaller dense model.
+> MoE is the best way to turn spare unified memory into speed: it runs like a 3–4B model while holding the knowledge of a 25–35B one. It is not a faster replacement for a smaller dense model, and it only works while every expert fits in fast memory.
 
 For short coding assistance or agent tool calls, a smaller dense model may have lower latency and more predictable throughput. For work that benefits from a larger model's broad capability, a quantized MoE that fits with comfortable memory headroom can be a strong choice. Benchmark with your real prompt length, not a one-line benchmark prompt.
 
@@ -134,6 +144,8 @@ Different publishers order terms differently, but the common pieces mean:
 | `GGUF` | llama.cpp-compatible model-file format | Use with llama.cpp-compatible tools such as LM Studio or Ollama when that release is supported |
 | `Q4_K_M` | A 4-bit GGUF quantization variant | Good general starting point when RAM is limited; test quality on your task |
 | `.gguf` | One model shard or file | Confirm whether the download is split into multiple files |
+
+For the general labels (parameters, `Instruct`, quantization, context), [How to Read an Open-Source LLM Listing](/notes/2026-08-08-how-to-choose-local-llm) walks through each one with diagrams. The part specific to MoE is the second number: size memory from `30B`, estimate speed from `A3B`.
 
 The model card is the source of truth. Do not infer tool calling, vision, context length, license, or supported language from the filename alone. A tag may say `Instruct`, but the card should still tell you the prompt format and whether it was trained for tool calls or structured output.
 
@@ -171,19 +183,16 @@ For local macOS use, two packaging ecosystems appear often:
 
 Do not download a GGUF file for an MLX-only workflow or an MLX conversion for a GGUF-only runtime. The model architecture can be identical while the weight format and quantization implementation differ.
 
-Quantization stores weights using fewer bits. A rough first estimate is:
+Quantization stores weights using fewer bits, and the [listing guide](/notes/2026-08-08-how-to-choose-local-llm) covers the labels and the arithmetic. The rough estimate is:
 
 ```text
 weight storage ≈ total parameters × bits per weight / 8
+bytes read per token ≈ active parameters × bits per weight / 8
 ```
 
-That estimate is deliberately rough. Quantization metadata, non-quantized tensors, runtime buffers, and the KV cache add memory. Still, it gives the correct instinct:
+For an MoE model, the first line uses total parameters and the second uses active ones. That pair is the whole MoE story in two formulas.
 
-- F16/BF16 needs roughly 2 bytes per parameter before overhead.
-- Q8 needs about 1 byte per parameter before overhead.
-- Q4 needs about 0.5 bytes per parameter before overhead.
-
-For an MoE model, apply the calculation to total parameters. A 30B-A3B Q4 model does not need only 1.5 GB because 3B parameters are active. Its weights are closer to the storage class of a 30B model, plus context and runtime headroom.
+MoE quantization has one quirk worth knowing: expert weights are most of the file, so the quantization chosen for them dominates the size. In the [Nemotron lab](/notes/2026-12-05-nemotron-35-lightning-features-benchmarks-mac-mini-m6), Unsloth's 1-, 2- and 3-bit GGUF files all came out at about 19.4–19.8 GB, nearly the same as 4-bit, because llama.cpp fell back to a 4-bit type for that model's expert tensors. Check the actual file size, not the label. A 30B-A3B Q4 model does not need only 1.5 GB because 3B parameters are active. Its weights are closer to the storage class of a 30B model, plus context and runtime headroom.
 
 ## A sensible Mac selection process
 
@@ -192,7 +201,7 @@ Start with installed unified memory, then reserve room for macOS, your editor, b
 | Mac unified memory | Sensible first experiment | Avoid assuming |
 | --- | --- | --- |
 | 16 GB | 3B to 8B dense Q4, short context | That a large MoE with low active parameters will run comfortably |
-| 32 GB | 14B-class dense Q4 or a carefully chosen 30B-A3B-class Q4 MoE | That the advertised maximum context will fit with the chosen model |
+| 32 GB | 14B-class dense Q4, or a 25–35B MoE at 4-bit: Gemma 4 26B-A4B (14.3 GB peak) and Nemotron 3.5 Lightning (18.7 GB) are proven fits | That a 30B-class *dense* model will be usable: the Gemma 4 31B fits but runs at about 8 tok/s |
 | 64 GB | 32B-class dense quantizations or larger MoE experiments | That the largest model is the best coding or tool-use model |
 | 128 GB and above | Larger quantizations and longer contexts become practical | That a model's full context window is useful without latency testing |
 
@@ -224,3 +233,5 @@ Do not choose by a single label. Read the model card, match the file format to t
 - [MLX-LM repository](https://github.com/ml-explore/mlx-lm)
 - [llama.cpp repository](https://github.com/ggml-org/llama.cpp)
 - [Qwen3-30B-A3B model card](https://huggingface.co/Qwen/Qwen3-30B-A3B)
+- LLM model labs: [Qwen4-35B-A3B](/notes/2026-12-04-qwen4-35b-a3b-features-benchmarks-local-setup), [Nemotron 3.5 Lightning](/notes/2026-12-05-nemotron-35-lightning-features-benchmarks-mac-mini-m6), [Gemma 4 26B-A4B and 31B](/notes/2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6), [Laguna XS 2.1](/notes/2026-12-05-laguna-xs-21-features-benchmarks-mac-mini-m6)
+- [How to Read an Open-Source LLM Listing and Choose a Local Model](/notes/2026-08-08-how-to-choose-local-llm)

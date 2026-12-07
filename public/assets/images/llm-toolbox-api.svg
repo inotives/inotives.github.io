@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">One OpenAI-compatible client, four local servers</title>
+  <desc id="desc">A client using the OpenAI SDK changes only its base URL to switch runner: Ollama at localhost:11434/v1, llama-server at localhost:8080/v1, LM Studio at localhost:1234/v1, mlx_lm.server at localhost:8080/v1. The request and response shapes stay the same, so agents and scripts can move between runners without code changes.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Swap the runner, keep the code</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">All four servers speak the OpenAI chat-completions API. Only base_url and the model name change.</text>
+    <rect x="40" y="120" width="470" height="330" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="64" y="160" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">from openai import OpenAI</text>
+    <text x="64" y="186" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve"></text>
+    <text x="64" y="212" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">client = OpenAI(</text>
+    <text x="64" y="238" fill="#f6c453" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    base_url=&quot;http://localhost:11434/v1&quot;,</text>
+    <text x="64" y="264" fill="#6f8aa3" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    api_key=&quot;local&quot;,  # ignored</text>
+    <text x="64" y="290" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">)</text>
+    <text x="64" y="316" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve"></text>
+    <text x="64" y="342" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">client.chat.completions.create(</text>
+    <text x="64" y="368" fill="#f6c453" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    model=&quot;gemma4:e4b&quot;,</text>
+    <text x="64" y="394" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    messages=[{&quot;role&quot;: &quot;user&quot;,</text>
+    <text x="64" y="420" fill="#f6f9fc" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">               &quot;content&quot;: &quot;Hi&quot;}])</text>
+    <rect x="700" y="128" width="460" height="62" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="724" y="166" fill="#1fefd7" font-size="18" font-weight="700">Ollama</text>
+    <text x="1140" y="166" fill="#f6f9fc" font-size="15" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">localhost:11434/v1</text>
+    <path d="M 512 285 C 600 285, 600 159, 696 159" fill="none" stroke="#1fefd7" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="700" y="210" width="460" height="62" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="724" y="248" fill="#4caf7d" font-size="18" font-weight="700">llama-server</text>
+    <text x="1140" y="248" fill="#f6f9fc" font-size="15" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">localhost:8080/v1</text>
+    <path d="M 512 285 C 600 285, 600 241, 696 241" fill="none" stroke="#4caf7d" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="700" y="292" width="460" height="62" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="724" y="330" fill="#e58fb0" font-size="18" font-weight="700">LM Studio</text>
+    <text x="1140" y="330" fill="#f6f9fc" font-size="15" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">localhost:1234/v1</text>
+    <path d="M 512 285 C 600 285, 600 323, 696 323" fill="none" stroke="#e58fb0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="700" y="374" width="460" height="62" rx="12" fill="#16263a" stroke="#8fa8d8"/>
+    <text x="724" y="412" fill="#8fa8d8" font-size="18" font-weight="700">mlx_lm.server</text>
+    <text x="1140" y="412" fill="#f6f9fc" font-size="15" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">localhost:8080/v1</text>
+    <path d="M 512 285 C 600 285, 600 405, 696 405" fill="none" stroke="#8fa8d8" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="40" y="488" fill="#6f8aa3" font-size="14">Default ports shown. Ollama and llama-server also accept JSON-schema structured output on the same endpoint.</text>
+  </g>
+</svg>
