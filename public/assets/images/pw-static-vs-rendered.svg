@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">What web-fetch sees versus what a browser sees</title>
+  <desc id="desc">Two panels for the same JavaScript-rendered page. Left, web-fetch: one GET request returns the server&#x27;s HTML, which contains an empty root div, script tags and a cookie banner placeholder but no table rows, so the tool returns almost nothing useful. Right, a real browser: it downloads and runs the JavaScript, calls the data API, builds the table in the DOM, shows the cookie dialog and a Load More button. playwright-cli works on this rendered DOM, so it can click, wait and extract every row.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Why web-fetch comes back empty</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Same URL, two views. Most data-heavy sites send an empty shell and build the table in the browser with JavaScript.</text>
+    <rect x="40" y="116" width="540" height="420" rx="12" fill="#16263a" stroke="#f0a35e"/>
+    <text x="62" y="150" fill="#f0a35e" font-size="17" font-weight="700">web-fetch: one GET, raw server HTML</text>
+    <text x="70" y="196" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">&lt;html&gt;</text>
+    <text x="70" y="222" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">  &lt;head&gt;…&lt;/head&gt;</text>
+    <text x="70" y="248" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">  &lt;body&gt;</text>
+    <text x="70" y="274" fill="#f6c453" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    &lt;div id=&quot;__next&quot;&gt;&lt;/div&gt;</text>
+    <text x="70" y="300" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    &lt;script src=&quot;/app.3f9a.js&quot;&gt;&lt;/script&gt;</text>
+    <text x="70" y="326" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">    &lt;script src=&quot;/chunk.81c2.js&quot;&gt;&lt;/script&gt;</text>
+    <text x="70" y="352" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">  &lt;/body&gt;</text>
+    <text x="70" y="378" fill="#f6f9fc" font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">&lt;/html&gt;</text>
+    <rect x="62" y="420" width="496" height="92" rx="12" fill="#301a1a" stroke="#e5534b"/>
+    <text x="82" y="452" fill="#e5534b" font-size="15" font-weight="700">Result: no rows, no prices, no dates.</text>
+    <text x="82" y="478" fill="#f6f9fc" font-size="14">The data only exists after the scripts run.</text>
+    <text x="82" y="500" fill="#f6f9fc" font-size="14">Static tools never run them.</text>
+    <rect x="620" y="116" width="540" height="420" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="642" y="150" fill="#4caf7d" font-size="17" font-weight="700">Browser: runs the JavaScript</text>
+    <text x="650" y="186" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1  load HTML + scripts</text>
+    <text x="650" y="210" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2  scripts call the data API (XHR)</text>
+    <text x="650" y="234" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3  build the table in the DOM</text>
+    <text x="650" y="258" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4  show a cookie dialog on top</text>
+    <text x="650" y="282" fill="#a9bdd0" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5  load 30 rows; &#x27;Load More&#x27; for the rest</text>
+    <rect x="650" y="312" width="480" height="104" rx="8" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="668" y="336" fill="#6f8aa3" font-size="13" font-weight="700">Date</text>
+    <text x="760" y="336" fill="#6f8aa3" font-size="13" font-weight="700">Open</text>
+    <text x="852" y="336" fill="#6f8aa3" font-size="13" font-weight="700">High</text>
+    <text x="944" y="336" fill="#6f8aa3" font-size="13" font-weight="700">Low</text>
+    <text x="1036" y="336" fill="#6f8aa3" font-size="13" font-weight="700">Close</text>
+    <text x="668" y="362" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Apr 30</text>
+    <text x="760" y="362" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0061</text>
+    <text x="852" y="362" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0063</text>
+    <text x="944" y="362" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0059</text>
+    <text x="1036" y="362" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0062</text>
+    <text x="668" y="384" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Apr 29</text>
+    <text x="760" y="384" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0060</text>
+    <text x="852" y="384" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0062</text>
+    <text x="944" y="384" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0058</text>
+    <text x="1036" y="384" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0061</text>
+    <text x="668" y="406" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Apr 28</text>
+    <text x="760" y="406" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0058</text>
+    <text x="852" y="406" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0061</text>
+    <text x="944" y="406" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0057</text>
+    <text x="1036" y="406" fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0060</text>
+    <rect x="800" y="418" width="180" height="24" rx="6" fill="#4caf7d" fill-opacity="0.25"/>
+    <text x="890" y="435" fill="#4caf7d" font-size="13" font-weight="700" text-anchor="middle">Load More ▾</text>
+    <rect x="642" y="454" width="496" height="60" rx="12" fill="#12301f" stroke="#4caf7d"/>
+    <text x="662" y="480" fill="#4caf7d" font-size="15" font-weight="700">playwright-cli works here: click, wait, eval →</text>
+    <text x="662" y="502" fill="#f6f9fc" font-size="14">800+ rows as JSON in one session.</text>
+    <text x="40" y="572" fill="#6f8aa3" font-size="13">Illustrative markup and values. The pattern matches the CoinMarketCap historical-data page used in this note.</text>
+  </g>
+</svg>

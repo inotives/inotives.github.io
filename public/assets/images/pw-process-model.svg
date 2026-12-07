@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">How playwright-cli and a browser MCP server connect to the agent</title>
+  <desc id="desc">Two diagrams. Browser MCP: the agent client starts an MCP server process when it launches and keeps it registered for the whole session; tools are called over JSON-RPC and results come back as structured content. playwright-cli: the agent calls an ordinary shell command through its bash tool; the CLI starts a browser for a named session on open and stops it on close; output is plain text or raw JSON that can be piped to jq, Python or a file. Nothing is registered in the agent&#x27;s configuration.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two ways to plug a browser into an agent</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">MCP adds tools to the agent. The CLI is just another command on the shell the agent already has.</text>
+    <text x="40" y="132" fill="#f0a35e" font-size="17" font-weight="700">Browser MCP server</text>
+    <rect x="40" y="146" width="260" height="100" rx="12" fill="#16263a" stroke="#f0a35e"/>
+    <text x="56" y="176" fill="#f6f9fc" font-size="15" font-weight="700">Agent client</text>
+    <text x="56" y="202" fill="#a9bdd0" font-size="13">registers the server</text>
+    <text x="56" y="222" fill="#a9bdd0" font-size="13">at startup</text>
+    <line x1="302" y1="196" x2="338" y2="196" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="340" y="146" width="260" height="100" rx="12" fill="#16263a" stroke="#f0a35e"/>
+    <text x="356" y="176" fill="#f6f9fc" font-size="15" font-weight="700">MCP server</text>
+    <text x="356" y="202" fill="#a9bdd0" font-size="13">long-running process</text>
+    <text x="356" y="222" fill="#a9bdd0" font-size="13">JSON-RPC over stdio</text>
+    <line x1="602" y1="196" x2="638" y2="196" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="640" y="146" width="260" height="100" rx="12" fill="#16263a" stroke="#f0a35e"/>
+    <text x="656" y="176" fill="#f6f9fc" font-size="15" font-weight="700">Browser</text>
+    <text x="656" y="202" fill="#a9bdd0" font-size="13">driven by the</text>
+    <text x="656" y="222" fill="#a9bdd0" font-size="13">server</text>
+    <text x="960" y="176" fill="#a9bdd0" font-size="13">tools always in context</text>
+    <text x="960" y="198" fill="#a9bdd0" font-size="13">structured results</text>
+    <text x="960" y="220" fill="#4caf7d" font-size="13">richer state for exploring</text>
+    <text x="40" y="296" fill="#1fefd7" font-size="17" font-weight="700">playwright-cli</text>
+    <rect x="40" y="310" width="260" height="100" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="56" y="340" fill="#f6f9fc" font-size="15" font-weight="700">Agent&#x27;s bash tool</text>
+    <text x="56" y="366" fill="#a9bdd0" font-size="13">already there;</text>
+    <text x="56" y="386" fill="#a9bdd0" font-size="13">skill loaded on demand</text>
+    <line x1="302" y1="360" x2="338" y2="360" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="340" y="310" width="260" height="100" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="356" y="340" fill="#f6f9fc" font-size="15" font-weight="700">playwright-cli</text>
+    <text x="356" y="366" fill="#a9bdd0" font-size="13">one command per step</text>
+    <text x="356" y="386" fill="#a9bdd0" font-size="13">named sessions (-s)</text>
+    <line x1="602" y1="360" x2="638" y2="360" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="640" y="310" width="260" height="100" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="656" y="340" fill="#f6f9fc" font-size="15" font-weight="700">Browser</text>
+    <text x="656" y="366" fill="#a9bdd0" font-size="13">open → … → close</text>
+    <text x="960" y="340" fill="#a9bdd0" font-size="13">nothing in agent config</text>
+    <text x="960" y="362" fill="#a9bdd0" font-size="13">plain text / --raw JSON</text>
+    <text x="960" y="384" fill="#4caf7d" font-size="13">pipes into jq, python, files</text>
+    <rect x="40" y="436" width="1120" height="56" rx="12" fill="#0f1b2b" stroke="#2a4361"/>
+    <text x="60" y="470" fill="#f6f9fc" font-size="14" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" xml:space="preserve">playwright-cli -s data eval "…" --raw | jq '.[] | select(.close &gt; 0)' &gt; rows.json</text>
+  </g>
+</svg>
