@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">How the local LLM tools stack on each other</title>
+  <desc id="desc">Layered diagram. Top layer, where you work: LM Studio&#x27;s GUI, the LLM CLI, Open WebUI, and coding agents or your own scripts. Second layer, servers with an OpenAI-compatible API: Ollama on port 11434, llama-server on 8080, LM Studio&#x27;s server on 1234 and mlx_lm.server on 8080. Third layer, inference engines: llama.cpp with its ggml library, and Apple&#x27;s MLX. Ollama and LM Studio build on llama.cpp; LM Studio can also run MLX; mlx-lm builds on MLX. Fourth layer, weight formats: GGUF for llama.cpp, MLX safetensors for MLX. Bottom layer, hardware backends: Metal on Apple Silicon, CUDA, ROCm and Vulkan on GPUs, and plain CPU.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The toolbox is a stack, not five rivals</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Most tools you touch are wrappers around two engines. Pick the layer you need to control.</text>
+    <text x="40" y="164" fill="#1fefd7" font-size="16" font-weight="700">Where you work</text>
+    <rect x="220" y="120" width="223.0" height="70" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="331.5" y="162" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">LM Studio GUI</text>
+    <rect x="455.0" y="120" width="223.0" height="70" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="566.5" y="162" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">LLM CLI</text>
+    <rect x="690.0" y="120" width="223.0" height="70" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="801.5" y="162" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">Open WebUI</text>
+    <rect x="925.0" y="120" width="223.0" height="70" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="1036.5" y="162" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">Agents · your scripts</text>
+    <text x="40" y="262" fill="#f6c453" font-size="16" font-weight="700">API server</text>
+    <rect x="220" y="218" width="223.0" height="70" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="331.5" y="260" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">Ollama :11434</text>
+    <rect x="455.0" y="218" width="223.0" height="70" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="566.5" y="260" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">llama-server :8080</text>
+    <rect x="690.0" y="218" width="223.0" height="70" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="801.5" y="260" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">LM Studio :1234</text>
+    <rect x="925.0" y="218" width="223.0" height="70" rx="12" fill="#16263a" stroke="#f6c453"/>
+    <text x="1036.5" y="260" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">mlx_lm.server :8080</text>
+    <text x="40" y="360" fill="#4caf7d" font-size="16" font-weight="700">Engine</text>
+    <rect x="220" y="316" width="693.0" height="70" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="566.5" y="358" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">llama.cpp / ggml</text>
+    <rect x="925.0" y="316" width="223.0" height="70" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="1036.5" y="358" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">MLX</text>
+    <text x="40" y="458" fill="#e58fb0" font-size="16" font-weight="700">Weight format</text>
+    <rect x="220" y="414" width="693.0" height="70" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="566.5" y="456" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">GGUF  (Q4_K_M, Q8_0, IQ4_XS…)</text>
+    <rect x="925.0" y="414" width="223.0" height="70" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="1036.5" y="456" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">MLX (4bit, 8bit)</text>
+    <text x="40" y="556" fill="#8fa8d8" font-size="16" font-weight="700">Hardware</text>
+    <rect x="220" y="512" width="693.0" height="70" rx="12" fill="#16263a" stroke="#8fa8d8"/>
+    <text x="566.5" y="554" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">Metal · CUDA · ROCm · Vulkan · CPU</text>
+    <rect x="925.0" y="512" width="223.0" height="70" rx="12" fill="#16263a" stroke="#8fa8d8"/>
+    <text x="1036.5" y="554" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="middle">Apple Silicon only</text>
+    <text x="40" y="618" fill="#6f8aa3" font-size="14">Ollama and LM Studio run on llama.cpp; LM Studio can also load MLX models; mlx-lm is MLX&#x27;s own runner. The LLM CLI talks to any of the servers.</text>
+  </g>
+</svg>
