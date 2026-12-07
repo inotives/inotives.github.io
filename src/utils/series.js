@@ -27,7 +27,7 @@ export const SERIES_META = {
   'llm-model-labs': {
     title: 'LLM model labs',
     description:
-      'One open-weight model per entry, taken apart and sized for a 32 GB Mac mini M6. Each lab covers where the model came from, what changed from its predecessor with diagrams, how it scores, and what it actually takes to run at home: memory, quants, speed, context and the cost of thinking.',
+      'Four primers on runners, model listings, dense vs MoE and benchmarking, then one open-weight model per entry, taken apart and sized for a 32 GB Mac mini M6. Each lab covers where the model came from, what changed from its predecessor with diagrams, how it scores, and what it actually takes to run at home: memory, quants, speed, context and the cost of thinking.',
   },
 }
 
