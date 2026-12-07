@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Time to first token grows with prompt length</title>
+  <desc id="desc">Line chart of seconds before the first token against prompt size, from measured prefill rates in the labs. Nemotron 3.5 Lightning · M6 · MLX at 1,116 tok/s: 1K tokens 0.9 s, 4K tokens 3.6 s, 8K tokens 7.2 s, 16K tokens 14.3 s, 32K tokens 28.7 s; Gemma 4 26B-A4B · M6 · oMLX at 1,504 tok/s: 1K tokens 0.7 s, 4K tokens 2.7 s, 8K tokens 5.3 s, 16K tokens 10.6 s, 32K tokens 21.3 s; Qwen4-35B-A3B · M5 Max · MLX at 3,977 tok/s: 1K tokens 0.3 s, 4K tokens 1.0 s, 8K tokens 2.0 s, 16K tokens 4.0 s, 32K tokens 8.0 s. These assume a constant rate; real prefill slows as prompts grow, so long prompts take longer than shown.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Time to first token grows with the prompt</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Measured prefill rates from the labs, extrapolated linearly. Agent prompts of 8–32K tokens are where a base chip feels slow.</text>
+    <line x1="140" y1="510.0" x2="900" y2="510.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="515.0" fill="#6f8aa3" font-size="13" text-anchor="end">0s</text>
+    <line x1="140" y1="450.0" x2="900" y2="450.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="455.0" fill="#6f8aa3" font-size="13" text-anchor="end">5s</text>
+    <line x1="140" y1="390.0" x2="900" y2="390.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="395.0" fill="#6f8aa3" font-size="13" text-anchor="end">10s</text>
+    <line x1="140" y1="330.0" x2="900" y2="330.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="335.0" fill="#6f8aa3" font-size="13" text-anchor="end">15s</text>
+    <line x1="140" y1="270.0" x2="900" y2="270.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="275.0" fill="#6f8aa3" font-size="13" text-anchor="end">20s</text>
+    <line x1="140" y1="210.0" x2="900" y2="210.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="215.0" fill="#6f8aa3" font-size="13" text-anchor="end">25s</text>
+    <line x1="140" y1="150.0" x2="900" y2="150.0" stroke="#22364f" stroke-width="1"/>
+    <text x="128" y="155.0" fill="#6f8aa3" font-size="13" text-anchor="end">30s</text>
+    <text x="163.75" y="534" fill="#6f8aa3" font-size="13" text-anchor="middle">1K</text>
+    <text x="235.0" y="534" fill="#6f8aa3" font-size="13" text-anchor="middle">4K</text>
+    <text x="330.0" y="534" fill="#6f8aa3" font-size="13" text-anchor="middle">8K</text>
+    <text x="520.0" y="534" fill="#6f8aa3" font-size="13" text-anchor="middle">16K</text>
+    <text x="900.0" y="534" fill="#6f8aa3" font-size="13" text-anchor="middle">32K</text>
+    <text x="520.0" y="560" fill="#a9bdd0" font-size="14" text-anchor="middle">prompt tokens</text>
+    <polyline points="140.0,510.0 163.8,499.2 235.0,467.0 330.0,424.0 520.0,338.0 900.0,165.9" fill="none" stroke="#e58fb0" stroke-width="3"/>
+    <circle cx="163.8" cy="499.2" r="4.5" fill="#e58fb0"/>
+    <circle cx="235.0" cy="467.0" r="4.5" fill="#e58fb0"/>
+    <circle cx="330.0" cy="424.0" r="4.5" fill="#e58fb0"/>
+    <circle cx="520.0" cy="338.0" r="4.5" fill="#e58fb0"/>
+    <circle cx="900.0" cy="165.9" r="4.5" fill="#e58fb0"/>
+    <text x="912.0" y="170.91397849462368" fill="#e58fb0" font-size="15" font-weight="700">29 s</text>
+    <polyline points="140.0,510.0 163.8,502.0 235.0,478.1 330.0,446.2 520.0,382.3 900.0,254.7" fill="none" stroke="#4caf7d" stroke-width="3"/>
+    <circle cx="163.8" cy="502.0" r="4.5" fill="#4caf7d"/>
+    <circle cx="235.0" cy="478.1" r="4.5" fill="#4caf7d"/>
+    <circle cx="330.0" cy="446.2" r="4.5" fill="#4caf7d"/>
+    <circle cx="520.0" cy="382.3" r="4.5" fill="#4caf7d"/>
+    <circle cx="900.0" cy="254.7" r="4.5" fill="#4caf7d"/>
+    <text x="912.0" y="259.6808510638298" fill="#4caf7d" font-size="15" font-weight="700">21 s</text>
+    <polyline points="140.0,510.0 163.8,507.0 235.0,497.9 330.0,485.9 520.0,461.7 900.0,413.4" fill="none" stroke="#1fefd7" stroke-width="3"/>
+    <circle cx="163.8" cy="507.0" r="4.5" fill="#1fefd7"/>
+    <circle cx="235.0" cy="497.9" r="4.5" fill="#1fefd7"/>
+    <circle cx="330.0" cy="485.9" r="4.5" fill="#1fefd7"/>
+    <circle cx="520.0" cy="461.7" r="4.5" fill="#1fefd7"/>
+    <circle cx="900.0" cy="413.4" r="4.5" fill="#1fefd7"/>
+    <text x="912.0" y="418.4448076439527" fill="#1fefd7" font-size="15" font-weight="700">8 s</text>
+    <rect x="960" y="140" width="200" height="46" rx="12" fill="#16263a" stroke="#e58fb0"/>
+    <text x="972" y="160" fill="#f6f9fc" font-size="13" font-weight="700">Nemotron 3.5 Lightning</text>
+    <text x="972" y="178" fill="#a9bdd0" font-size="12">M6 · MLX · 1,116 tok/s</text>
+    <rect x="960" y="196" width="200" height="46" rx="12" fill="#16263a" stroke="#4caf7d"/>
+    <text x="972" y="216" fill="#f6f9fc" font-size="13" font-weight="700">Gemma 4 26B-A4B</text>
+    <text x="972" y="234" fill="#a9bdd0" font-size="12">M6 · oMLX · 1,504 tok/s</text>
+    <rect x="960" y="252" width="200" height="46" rx="12" fill="#16263a" stroke="#1fefd7"/>
+    <text x="972" y="272" fill="#f6f9fc" font-size="13" font-weight="700">Qwen4-35B-A3B</text>
+    <text x="972" y="290" fill="#a9bdd0" font-size="12">M5 Max · MLX · 3,977 tok/s</text>
+    <text x="40" y="580" fill="#6f8aa3" font-size="13">Sources: Nemotron and Gemma 4 labs (omlx.ai community runs, 4K and 8K prompts); Qwen 4 lab (Unsloth, 4K prompt).</text>
+  </g>
+</svg>
