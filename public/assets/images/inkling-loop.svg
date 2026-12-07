@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Inkling 2 Mini&#x27;s looped layer stack</title>
+  <desc id="desc">Diagram. 24 physical layers in four blocks of six. Layers 0 to 5, the prelude, run once. Layers 6 to 17, the core, run three times with shared weights; each pass starts from the prelude output and reads a gated message from the previous pass. Layers 18 to 23, the coda, run once. That gives 48 layer visits per token. Layers 5, 11, 17 and 23 use global attention; the other 20 use sliding-window attention over 1,024 tokens. Every layer is a mixture of experts with 128 experts, 8 chosen per token, no shared expert. Each visit keeps its own KV cache, so the two global layers in the core store three caches each. Layers 0 to 19 are stored in NVFP4, the last four in MXFP8.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A looped transformer: 24 layers, 48 visits</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">The middle 12 layers run three times per token with the same weights. Each visit keeps its own cache.</text>
+    <text x="60" y="138" fill="#1fefd7" font-size="15" font-weight="700">Prelude</text>
+    <text x="210" y="138" fill="#a9bdd0" font-size="13">layers 0–5 · once</text>
+    <rect x="60" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="73" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">0</text>
+    <rect x="90" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="103" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">1</text>
+    <rect x="120" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="133" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">2</text>
+    <rect x="150" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="163" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">3</text>
+    <rect x="180" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="193" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">4</text>
+    <rect x="210" y="150" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="223" y="181" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">5</text>
+    <text x="330" y="138" fill="#4caf7d" font-size="15" font-weight="700">Core, pass 1</text>
+    <text x="480" y="138" fill="#a9bdd0" font-size="13">layers 6–17 · same weights</text>
+    <rect x="330" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="343" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">6</text>
+    <rect x="360" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="373" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">7</text>
+    <rect x="390" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="403" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">8</text>
+    <rect x="420" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="433" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">9</text>
+    <rect x="450" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="463" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">10</text>
+    <rect x="480" y="150" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="493" y="181" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">11</text>
+    <rect x="510" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="523" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">12</text>
+    <rect x="540" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="553" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">13</text>
+    <rect x="570" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="583" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">14</text>
+    <rect x="600" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="613" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">15</text>
+    <rect x="630" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="643" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">16</text>
+    <rect x="660" y="150" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="673" y="181" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">17</text>
+    <path d="M 700 202 C 740 230, 740 240, 700 256" fill="none" stroke="#4caf7d" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+    <text x="748" y="236" fill="#4caf7d" font-size="12">gated message</text>
+    <text x="330" y="248" fill="#4caf7d" font-size="15" font-weight="700">Core, pass 2</text>
+    <text x="480" y="248" fill="#a9bdd0" font-size="13">layers 6–17 · same weights</text>
+    <rect x="330" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="343" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">6</text>
+    <rect x="360" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="373" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">7</text>
+    <rect x="390" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="403" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">8</text>
+    <rect x="420" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="433" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">9</text>
+    <rect x="450" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="463" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">10</text>
+    <rect x="480" y="260" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="493" y="291" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">11</text>
+    <rect x="510" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="523" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">12</text>
+    <rect x="540" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="553" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">13</text>
+    <rect x="570" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="583" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">14</text>
+    <rect x="600" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="613" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">15</text>
+    <rect x="630" y="260" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="643" y="291" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">16</text>
+    <rect x="660" y="260" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="673" y="291" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">17</text>
+    <path d="M 700 312 C 740 340, 740 350, 700 366" fill="none" stroke="#4caf7d" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+    <text x="748" y="346" fill="#4caf7d" font-size="12">gated message</text>
+    <text x="330" y="358" fill="#4caf7d" font-size="15" font-weight="700">Core, pass 3</text>
+    <text x="480" y="358" fill="#a9bdd0" font-size="13">layers 6–17 · same weights</text>
+    <rect x="330" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="343" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">6</text>
+    <rect x="360" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="373" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">7</text>
+    <rect x="390" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="403" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">8</text>
+    <rect x="420" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="433" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">9</text>
+    <rect x="450" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="463" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">10</text>
+    <rect x="480" y="370" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="493" y="401" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">11</text>
+    <rect x="510" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="523" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">12</text>
+    <rect x="540" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="553" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">13</text>
+    <rect x="570" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="583" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">14</text>
+    <rect x="600" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="613" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">15</text>
+    <rect x="630" y="370" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="643" y="401" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">16</text>
+    <rect x="660" y="370" width="26" height="50" rx="5" fill="#f6c453"/>
+    <text x="673" y="401" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">17</text>
+    <path d="M 242 175 C 290 175, 290 175, 326 175" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 260 175 C 300 290, 300 385, 326 395" fill="none" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4 4"/>
+    <text x="160" y="300" fill="#a9bdd0" font-size="12">each pass starts</text>
+    <text x="160" y="316" fill="#a9bdd0" font-size="12">from the prelude</text>
+    <path d="M 694 395 C 760 395, 800 175, 860 175" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="870" y="138" fill="#f0a35e" font-size="15" font-weight="700">Coda</text>
+    <text x="1020" y="138" fill="#a9bdd0" font-size="13">18–23 · once</text>
+    <rect x="870" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="883" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">18</text>
+    <rect x="900" y="150" width="26" height="50" rx="5" fill="#2a4361"/>
+    <text x="913" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">19</text>
+    <rect x="930" y="150" width="26" height="50" rx="5" fill="#2a4361" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="943" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">20</text>
+    <rect x="960" y="150" width="26" height="50" rx="5" fill="#2a4361" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="973" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">21</text>
+    <rect x="990" y="150" width="26" height="50" rx="5" fill="#2a4361" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="1003" y="181" fill="#f6f9fc" font-size="11" font-weight="700" text-anchor="middle">22</text>
+    <rect x="1020" y="150" width="26" height="50" rx="5" fill="#f6c453" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="1033" y="181" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">23</text>
+    <rect x="860" y="250" width="310" height="250" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="876" y="282" fill="#6f8aa3" font-size="12" font-weight="700">Every layer</text>
+    <text x="992" y="282" fill="#f6f9fc" font-size="12">MoE: 8 of 128 experts</text>
+    <text x="876" y="312" fill="#6f8aa3" font-size="12" font-weight="700"></text>
+    <text x="992" y="312" fill="#f6f9fc" font-size="12">no shared expert</text>
+    <text x="876" y="342" fill="#6f8aa3" font-size="12" font-weight="700">Attention</text>
+    <text x="992" y="342" fill="#f6f9fc" font-size="12">24 query · 8 KV heads × 128</text>
+    <text x="876" y="372" fill="#6f8aa3" font-size="12" font-weight="700"></text>
+    <text x="992" y="372" fill="#f6f9fc" font-size="12">local: window 1,024 tokens</text>
+    <text x="876" y="402" fill="#6f8aa3" font-size="12" font-weight="700">Hidden / vocab</text>
+    <text x="992" y="402" fill="#f6f9fc" font-size="12">2,304 / 201,024</text>
+    <text x="876" y="432" fill="#6f8aa3" font-size="12" font-weight="700">Visits per token</text>
+    <text x="992" y="432" fill="#f6f9fc" font-size="12">6 + 3×12 + 6 = 48</text>
+    <text x="876" y="462" fill="#6f8aa3" font-size="12" font-weight="700">Precision</text>
+    <text x="992" y="462" fill="#f6f9fc" font-size="12">NVFP4; last 4 layers MXFP8</text>
+    <rect x="60" y="560" width="22" height="22" rx="4" fill="#f6c453"/>
+    <text x="92" y="577" fill="#a9bdd0" font-size="14">global attention</text>
+    <rect x="280" y="560" width="22" height="22" rx="4" fill="#2a4361"/>
+    <text x="312" y="577" fill="#a9bdd0" font-size="14">sliding window</text>
+    <rect x="500" y="560" width="22" height="22" rx="4" fill="none" stroke="#e58fb0" stroke-width="2.5"/>
+    <text x="532" y="577" fill="#a9bdd0" font-size="14">MXFP8 layer</text>
+    <text x="60" y="612" fill="#6f8aa3" font-size="12">From config.json: local_layer_ids, loop_config {core_start 6, core_end 18, num_passes 3}. Each visit keeps its own KV and short-convolution state (Hugging Face blog).</text>
+  </g>
+</svg>

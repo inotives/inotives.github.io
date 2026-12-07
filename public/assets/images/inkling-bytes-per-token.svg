@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Why looping costs speed: weights read per token on a Mac mini M6</title>
+  <desc id="desc">Bars of approximate gigabytes of weights read per generated token at 4-bit, with the Mac mini M6 bandwidth ceiling and measured speed. Laguna XS 2.1 about 1.7 GB, ceiling 100, estimated 50 to 65 tok/s. Nemotron 3.5 Lightning about 2 GB, ceiling 85, measured 60.9. Gemma 4 26B-A4B about 2 GB, ceiling 85, measured 49. Inkling 2 Mini about 3.1 GB because the core layers are read three times, ceiling about 55, one community measurement of 33. Gemma 4 31B dense about 17 GB, ceiling 10, measured 8.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Looping triples the middle: weights read per token</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">4-bit, Mac mini M6 at 170 GB/s. Inkling&#x27;s core layers are read on every pass, so it reads ~3 GB per token, not ~2.</text>
+    <text x="330" y="128" fill="#6f8aa3" font-size="14" font-weight="700">GB read per token</text>
+    <text x="860" y="128" fill="#6f8aa3" font-size="14" font-weight="700">M6 ceiling → measured</text>
+    <text x="40" y="180" fill="#f6f9fc" font-size="16" font-weight="700">Laguna XS 2.1</text>
+    <rect x="330" y="162" width="51.0" height="28" rx="6" fill="#4caf7d" fill-opacity="0.85"/>
+    <text x="391.0" y="182" fill="#f6f9fc" font-size="14" font-weight="700">~1.7 GB</text>
+    <text x="860" y="182" fill="#4caf7d" font-size="16" font-weight="700">100 → est. 50–65</text>
+    <text x="40" y="260" fill="#f6f9fc" font-size="16" font-weight="700">Nemotron 3.5 Lightning</text>
+    <rect x="330" y="242" width="60.0" height="28" rx="6" fill="#4caf7d" fill-opacity="0.85"/>
+    <text x="400.0" y="262" fill="#f6f9fc" font-size="14" font-weight="700">~2 GB</text>
+    <text x="860" y="262" fill="#4caf7d" font-size="16" font-weight="700">85 → 60.9 tok/s</text>
+    <text x="40" y="340" fill="#f6f9fc" font-size="16" font-weight="700">Gemma 4 26B-A4B</text>
+    <rect x="330" y="322" width="60.0" height="28" rx="6" fill="#4caf7d" fill-opacity="0.85"/>
+    <text x="400.0" y="342" fill="#f6f9fc" font-size="14" font-weight="700">~2 GB</text>
+    <text x="860" y="342" fill="#4caf7d" font-size="16" font-weight="700">85 → 49 tok/s</text>
+    <text x="40" y="420" fill="#f6f9fc" font-size="16" font-weight="700">Inkling 2 Mini</text>
+    <rect x="330" y="402" width="93.0" height="28" rx="6" fill="#f6c453" fill-opacity="0.85"/>
+    <text x="433.0" y="422" fill="#f6f9fc" font-size="14" font-weight="700">~3.1 GB</text>
+    <text x="860" y="422" fill="#f6c453" font-size="16" font-weight="700">55 → 33 tok/s</text>
+    <text x="40" y="500" fill="#f6f9fc" font-size="16" font-weight="700">Gemma 4 31B (dense)</text>
+    <rect x="330" y="482" width="465.0" height="28" rx="6" fill="#f0a35e" fill-opacity="0.85"/>
+    <text x="785.0" y="502" fill="#0b1522" font-size="14" font-weight="700" text-anchor="end">~17 GB (bar cut off)</text>
+    <text x="860" y="502" fill="#f0a35e" font-size="16" font-weight="700">10 → 8 tok/s</text>
+    <text x="40" y="560" fill="#6f8aa3" font-size="12">Inkling: ~2.0B layer weights per pass + ~1.0B for each extra pass + 0.46B output head, mostly NVFP4 (my arithmetic). Its 33 tok/s is one community</text>
+    <text x="40" y="578" fill="#6f8aa3" font-size="12">oMLX run (omlx.ai via LLMCheck). Other figures from the earlier labs: Laguna is an estimate; the rest are community measurements.</text>
+  </g>
+</svg>
