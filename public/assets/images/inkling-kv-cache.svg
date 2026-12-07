@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Attention cache by context length</title>
+  <desc id="desc">Bar chart of 16-bit attention cache in GiB. Inkling 2 Mini: 32K 1.16 GiB, 128K 4.16 GiB, 256K 8.16 GiB, 1M 32.16 GiB; Inkling without looping (hypothetical): 32K 0.56 GiB, 128K 2.06 GiB, 256K 4.06 GiB, 1M 16.06 GiB; Laguna XS 2.1: 32K 1.31 GiB, 128K 5.06 GiB, 256K 10.06 GiB; Gemma 4 26B-A4B: 32K 0.51 GiB, 128K 1.45 GiB, 256K 2.70 GiB; Nemotron 3.5 Lightning: 32K 0.19 GiB, 128K 0.75 GiB, 256K 1.50 GiB. Inkling 2 Mini keeps a separate cache for each of its three passes through the core, so its two looped global layers store three caches each: 32 KiB per token, double what the same layers would need without looping. A full 1M-token context needs 32 GiB at 16-bit, more than the whole machine.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The loop doubles the cache</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">16-bit attention cache. Each pass keeps its own KV, so 4 global layers store 8 caches: 32 KiB per token.</text>
+    <line x1="140" y1="500.0" x2="1100" y2="500.0" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="505.0" fill="#6f8aa3" font-size="12" text-anchor="end">0 GiB</text>
+    <line x1="140" y1="437.14285714285717" x2="1100" y2="437.14285714285717" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="442.14285714285717" fill="#6f8aa3" font-size="12" text-anchor="end">2 GiB</text>
+    <line x1="140" y1="374.2857142857143" x2="1100" y2="374.2857142857143" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="379.2857142857143" fill="#6f8aa3" font-size="12" text-anchor="end">4 GiB</text>
+    <line x1="140" y1="311.42857142857144" x2="1100" y2="311.42857142857144" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="316.42857142857144" fill="#6f8aa3" font-size="12" text-anchor="end">6 GiB</text>
+    <line x1="140" y1="248.57142857142858" x2="1100" y2="248.57142857142858" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="253.57142857142858" fill="#6f8aa3" font-size="12" text-anchor="end">8 GiB</text>
+    <line x1="140" y1="185.71428571428572" x2="1100" y2="185.71428571428572" stroke="#22364f" stroke-width="1"/>
+    <text x="130" y="190.71428571428572" fill="#6f8aa3" font-size="12" text-anchor="end">10 GiB</text>
+    <text x="260.0" y="526" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">32K tokens</text>
+    <rect x="160" y="463.6607142857143" width="34" height="36.339285714285715" rx="4" fill="#f6c453" fill-opacity="0.9"/>
+    <text x="177.0" y="457.6607142857143" fill="#f6f9fc" font-size="11" text-anchor="middle">1.2</text>
+    <rect x="200" y="482.32142857142856" width="34" height="17.678571428571427" rx="4" fill="#7d8ea3" fill-opacity="0.9"/>
+    <text x="217.0" y="476.32142857142856" fill="#f6f9fc" font-size="11" text-anchor="middle">0.6</text>
+    <rect x="240" y="458.8285714285714" width="34" height="41.17142857142857" rx="4" fill="#f0a35e" fill-opacity="0.9"/>
+    <text x="257.0" y="452.8285714285714" fill="#f6f9fc" font-size="11" text-anchor="middle">1.3</text>
+    <rect x="280" y="483.9714285714286" width="34" height="16.02857142857143" rx="4" fill="#4caf7d" fill-opacity="0.9"/>
+    <text x="297.0" y="477.9714285714286" fill="#f6f9fc" font-size="11" text-anchor="middle">0.5</text>
+    <rect x="320" y="494.0285714285714" width="34" height="5.9714285714285715" rx="4" fill="#1fefd7" fill-opacity="0.9"/>
+    <text x="337.0" y="488.0285714285714" fill="#f6f9fc" font-size="11" text-anchor="middle">0.2</text>
+    <text x="500.0" y="526" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">128K tokens</text>
+    <rect x="400" y="369.375" width="34" height="130.625" rx="4" fill="#f6c453" fill-opacity="0.9"/>
+    <text x="417.0" y="363.375" fill="#f6f9fc" font-size="11" text-anchor="middle">4.2</text>
+    <rect x="440" y="435.17857142857144" width="34" height="64.82142857142857" rx="4" fill="#7d8ea3" fill-opacity="0.9"/>
+    <text x="457.0" y="429.17857142857144" fill="#f6f9fc" font-size="11" text-anchor="middle">2.1</text>
+    <rect x="480" y="340.9714285714286" width="34" height="159.0285714285714" rx="4" fill="#f0a35e" fill-opacity="0.9"/>
+    <text x="497.0" y="334.9714285714286" fill="#f6f9fc" font-size="11" text-anchor="middle">5.1</text>
+    <rect x="520" y="454.42857142857144" width="34" height="45.57142857142858" rx="4" fill="#4caf7d" fill-opacity="0.9"/>
+    <text x="537.0" y="448.42857142857144" fill="#f6f9fc" font-size="11" text-anchor="middle">1.4</text>
+    <rect x="560" y="476.42857142857144" width="34" height="23.57142857142857" rx="4" fill="#1fefd7" fill-opacity="0.9"/>
+    <text x="577.0" y="470.42857142857144" fill="#f6f9fc" font-size="11" text-anchor="middle">0.8</text>
+    <text x="740.0" y="526" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">256K tokens</text>
+    <rect x="640" y="243.66071428571428" width="34" height="256.3392857142857" rx="4" fill="#f6c453" fill-opacity="0.9"/>
+    <text x="657.0" y="237.66071428571428" fill="#f6f9fc" font-size="11" text-anchor="middle">8.2</text>
+    <rect x="680" y="372.32142857142856" width="34" height="127.67857142857143" rx="4" fill="#7d8ea3" fill-opacity="0.9"/>
+    <text x="697.0" y="366.32142857142856" fill="#f6f9fc" font-size="11" text-anchor="middle">4.1</text>
+    <rect x="720" y="183.82857142857142" width="34" height="316.1714285714286" rx="4" fill="#f0a35e" fill-opacity="0.9"/>
+    <text x="737.0" y="177.82857142857142" fill="#f6f9fc" font-size="11" text-anchor="middle">10</text>
+    <rect x="760" y="415.1428571428571" width="34" height="84.85714285714286" rx="4" fill="#4caf7d" fill-opacity="0.9"/>
+    <text x="777.0" y="409.1428571428571" fill="#f6f9fc" font-size="11" text-anchor="middle">2.7</text>
+    <rect x="800" y="452.8571428571429" width="34" height="47.14285714285714" rx="4" fill="#1fefd7" fill-opacity="0.9"/>
+    <text x="817.0" y="446.8571428571429" fill="#f6f9fc" font-size="11" text-anchor="middle">1.5</text>
+    <text x="980.0" y="526" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">1M tokens</text>
+    <rect x="880" y="170.0" width="34" height="330.0" rx="4" fill="#f6c453" fill-opacity="0.9"/>
+    <text x="897.0" y="162.0" fill="#e5534b" font-size="13" font-weight="800" text-anchor="middle">32↑</text>
+    <rect x="920" y="170.0" width="34" height="330.0" rx="4" fill="#7d8ea3" fill-opacity="0.9"/>
+    <text x="937.0" y="162.0" fill="#e5534b" font-size="13" font-weight="800" text-anchor="middle">16↑</text>
+    <rect x="140" y="535" width="16" height="16" rx="3" fill="#f6c453"/>
+    <text x="164" y="548" fill="#a9bdd0" font-size="13">Inkling 2 Mini</text>
+    <rect x="470" y="535" width="16" height="16" rx="3" fill="#7d8ea3"/>
+    <text x="494" y="548" fill="#a9bdd0" font-size="13">Inkling without looping (hypothetical)</text>
+    <rect x="800" y="535" width="16" height="16" rx="3" fill="#f0a35e"/>
+    <text x="824" y="548" fill="#a9bdd0" font-size="13">Laguna XS 2.1</text>
+    <rect x="140" y="559" width="16" height="16" rx="3" fill="#4caf7d"/>
+    <text x="164" y="572" fill="#a9bdd0" font-size="13">Gemma 4 26B-A4B</text>
+    <rect x="470" y="559" width="16" height="16" rx="3" fill="#1fefd7"/>
+    <text x="494" y="572" fill="#a9bdd0" font-size="13">Nemotron 3.5 Lightning</text>
+    <text x="1160" y="560" fill="#6f8aa3" font-size="13" text-anchor="end">8-bit cache halves each bar.</text>
+    <text x="1160" y="580" fill="#6f8aa3" font-size="13" text-anchor="end">Laguna, Gemma, Nemotron: earlier labs.</text>
+  </g>
+</svg>
