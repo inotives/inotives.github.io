@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How teams that build the models check code they don't read</title>
+  <desc id="desc">Comparison table. Anthropic Claude Code team: Claude writes about 90%; automated review on every PR and a classifier sets 0, 1 or 2 human approvers; humans keep whether to build, billing, auto-updater, CI and pattern-setting architecture; merged PRs roughly doubled and reverts fell over 40%, self-reported. OpenAI harness team: Codex wrote about a million lines with zero by hand; review is agent to agent and human review is optional; humans keep intent, acceptance criteria and the harness of linters, docs and observability; 3.5 PRs per engineer per day and human QA became the bottleneck. Perplexity: agents, AI tools compulsory; engineers direct agents and the CTO reportedly said stop looking at code; humans keep architecture, review and production sign-off; two engineers and agents built search database infrastructure in two months. Simon Willison: Claude Code; no longer reviews every line, even for production; keeps seeing it work himself plus a test that fails on revert; worries about trusting it at the wrong moment. This blog: subagents make 64% of tool calls; reviewer subagent, code-review and CI lint and build; I keep plan approval, the report, the human check and the merge. Nobody stopped checking; they changed who reads.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">How teams that build the models check code they don't read</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="14">Public accounts, 2025–2026. Anthropic and Perplexity figures come from secondary coverage; OpenAI's from its own post.</text>
+    <text x="52" y="128" fill="#6f8aa3" font-size="13" font-weight="700">Team</text>
+    <text x="242" y="128" fill="#6f8aa3" font-size="13" font-weight="700">Who writes</text>
+    <text x="432" y="128" fill="#6f8aa3" font-size="13" font-weight="700">Who reads the diff</text>
+    <text x="682" y="128" fill="#6f8aa3" font-size="13" font-weight="700">What humans keep</text>
+    <text x="962" y="128" fill="#6f8aa3" font-size="13" font-weight="700">Reported result</text>
+    <rect x="40" y="140" width="1120" height="84" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="140" width="6" height="84" rx="3" fill="#f0a35e"/>
+    <text x="58" y="170" fill="#f0a35e" font-size="15" font-weight="700">Anthropic</text>
+    <text x="58" y="190" fill="#a9bdd0" font-size="12">Claude Code team</text>
+    <text x="242" y="166" fill="#a9bdd0" font-size="13">Claude, ~90% of</text>
+    <text x="242" y="184" fill="#a9bdd0" font-size="13">Claude Code itself</text>
+    <text x="432" y="166" fill="#a9bdd0" font-size="13">Automated review on every PR;</text>
+    <text x="432" y="184" fill="#a9bdd0" font-size="13">a classifier sets 0, 1 or 2 humans</text>
+    <text x="682" y="166" fill="#f6f9fc" font-size="13">Whether to build it; billing,</text>
+    <text x="682" y="184" fill="#f6f9fc" font-size="13">auto-updater, CI; architecture</text>
+    <text x="682" y="202" fill="#f6f9fc" font-size="13">that sets a pattern</text>
+    <text x="962" y="166" fill="#a9bdd0" font-size="13">Merged PRs ~2x,</text>
+    <text x="962" y="184" fill="#a9bdd0" font-size="13">reverts down 40%+</text>
+    <text x="962" y="202" fill="#a9bdd0" font-size="13">(self-reported)</text>
+    <rect x="40" y="234" width="1120" height="84" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="234" width="6" height="84" rx="3" fill="#4caf7d"/>
+    <text x="58" y="264" fill="#4caf7d" font-size="15" font-weight="700">OpenAI</text>
+    <text x="58" y="284" fill="#a9bdd0" font-size="12">harness team</text>
+    <text x="242" y="260" fill="#a9bdd0" font-size="13">Codex: 0 lines by</text>
+    <text x="242" y="278" fill="#a9bdd0" font-size="13">hand, ~1M lines</text>
+    <text x="432" y="260" fill="#a9bdd0" font-size="13">Agent-to-agent review;</text>
+    <text x="432" y="278" fill="#a9bdd0" font-size="13">humans may review, not required</text>
+    <text x="682" y="260" fill="#f6f9fc" font-size="13">Intent, acceptance criteria,</text>
+    <text x="682" y="278" fill="#f6f9fc" font-size="13">the harness: linters, docs,</text>
+    <text x="682" y="296" fill="#f6f9fc" font-size="13">observability</text>
+    <text x="962" y="260" fill="#a9bdd0" font-size="13">3.5 PRs per engineer</text>
+    <text x="962" y="278" fill="#a9bdd0" font-size="13">per day; bottleneck:</text>
+    <text x="962" y="296" fill="#a9bdd0" font-size="13">human QA</text>
+    <rect x="40" y="328" width="1120" height="84" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="328" width="6" height="84" rx="3" fill="#1fefd7"/>
+    <text x="58" y="358" fill="#1fefd7" font-size="15" font-weight="700">Perplexity</text>
+    <text x="58" y="378" fill="#a9bdd0" font-size="12"></text>
+    <text x="242" y="354" fill="#a9bdd0" font-size="13">Agents; AI tools</text>
+    <text x="242" y="372" fill="#a9bdd0" font-size="13">are compulsory</text>
+    <text x="432" y="354" fill="#a9bdd0" font-size="13">Engineers direct agents; CTO</text>
+    <text x="432" y="372" fill="#a9bdd0" font-size="13">reportedly: stop looking at code</text>
+    <text x="682" y="354" fill="#f6f9fc" font-size="13">Architecture, review,</text>
+    <text x="682" y="372" fill="#f6f9fc" font-size="13">production sign-off</text>
+    <text x="962" y="354" fill="#a9bdd0" font-size="13">Search DB infra: 2</text>
+    <text x="962" y="372" fill="#a9bdd0" font-size="13">engineers + agents,</text>
+    <text x="962" y="390" fill="#a9bdd0" font-size="13">2 months</text>
+    <rect x="40" y="422" width="1120" height="84" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="422" width="6" height="84" rx="3" fill="#f6c453"/>
+    <text x="58" y="452" fill="#f6c453" font-size="15" font-weight="700">Simon Willison</text>
+    <text x="58" y="472" fill="#a9bdd0" font-size="12">independent</text>
+    <text x="242" y="448" fill="#a9bdd0" font-size="13">Claude Code</text>
+    <text x="432" y="448" fill="#a9bdd0" font-size="13">Not every line anymore,</text>
+    <text x="432" y="466" fill="#a9bdd0" font-size="13">even for production</text>
+    <text x="682" y="448" fill="#f6f9fc" font-size="13">Seeing it work himself, plus</text>
+    <text x="682" y="466" fill="#f6f9fc" font-size="13">a test that fails on revert</text>
+    <text x="962" y="448" fill="#a9bdd0" font-size="13">Worry: trusting it</text>
+    <text x="962" y="466" fill="#a9bdd0" font-size="13">at the wrong moment</text>
+    <rect x="40" y="516" width="1120" height="84" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="516" width="6" height="84" rx="3" fill="#e58fb0"/>
+    <text x="58" y="546" fill="#e58fb0" font-size="15" font-weight="700">This blog</text>
+    <text x="58" y="566" fill="#a9bdd0" font-size="12">(me)</text>
+    <text x="242" y="542" fill="#a9bdd0" font-size="13">Subagents: 64% of</text>
+    <text x="242" y="560" fill="#a9bdd0" font-size="13">all tool calls</text>
+    <text x="432" y="542" fill="#a9bdd0" font-size="13">Reviewer subagent, /code-review,</text>
+    <text x="432" y="560" fill="#a9bdd0" font-size="13">CI lint + build</text>
+    <text x="682" y="542" fill="#f6f9fc" font-size="13">Plan approval, the report,</text>
+    <text x="682" y="560" fill="#f6f9fc" font-size="13">the human check, merge</text>
+    <text x="962" y="542" fill="#a9bdd0" font-size="13">229 sessions a month;</text>
+    <text x="962" y="560" fill="#a9bdd0" font-size="13">I read reports,</text>
+    <text x="962" y="578" fill="#a9bdd0" font-size="13">not diffs</text>
+    <text x="40" y="632" fill="#a9bdd0" font-size="14">Common thread: nobody stopped checking. They changed who reads, and they read by hand only where a mistake is expensive.</text>
+  </g>
+</svg>
