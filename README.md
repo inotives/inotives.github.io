@@ -1,14 +1,14 @@
 # inotives.github.io
 
-Personal portfolio, blog, and research reports site. Built with React 18 + Vite + Tailwind CSS. Content in Markdown via Obsidian, plus static HTML research reports. Deployed to GitHub Pages.
+Personal portfolio, blog, and research reports site. Built with React 19 + Vite + Tailwind CSS. Content in Markdown via Obsidian, plus static HTML research reports. Deployed to GitHub Pages.
 
 ## Tech Stack
 
-- **Frontend:** React 18, Vite, Tailwind CSS
+- **Frontend:** React 19, React Router 7, Vite 8, Tailwind CSS 4
 - **Content:** Markdown with YAML frontmatter, rendered via react-markdown
 - **Authoring:** Obsidian (open `content/` as a vault)
 - **Research reports:** Static HTML generated offline, synced into the build
-- **Hosting:** GitHub Pages (static files in `docs/`)
+- **Hosting:** GitHub Pages (deployed from a GitHub Actions artifact; `docs/` is local build output, not committed)
 - **CI:** GitHub Actions auto-builds on push to master
 
 ## Project Structure
@@ -22,27 +22,31 @@ Personal portfolio, blog, and research reports site. Built with React 18 + Vite 
 │   ├── components/           # Reusable UI components
 │   ├── pages/                # Route-level page components
 │   ├── hooks/                # Custom React hooks
-│   ├── utils/                # Content loading utilities
+│   ├── utils/                # Content loading utilities, series metadata
+│   ├── data/                 # Playground mocks and project listings
 │   └── generated/            # content-index.json (auto-generated)
 ├── public/                   # Static files served as-is
 │   ├── inotives_banks/       # Banking assets (unlisted)
-│   └── reports/              # Research reports (synced from docs/)
+│   ├── dashboards/           # Legacy freeboard dashboards
+│   ├── mocks/                # Playground mocks (self-contained HTML)
+│   └── reports/              # Research reports (committed source)
 │       ├── stocks/daily      # Daily pre-open stock reports
 │       ├── stocks/weekly     # Weekly stock market summaries
 │       └── researches        # Adhoc research reports (HTML)
 ├── scripts/                  # Build-time scripts
 │   ├── generate-content-index.js   # Indexes posts + reports
-│   └── sync-static-reports.js       # Copies docs/ → public/ reports
-├── docs/                     # Build output (GitHub Pages root)
-│   └── reports/              # Deployed static research reports
-└── notes/                    # Working notes (ideas/, drafts)
+│   ├── sync-static-reports.js       # Copies docs/reports/ → public/reports/ if present
+│   ├── copy-spa-fallback.js         # Copies index.html → 404.html after build
+│   └── mocks/                       # Playground mock template and data capture scripts
+├── docs/                     # Build output (gitignored)
+└── notes/                    # Working notes: ideas/, paused drafts (not published)
 ```
 
 ## Local Development
 
 ```bash
 npm install
-npm run dev          # Dev server with hot reload
+npm run dev          # Dev server with hot reload on http://localhost:8551
 npm run content      # Sync static reports + generate content index
 npm run build        # Full production build
 npm run lint         # ESLint check
@@ -61,14 +65,20 @@ summary: "Brief description"
 ---
 ```
 
-**Research reports:** Place `.html` files in `docs/reports/researches/`, then run `npm run content` to sync into `public/` and index them.
+**Research reports:** Place `.html` files in `public/reports/researches/` (or `stocks/daily`, `stocks/weekly`), then run `npm run content` to index them. Offline generators can instead drop files in `docs/reports/`, which `npm run content` copies into `public/reports/`; commit the `public/` copy, since `docs/` is gitignored and wiped by `vite build`.
 
 ## Pages
 
 | Route | Description |
 |---|---|
-| `/` | Notes index with search and tag filtering |
-| `/about` | About page |
+| `/` | Home: latest notes, series and report links |
+| `/notes` | Notes index with search and tag filtering |
+| `/notes/:slug` | Single note |
+| `/series`, `/series/:slug` | Series index and series listing |
+| `/certification-guides` | Certification guides |
+| `/playground` | Interactive mocks and experiments |
+| `/about` | About page (`/portfolio` redirects here) |
+| `/resume` | Redirects to the About page's resume tab |
 | `/projects` | Portfolio and research reports hub |
 | `/projects/researches-adhoc` | Adhoc research report listing |
 | `/projects/research-stocks-pre-open-price` | Daily pre-open reports |
@@ -76,7 +86,7 @@ summary: "Brief description"
 
 ## Deployment
 
-Push to `master` → GitHub Actions runs `npm run build` → `docs/` is served by GitHub Pages.
+Push to `master` → GitHub Actions runs `npm run build` → the `docs/` output is uploaded as a Pages artifact and deployed.
 
 No manual build step needed for content-only changes.
 
@@ -103,6 +113,6 @@ For a release:
 
 ## Agent Integration
 
-This repo has a CodeGraph index for agentic codebase work. See `CLAUDE.md` for agent instructions. It integrates with `akw` (Agent Knowledge) for persistent session memory across coding sessions.
+Agent instructions are in `AGENTS.md` (writing, illustrations, mocks, git workflow) and `CLAUDE.md` (project context). A CodeGraph index (`.codegraph/`) is local and gitignored; run `codegraph init` to build one.
 
-kq (`inotives-kq`) also works on this repo via GitHub pull requests.
+kq (`inotives-kq`) also works on this repo via GitHub pull requests, using the same branch naming as everyone else (see `AGENTS.md`).
