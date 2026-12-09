@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">How Andreas, Dragan and Klein translate neuralese: match beliefs, not words</title>
+  <desc id="desc">A colour reference game. Left: a speaker agent sees two colour swatches, a dark navy marked as the target and a pale teal, and sends a neuralese message, a vector with no words. A listener model reads the vector and ends up 91% sure the target is the navy swatch. Right: three candidate English phrases are scored by a model of how a human listener would react. "dark blue" leads to 89% belief in the navy swatch. "blue" leads to 64%. "light green" leads to 7%. The translation is the phrase whose induced belief is closest to the vector's: "dark blue". The idea, from Translating Neuralese, ACL 2017: two messages mean the same thing if they leave a listener believing the same thing about the world. No parallel corpus is needed. The numbers are illustrative, not from the paper.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Translating neuralese: match the belief, not the words</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Andreas, Dragan and Klein (ACL 2017): two messages mean the same if they leave a listener believing the same thing.</text>
+
+    <!-- left: neuralese side -->
+    <rect x="40" y="116" width="520" height="420" rx="16" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="64" y="152" fill="#f0a35e" font-size="14" font-weight="700">THE AGENTS' CHANNEL</text>
+    <text x="64" y="186" fill="#a9bdd0" font-size="14">Speaker sees the target:</text>
+    <rect x="64" y="200" width="70" height="70" rx="8" fill="#1d3b7a" stroke="#f6f9fc" stroke-width="3"/>
+    <text x="99" y="290" fill="#f6f9fc" font-size="12" text-anchor="middle">target</text>
+    <rect x="150" y="200" width="70" height="70" rx="8" fill="#8fd3c7"/>
+    <text x="185" y="290" fill="#a9bdd0" font-size="12" text-anchor="middle">distractor</text>
+    <line x1="240" y1="235" x2="300" y2="235" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="305" y="210" width="230" height="50" rx="8" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="420" y="240" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">z = [0.8, -1.3, 0.2, …]</text>
+    <text x="420" y="282" fill="#a9bdd0" font-size="12" text-anchor="middle">neuralese message, no words</text>
+    <line x1="420" y1="292" x2="420" y2="330" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="64" y="360" fill="#f6f9fc" font-size="15" font-weight="700">Agent listener's belief after reading z</text>
+    <text x="64" y="396" fill="#a9bdd0" font-size="13">P(target = navy)</text>
+    <rect x="200" y="382" width="300" height="20" rx="4" fill="#0f1d2f"/>
+    <rect x="200" y="382" width="273" height="20" rx="4" fill="#f0a35e"/>
+    <text x="510" y="397" fill="#f6f9fc" font-size="14" font-weight="700">91%</text>
+    <text x="64" y="452" fill="#a9bdd0" font-size="13">There's no dictionary for z. Its meaning is</text>
+    <text x="64" y="472" fill="#a9bdd0" font-size="13">whatever it does to the listener that was</text>
+    <text x="64" y="492" fill="#a9bdd0" font-size="13">trained alongside the speaker.</text>
+
+    <!-- right: english candidates -->
+    <rect x="600" y="116" width="560" height="420" rx="16" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="624" y="152" fill="#6cb6ff" font-size="14" font-weight="700">CANDIDATE ENGLISH PHRASES</text>
+    <text x="624" y="186" fill="#a9bdd0" font-size="14">Belief a human listener would end up with</text>
+
+    <text x="624" y="236" fill="#f6f9fc" font-size="16" font-weight="700">"dark blue"</text>
+    <rect x="790" y="221" width="280" height="20" rx="4" fill="#0f1d2f"/>
+    <rect x="790" y="221" width="249" height="20" rx="4" fill="#6cb6ff"/>
+    <text x="1080" y="236" fill="#f6f9fc" font-size="14" font-weight="700">89%</text>
+
+    <text x="624" y="286" fill="#f6f9fc" font-size="16" font-weight="700">"blue"</text>
+    <rect x="790" y="271" width="280" height="20" rx="4" fill="#0f1d2f"/>
+    <rect x="790" y="271" width="179" height="20" rx="4" fill="#6cb6ff" opacity="0.7"/>
+    <text x="1080" y="286" fill="#f6f9fc" font-size="14" font-weight="700">64%</text>
+
+    <text x="624" y="336" fill="#f6f9fc" font-size="16" font-weight="700">"light green"</text>
+    <rect x="790" y="321" width="280" height="20" rx="4" fill="#0f1d2f"/>
+    <rect x="790" y="321" width="20" height="20" rx="4" fill="#6cb6ff" opacity="0.5"/>
+    <text x="1080" y="336" fill="#f6f9fc" font-size="14" font-weight="700">7%</text>
+
+    <rect x="624" y="380" width="512" height="66" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="644" y="408" fill="#f6f9fc" font-size="15" font-weight="700">Closest belief to z's 91% → translate z as "dark blue"</text>
+    <text x="644" y="430" fill="#a9bdd0" font-size="13">The paper compares whole belief distributions, not one number</text>
+    <text x="624" y="482" fill="#a9bdd0" font-size="13">No parallel corpus of vectors and sentences is needed.</text>
+    <text x="624" y="502" fill="#a9bdd0" font-size="13">In the paper's driving game, agents paired with humans</text>
+    <text x="624" y="522" fill="#a9bdd0" font-size="13">through this translator scored 1.54, against 1.93 agent-to-agent.</text>
+
+    <text x="40" y="580" fill="#a9bdd0" font-size="13">Numbers on this page are illustrative. The paper's real results: belief matching beat direct translation and random baselines in every task.</text>
+    <text x="40" y="602" fill="#a9bdd0" font-size="13">Source: Andreas, Dragan and Klein, "Translating Neuralese", ACL 2017, arXiv 1704.06960.</text>
+  </g>
+</svg>

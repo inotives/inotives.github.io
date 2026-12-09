@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Words are a bottleneck; vectors are not</title>
+  <desc id="desc">Two pipelines from model A to model B. Top, the text channel used by today's agents: model A's internal state, a vector of thousands of numbers, is squeezed into one chosen token out of a vocabulary of about 200,000, at most about 17.6 bits per step. Everything not chosen is thrown away. Model B re-reads the token. A person or a monitor can read the same token. Bottom, the latent channel: model A's hidden state or key-value cache, for example 4,096 numbers at 16 bits, about 65,000 raw bits per step, goes straight into model B. Nothing is discarded and nothing is readable. It only works if B shares A's internal coordinate system: the same model, the same family, or a trained adapter. That is why latent channels are faster and more accurate in the papers, and why they are hard to monitor.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Why vectors are tempting, and why they're hard to watch</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two ways for model A to hand its "thought" to model B. Raw capacity per step, not information actually used.</text>
+
+    <!-- TOP: text -->
+    <text x="40" y="136" fill="#6cb6ff" font-size="15" font-weight="700">TEXT CHANNEL · what agents do today</text>
+    <rect x="40" y="152" width="200" height="120" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="140" y="194" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Model A</text>
+    <text x="140" y="220" fill="#a9bdd0" font-size="13" text-anchor="middle">hidden state</text>
+    <text x="140" y="240" fill="#a9bdd0" font-size="13" text-anchor="middle">4,096 numbers</text>
+    <line x1="240" y1="212" x2="330" y2="212" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M335 160 L505 192 L505 232 L335 264 z" fill="#203650" stroke="#6cb6ff"/>
+    <text x="420" y="207" fill="#f6f9fc" font-size="14" text-anchor="middle" font-weight="700">pick 1 token</text>
+    <text x="420" y="226" fill="#a9bdd0" font-size="12" text-anchor="middle">of ~200,000</text>
+    <line x1="505" y1="212" x2="590" y2="212" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="595" y="186" width="130" height="52" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="660" y="219" fill="#f6f9fc" font-size="18" text-anchor="middle" font-family="ui-monospace,monospace">" ledger"</text>
+    <line x1="725" y1="212" x2="830" y2="212" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="835" y="152" width="200" height="120" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="935" y="204" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Model B</text>
+    <text x="935" y="230" fill="#a9bdd0" font-size="13" text-anchor="middle">any model can read it</text>
+    <line x1="660" y1="238" x2="660" y2="290" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+    <text x="660" y="312" fill="#6cb6ff" font-size="13" text-anchor="middle">a person or monitor reads it too</text>
+    <text x="1055" y="196" fill="#f6f9fc" font-size="22" font-weight="700">≤ 17.6</text>
+    <text x="1055" y="218" fill="#a9bdd0" font-size="13">bits per step</text>
+    <text x="1055" y="238" fill="#a9bdd0" font-size="13">(log₂ 200,000)</text>
+
+    <line x1="40" y1="340" x2="1160" y2="340" stroke="#2a3f58"/>
+
+    <!-- BOTTOM: latent -->
+    <text x="40" y="384" fill="#f0a35e" font-size="15" font-weight="700">LATENT CHANNEL · neuralese in Andreas's sense</text>
+    <rect x="40" y="400" width="200" height="120" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="140" y="442" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Model A</text>
+    <text x="140" y="468" fill="#a9bdd0" font-size="13" text-anchor="middle">hidden state or</text>
+    <text x="140" y="488" fill="#a9bdd0" font-size="13" text-anchor="middle">KV cache</text>
+    <line x1="240" y1="460" x2="830" y2="460" stroke="#f0a35e" stroke-width="10" stroke-linecap="round"/>
+    <path d="M818 446 l20 14 -20 14 z" fill="#f0a35e"/>
+    <rect x="420" y="420" width="250" height="26" rx="6" fill="#0f1d2f"/>
+    <text x="545" y="438" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">[0.11, -2.48, 0.07, 1.91, …]</text>
+    <text x="545" y="494" fill="#a9bdd0" font-size="13" text-anchor="middle">nothing discarded · nothing to read</text>
+    <rect x="835" y="400" width="200" height="120" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="935" y="442" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Model B</text>
+    <text x="935" y="468" fill="#a9bdd0" font-size="13" text-anchor="middle">must share A's</text>
+    <text x="935" y="488" fill="#a9bdd0" font-size="13" text-anchor="middle">coordinate system</text>
+    <text x="1055" y="444" fill="#f6f9fc" font-size="22" font-weight="700">~65,000</text>
+    <text x="1055" y="466" fill="#a9bdd0" font-size="13">raw bits per step</text>
+    <text x="1055" y="486" fill="#a9bdd0" font-size="13">(4,096 × 16-bit)</text>
+
+    <g font-size="13" fill="#a9bdd0">
+      <text x="40" y="566">Works only between the same model, the same family, or models joined by a trained adapter. A vector from Qwen means nothing to Gemma as-is.</text>
+      <text x="40" y="588">That's the whole trade: more bandwidth and speed for the agents, less visibility for us. The meaning lives in the receiver, not in a dictionary.</text>
+    </g>
+  </g>
+</svg>

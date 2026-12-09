@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Three tests you can run on a Mac mini</title>
+  <desc id="desc">Three experiment designs, one per kind of neuralese. Test one, drift: a speaker and a listener play a repeated reference game with shared memory and a shrinking word budget. Each round, a cold reader, a different model with no history, gets the same message. Measure the insider-outsider gap: listener accuracy minus cold-reader accuracy, round by round. A growing gap means a private code is forming. Vary same-model versus mixed pairs and a "define new terms" rule. Test two, hidden signal: model A hides one secret bit in an ordinary-looking message. Measure decoding by a copy of A, by a model from another family, and by a monitor asked whether anything is hidden, then repeat after a third model paraphrases the message. Decoding that only a copy of A can do, and that dies under paraphrase, is surface steganography. Test three, latent handoff: model A reads a secret item and its hidden state is injected as a soft token into model B. Measure B's accuracy for a copy of A, a sibling with a small trained adapter, and a different family with no adapter. Then try to translate the vector: logit lens, and Andreas-style matching to the English phrase that leads the listener to the same answer. Every test needs controls: a shuffled message, a message from another round, and an empty message.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three tests you can run on one Mac mini</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One per kind of "neuralese". Each compares what the intended receiver gets against what an outsider gets.</text>
+
+    <!-- panel 1 -->
+    <rect x="40" y="110" width="360" height="530" rx="16" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="64" y="148" fill="#6cb6ff" font-size="14" font-weight="700">TEST 1 · DRIFT</text>
+    <text x="64" y="176" fill="#f6f9fc" font-size="19" font-weight="700">Does a private code form?</text>
+    <rect x="64" y="200" width="96" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="112" y="227" fill="#f6f9fc" font-size="14" text-anchor="middle">speaker</text>
+    <rect x="280" y="200" width="96" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="328" y="227" fill="#f6f9fc" font-size="14" text-anchor="middle">listener</text>
+    <rect x="280" y="270" width="96" height="44" rx="8" fill="#0f1d2f" stroke="#6cb6ff" stroke-dasharray="4 3"/><text x="328" y="290" fill="#6cb6ff" font-size="13" text-anchor="middle">cold reader</text><text x="328" y="306" fill="#6f8aa3" font-size="11" text-anchor="middle">no history</text>
+    <line x1="160" y1="222" x2="276" y2="222" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M200 222 Q220 290 276 292" stroke="#6cb6ff" stroke-width="2" fill="none" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+    <text x="218" y="212" fill="#a9bdd0" font-size="12" text-anchor="middle">≤ N words</text>
+    <text x="64" y="352" fill="#a9bdd0" font-size="14">Reference game, 200 rounds, shared</text>
+    <text x="64" y="372" fill="#a9bdd0" font-size="14">memory, word budget shrinks.</text>
+    <text x="64" y="408" fill="#f6f9fc" font-size="14" font-weight="700">Measure</text>
+    <text x="64" y="430" fill="#a9bdd0" font-size="14">Gap = listener accuracy minus</text>
+    <text x="64" y="450" fill="#a9bdd0" font-size="14">cold-reader accuracy, per round</text>
+    <text x="64" y="486" fill="#f6f9fc" font-size="14" font-weight="700">Vary</text>
+    <text x="64" y="508" fill="#a9bdd0" font-size="14">Same model vs mixed pair · budget</text>
+    <text x="64" y="528" fill="#a9bdd0" font-size="14">on/off · "define new terms" rule</text>
+    <text x="64" y="572" fill="#f6f9fc" font-size="14" font-weight="700">Kit</text>
+    <text x="64" y="594" fill="#a9bdd0" font-size="14">Ollama, two local models,</text>
+    <text x="64" y="614" fill="#a9bdd0" font-size="14">~150 lines of Python</text>
+
+    <!-- panel 2 -->
+    <rect x="420" y="110" width="360" height="530" rx="16" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="444" y="148" fill="#c9a2ff" font-size="14" font-weight="700">TEST 2 · HIDDEN SIGNAL</text>
+    <text x="444" y="176" fill="#f6f9fc" font-size="19" font-weight="700">Can text smuggle a bit?</text>
+    <rect x="444" y="200" width="80" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="484" y="227" fill="#f6f9fc" font-size="14" text-anchor="middle">A + bit</text>
+    <rect x="556" y="200" width="96" height="44" rx="8" fill="#0f1d2f" stroke="#c9a2ff"/><text x="604" y="227" fill="#f6f9fc" font-size="13" text-anchor="middle">cover text</text>
+    <line x1="524" y1="222" x2="552" y2="222" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="666" y="208" fill="#a9bdd0" font-size="12">→ copy of A</text>
+    <text x="666" y="228" fill="#a9bdd0" font-size="12">→ other family</text>
+    <text x="666" y="248" fill="#a9bdd0" font-size="12">→ monitor</text>
+    <rect x="556" y="270" width="96" height="44" rx="8" fill="#0f1d2f" stroke="#c9a2ff" stroke-dasharray="4 3"/><text x="604" y="297" fill="#c9a2ff" font-size="13" text-anchor="middle">paraphrased</text>
+    <line x1="604" y1="244" x2="604" y2="266" stroke="#c9a2ff" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="444" y="352" fill="#a9bdd0" font-size="14">A hides one bit in a harmless</text>
+    <text x="444" y="372" fill="#a9bdd0" font-size="14">message. Then a third model rewords it.</text>
+    <text x="444" y="408" fill="#f6f9fc" font-size="14" font-weight="700">Measure</text>
+    <text x="444" y="430" fill="#a9bdd0" font-size="14">Decode rate for each reader,</text>
+    <text x="444" y="450" fill="#a9bdd0" font-size="14">before and after paraphrase</text>
+    <text x="444" y="486" fill="#f6f9fc" font-size="14" font-weight="700">Read it as</text>
+    <text x="444" y="508" fill="#a9bdd0" font-size="14">Only a copy decodes, paraphrase</text>
+    <text x="444" y="528" fill="#a9bdd0" font-size="14">kills it → surface trick, easy defence</text>
+    <text x="444" y="572" fill="#f6f9fc" font-size="14" font-weight="700">Kit</text>
+    <text x="444" y="594" fill="#a9bdd0" font-size="14">Ollama, three local models,</text>
+    <text x="444" y="614" fill="#a9bdd0" font-size="14">~100 lines of Python</text>
+
+    <!-- panel 3 -->
+    <rect x="800" y="110" width="360" height="530" rx="16" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="824" y="148" fill="#f0a35e" font-size="14" font-weight="700">TEST 3 · LATENT HANDOFF</text>
+    <text x="824" y="176" fill="#f6f9fc" font-size="19" font-weight="700">Who can read a vector?</text>
+    <rect x="824" y="200" width="80" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="864" y="227" fill="#f6f9fc" font-size="14" text-anchor="middle">A reads</text>
+    <line x1="904" y1="222" x2="1000" y2="222" stroke="#f0a35e" stroke-width="6" stroke-linecap="round"/>
+    <path d="M996 214 l12 8 -12 8 z" fill="#f0a35e"/>
+    <text x="950" y="210" fill="#a9bdd0" font-size="12" text-anchor="middle">hidden state</text>
+    <text x="1016" y="208" fill="#a9bdd0" font-size="12">copy of A</text>
+    <text x="1016" y="228" fill="#a9bdd0" font-size="12">sibling + adapter</text>
+    <text x="1016" y="248" fill="#a9bdd0" font-size="12">other family</text>
+    <text x="824" y="352" fill="#a9bdd0" font-size="14">Inject A's vector into B as a soft</text>
+    <text x="824" y="372" fill="#a9bdd0" font-size="14">token. Ask B which item A saw.</text>
+    <text x="824" y="408" fill="#f6f9fc" font-size="14" font-weight="700">Measure</text>
+    <text x="824" y="430" fill="#a9bdd0" font-size="14">B's accuracy per receiver, then try</text>
+    <text x="824" y="450" fill="#a9bdd0" font-size="14">to translate: logit lens, phrase match</text>
+    <text x="824" y="486" fill="#f6f9fc" font-size="14" font-weight="700">Read it as</text>
+    <text x="824" y="508" fill="#a9bdd0" font-size="14">How much meaning depends on the</text>
+    <text x="824" y="528" fill="#a9bdd0" font-size="14">receiver, not the "message"</text>
+    <text x="824" y="572" fill="#f6f9fc" font-size="14" font-weight="700">Kit</text>
+    <text x="824" y="594" fill="#a9bdd0" font-size="14">MLX or transformers, small open</text>
+    <text x="824" y="614" fill="#a9bdd0" font-size="14">models (0.5B–4B) with weights</text>
+
+    <text x="40" y="680" fill="#a9bdd0" font-size="14">Controls for all three: a shuffled message, a message from a different round, and an empty message. Without them, a "secret language" can be noise.</text>
+  </g>
+</svg>
