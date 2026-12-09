@@ -16,19 +16,23 @@ summary: "One-paragraph description of the post."
 ---
 ```
 
-Optional series field for articles that belong to a series:
+Optional series fields for articles that belong to a series:
 ```yaml
 series: building-ai-systems
+series_order: 5
 ```
 - When writing articles for a series, include the `series` field in frontmatter. This auto-populates the series listing page at `/series/<slug>`.
-- Current series: `building-ai-systems` (Building AI Systems That Scale)
-- To create a new series, add the slug to `SERIES_META` in `src/pages/BuildingAISystemsPage.jsx` (or create a new page component) and register the route in `src/App.jsx`.
+- Current series: `building-ai-systems`, `data-engineering`, `data-engineering-in-30-days`, `ai-engineer-with-claude`, `building-motherduck-warehouse`, `llm-model-labs`. The list lives in `SERIES_META` in `src/utils/series.js`.
+- `series_order` (optional number) orders posts in a series that share a date; higher means later. `llm-model-labs` numbers every new lab.
+- To create a new series, add its slug, `title` and `description` to `SERIES_META` in `src/utils/series.js`. `SeriesPage.jsx` serves every series at `/series/<slug>`, so no new route or page component is needed.
 
 - Use inline array format for tags: `[tag1, tag2]` (not multi-line YAML list)
 - `summary` is the meta description, not `description`
 - Do not include `status` or other extra fields
 - Add a `## References` section at the end with links to relevant resources (GitHub repos, articles, docs, posts, etc.) mentioned in the post
-- After writing or updating an article note, always run `npm run build` to rebuild the site
+- Link to other posts with `/notes/<slug>`, where the slug is the filename without `.md` (e.g. `/notes/2026-12-07-inkling-2-mini-looped-moe-mac-mini-m6`)
+- After writing or updating an article note, always run `npm run build` to rebuild the site. The build regenerates `src/generated/content-index.json`; commit it with the post.
+- Check the post in the dev server (`npm run dev`, http://localhost:8551) before opening a PR.
 
 #### Adding Images to Articles
 
@@ -40,12 +44,24 @@ Store images in `public/assets/images/`. Use absolute paths in markdown:
 
 Do NOT use relative paths like `assets/images/...` — Vite/GitHub Pages will resolve them incorrectly and the browser will 404. The `content/` directory is not served; only `public/` is.
 
-### Humanizer Skill
+#### Illustrations
 
-When writing articles or notes, apply the humanizer skill to remove AI-generated writing patterns. The skill is located at:
-`/Users/inotives/.strata-memory/3_intelligence/skill/writing/humanizer/SKILL.md`
+Most posts explain with hand-written SVG illustrations (charts and diagrams) rather than screenshots.
 
-Key rules:
+- One file per figure in `public/assets/images/`, named with a short prefix shared by the post's figures (e.g. `wp-retention.svg`, `nl-opacity.svg`). Check the prefix isn't already taken.
+- Match the house style: `viewBox` 1200 wide, dark navy gradient background (`#142337` → `#0b1522`, `rx="24"`), `system-ui` text, white `#f6f9fc` titles, `#a9bdd0` body text, `#2a3f58` gridlines, and `#f0a35e` / `#6cb6ff` / `#c9a2ff` as accent colours. Copy an existing figure as the starting point.
+- Every SVG has `role="img"`, a `<title>` and a `<desc>` that states the figure's data in words. The markdown alt text does the same: every number a reader would see in the figure.
+- Label illustrative numbers as illustrative, and put the source of real numbers in the figure's footer.
+- Before committing, check each SVG parses as XML and look at it rendered (e.g. `qlmanage -t -s 1200 -o <dir> file.svg`) for overflowing text.
+
+#### Sources and fact-checking
+
+- Check claims against the primary source (paper, official post, dataset), not only news coverage, and link the primary source.
+- If a source can't be read (403 or paywall), say in the post where a quote came from second-hand, or drop it. The fallback for blocked pages is in `CLAUDE.md`.
+
+### Writing Style
+
+When writing articles or notes, remove AI-generated writing patterns using these rules:
 - Delete filler phrases ("In order to", "It is worth noting")
 - Break formulaic structures (binary contrasts, dramatic reveals)
 - Vary sentence length and rhythm
@@ -58,8 +74,8 @@ Key rules:
 
 ### Notes Writing 
 
-Store the notes into notes/ folder. Notes filename format: `YYYY-MM-DD--<short-topic-title>.md`.
-Depend on the notes type, use the appropriate folder: `ideas/`, `researches/`, `social_posts/`, etc. 
+Store working notes in the `notes/` folder (committed, not published on the site). Notes filename format: `YYYY-MM-DD--<short-topic-title>.md`.
+Depend on the notes type, use the appropriate folder: `ideas/` (post ideas and paused drafts), `researches/`, `social_posts/`, etc. Create the folder if it doesn't exist yet.
 For example a linkedin post notes would go into `social_posts/` folder.
 
 Required frontmatter for social posts:
@@ -96,6 +112,9 @@ Playground mocks are single, self-contained HTML files in `public/mocks/`, liste
 | ToTo stats (`sg-toto.html`), backfill or reset | `npm run toto -- path/to/ToTo.csv` (no path: `~/Downloads/ToTo.csv`) | `public/mocks/data/sg-toto.json` |
 | Block explorer 3D (`block-explorer.html`) | `node scripts/mocks/block-explorer/capture.mjs` | `public/mocks/data/block-explorer.json` |
 | Fertility extinction clock (`world-fertility.html`) | `node scripts/mocks/world-fertility/capture.mjs` | `public/mocks/data/world-fertility.json` |
+| US macro regimes (`fred-macro.html`) | `npm run fred` (or `npm run fred -- files…` for downloaded FRED files) | `public/mocks/data/fred-macro.json` |
+| Pokémon specimen lab (`pokemon-viewer.html`) | `npm run pokemon` | `public/mocks/data/pokemon-viewer.json` |
+| Next open signals (`stock-signals.html`) | `npm run stocks` (or `npm run stocks -- NVDA AMD ^GSPC`) | `public/mocks/data/stock-signals.json` |
 
 - **ToTo, each draw (default):** draws are Monday and Thursday evenings (SGT). When asked to update the ToTo data, run `npm run toto:latest` (`scripts/mocks/sg-toto/latest.mjs`). It reads the latest few draws from Singapore Pools' results page ([toto_results.aspx](https://www.singaporepools.com.sg/en/product/pages/toto_results.aspx), via its `toto_result_top_draws_en.html` data file), adds new draws, fills in prize figures missing from earlier draws, and checks overlapping draws against the file. It ends with `changed=true|false`; commit only when changed. It exits with an error on a `Gap` (the file is missing draws older than the page shows) or a `MISMATCH` (a past draw's numbers differ): show the human and fall back to the CSV below.
 - **ToTo, backfill or reset only:** when draws are missing beyond what the results page lists, the data needs rebuilding, or a human gives a newer Singapore Pools ToTo results CSV, run `npm run toto` with the full historical CSV. Don't edit the JSON by hand. The script reports new draws, prize figures filled in for earlier draws, and any `CHANGED` or `MISSING` draws. Show the human `CHANGED` or `MISSING` lines before committing: they usually mean a wrong or older CSV. The CSV parser lives in the mock between the `// <toto-csv>` markers and is shared with the page's "Update data" import, so change the CSV format handling there, not in the script.
@@ -174,6 +193,16 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - On a branch that is already merged into `master`: switch to an up-to-date `master` and create one new branch from it.
 - Check before branching: `git branch --merged master` (or the PR state on GitHub) tells you whether the current branch is merged.
 - Create extra branches, or switch between unmerged ones, only when a human explicitly asks.
+- Branch names follow `<type>/<short-title>` in kebab-case, whoever (human or agent) creates the branch:
+  - `feat/<title>`: new site feature or playground mock (e.g. `feat/stock-signals-mock`)
+  - `fix/<title>`: bug fix
+  - `docs/<title>`: README, AGENTS.md and other repo docs
+  - `post/<title>`: new article or note in `content/posts/` (e.g. `post/neuralese`)
+  - `chore/<title>`: dependencies, config, cleanup
+  - `refactor/<title>`: code restructuring with no behaviour change
+- Do not use agent names (e.g. `kq/`) or other ad-hoc prefixes in branch names.
+- Open a PR into `master` for every branch. CI (`pr-check.yml`) runs `npm ci`, `npm run lint` and `npm run build`. Don't merge PRs yourself; a human does.
+- After a merge: switch to `master`, pull, and delete the merged local branch with `git branch -d`.
 - One task, one commit. When a human approves a finished task, commit it on the working branch. Each commit is a save point the branch can return to, so don't hold several tasks in one uncommitted pile, and don't commit a task before it is approved.
 
 ---
