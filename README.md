@@ -113,6 +113,6 @@ For a release:
 
 ## Agent Integration
 
-Agent instructions are in `AGENTS.md` (writing, illustrations, mocks, git workflow) and `CLAUDE.md` (project context). A CodeGraph index (`.codegraph/`) is local and gitignored; run `codegraph init` to build one.
+Agent instructions are all in `AGENTS.md` (project context, writing, illustrations, mocks, git workflow); `CLAUDE.md` only imports it for Claude Code. A CodeGraph index (`.codegraph/`) is local and gitignored; run `codegraph init` to build one.
 
 kq (`inotives-kq`) also works on this repo via GitHub pull requests, using the same branch naming as everyone else (see `AGENTS.md`).
