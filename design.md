@@ -1,270 +1,146 @@
 # inoTives Design Direction
 
-Reference: https://aiengineeringfromscratch.com/
+The site reads as a **research notebook**: dark, quiet, text first, built around notes, series, projects, research reports and playground mocks. It should feel like a working notebook kept over time, not a product landing page.
 
-This site uses a dark technical field-manual aesthetic: dense, readable, direct, and built around documents, notes, project artifacts, research reports, and portfolio records. The target feeling is not a startup landing page. It should feel like a working notebook, lab manual, market research archive, and crypto/data operations console sharing one visual system.
+It started from a field-manual reference (uppercase mono headings, cyan everywhere). The current design moved away from that: sentence-case condensed headings, a serif reading face, and cyan held back for interaction only. This file describes the site as built; the source of truth for values is `src/index.css`.
 
-## Design Principles
+## Principles
 
-- Prioritize text, structure, and scanability over decoration.
-- Use page sections as document bands, not floating marketing cards.
-- Make status, progress, dates, and metadata visible with small mono labels.
-- Prefer square edges, hard rules, and simple blocks over soft rounded surfaces.
-- Let one strong accent color carry interaction and state.
-- Keep the interface compact enough for repeated use, especially projects, notes, research reports, and resume content.
+- Text, structure and scanability before decoration.
+- Sections are separated by thin rules and spacing, not boxed in cards.
+- Colour carries meaning: cyan is interaction, amber is "new or selected". Everything else is ink on dark.
+- 3D is used where it shows the data (publishing history, series, projects, about), never as background decoration, and every scene has a flat fallback.
+- Compact enough for repeated use; metadata (dates, counts) stays visible, not hidden in hover states.
 
-## Visual Language
+## Tokens
 
-The reference site uses an off-white paper surface, black ink, blueprint-blue accents, fixed header, mono metadata labels, uppercase display headings, dotted/grid texture, thin rules, square controls, and document-like section breaks.
-
-For inoTives, adapt that into a "market manual" theme:
-
-- Background: dark neutral gray, not pure black and not saturated slate.
-- Surfaces: slightly lighter dark gray panels for records, forms, and framed tools.
-- Accent: neon cyan (`#1fefd7`) for links, active nav, labels, headings, focus states, and primary actions.
-- Ink: near-white text with cool muted gray metadata.
-- Texture: subtle radial-dot or grid background, low contrast.
-- Edges: 0-4px radius for controls and panels; avoid pill buttons and soft cards.
-- Separators: thin horizontal rules, ASCII-like dividers, table borders, and explicit section labels.
-
-## Design Tokens
-
-Suggested CSS variables:
+All tokens live in `:root` in `src/index.css`. Use them; don't add literal colours in components.
 
 ```css
 :root {
-  --font-display: "VT323", "Source Code Pro", ui-monospace, monospace;
-  --font-body: "Open Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;
+  --font-brand: "VT323", "Source Code Pro", ui-monospace, monospace;      /* wordmark only */
+  --font-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; /* UI + headings */
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;        /* long-form reading */
+  --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;      /* code, toggles */
 
-  --bg: #0f1115;
-  --surface: #171b22;
-  --surface-hover: #202631;
-  --surface-strong: #12151b;
-  --ink: #f8fafc;
-  --ink-soft: #cbd5e1;
-  --ink-muted: #94a3b8;
-  --rule: rgba(248, 250, 252, 0.16);
-  --paper-rule: rgba(248, 250, 252, 0.07);
-  --accent: #1fefd7;
-  --accent-hover: #7ffbef;
-  --accent-soft: rgba(31, 239, 215, 0.14);
-  --title-accent: var(--accent);
-  --warning: #f6c453;
+  --bg: #15171b;     /* page */
+  --raise: #1d2026;  /* inputs, cards that need a surface, drawer */
+  --line: #2b2f37;   /* every rule and border */
+  --ink: #e4e1d8;    /* warm off-white text */
+  --ink-2: #b8b5ac;  /* secondary text, hover borders */
+  --fog: #8b9099;    /* metadata, labels, placeholders */
+  --signal: #1fefd7; /* links, focus, active state only */
+  --amber: #f6c453;  /* new or selected items, role dates, blockquote rule */
 }
 ```
 
-Tailwind equivalents should be centralized through theme variables or reusable component classes rather than repeated literal `gray-*`, `slate-*`, and `blue-*` utilities.
+- Fonts load from Google Fonts at the top of `index.css`.
+- Radius: **3px** on controls, tags, records and panels (2-4px at most). No pills, no soft cards.
+- Styling is written as component classes in `index.css`. Tailwind is installed (plus `@tailwindcss/typography`) but utility classes are rare in JSX; keep it that way rather than mixing systems.
 
 ## Typography
 
-- Page titles: uppercase display mono, large, tight line-height, accent color.
-- Section titles: uppercase display mono, accent color, with a mono subtitle below.
-- Body copy: Open Sans, 16-18px, relaxed line height.
-- Metadata: mono, uppercase, 11-13px, increased letter spacing.
-- Code, dates, tags, dashboard labels: mono with tabular numerals.
-
-Avoid heavy `font-bold` as the default signal. Use hierarchy, spacing, labels, and rules first.
+- **Wordmark**: VT323, used only for the `inoTives` brand in the header and the Home hero. Nowhere else.
+- **Page and article titles**: Plex Condensed 600, sentence case, `clamp()` sized (2.2-3.2rem pages, 2-3rem articles), tight line-height, `text-wrap: balance`.
+- **Section titles**: Plex Condensed 600, 1.5rem, ink colour (not cyan).
+- **Labels and metadata**: Plex Condensed, `--fog`, ~0.9rem, tabular numerals for dates and counts. Not uppercase.
+- **Deks, section copy, record copy, prose**: Source Serif 4. Prose is 1.12rem / 1.68 line-height at 68ch; article standfirsts are italic serif.
+- **Code and toggles**: Source Code Pro.
+- Hierarchy comes from size, weight 600 and spacing; avoid bold as the default signal.
 
 ## Layout
 
-- Global max width: `1200px` for indexes and dashboard lists.
-- Reading max width: `720px-820px` for notes/article content.
-- Header: sticky or fixed, translucent dark-gray background, thin bottom rule.
-- Main spacing: generous section padding on desktop, compact on mobile.
-- Section structure:
-  - mono figure or section label
-  - uppercase title
-  - short explanatory line
-  - content grid, list, table, or prose
-- Avoid nested cards. Use rows, tables, panels, and bordered modules instead.
+- Content width **1120px** (`.site-main`, header and footer share it), padding 48px 32px on desktop.
+- Reading column **68ch**; article pages pair it with a **230px** sticky table of contents.
+- Header: sticky, **60px** (56px on mobile), translucent `--bg` with blur and a bottom rule.
+- Page scaffold: `.page-stack` with 56px gaps; consecutive `.manual-section`s are split by a top rule.
+- Section pattern: `.section-head` (title left, text link right, e.g. "All 214 notes"), optional serif `.section-copy`, then a list, grid or prose.
+- Avoid nested cards. Lists are rows divided by rules (`.ledger`, `.project-card`, `.rail-item`).
+
+## Shell
+
+- **Nav** (`Navbar.jsx`): Notes, Series, Projects, Playground, About. Plain text links; active link turns cyan with a 2px cyan underline.
+- **Mobile (<768px)**: nav links hide behind a square 40px menu button; a panel slides in from the right (`min(78vw, 300px)`), translucent with blur over a dimmed page. Active row gets a cyan left border. Transitions switch off under `prefers-reduced-motion`.
+- **Footer**: one line in `--fog`, three.js credit and a link to the current release (`package.json` version).
 
 ## Components
 
-### Header
+### Records and lists
 
-- Brand: `inoTives` as uppercase/manual-style wordmark.
-- Nav links: mono uppercase, no rounded pills.
-- Active nav: accent color or thin underline/rule.
-- Mobile nav: compact dropdown with rule-separated rows.
+- `.record`: 1px `--line` border, 3px radius, 18px padding, no fill. Hover turns the border `--ink-2` and the title cyan. No scale, no shadow.
+- `.ledger`: the notes list. Each row is a date column (4.6rem) plus title and dek, rows split by rules. `PostCard.jsx` renders it.
+- `.rail-item`: compact link rows in the Home side rail (bold name, fog note).
 
-### Links and Buttons
+### Tags, filters and inputs
 
-- Links use accent color and a thin underline on hover.
-- Primary buttons are square, mono uppercase, accent fill.
-- Secondary buttons are transparent or dark-surface with light ink border.
-- Icon-only buttons should be square and have accessible labels.
+- `.tag`: bordered 3px chip, `--ink-2` text; clickable tags are `<button>`s. Active tag gets a cyan border and text. Counts sit inside in `--fog`.
+- `.topic-button`: the larger filter chips on the Notes index.
+- `.input`: `--raise` fill, `--line` border, cyan border on focus, max 420px.
 
-### Cards and Panels
+### Links and focus
 
-Use cards only for repeated objects such as posts, projects, or dashboard entries. Cards should feel like catalog records:
+- Links are cyan, no underline until hover (3px offset).
+- `:focus-visible` is a 2px cyan outline with 3px offset everywhere. Never remove it.
+- Text selection is cyan on `--bg`.
 
-- thin border
-- dark gray surface
-- 0-4px radius
-- mono metadata row
-- title
-- short description
-- tags/status line
-- hover changes border/background, not scale or shadow
+### Publishing heatmap
 
-### Notes
+`PublishingHeatmap.jsx` on Home: a contribution-style map of notes per day with a 2D/3D toggle (remembered in `localStorage`) and year buttons. The 3D view (`Heatmap3D.jsx`) falls back to 2D when WebGL is missing, and the 3D button is disabled with a title saying why. Selected days are amber.
 
-Notes pages should read like reference entries:
+### Contribution map and pagination
 
-- date and category above title
-- clear title and deck
-- prose with readable sans body text
-- code blocks on dark muted surface
-- headings in display mono
-- callouts as bordered notes, not colored cards
-- note detail pages can include an "On This Page" index generated from `h2` and `h3` headings
-- the table of contents should be sticky beside long articles on desktop and stack above content on mobile
-- note content is markdown-backed from `content/posts` and indexed during `npm run build`
+Report archives use a bordered contribution map of available report dates and a centred `.pagination` row under a rule.
 
-Current note categories include:
+## Pages
 
-- site workflow and Markdown/Obsidian CMS notes
-- market research pipeline methodology
-- AI-agent and developer-tool notes such as CodeGraph, graphify, agent harnesses, and skills evaluation
+- **Home** (`/`): VT323 wordmark with the pixel logo and a serif dek, a hero stat ("N notes since …"), the publishing heatmap, then a two-column split: latest 7 notes as a ledger, and a 300px rail with Series, Projects and "Also here" links.
+- **Notes** (`/notes`): topic filter chips, tag filters and search over the ledger.
+- **Note** (`/notes/:slug`): breadcrumbs, title, italic serif standfirst (from `summary`), meta row, prose with sticky "On this page" TOC beside it (stacks above on narrow screens), previous/next note links at the end. Content is markdown from `content/posts`, indexed at build time.
+- **Series** (`/series`, `/series/:slug`): a 3D spiral-staircase model (`SeriesModel.jsx`), one step per note, highlighting the note under the pointer in the list. Series metadata is `SERIES_META` in `src/utils/series.js`.
+- **Projects** (`/projects`): "Building now" as project cards with a 240px 3D emblem (`ProjectEmblems.jsx`, one shared fixed canvas drawing into each emblem box) and a numbered three-step "how it works"; then "Teaching", "Earlier projects" as a quiet list, and "Research reports". Data is in `src/data/projects.js`.
+- **Research report archives**: `/projects/research-stocks-pre-open-price` (alias `…-pro-open-price`), `/projects/research-stocks-weekly-summary`, `/projects/researches-adhoc`. Each explains the workflow, links methodology notes, shows the contribution map, and lists dated reports linking to the static HTML.
+- **Playground** (`/playground`): search plus a two-column grid of mock cards with 2:1 preview images, listed from `src/data/playground.js`. Mocks themselves follow `scripts/mocks/template/README.md`, not this file.
+- **About** (`/about`): tabs in `?tab=` (About me, Resume, Personalities). "About me" is a 64ch text column scrolling past a sticky WebGL scene (`AboutScene.jsx`) that re-forms per section; role dates under headings are amber. `/resume` and `/portfolio` redirect here.
+- **Resume** (`/about?tab=resume`): markdown-backed, with a side rail; `Export PDF` uses browser print.
+- **Certification guides** (`/certification-guides`): not in the nav, linked from Home's "Also here".
 
-### Projects
+## 3D scenes
 
-Project entries should look like build records:
+- three.js loads from jsDelivr at runtime through `loadThree()` in `src/utils/three.js`, so only pages with a scene download it, once per visit.
+- Every scene needs a non-WebGL fallback (flat view, panel or caption) and must not block reading the page.
+- Scenes use the same palette: `--signal` and `--amber` as the only accents on dark.
 
-- project code or repo slug label
-- project title
-- role/stack/status metadata
-- concise outcome or purpose
-- link row or clickable record for repo, write-up, demo, or artifact
+## Reports pipeline
 
-The Projects page is split into sections:
+- Static report HTML lives in `public/reports/stocks/daily/` (`YYYY-MM-DD-pre-market-summary.html`), `public/reports/stocks/weekly/` and `public/reports/researches/`.
+- `scripts/generate-content-index.js` scans those folders and writes report metadata into `src/generated/content-index.json`. `scripts/sync-static-reports.js` copies any reports left under `docs/reports` back into `public/reports` first, because the Vite build clears `docs/`.
 
-- **Public Repos**: GitHub repositories and open build artifacts.
-- **Research Reports**: generated market research projects and report collections.
+## Responsive
 
-Public repo records should keep external GitHub links. Research-report records can link to internal project detail pages when there are multiple generated artifacts or methodology notes behind the project.
+- **≤900px**: two-column layouts collapse to one (Home split, article TOC, series hero, project cards, about scene, resume rail); grids drop to one column.
+- **≤768px**: 56px header, 16px page padding, drawer nav, single-column record grids.
+- **≤560px**: hero and ledger rows tighten; project emblems shrink.
+- Tap targets at least 40px. Long titles wrap; never force horizontal scroll (the contribution map scrolls inside its own panel).
 
-### Research Reports
+## Print
 
-Research report pages should feel like a live archive, not a static article. The current stock pre-open project lives at:
+`@media print` swaps the tokens to a light palette (white page, dark ink, teal `#0f766e` for signal, dark amber `#92600a`), sets `color-scheme: light`, and hides the header, footer, About tabs, resume actions, timeline and rail. Resume export depends on this.
 
-```text
-/projects/research-stocks-pro-open-price
-```
+## Content tone
 
-There is also a corrected spelling alias:
-
-```text
-/projects/research-stocks-pre-open-price
-```
-
-The page should include:
-
-- a concise explanation of the agentic research workflow
-- methodology links to related Notes articles
-- a GitHub-contribution-style activity map for available report dates
-- a fuzzy search input for filtering generated reports by date, title, tag, or description
-- a dated record list where each report links to its generated HTML artifact
-
-Research Reports are broader than pre-market stock reports. The section copy should allow for:
-
-- stock market pre-open and post-close research
-- crypto market analysis
-- macroeconomic overview
-- FX/currency pricing
-- gold and commodities analysis
-- other cross-asset signals used for monitoring, analysis, and decision support
-
-Report HTML files should be treated as static source artifacts under:
-
-```text
-public/reports/stocks/daily/
-```
-
-They are published to:
-
-```text
-docs/reports/stocks/daily/
-```
-
-Filenames for stock pre-open reports currently follow:
-
-```text
-YYYY-MM-DD-pre-market-summary.html
-```
-
-`scripts/generate-content-index.js` scans `public/reports/stocks/daily` and writes report metadata into `src/generated/content-index.json`. `scripts/sync-static-reports.js` exists to preserve reports that were previously placed under `docs/reports` by syncing them into `public/reports` before the Vite build clears and regenerates `docs/`.
-
-### Portfolio
-
-Portfolio items should look like build records:
-
-- project code or date label
-- project title
-- role/stack/status metadata
-- concise outcome
-- link row for demo, repo, write-up, or dashboard
-
-### Resume
-
-Resume content is markdown-backed and exposed at `/resume`, but not shown in the main navbar. It should remain professional and exportable:
-
-- Use clear personal information and professional summary sections at the top.
-- Prefer action-led bullets with concrete outcomes and metrics.
-- Keep headings readable; h4 role titles must be larger than body text.
-- Add separators between h2 sections for scanability.
-- The `Export PDF` button uses browser print; print styles hide navigation, footer, and button chrome.
-
-## Interaction
-
-- Hover: border changes to accent, background shifts to accent-soft.
-- Focus: visible accent outline, never removed.
-- Motion: subtle fade or translate only; no bouncy transitions.
-- Progress/status: use bars, square markers, and mono counters.
-
-## Responsive Rules
-
-- Mobile header height should be around `56px`.
-- Hide nonessential nav links behind the menu below `768px`.
-- Keep tap targets at least `40px`.
-- Do not let long titles force horizontal scroll; wrap or truncate metadata only.
-- Preserve the document rhythm on mobile: label, title, content, rule.
-
-## Content Tone
-
-Use direct, concrete labels:
-
-- "Projects" instead of "Explore projects"
-- "Recent Notes" instead of "Latest from the blog"
-- "Build Log" instead of "Portfolio"
-- "Status" instead of "Current Progress" when referring to live systems
-
-Copy should be plain and specific. Avoid promotional language, oversized hero claims, and feature explanations inside the UI.
-
-## Implementation Path
-
-1. Maintain global design tokens in `src/index.css`.
-2. Keep `Layout` and `Navbar` aligned to the dark manual shell.
-3. Use record styles for `Home`, `Projects`, notes listings, and repeated content.
-4. Keep markdown pages (`About`, `Portfolio`, `Resume`) readable and export-friendly.
-5. Keep static report artifacts in `public/reports` so Vite publishes them into `docs/reports`.
-6. Tune generated `docs/` output with `npm run build` before publishing.
+Plain, specific labels: "Latest notes", "All projects", "Building now", "Also here", "On this page". No promotional copy, oversized hero claims or feature explanations inside the UI. Copy in counts and dates beats adjectives.
 
 ## Runtime and CI
 
-- Target Node.js 24 LTS for local development and CI.
-- Keep `.nvmrc` as the single source of truth for the Node major version.
-- `package.json` should declare compatible `engines` for Node and npm.
-- GitHub Actions should use `actions/setup-node` with `node-version-file: .nvmrc`.
-- `npm run build` first syncs static reports, then generates the content index, then builds `docs/`.
-- `postbuild` copies `docs/index.html` to `docs/404.html` for GitHub Pages SPA fallback.
-- The generated content index contains markdown posts/pages and dynamically discovered stock pre-open reports.
+- Node 24 LTS; `.nvmrc` is the single source of truth, `package.json` `engines` matches, and GitHub Actions reads `node-version-file: .nvmrc`.
+- `npm run dev` and `npm run build` both sync static reports and regenerate the content index first. Dev and preview serve on port 8551.
+- Build output goes to `docs/`; `postbuild` copies `index.html` to `404.html` for the GitHub Pages SPA fallback.
 
-## Do Not Do
+## Do not
 
-- Do not copy the reference site's exact branding or curriculum-specific language.
-- Do not introduce large gradient hero sections.
-- Do not use pill-shaped nav/buttons as the primary pattern.
-- Do not make the whole site a one-color blue/slate theme; keep it dark neutral gray with neon cyan accents.
-- Do not bury useful metadata inside hover states.
+- Use VT323 anywhere except the wordmark.
+- Use uppercase display headings or cyan headings; cyan is for links, focus and active state.
+- Add gradient hero sections, pill buttons, drop shadows or hover scaling.
+- Add colours outside the tokens, or a second accent beyond amber.
+- Add a 3D scene without a fallback, or bundle three.js into the main build.
+- Hide useful metadata in hover states.
