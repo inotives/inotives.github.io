@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">The life of a tool call, blocking and async</title>
+  <desc id="desc">Two lanes. Top lane, a blocking call: Claude sends tool_use, the conversation pauses, and one tool_result ends the call. Bottom lane, an async call on the Messages API: Claude sends tool_use; the app answers at once with a tool_result whose status is running, which opens the call; Claude keeps working, calling other tools, replying to the user or calling wait; the app may send progress updates, which are later results that are still running; a final result with status completed or failed ends the call. Any result sent after the final one is rejected with a 400 error, was sent after the call ended. If the app gives up, it writes a failed result ending with: this tool call was stopped before it finished, its outcome is unknown. A footer notes that the API keeps no connection open, measures no timeout and does not report which calls are running; a call's state is read only from the conversation.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One call, one result. Or one call, many results.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">An async call stays open until its final result is in <tspan font-family="ui-monospace,monospace">messages</tspan>. Everything in between is the harness’s job.</text>
+
+    <!-- Blocking lane -->
+    <text x="40" y="140" fill="#6cb6ff" font-size="16" font-weight="700">Blocking call</text>
+    <rect x="40" y="156" width="190" height="60" rx="12" fill="#0f1c2c" stroke="#6cb6ff"/>
+    <text x="135" y="183" fill="#f6f9fc" font-size="15" text-anchor="middle" font-family="ui-monospace,monospace">tool_use</text>
+    <text x="135" y="203" fill="#a9bdd0" font-size="12" text-anchor="middle">Claude asks</text>
+    <line x1="232" y1="186" x2="560" y2="186" stroke="#a9bdd0" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+    <text x="396" y="176" fill="#a9bdd0" font-size="13" text-anchor="middle">conversation stops; nothing else runs</text>
+    <rect x="566" y="156" width="210" height="60" rx="12" fill="#0f1c2c" stroke="#6cb6ff"/>
+    <text x="671" y="183" fill="#f6f9fc" font-size="15" text-anchor="middle" font-family="ui-monospace,monospace">tool_result</text>
+    <text x="671" y="203" fill="#a9bdd0" font-size="12" text-anchor="middle">the only result; call ends</text>
+
+    <line x1="40" y1="250" x2="1160" y2="250" stroke="#2a3f58" stroke-width="2"/>
+
+    <!-- Async lane -->
+    <text x="40" y="290" fill="#f0a35e" font-size="16" font-weight="700">Async call</text>
+    <rect x="40" y="306" width="190" height="60" rx="12" fill="#0f1c2c" stroke="#f0a35e"/>
+    <text x="135" y="333" fill="#f6f9fc" font-size="15" text-anchor="middle" font-family="ui-monospace,monospace">tool_use</text>
+    <text x="135" y="353" fill="#a9bdd0" font-size="12" text-anchor="middle">Claude asks</text>
+    <line x1="232" y1="336" x2="276" y2="336" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="282" y="306" width="230" height="60" rx="12" fill="#0f1c2c" stroke="#f0a35e"/>
+    <text x="397" y="333" fill="#f6f9fc" font-size="14" text-anchor="middle" font-family="ui-monospace,monospace">status: "running"</text>
+    <text x="397" y="353" fill="#a9bdd0" font-size="12" text-anchor="middle">first result, sent at once</text>
+    <line x1="514" y1="336" x2="558" y2="336" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="564" y="306" width="250" height="60" rx="12" fill="#0f1c2c" stroke="#c9a2ff"/>
+    <text x="689" y="333" fill="#f6f9fc" font-size="14" text-anchor="middle" font-family="ui-monospace,monospace">status: "running"</text>
+    <text x="689" y="353" fill="#a9bdd0" font-size="12" text-anchor="middle">progress update (optional, repeatable)</text>
+    <line x1="816" y1="336" x2="860" y2="336" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="866" y="306" width="294" height="60" rx="12" fill="#0f1c2c" stroke="#f0a35e"/>
+    <text x="1013" y="333" fill="#f6f9fc" font-size="14" text-anchor="middle" font-family="ui-monospace,monospace">completed | failed</text>
+    <text x="1013" y="353" fill="#a9bdd0" font-size="12" text-anchor="middle">final result; call ends</text>
+
+    <rect x="282" y="390" width="532" height="58" rx="12" fill="none" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="548" y="414" fill="#f6f9fc" font-size="13" text-anchor="middle">Meanwhile Claude calls other tools, answers the user, calls <tspan font-family="ui-monospace,monospace">wait</tspan>,</text>
+    <text x="548" y="434" fill="#f6f9fc" font-size="13" text-anchor="middle">or ends its turn. Each result for this call needs a Claude response before it.</text>
+
+    <rect x="866" y="390" width="294" height="58" rx="12" fill="none" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="1013" y="414" fill="#a9bdd0" font-size="13" text-anchor="middle">anything after it: 400</text>
+    <text x="1013" y="434" fill="#a9bdd0" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">was sent after the call ended</text>
+
+    <rect x="40" y="468" width="1120" height="44" rx="12" fill="#0f1c2c" stroke="#2a3f58"/>
+    <text x="60" y="496" fill="#a9bdd0" font-size="13">Abandoned? Write a <tspan fill="#f6f9fc" font-family="ui-monospace,monospace">failed</tspan> result ending “This tool call was stopped before it finished. Its outcome is unknown.” It ends the call, not the work.</text>
+
+    <text x="40" y="548" fill="#a9bdd0" font-size="13">The API keeps no connection open, measures no timeout and doesn’t report which calls are running. It reads a call’s state only from the conversation.</text>
+    <text x="40" y="572" fill="#a9bdd0" font-size="12">Source: Claude Platform docs, Async tools, Make tool calls async, Manage async tool calls, Async tool errors (December 2026).</text>
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One slow tool, three parallel calls: blocking loop against async loop</title>
+  <desc id="desc">Timelines of run 1 of each loop, 0 to 70 seconds. Claude calls run_tests (60 seconds), read_config (1 second) and search_issues (2 seconds) in parallel at 1.8 seconds. Blocking loop: the fast results are ready at 3.8 seconds but held until the tests finish at 61.8 seconds; Claude's first and only report arrives at 66.9 seconds; 2 requests. Async loop: run_tests is answered with a running result; Claude reports the config and the issue search through send_to_user at 5.8 seconds, calls wait at 6.9 seconds, the wait is held for 54.9 seconds, and the final answer arrives at 65.1 seconds; 4 requests. Averages over three runs each: first report 66.5 seconds blocking and 5.8 seconds async; final answer 66.5 and 65.1 seconds; requests 2 and 4; input tokens processed 1,796 and 5,584; output tokens 554 and 641.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same finish line, sixty seconds apart on the first report</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Run 1 of each loop. Claude calls a 60 s test run and two fast lookups in parallel. Bars are model requests; thin bars are tools.</text>
+
+    <!-- grid: x = 160 + t*14 -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="160" y1="120" x2="160" y2="400"/><line x1="300" y1="120" x2="300" y2="400"/><line x1="440" y1="120" x2="440" y2="400"/>
+      <line x1="580" y1="120" x2="580" y2="400"/><line x1="720" y1="120" x2="720" y2="400"/><line x1="860" y1="120" x2="860" y2="400"/>
+      <line x1="1000" y1="120" x2="1000" y2="400"/><line x1="1140" y1="120" x2="1140" y2="400"/>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="160" y="418">0 s</text><text x="300" y="418">10</text><text x="440" y="418">20</text><text x="580" y="418">30</text>
+      <text x="720" y="418">40</text><text x="860" y="418">50</text><text x="1000" y="418">60</text><text x="1140" y="418">70</text>
+    </g>
+
+    <!-- Blocking -->
+    <text x="40" y="150" fill="#6cb6ff" font-size="16" font-weight="700">Blocking</text>
+    <text x="40" y="170" fill="#a9bdd0" font-size="12">2 requests</text>
+    <rect x="160" y="136" width="25" height="22" rx="4" fill="#6cb6ff"/>
+    <rect x="1025" y="136" width="72" height="22" rx="4" fill="#6cb6ff"/>
+    <circle cx="1097" cy="147" r="7" fill="#f6f9fc"/>
+    <text x="1090" y="128" fill="#f6f9fc" font-size="13" text-anchor="end">first report 66.9 s</text>
+    <rect x="185" y="172" width="840" height="7" rx="3" fill="#c9a2ff"/>
+    <text x="600" y="196" fill="#a9bdd0" font-size="12" text-anchor="middle">run_tests 1.8 → 61.8 s</text>
+    <rect x="185" y="206" width="28" height="7" rx="3" fill="#c9a2ff"/>
+    <line x1="213" y1="209.5" x2="1025" y2="209.5" stroke="#a9bdd0" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <text x="600" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle">config and issue results ready at 3.8 s, held until the tests finish</text>
+
+    <line x1="40" y1="256" x2="1160" y2="256" stroke="#2a3f58" stroke-width="2"/>
+
+    <!-- Async -->
+    <text x="40" y="292" fill="#f0a35e" font-size="16" font-weight="700">Async</text>
+    <text x="40" y="312" fill="#a9bdd0" font-size="12">4 requests</text>
+    <rect x="160" y="278" width="25" height="22" rx="4" fill="#f0a35e"/>
+    <rect x="213" y="278" width="28" height="22" rx="4" fill="#f0a35e"/>
+    <rect x="243" y="278" width="14" height="22" rx="4" fill="#f0a35e"/>
+    <rect x="1025" y="278" width="46" height="22" rx="4" fill="#f0a35e"/>
+    <line x1="257" y1="289" x2="1025" y2="289" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <text x="640" y="280" fill="#a9bdd0" font-size="12" text-anchor="middle">wait call held 54.9 s</text>
+    <circle cx="241" cy="289" r="7" fill="#f6f9fc"/>
+    <text x="262" y="270" fill="#f6f9fc" font-size="13">first report 5.8 s (send_to_user)</text>
+    <circle cx="1071" cy="289" r="7" fill="none" stroke="#f6f9fc" stroke-width="2.5"/>
+    <text x="1080" y="320" fill="#f6f9fc" font-size="13" text-anchor="middle">final 65.1 s</text>
+    <rect x="185" y="330" width="840" height="7" rx="3" fill="#c9a2ff"/>
+    <text x="600" y="356" fill="#a9bdd0" font-size="12" text-anchor="middle">run_tests 1.8 → 61.8 s, answered at once with status: "running"</text>
+    <rect x="185" y="366" width="28" height="7" rx="3" fill="#c9a2ff"/>
+    <text x="222" y="374" fill="#a9bdd0" font-size="12">config and issue results sent at 3.8 s</text>
+
+    <!-- averages table -->
+    <rect x="40" y="440" width="1120" height="150" rx="14" fill="#0f1c2c" stroke="#2a3f58"/>
+    <g font-size="14">
+      <text x="60" y="470" fill="#a9bdd0">Mean of 3 runs each</text>
+      <text x="560" y="470" fill="#6cb6ff" font-weight="700" text-anchor="end">Blocking</text>
+      <text x="760" y="470" fill="#f0a35e" font-weight="700" text-anchor="end">Async</text>
+      <line x1="60" y1="480" x2="1140" y2="480" stroke="#2a3f58"/>
+      <text x="60" y="502" fill="#f6f9fc">First report to the user</text><text x="560" y="502" fill="#f6f9fc" text-anchor="end">66.5 s</text><text x="760" y="502" fill="#f6f9fc" text-anchor="end">5.8 s</text>
+      <text x="60" y="524" fill="#f6f9fc">Final answer</text><text x="560" y="524" fill="#f6f9fc" text-anchor="end">66.5 s</text><text x="760" y="524" fill="#f6f9fc" text-anchor="end">65.1 s</text>
+      <text x="60" y="546" fill="#f6f9fc">Requests</text><text x="560" y="546" fill="#f6f9fc" text-anchor="end">2</text><text x="760" y="546" fill="#f6f9fc" text-anchor="end">4</text>
+      <text x="60" y="568" fill="#f6f9fc">Input tokens processed / output tokens</text><text x="560" y="568" fill="#f6f9fc" text-anchor="end">1,796 / 554</text><text x="760" y="568" fill="#f6f9fc" text-anchor="end">5,584 / 641</text>
+      <text x="820" y="502" fill="#a9bdd0" font-size="13">Ranges: first report 66.0–66.9 s</text>
+      <text x="820" y="522" fill="#a9bdd0" font-size="13">and 5.6–6.1 s; final answer</text>
+      <text x="820" y="542" fill="#a9bdd0" font-size="13">66.0–66.9 s and 65.0–65.3 s.</text>
+    </g>
+    <text x="40" y="618" fill="#a9bdd0" font-size="12">Source: my own runs, claude-opus-5-5, effort medium, prompt caching on, 10 Dec 2026. Tools simulated with sleeps (1 s, 2 s, 60 s). Input tokens include cache reads and writes.</text>
+  </g>
+</svg>
