@@ -125,6 +125,8 @@ Do not create extremely fine partitions by default. Thousands of tiny partitions
 
 Partitioning is useful only when queries include a compatible filter. A “last 24 hours” dashboard that omits the date predicate can still scan years of partitions.
 
+![Illustrative 30-day observation table in columnar storage, queried for provider, symbol and price on 15 August 2026 for Kraken. Partition pruning reads 1 of 30 daily partitions. Column pruning reads 4 of 10 columns: provider, symbol, observed_at and price. Clustering by provider lets block metadata skip 7 of 8 blocks in the partition. Together, 1/30 × 4/10 × 1/8 is about 1/600 of the table's data. A direct range filter on observed_at prunes to 1 partition; CAST(observed_at AS date) may scan all 30.](/assets/images/wqp-data-skipping.svg)
+
 ## 5. Clustering and indexes solve different layouts
 
 After partitioning reduces the broad search space, ordering data within each partition can help narrower filters, joins, and aggregations.
@@ -149,6 +151,8 @@ This could help “latest observation for one market” queries. It may not help
 
 Design from the predicate order. A composite B-tree index on `(market_id, observed_at)` is useful for `WHERE market_id = ... AND observed_at >= ...`. Reversing it is better only if time is the selective leading condition in real queries. Check the plan; do not memorise a rule without the workload.
 
+![Illustrative index with 4 markets and 4 observation times each, 16 entries. For market 7 in the last day, an index on (market_id, observed_at DESC) reads one contiguous range of 2 entries and keeps both. An index on (observed_at, market_id) reads all 8 entries in the last day across every market and discards 6. With 200 markets, the second order reads about 200 entries for every one it keeps.](/assets/images/wqp-index-column-order.svg)
+
 ## 6. A mart is often the right optimisation
 
 If a dashboard needs daily open, high, low, close, average, and volume, it should rarely calculate all of those from raw ticks each time a user changes a date picker. Build a mart at the consumer's grain:
@@ -171,6 +175,8 @@ GROUP BY market_id, observed_date;
 ```
 
 This is a semantic optimisation as well as a performance one. It publishes what “daily price” means once, instead of leaving every dashboard or LLM tool to implement a slightly different version.
+
+![Illustrative volumes: one day holds 17,280,000 observations (200 markets × 86,400 seconds). If 50 dashboards each aggregate raw observations, one round of loads reads 864,000,000 rows. If one build aggregates the day into mart_daily_market_price (200 rows) and the 50 dashboards read that, the round reads 17,290,000 rows, about 50 times less.](/assets/images/wqp-mart-vs-raw.svg)
 
 Do not precompute every imaginable aggregate. Each mart needs a clear consumer, defined grain, freshness expectation, owner, and test. A pile of unused summary tables is just another source of staleness and confusion.
 

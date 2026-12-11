@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+  <title id="title">Three layers of data skipping for one query</title>
+  <desc id="desc">Illustrative 30-day price-observation table in columnar storage. The query selects provider, symbol and price for one day, 15 August 2026, and one provider, Kraken. Partition pruning reads 1 of 30 daily partitions, 17 July to 15 August. Column pruning reads 4 of 10 columns: provider, symbol, observed_at and price; market_id, received_at, volume, bid, ask and source_id are skipped. Clustering by provider inside the partition lets block metadata skip 7 of 8 blocks, reading only the Kraken block. Together that is 1/30 times 4/10 times 1/8, about 1/600 of the table's data. A direct range filter on observed_at lets the engine prune to 1 partition; wrapping the column in CAST(observed_at AS date) may force a scan of all 30.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="820" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Most query performance is reading less</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One query against a 30-day observation table. Each layer skips data before any join or aggregate runs.</text>
+
+    <rect x="40" y="106" width="1120" height="62" rx="10" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="14" fill="#a9bdd0">
+      <text x="60" y="131"><tspan fill="#c9a2ff">SELECT</tspan> provider, symbol, price <tspan fill="#c9a2ff">FROM</tspan> analytics.fct_price_observation</text>
+      <text x="60" y="155"><tspan fill="#c9a2ff">WHERE</tspan> observed_at &gt;= '2026-08-15' <tspan fill="#c9a2ff">AND</tspan> observed_at &lt; '2026-08-16' <tspan fill="#c9a2ff">AND</tspan> provider = 'kraken'</text>
+    </g>
+
+    <!-- panel A partitions -->
+    <rect x="40" y="188" width="360" height="400" rx="14" fill="#1a2c44"/>
+    <text x="60" y="220" fill="#6cb6ff" font-size="13" font-weight="700">1 · PARTITION PRUNING</text>
+    <text x="60" y="244" fill="#a9bdd0" font-size="13">daily partitions on observed date</text>
+    <g font-size="11" text-anchor="middle" fill="#6f8aa3">
+      <g fill="#0f1d2f" stroke="#2a3f58">
+        <rect x="60" y="264" width="50" height="40" rx="5"/><rect x="113" y="264" width="50" height="40" rx="5"/><rect x="166" y="264" width="50" height="40" rx="5"/><rect x="219" y="264" width="50" height="40" rx="5"/><rect x="272" y="264" width="50" height="40" rx="5"/><rect x="325" y="264" width="50" height="40" rx="5"/>
+        <rect x="60" y="310" width="50" height="40" rx="5"/><rect x="113" y="310" width="50" height="40" rx="5"/><rect x="166" y="310" width="50" height="40" rx="5"/><rect x="219" y="310" width="50" height="40" rx="5"/><rect x="272" y="310" width="50" height="40" rx="5"/><rect x="325" y="310" width="50" height="40" rx="5"/>
+        <rect x="60" y="356" width="50" height="40" rx="5"/><rect x="113" y="356" width="50" height="40" rx="5"/><rect x="166" y="356" width="50" height="40" rx="5"/><rect x="219" y="356" width="50" height="40" rx="5"/><rect x="272" y="356" width="50" height="40" rx="5"/><rect x="325" y="356" width="50" height="40" rx="5"/>
+        <rect x="60" y="402" width="50" height="40" rx="5"/><rect x="113" y="402" width="50" height="40" rx="5"/><rect x="166" y="402" width="50" height="40" rx="5"/><rect x="219" y="402" width="50" height="40" rx="5"/><rect x="272" y="402" width="50" height="40" rx="5"/><rect x="325" y="402" width="50" height="40" rx="5"/>
+        <rect x="60" y="448" width="50" height="40" rx="5"/><rect x="113" y="448" width="50" height="40" rx="5"/><rect x="166" y="448" width="50" height="40" rx="5"/><rect x="219" y="448" width="50" height="40" rx="5"/><rect x="272" y="448" width="50" height="40" rx="5"/>
+      </g>
+      <rect x="325" y="448" width="50" height="40" rx="5" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="85" y="288">Jul 17</text><text x="138" y="288">18</text><text x="191" y="288">19</text><text x="244" y="288">20</text><text x="297" y="288">21</text><text x="350" y="288">22</text>
+      <text x="85" y="334">23</text><text x="138" y="334">24</text><text x="191" y="334">25</text><text x="244" y="334">26</text><text x="297" y="334">27</text><text x="350" y="334">28</text>
+      <text x="85" y="380">29</text><text x="138" y="380">30</text><text x="191" y="380">31</text><text x="244" y="380">Aug 1</text><text x="297" y="380">2</text><text x="350" y="380">3</text>
+      <text x="85" y="426">4</text><text x="138" y="426">5</text><text x="191" y="426">6</text><text x="244" y="426">7</text><text x="297" y="426">8</text><text x="350" y="426">9</text>
+      <text x="85" y="472">10</text><text x="138" y="472">11</text><text x="191" y="472">12</text><text x="244" y="472">13</text><text x="297" y="472">14</text><text x="350" y="472" fill="#f6f9fc" font-weight="700">Aug 15</text>
+    </g>
+    <text x="60" y="530" fill="#f6f9fc" font-size="20" font-weight="700">1 of 30</text>
+    <text x="60" y="556" fill="#a9bdd0" font-size="13">partitions read; the date range</text>
+    <text x="60" y="574" fill="#a9bdd0" font-size="13">rules out the other 29 from metadata</text>
+
+    <!-- panel B columns -->
+    <rect x="420" y="188" width="360" height="400" rx="14" fill="#1a2c44"/>
+    <text x="440" y="220" fill="#6cb6ff" font-size="13" font-weight="700">2 · COLUMN PRUNING</text>
+    <text x="440" y="244" fill="#a9bdd0" font-size="13">columnar storage reads only named columns</text>
+    <rect x="438" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(457 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">market_id</text>
+    <rect x="471" y="264" width="28" height="224" rx="5" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text transform="translate(490 480) rotate(-90)" fill="#f6f9fc" font-weight="700" font-size="12" font-family="ui-monospace,monospace">provider</text>
+    <rect x="504" y="264" width="28" height="224" rx="5" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text transform="translate(523 480) rotate(-90)" fill="#f6f9fc" font-weight="700" font-size="12" font-family="ui-monospace,monospace">symbol</text>
+    <rect x="537" y="264" width="28" height="224" rx="5" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text transform="translate(556 480) rotate(-90)" fill="#f6f9fc" font-weight="700" font-size="12" font-family="ui-monospace,monospace">observed_at</text>
+    <rect x="570" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(589 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">received_at</text>
+    <rect x="603" y="264" width="28" height="224" rx="5" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text transform="translate(622 480) rotate(-90)" fill="#f6f9fc" font-weight="700" font-size="12" font-family="ui-monospace,monospace">price</text>
+    <rect x="636" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(655 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">volume</text>
+    <rect x="669" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(688 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">bid</text>
+    <rect x="702" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(721 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">ask</text>
+    <rect x="735" y="264" width="28" height="224" rx="5" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(754 480) rotate(-90)" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">source_id</text>
+    <text x="440" y="530" fill="#f6f9fc" font-size="20" font-weight="700">4 of 10</text>
+    <text x="440" y="556" fill="#a9bdd0" font-size="13">columns read: three selected, plus</text>
+    <text x="440" y="574" fill="#a9bdd0" font-size="13">observed_at, which the filter needs</text>
+
+    <!-- panel C blocks -->
+    <rect x="800" y="188" width="360" height="400" rx="14" fill="#1a2c44"/>
+    <text x="820" y="220" fill="#6cb6ff" font-size="13" font-weight="700">3 · CLUSTERED BLOCKS</text>
+    <text x="820" y="244" fill="#a9bdd0" font-size="13">Aug 15 partition, sorted by provider</text>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <g fill="#0f1d2f" stroke="#2a3f58">
+        <rect x="820" y="264" width="320" height="22" rx="4"/><rect x="820" y="292" width="320" height="22" rx="4"/><rect x="820" y="320" width="320" height="22" rx="4"/><rect x="820" y="348" width="320" height="22" rx="4"/><rect x="820" y="376" width="320" height="22" rx="4"/><rect x="820" y="432" width="320" height="22" rx="4"/><rect x="820" y="460" width="320" height="22" rx="4"/>
+      </g>
+      <rect x="820" y="404" width="320" height="22" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="832" y="280" fill="#6f8aa3">block 1  binance … binance</text>
+      <text x="832" y="308" fill="#6f8aa3">block 2  binance … bitfinex</text>
+      <text x="832" y="336" fill="#6f8aa3">block 3  bitfinex … bybit</text>
+      <text x="832" y="364" fill="#6f8aa3">block 4  bybit … coinbase</text>
+      <text x="832" y="392" fill="#6f8aa3">block 5  coinbase … gemini</text>
+      <text x="832" y="420" fill="#f6f9fc" font-weight="700">block 6  kraken … kraken</text>
+      <text x="832" y="448" fill="#6f8aa3">block 7  okx … okx</text>
+      <text x="832" y="476" fill="#6f8aa3">block 8  okx … upbit</text>
+    </g>
+    <text x="820" y="530" fill="#f6f9fc" font-size="20" font-weight="700">1 of 8</text>
+    <text x="820" y="556" fill="#a9bdd0" font-size="13">blocks read; each block's min and max</text>
+    <text x="820" y="574" fill="#a9bdd0" font-size="13">provider rule the other seven out</text>
+
+    <!-- total -->
+    <rect x="40" y="606" width="1120" height="56" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="641" fill="#f6f9fc" font-size="17"><tspan font-weight="700">1/30 × 4/10 × 1/8 ≈ 1/600</tspan><tspan fill="#a9bdd0"> of the table's data is read, before any join, sort or aggregate.</tspan></text>
+
+    <!-- sargable -->
+    <text x="40" y="700" fill="#f6f9fc" font-size="16" font-weight="700">The filter has to be written so the engine can use it</text>
+    <text x="40" y="730" fill="#6cb6ff" font-size="14" font-family="ui-monospace,monospace">✓ observed_at &gt;= '2026-08-15' AND observed_at &lt; '2026-08-16'</text>
+    <text x="700" y="730" fill="#a9bdd0" font-size="14">prunes to 1 partition</text>
+    <text x="40" y="756" fill="#f0a35e" font-size="14" font-family="ui-monospace,monospace">✗ CAST(observed_at AS date) = DATE '2026-08-15'</text>
+    <text x="700" y="756" fill="#a9bdd0" font-size="14">may scan all 30: the function runs per row</text>
+
+    <text x="40" y="796" fill="#6f8aa3" font-size="12">Illustrative table and counts. Real savings depend on the engine, file layout and how well clustering holds up after new writes.</text>
+  </g>
+</svg>

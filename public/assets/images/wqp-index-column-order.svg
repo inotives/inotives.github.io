@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Why column order matters in a composite index</title>
+  <desc id="desc">Illustrative index with 4 markets (3, 7, 12 and 19) and 4 observation times each (13 Aug 18:00, 14 Aug 22:00, 15 Aug 09:00 and 15 Aug 10:00), 16 entries in total. The query asks for market 7 in the last day, which matches the two 15 August entries. With an index on (market_id, observed_at DESC), the entries for market 7 sit together, newest first, so the engine reads one contiguous range of 2 entries and keeps both. With an index on (observed_at, market_id), the last day's entries for every market sit together, so the engine reads 8 entries and discards 6 that belong to other markets. With 200 markets, the second index reads about 200 entries for every one it keeps.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same columns, different order, different amount of work</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A composite index is sorted by its first column, then its second. Put the equality filter first.</text>
+
+    <rect x="40" y="106" width="1120" height="40" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="132" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace"><tspan fill="#c9a2ff">WHERE</tspan> market_id = 7 <tspan fill="#c9a2ff">AND</tspan> observed_at &gt;= now() - interval '1 day'   <tspan fill="#6f8aa3">-- now() = 15 Aug 10:30</tspan></text>
+
+    <rect x="40" y="166" width="540" height="510" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="198" fill="#6cb6ff" font-size="13" font-weight="700">INDEX ON (market_id, observed_at DESC)</text>
+    <text x="60" y="222" fill="#a9bdd0" font-size="13">Sorted by market, then newest first</text>
+    <text x="60" y="250" fill="#6f8aa3" font-size="12" font-weight="700">16 INDEX ENTRIES, IN ORDER</text>
+
+    <rect x="620" y="166" width="540" height="510" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="640" y="198" fill="#f0a35e" font-size="13" font-weight="700">INDEX ON (observed_at, market_id)</text>
+    <text x="640" y="222" fill="#a9bdd0" font-size="13">Sorted by time, then market</text>
+    <text x="640" y="250" fill="#6f8aa3" font-size="12" font-weight="700">16 INDEX ENTRIES, IN ORDER</text>
+
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <rect x="60" y="262" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="277" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  3  ·  15 Aug 10:00</text>
+      <rect x="60" y="286" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="301" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  3  ·  15 Aug 09:00</text>
+      <rect x="60" y="310" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="325" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  3  ·  14 Aug 22:00</text>
+      <rect x="60" y="334" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="349" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  3  ·  13 Aug 18:00</text>
+      <rect x="60" y="358" width="260" height="20" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="72" y="373" fill="#f6f9fc" font-weight="700" xml:space="preserve">market  7  ·  15 Aug 10:00</text>
+      <rect x="60" y="382" width="260" height="20" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="72" y="397" fill="#f6f9fc" font-weight="700" xml:space="preserve">market  7  ·  15 Aug 09:00</text>
+      <rect x="60" y="406" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="421" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  7  ·  14 Aug 22:00</text>
+      <rect x="60" y="430" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="445" fill="#6f8aa3" font-weight="400" xml:space="preserve">market  7  ·  13 Aug 18:00</text>
+      <rect x="60" y="454" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="469" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 12  ·  15 Aug 10:00</text>
+      <rect x="60" y="478" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="493" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 12  ·  15 Aug 09:00</text>
+      <rect x="60" y="502" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="517" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 12  ·  14 Aug 22:00</text>
+      <rect x="60" y="526" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="541" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 12  ·  13 Aug 18:00</text>
+      <rect x="60" y="550" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="565" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 19  ·  15 Aug 10:00</text>
+      <rect x="60" y="574" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="589" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 19  ·  15 Aug 09:00</text>
+      <rect x="60" y="598" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="613" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 19  ·  14 Aug 22:00</text>
+      <rect x="60" y="622" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="72" y="637" fill="#6f8aa3" font-weight="400" xml:space="preserve">market 19  ·  13 Aug 18:00</text>
+      <rect x="640" y="262" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="277" fill="#6f8aa3" font-weight="400" xml:space="preserve">13 Aug 18:00  ·  market  3</text>
+      <rect x="640" y="286" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="301" fill="#6f8aa3" font-weight="400" xml:space="preserve">13 Aug 18:00  ·  market  7</text>
+      <rect x="640" y="310" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="325" fill="#6f8aa3" font-weight="400" xml:space="preserve">13 Aug 18:00  ·  market 12</text>
+      <rect x="640" y="334" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="349" fill="#6f8aa3" font-weight="400" xml:space="preserve">13 Aug 18:00  ·  market 19</text>
+      <rect x="640" y="358" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="373" fill="#6f8aa3" font-weight="400" xml:space="preserve">14 Aug 22:00  ·  market  3</text>
+      <rect x="640" y="382" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="397" fill="#6f8aa3" font-weight="400" xml:space="preserve">14 Aug 22:00  ·  market  7</text>
+      <rect x="640" y="406" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="421" fill="#6f8aa3" font-weight="400" xml:space="preserve">14 Aug 22:00  ·  market 12</text>
+      <rect x="640" y="430" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+      <text x="652" y="445" fill="#6f8aa3" font-weight="400" xml:space="preserve">14 Aug 22:00  ·  market 19</text>
+      <rect x="640" y="454" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="469" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 09:00  ·  market  3</text>
+      <rect x="640" y="478" width="260" height="20" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="652" y="493" fill="#f6f9fc" font-weight="700" xml:space="preserve">15 Aug 09:00  ·  market  7</text>
+      <rect x="640" y="502" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="517" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 09:00  ·  market 12</text>
+      <rect x="640" y="526" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="541" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 09:00  ·  market 19</text>
+      <rect x="640" y="550" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="565" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 10:00  ·  market  3</text>
+      <rect x="640" y="574" width="260" height="20" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="652" y="589" fill="#f6f9fc" font-weight="700" xml:space="preserve">15 Aug 10:00  ·  market  7</text>
+      <rect x="640" y="598" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="613" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 10:00  ·  market 12</text>
+      <rect x="640" y="622" width="260" height="20" rx="4" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="652" y="637" fill="#f0a35e" font-weight="400" xml:space="preserve">15 Aug 10:00  ·  market 19</text>
+    </g>
+
+    <path d="M332 358 H344 V398 H332" stroke="#6cb6ff" stroke-width="2" fill="none"/>
+    <text x="356" y="370" fill="#f6f9fc" font-size="16" font-weight="700">Reads 2, keeps 2</text>
+    <text x="356" y="392" fill="#a9bdd0" font-size="13">one contiguous range;</text>
+    <text x="356" y="410" fill="#a9bdd0" font-size="13">stops at the first older entry</text>
+
+    <path d="M912 454 H924 V638 H912" stroke="#f0a35e" stroke-width="2" fill="none"/>
+    <text x="936" y="530" fill="#f6f9fc" font-size="16" font-weight="700">Reads 8, keeps 2</text>
+    <text x="936" y="552" fill="#a9bdd0" font-size="13">the time range holds</text>
+    <text x="936" y="570" fill="#a9bdd0" font-size="13">every market; 6 entries</text>
+    <text x="936" y="588" fill="#a9bdd0" font-size="13">are read and discarded</text>
+
+    <text x="40" y="712" fill="#f6f9fc" font-size="15">With 200 markets, the second index reads about 200 entries for every one it keeps. Reverse the order only if time is the selective condition.</text>
+    <text x="40" y="740" fill="#6f8aa3" font-size="12">Illustrative entries. Check the real plan: the planner may still pick a scan when a query needs a large share of the table.</text>
+  </g>
+</svg>
