@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc">
+  <title id="title">TencentDB Agent Memory's L0 to L3 pyramid and its two retrieval paths</title>
+  <desc id="desc">A four-layer pyramid. L0 Conversation holds raw conversations with timestamps and full context. L1 Atom holds extracted facts, preferences, constraints and events. L2 Scenario holds knowledge blocks organised around a project or situation. L3 Core or Persona holds stable patterns and long-term profiles. An asynchronous pipeline refines material upwards; a route back down to L0 evidence lets a summary be verified and corrected. In the post's exchange-price example, one retrieval returns: at L3, the team policy that price investigations are read-only; at L2, the provider-disagreement incident scenario; at L1, the fact that the acceptable gap is 50 basis points; at L0, the source conversation where the policy was approved. The normal path bootstraps context from L2 and L3. For a specific fact, retrieval falls back to L1 and L0 using BM25 and vector search fused with Reciprocal Rank Fusion. Every retrieval has a budget of item counts, character budgets and timeouts. For live data, the agent calls a documented tool rather than treating memory as current state.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="730" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Refine upwards, keep a route back down</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Conversations land in L0. An async pipeline turns them into smaller, more reusable layers.</text>
+
+    <!-- pyramid -->
+    <polygon points="230,130 410,130 440,220 200,220" fill="#2c2445" stroke="#c9a2ff" stroke-width="2"/>
+    <polygon points="196,228 444,228 474,318 166,318" fill="#1b3350" stroke="#6cb6ff" stroke-width="2"/>
+    <polygon points="162,326 478,326 508,416 132,416" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <polygon points="128,424 512,424 542,514 98,514" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1.5"/>
+    <g text-anchor="middle">
+      <text x="320" y="168" fill="#f6f9fc" font-size="16" font-weight="700">L3 Core / Persona</text>
+      <text x="320" y="192" fill="#a9bdd0" font-size="12">stable patterns, profiles</text>
+      <text x="320" y="266" fill="#f6f9fc" font-size="16" font-weight="700">L2 Scenario</text>
+      <text x="320" y="290" fill="#a9bdd0" font-size="12">knowledge blocks per project or situation</text>
+      <text x="320" y="364" fill="#f6f9fc" font-size="16" font-weight="700">L1 Atom</text>
+      <text x="320" y="388" fill="#a9bdd0" font-size="12">facts, preferences, constraints, events</text>
+      <text x="320" y="462" fill="#f6f9fc" font-size="16" font-weight="700">L0 Conversation</text>
+      <text x="320" y="486" fill="#a9bdd0" font-size="12">raw conversations, timestamps, full context</text>
+    </g>
+
+    <!-- up / down arrows -->
+    <path d="M70 506 V146" stroke="#6cb6ff" stroke-width="2.5" fill="none" marker-end="url(#arB)"/>
+    <text transform="translate(58 330) rotate(-90)" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">ASYNC EXTRACTION</text>
+    <path d="M566 140 V500" stroke="#f0a35e" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#arO)"/>
+    <text transform="translate(584 320) rotate(90)" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">ROUTE BACK TO EVIDENCE</text>
+
+    <!-- example cards -->
+    <text x="610" y="120" fill="#6f8aa3" font-size="12" font-weight="700">ONE RETRIEVAL · EXCHANGE-PRICE EXAMPLE</text>
+    <g font-size="14">
+      <rect x="610" y="145" width="290" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="626" y="170" fill="#f6f9fc">Team policy: price</text>
+      <text x="626" y="190" fill="#f6f9fc">investigations are read-only</text>
+      <rect x="610" y="243" width="290" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="626" y="268" fill="#f6f9fc">Provider-disagreement</text>
+      <text x="626" y="288" fill="#f6f9fc">incident scenario</text>
+      <rect x="610" y="341" width="290" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="626" y="366" fill="#f6f9fc">Acceptable gap is</text>
+      <text x="626" y="386" fill="#f6f9fc">50 basis points</text>
+      <rect x="610" y="439" width="290" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="626" y="464" fill="#f6f9fc">Source conversation where</text>
+      <text x="626" y="484" fill="#f6f9fc">the policy was approved</text>
+    </g>
+
+    <!-- retrieval brackets -->
+    <path d="M916 145 H928 V303 H916" stroke="#6cb6ff" stroke-width="2" fill="none"/>
+    <text x="944" y="206" fill="#6cb6ff" font-size="15" font-weight="700">Bootstrap</text>
+    <text x="944" y="228" fill="#a9bdd0" font-size="13">L2 + L3 restore a working</text>
+    <text x="944" y="246" fill="#a9bdd0" font-size="13">context quickly</text>
+    <path d="M916 341 H928 V499 H916" stroke="#f0a35e" stroke-width="2" fill="none"/>
+    <text x="944" y="402" fill="#f0a35e" font-size="15" font-weight="700">Specific fact</text>
+    <text x="944" y="424" fill="#a9bdd0" font-size="13">fall back to L1 + L0:</text>
+    <text x="944" y="442" fill="#a9bdd0" font-size="13">BM25 + vector search,</text>
+    <text x="944" y="460" fill="#a9bdd0" font-size="13">fused with RRF</text>
+
+    <!-- budget -->
+    <rect x="40" y="546" width="1120" height="64" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="574" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Every retrieval has a budget:</tspan> item counts · character budgets · timeouts</text>
+    <text x="60" y="596" fill="#a9bdd0" font-size="13">Ten correct documents can still fail the agent if all ten are injected into a limited context window.</text>
+    <text x="40" y="646" fill="#f6f9fc" font-size="15"><tspan fill="#f0a35e" font-weight="700">Memory is not current state.</tspan> For live data, the agent calls a documented tool.</text>
+
+    <text x="40" y="702" fill="#6f8aa3" font-size="12">Layers and retrieval paths as described in the TencentDB Agent Memory README and summarised in the post. Example items are the post's exchange-price case.</text>
+  </g>
+</svg>
