@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Four containment switches along an agent's action path</title>
+  <desc id="desc">An agent action passes through four stages before it changes anything: the workflow trigger, the agent workers and queues, the action gateway, and the tool integration, which then calls the downstream provider. Each stage has its own switch. Switch 1, stop new tasks: pause the workflow trigger or routing flag. Switch 2, stop execution: drain or pause agent workers and queues. Switch 3, stop new actions: deny grants at the action gateway. Switch 4, stop the integration: disable the affected payment, deployment or write tool. What each switch leaves running: turning off the chat interface or trigger does not stop a worker that already has a queue message; pausing a worker does not stop a request that already reached the payment provider; revoking a grant blocks a later call but does not say whether an earlier call completed. Requests already at the provider are past every switch and have to be reconciled.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A kill switch is four switches</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each one stops a different stage. None of them reaches a request that already left the building.</text>
+
+    <!-- stages -->
+    <g font-size="13">
+      <rect x="40" y="130" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="162" fill="#f0a35e" font-size="24" font-weight="700">1</text>
+      <text x="56" y="192" fill="#f6f9fc" font-size="15" font-weight="700">Workflow trigger</text>
+      <text x="56" y="218" fill="#a9bdd0">Stop new tasks:</text>
+      <text x="56" y="238" fill="#a9bdd0">pause the trigger or</text>
+      <text x="56" y="258" fill="#a9bdd0">routing flag</text>
+
+      <rect x="270" y="130" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="286" y="162" fill="#f0a35e" font-size="24" font-weight="700">2</text>
+      <text x="286" y="192" fill="#f6f9fc" font-size="15" font-weight="700">Workers and queues</text>
+      <text x="286" y="218" fill="#a9bdd0">Stop execution:</text>
+      <text x="286" y="238" fill="#a9bdd0">drain or pause workers</text>
+      <text x="286" y="258" fill="#a9bdd0">and queues</text>
+
+      <rect x="500" y="130" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="516" y="162" fill="#f0a35e" font-size="24" font-weight="700">3</text>
+      <text x="516" y="192" fill="#f6f9fc" font-size="15" font-weight="700">Action gateway</text>
+      <text x="516" y="218" fill="#a9bdd0">Stop new actions:</text>
+      <text x="516" y="238" fill="#a9bdd0">deny grants for the</text>
+      <text x="516" y="258" fill="#a9bdd0">candidate release</text>
+
+      <rect x="730" y="130" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="746" y="162" fill="#f0a35e" font-size="24" font-weight="700">4</text>
+      <text x="746" y="192" fill="#f6f9fc" font-size="15" font-weight="700">Tool integration</text>
+      <text x="746" y="218" fill="#a9bdd0">Stop the integration:</text>
+      <text x="746" y="238" fill="#a9bdd0">disable the payment,</text>
+      <text x="746" y="258" fill="#a9bdd0">deploy or write tool</text>
+
+      <rect x="960" y="130" width="200" height="150" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-dasharray="6 5"/>
+      <text x="976" y="192" fill="#f6f9fc" font-size="15" font-weight="700">Downstream provider</text>
+      <text x="976" y="218" fill="#a9bdd0">payment API, control</text>
+      <text x="976" y="238" fill="#a9bdd0">plane, database</text>
+      <text x="976" y="264" fill="#6cb6ff" font-weight="700">No switch here</text>
+    </g>
+
+    <path d="M240 205 H264" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M470 205 H494" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M700 205 H724" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M930 205 H954" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- gaps -->
+    <text x="40" y="330" fill="#f6f9fc" font-size="16" font-weight="700">What each switch leaves running</text>
+    <line x1="40" y1="344" x2="1160" y2="344" stroke="#2a3f58"/>
+    <g font-size="13.5">
+      <rect x="40" y="362" width="360" height="104" rx="12" fill="#1a2c44"/>
+      <text x="58" y="392" fill="#c9a2ff" font-weight="700">Trigger or chat off</text>
+      <text x="58" y="418" fill="#a9bdd0">A worker that already holds a queue</text>
+      <text x="58" y="438" fill="#a9bdd0">message keeps going.</text>
+
+      <rect x="420" y="362" width="360" height="104" rx="12" fill="#1a2c44"/>
+      <text x="438" y="392" fill="#c9a2ff" font-weight="700">Worker paused</text>
+      <text x="438" y="418" fill="#a9bdd0">A refund request that already reached</text>
+      <text x="438" y="438" fill="#a9bdd0">the payment provider still lands.</text>
+
+      <rect x="800" y="362" width="360" height="104" rx="12" fill="#1a2c44"/>
+      <text x="818" y="392" fill="#c9a2ff" font-weight="700">Grant revoked</text>
+      <text x="818" y="418" fill="#a9bdd0">The next call is blocked. Whether the</text>
+      <text x="818" y="438" fill="#a9bdd0">earlier call completed is still unknown.</text>
+    </g>
+
+    <text x="40" y="516" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Log the time and owner of every switch you flip.</tspan> Anything past switch 4 goes to the action ledger.</text>
+    <text x="40" y="566" fill="#6f8aa3" font-size="12">Switches and gaps from the post's containment section. Stages are illustrative; your pipeline may order them differently.</text>
+  </g>
+</svg>
