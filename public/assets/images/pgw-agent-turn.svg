@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">One agent turn against a single Postgres instance</title>
+  <desc id="desc">Six steps of one agent turn, each through PgBouncer in transaction mode, each landing in one part of the same Postgres instance. 1, the agent loads session state from public.sessions as JSONB. 2, it queries the pgvector HNSW index on memories for the top 5 similar memories. 3, it calls the LLM with that context and stores the result in public.messages. 4, it enqueues a background task with pgmq.send into agent_tasks. 5, a worker process picks the task up with pgmq.read, processes it and deletes it. 6, the agent registers a recurring maintenance job with cron.schedule. Every step is a short transaction, so a session update and a task enqueue can commit together.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One agent turn, one database</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Six steps, two processes, one connection pooler. Every arrow ends inside the same Postgres instance.</text>
+
+    <text x="60" y="126" fill="#6f8aa3" font-size="13" font-weight="700">STEP</text>
+    <text x="582" y="126" fill="#6f8aa3" font-size="13" font-weight="700" text-anchor="middle">POOLER</text>
+    <text x="680" y="126" fill="#6f8aa3" font-size="13" font-weight="700">INSIDE POSTGRES</text>
+
+
+    <!-- postgres frame -->
+    <rect x="660" y="140" width="500" height="478" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+
+    <!-- steps -->
+    <g font-size="14">
+      <rect x="40" y="150" width="480" height="62" rx="10" fill="#1a2c44"/>
+      <circle cx="68" cy="181" r="14" fill="#23405e"/><text x="68" y="186" fill="#6cb6ff" font-weight="700" text-anchor="middle">1</text>
+      <text x="94" y="176" fill="#f6f9fc" font-weight="700">Load session state</text>
+      <text x="94" y="198" fill="#a9bdd0" font-size="13">agent · user query arrives</text>
+
+      <rect x="40" y="228" width="480" height="62" rx="10" fill="#1a2c44"/>
+      <circle cx="68" cy="259" r="14" fill="#23405e"/><text x="68" y="264" fill="#6cb6ff" font-weight="700" text-anchor="middle">2</text>
+      <text x="94" y="254" fill="#f6f9fc" font-weight="700">Retrieve the top 5 similar memories</text>
+      <text x="94" y="276" fill="#a9bdd0" font-size="13">agent · needs relevant context</text>
+
+      <rect x="40" y="306" width="480" height="62" rx="10" fill="#1a2c44"/>
+      <circle cx="68" cy="337" r="14" fill="#23405e"/><text x="68" y="342" fill="#6cb6ff" font-weight="700" text-anchor="middle">3</text>
+      <text x="94" y="332" fill="#f6f9fc" font-weight="700">Call the LLM, store the result</text>
+      <text x="94" y="354" fill="#a9bdd0" font-size="13">agent · the model call itself runs outside Postgres</text>
+
+      <rect x="40" y="384" width="480" height="62" rx="10" fill="#1a2c44"/>
+      <circle cx="68" cy="415" r="14" fill="#2c2445"/><text x="68" y="420" fill="#c9a2ff" font-weight="700" text-anchor="middle">4</text>
+      <text x="94" y="410" fill="#f6f9fc" font-weight="700">Enqueue a background task</text>
+      <text x="94" y="432" fill="#a9bdd0" font-size="13">agent</text>
+
+      <rect x="40" y="462" width="480" height="62" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <circle cx="68" cy="493" r="14" fill="#2c2445"/><text x="68" y="498" fill="#c9a2ff" font-weight="700" text-anchor="middle">5</text>
+      <text x="94" y="488" fill="#f6f9fc" font-weight="700">Read, process, delete the task</text>
+      <text x="94" y="510" fill="#c9a2ff" font-size="13">worker process</text>
+
+      <rect x="40" y="540" width="480" height="62" rx="10" fill="#1a2c44"/>
+      <circle cx="68" cy="571" r="14" fill="#3a2a1c"/><text x="68" y="576" fill="#f0a35e" font-weight="700" text-anchor="middle">6</text>
+      <text x="94" y="566" fill="#f6f9fc" font-weight="700">Register a recurring maintenance job</text>
+      <text x="94" y="588" fill="#a9bdd0" font-size="13">agent</text>
+    </g>
+
+    <!-- connectors -->
+    <g stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M520 181 H676"/><path d="M520 259 H676"/><path d="M520 337 H676"/><path d="M520 415 H676"/><path d="M520 493 H676"/><path d="M520 571 H676"/>
+    </g>
+
+    <!-- pooler band -->
+    <rect x="544" y="140" width="76" height="478" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text transform="translate(588 380) rotate(-90)" fill="#a9bdd0" font-size="13" text-anchor="middle">PgBouncer · transaction mode · pool of 25</text>
+
+    <!-- zones -->
+    <g font-size="14">
+      <rect x="680" y="154" width="460" height="54" rx="8" fill="#0f1d2f"/>
+      <text x="696" y="178" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">public.sessions</text>
+      <text x="696" y="198" fill="#a9bdd0" font-size="13">context JSONB, read and updated per turn</text>
+
+      <rect x="680" y="232" width="460" height="54" rx="8" fill="#0f1d2f"/>
+      <text x="696" y="256" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">memories · HNSW index</text>
+      <text x="696" y="276" fill="#a9bdd0" font-size="13">pgvector similarity search, ORDER BY distance LIMIT 5</text>
+
+      <rect x="680" y="310" width="460" height="54" rx="8" fill="#0f1d2f"/>
+      <text x="696" y="334" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">public.messages</text>
+      <text x="696" y="354" fill="#a9bdd0" font-size="13">daily partitions, kept 30 days by pg_partman</text>
+
+      <rect x="680" y="388" width="460" height="132" rx="8" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="696" y="412" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">pgmq · agent_tasks</text>
+      <text x="696" y="438" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">pgmq.send('agent_tasks', payload)</text>
+      <text x="696" y="482" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">pgmq.read('agent_tasks', 30, 1)</text>
+      <text x="696" y="504" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">pgmq.delete('agent_tasks', msg_id)</text>
+
+      <rect x="680" y="544" width="460" height="54" rx="8" fill="#0f1d2f"/>
+      <text x="696" y="568" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">cron.job</text>
+      <text x="696" y="588" fill="#a9bdd0" font-size="13">cron.schedule('...'), runs on the primary only</text>
+    </g>
+
+    <text x="40" y="660" fill="#f6f9fc" font-size="15"><tspan font-weight="700">All in one ACID system.</tspan><tspan fill="#a9bdd0"> A session update and a task enqueue can commit together, or not at all.</tspan></text>
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Steps from the post's agent-turn walkthrough; table and queue names from its init.sql.</text>
+  </g>
+</svg>
