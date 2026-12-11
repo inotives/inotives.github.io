@@ -7,13 +7,13 @@ summary: "Frontier AI inference costs $5-30 per million tokens to run. Subscript
 
 ## Your $20 ChatGPT Subscription Is a Subsidy — and It's Ending
 
-Here's a number that doesn't sit right: a Claude Max subscriber paying $200/month who consumes 500 million tokens generates an implied provider subsidy of roughly $1,420 per month. At API rates, that usage costs $4,500. The subscriber pays $200. Someone is eating the difference.
+Here's a number that doesn't sit right: a Claude Max subscriber paying $200/month who consumes 500 million tokens generates an implied provider subsidy of roughly $1,420 per month. At API rates, that usage costs $4,500; at an estimated serve cost of ~$3.24 per million tokens, it costs the provider about $1,620. The subscriber pays $200. Someone is eating the difference.
 
 You don't need to feel bad about it — this was deliberate. Every major AI lab ran the Uber playbook: subsidize hard, build dependency, then figure out pricing later. What's changing now is that "later" has arrived.
 
 ## What These Models Actually Cost
 
-Frontier model pricing as of May 2026, per million tokens. The range between models is wider than most people realize — GPT-5.5 Pro output costs 144x Gemini 3.1 Pro. And there are pricing tricks worth knowing about:
+Frontier model pricing as of May 2026, per million tokens. The range between models is wider than most people realize — GPT-5.5 Pro output costs 15x Gemini 3.1 Pro. And there are pricing tricks worth knowing about:
 
 | Model | Input | Output | Cached Input | Batch (50% off) |
 |---|---|---|---|---|
@@ -36,16 +36,16 @@ Per-request, a typical coding query (2,000 in / 1,000 out):
 - **GPT-5**: $0.0125
 - **Claude Sonnet 4.6**: $0.021
 
-Cheap at that scale. Now look at a heavy agentic session — 50 turns, 50K input context per call, 5K output:
-- **GPT-5.5**: ~$10.00
-- **Claude Opus 4.8**: ~$8.75
-- **Claude Sonnet 4.6**: ~$5.25
+Cheap at that scale. Now look at a heavy agentic session — 50 turns, 50K input context and 5K output per call, at list prices with no caching:
+- **GPT-5.5**: ~$20.00
+- **Claude Opus 4.8**: ~$18.75
+- **Claude Sonnet 4.6**: ~$11.25
 
-Do that session every work day as part of your normal flow and you're spending $105-200/month in API costs *on top* of whatever subscription you hold.
+Do that session every work day (about 20 a month) as part of your normal flow and you're spending $225-400/month in API costs *on top* of whatever subscription you hold.
 
 ### The subscription-to-API gap in hard numbers
 
-A Claude Max subscriber ($200/mo) consuming 500 million tokens per month on Sonnet 4.6 pays $200. At API rates, that same usage costs ~$4,500 — the provider subsidy is about $1,420/month. Even at Opus rates, a developer consuming 10 billion tokens over 8 months would pay $15,000 at API pricing vs ~$800 in subscriptions. That's a **93% discount**.
+A Claude Max subscriber ($200/mo) consuming 500 million tokens per month on Sonnet 4.6 pays $200. At API rates, with input and output split evenly, that same usage costs ~$4,500. The provider's own cost is lower: at an estimated ~$3.24 per million tokens to serve, it is about $1,620, so the subsidy is about $1,420/month. Even at Opus rates, a developer consuming 10 billion tokens over 8 months would pay $15,000 at API pricing vs ~$800 in subscriptions. That's a **95% discount**, and $15,000 is only possible if most of those tokens are cached reads at $0.50/MTok; at the full $5 input price, 10 billion tokens cost at least $50,000.
 
 Sam Altman has confirmed OpenAI's Pro $200/mo tier loses money. A single complex reasoning query can cost the provider up to $1,000 in compute.
 
@@ -140,7 +140,7 @@ Subscriptions become a convenience wrapper over API pricing. Heavy users pay API
 
 ### Scenario 3: The efficiency miracle (possible but uncertain)
 
-Chinese labs — DeepSeek, Kimi, Alibaba Qwen3 — have demonstrated architecture-level efficiency gains of 40-80% through techniques like Multi-Head Latent Attention, Mixture-of-Experts, FP8 mixed-precision, and speculative decoding. If frontier providers adopt these across the stack, serve costs could drop from ~$3.24/MTok to as low as $0.42/MTok within 18 months. That would allow margin-neutral price cuts or margin-positive flat pricing.
+Chinese labs — DeepSeek, Kimi, Alibaba Qwen3 — have demonstrated architecture-level efficiency gains of 40-80% through techniques like Multi-Head Latent Attention, Mixture-of-Experts, FP8 mixed-precision, and speculative decoding. If frontier providers adopt these across the stack, a 40-80% gain would take serve costs from ~$3.24/MTok to roughly $0.65-1.94/MTok within 18 months. That would allow margin-neutral price cuts or margin-positive flat pricing.
 
 The catch is Jevons paradox: each efficiency improvement that lowers per-token cost unlocks new applications (always-on agents, continuous background processing) that increase total token consumption. You sell tokens cheaper; people use way more of them.
 
