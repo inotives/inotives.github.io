@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">One memory core, two surfaces, three thin harness adapters</title>
+  <desc id="desc">Top row, three harness adapters, each only configuration plus small translation logic. Codex: the shared MCP server, a prompt-time hook or explicit recall, and turn-stop and pre-compaction triggers. Claude Code: the same MCP server bundled or configured, a prompt-time hook, tool and lifecycle hooks, and stop, compaction and session triggers. OpenCode: MCP or plugin-registered tools, plugin events for tools, messages, sessions and compaction, and an optional per-turn system-context transform. Middle row, two surfaces on the core: MCP tools for the model during a turn (recall, remember, get_memory_item) and a CLI or local API for adapters and operators (consolidate, query, stats, doctor). Bottom, the memory core with six operations (recall, remember, consolidate, correct, revoke, status) that alone owns ranking, persistence, retention, access control and provenance. Model-pulled recall through MCP is the baseline in every harness; context injection is an optional per-adapter optimisation.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The core owns what memory means. Adapters own when.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each adapter translates one harness's lifecycle into the same small set of core operations.</text>
+
+    <text x="40" y="124" fill="#6f8aa3" font-size="13" font-weight="700">HARNESS ADAPTERS · CONFIG + TRANSLATION ONLY</text>
+    <!-- adapters -->
+    <g font-size="13">
+      <rect x="40" y="136" width="360" height="176" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="166" fill="#f6f9fc" font-size="17" font-weight="700">Codex</text>
+      <text x="60" y="194" fill="#a9bdd0">• the shared MCP server</text>
+      <text x="60" y="218" fill="#a9bdd0">• prompt-time hook or explicit recall</text>
+      <text x="60" y="242" fill="#a9bdd0">• turn-stop and pre-compaction</text>
+      <text x="60" y="290" fill="#6f8aa3" font-size="12">eval: non-interactive run, fresh store</text>
+
+      <rect x="420" y="136" width="360" height="176" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="440" y="166" fill="#f6f9fc" font-size="17" font-weight="700">Claude Code</text>
+      <text x="440" y="194" fill="#a9bdd0">• same MCP server, bundled or configured</text>
+      <text x="440" y="218" fill="#a9bdd0">• prompt-time hook or explicit recall</text>
+      <text x="440" y="242" fill="#a9bdd0">• tool and lifecycle hooks</text>
+      <text x="440" y="266" fill="#a9bdd0">• stop, compaction, session triggers</text>
+      <text x="440" y="290" fill="#6f8aa3" font-size="12">eval: headless prompt run, fresh store</text>
+
+      <rect x="800" y="136" width="360" height="176" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="820" y="166" fill="#f6f9fc" font-size="17" font-weight="700">OpenCode</text>
+      <text x="820" y="194" fill="#a9bdd0">• MCP, or tools registered by a plugin</text>
+      <text x="820" y="218" fill="#a9bdd0">• plugin events: tools, messages,</text>
+      <text x="832" y="236" fill="#a9bdd0">sessions, compaction</text>
+      <text x="820" y="260" fill="#c9a2ff">• optional per-turn context transform</text>
+      <text x="820" y="290" fill="#6f8aa3" font-size="12">eval: JSON run or server session</text>
+    </g>
+
+    <!-- arrows down -->
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M220 312 V362"/><path d="M600 312 V362"/><path d="M980 312 V362"/>
+    </g>
+    <text x="232" y="344" fill="#6cb6ff" font-size="12">model calls</text>
+    <text x="612" y="344" fill="#6f8aa3" font-size="12">model calls and hooks</text>
+    <text x="992" y="344" fill="#6f8aa3" font-size="12">tools and events</text>
+
+    <!-- surfaces -->
+    <rect x="40" y="370" width="560" height="140" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="400" fill="#6cb6ff" font-size="13" font-weight="700">MCP TOOLS · FOR THE MODEL DURING A TURN</text>
+    <text x="60" y="432" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">recall · remember · get_memory_item</text>
+    <text x="60" y="462" fill="#a9bdd0" font-size="13">typed schema, permission boundary, visible tool calls</text>
+    <text x="60" y="488" fill="#a9bdd0" font-size="13">the common floor every harness supports</text>
+
+    <rect x="620" y="370" width="540" height="140" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="640" y="400" fill="#a9bdd0" font-size="13" font-weight="700">CLI OR LOCAL API · FOR ADAPTERS AND OPERATORS</text>
+    <text x="640" y="432" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">consolidate · query · stats · doctor</text>
+    <text x="640" y="462" fill="#a9bdd0" font-size="13">lifecycle jobs without asking the model to run a shell</text>
+    <text x="640" y="488" fill="#a9bdd0" font-size="13">debugging, recovery and inspection</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M320 510 V552"/><path d="M890 510 V552"/>
+    </g>
+
+    <!-- core -->
+    <rect x="40" y="560" width="1120" height="120" rx="14" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="592" fill="#c9a2ff" font-size="13" font-weight="700">MEMORY CORE · ONE PER TEAM</text>
+    <text x="60" y="624" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">recall · remember · consolidate · correct · revoke · status</text>
+    <text x="60" y="656" fill="#a9bdd0" font-size="14">Owns ranking, persistence, retention, access control and provenance. Every request names a store_id, a scope and a budget.</text>
+
+    <text x="40" y="716" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Baseline:</tspan> the model pulls context with recall through MCP. <tspan fill="#c9a2ff">Injected context is an optional per-adapter optimisation,</tspan> never a condition for correctness.</text>
+    <text x="40" y="742" fill="#6f8aa3" font-size="12">Adapter capabilities as summarised in the post's adapter table; check each harness's current docs before building.</text>
+  </g>
+</svg>

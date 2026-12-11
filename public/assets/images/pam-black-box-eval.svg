@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">A black-box evaluation of one memory core across three harnesses</title>
+  <desc id="desc">One fixture-backed store is copied into a fresh evaluation store for each harness, for example memory/eval/codex/price-disagreement/v3/run-0042. Each copy is driven through the real harness integration: a non-interactive Codex run, a headless Claude Code prompt run, and an OpenCode JSON run or server session. All three use the same task fixtures, tool schemas, core version and store isolation. The scenario has seven steps: start from the clean fixture, ask the agent to investigate an exchange-price disagreement, check it calls recall or receives documented injected context, check it queries get_price_disagreement rather than raw tables, interrupt after a tool result and resume, run a second task that needs the approved policy, and test a denied scope, a stale memory item and a malformed tool result. Each trace is scored on seven metrics: retrieval precision and source coverage, scope-denial rate, tool trajectory correctness, context budget, consolidation duplication, resume behaviour, and cost and latency. Results are reported per harness rather than as one aggregate score, because prompt rendering and token accounting differ. Production, staging, local and evaluation stores never share a path.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="740" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Test the integration the way a user meets it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same fixture, a fresh store per run, the real harness command. Never import the core and call consolidate() directly.</text>
+
+    <!-- fixture -->
+    <rect x="40" y="120" width="230" height="300" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="152" fill="#c9a2ff" font-size="13" font-weight="700">FIXTURE STORE</text>
+    <text x="60" y="180" fill="#f6f9fc" font-size="15">known memories,</text>
+    <text x="60" y="200" fill="#f6f9fc" font-size="15">known policy</text>
+    <text x="60" y="236" fill="#a9bdd0" font-size="13">copied fresh into</text>
+    <text x="60" y="254" fill="#a9bdd0" font-size="13">every run</text>
+    <text x="60" y="294" fill="#6f8aa3" font-size="12" font-weight="700">HELD CONSTANT</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="60" y="318">task fixtures</text><text x="60" y="338">tool schemas</text><text x="60" y="358">core version</text><text x="60" y="378">store isolation</text>
+    </g>
+
+    <!-- arrows to lanes -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M270 190 C290 190 290 162 312 162"/><path d="M270 270 H312"/><path d="M270 350 C290 350 290 378 312 378"/>
+    </g>
+
+    <!-- lanes -->
+    <g font-size="13">
+      <rect x="320" y="126" width="440" height="72" rx="10" fill="#1a2c44"/>
+      <text x="338" y="152" fill="#f6f9fc" font-size="15" font-weight="700">Codex</text><text x="470" y="152" fill="#a9bdd0">non-interactive run</text>
+      <text x="338" y="178" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="11">memory/eval/codex/price-disagreement/v3/run-0042</text>
+
+      <rect x="320" y="234" width="440" height="72" rx="10" fill="#1a2c44"/>
+      <text x="338" y="260" fill="#f6f9fc" font-size="15" font-weight="700">Claude Code</text><text x="470" y="260" fill="#a9bdd0">headless prompt run</text>
+      <text x="338" y="286" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="11">memory/eval/claude-code/price-disagreement/v3/run-0042</text>
+
+      <rect x="320" y="342" width="440" height="72" rx="10" fill="#1a2c44"/>
+      <text x="338" y="368" fill="#f6f9fc" font-size="15" font-weight="700">OpenCode</text><text x="470" y="368" fill="#a9bdd0">JSON run or server session</text>
+      <text x="338" y="394" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="11">memory/eval/opencode/price-disagreement/v3/run-0042</text>
+    </g>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M760 162 H792"/><path d="M760 270 H792"/><path d="M760 378 H792"/>
+    </g>
+
+    <!-- metrics -->
+    <rect x="800" y="120" width="360" height="300" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="820" y="152" fill="#6cb6ff" font-size="13" font-weight="700">SCORE EACH TRACE, PER HARNESS</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="820" y="184">Retrieval precision, source coverage</text>
+      <text x="820" y="214">Scope-denial rate</text>
+      <text x="820" y="244">Tool trajectory correctness</text>
+      <text x="820" y="274">Context budget</text>
+      <text x="820" y="304">Consolidation duplication</text>
+      <text x="820" y="334">Resume behaviour</text>
+      <text x="820" y="364">Cost and latency</text>
+    </g>
+    <text x="820" y="400" fill="#a9bdd0" font-size="12">No single aggregate score</text>
+
+    <!-- scenario -->
+    <rect x="40" y="446" width="1120" height="162" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="476" fill="#a9bdd0" font-size="13" font-weight="700">THE SCENARIO EACH RUN PLAYS</text>
+    <g font-size="13">
+      <g fill="#23405e"><circle cx="72" cy="506" r="12"/><circle cx="72" cy="542" r="12"/><circle cx="72" cy="578" r="12"/><circle cx="452" cy="506" r="12"/><circle cx="452" cy="542" r="12"/><circle cx="832" cy="506" r="12"/><circle cx="832" cy="542" r="12"/></g>
+      <g fill="#6cb6ff" font-weight="700" text-anchor="middle"><text x="72" y="511">1</text><text x="72" y="547">2</text><text x="72" y="583">3</text><text x="452" y="511">4</text><text x="452" y="547">5</text><text x="832" y="511">6</text><text x="832" y="547">7</text></g>
+      <g fill="#f6f9fc">
+        <text x="92" y="511">Start from the clean fixture store</text>
+        <text x="92" y="547">Investigate a price disagreement</text>
+        <text x="92" y="583">Check it calls recall, or gets documented context</text>
+        <text x="472" y="511">Uses get_price_disagreement, not raw tables</text>
+        <text x="472" y="547">Interrupt after a tool result, then resume</text>
+        <text x="852" y="511">Second task needs the approved policy</text>
+        <text x="852" y="547">Denied scope, stale item, bad tool result</text>
+      </g>
+    </g>
+
+    <!-- store paths -->
+    <text x="40" y="644" fill="#f6f9fc" font-size="14" font-weight="700">Stores never share a path</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#a9bdd0">
+      <text x="40" y="670">memory/prod/felts</text>
+      <text x="260" y="670">memory/staging/felts</text>
+      <text x="500" y="670">memory/local/alice/felts</text>
+      <text x="770" y="670" fill="#6cb6ff">memory/eval/&lt;harness&gt;/&lt;task&gt;/v3/run-0042</text>
+    </g>
+    <text x="40" y="712" fill="#6f8aa3" font-size="12">Scenario, metrics and store paths from the post's isolation and evaluation sections. Only the Codex eval path appears in the post; the other two follow its pattern.</text>
+  </g>
+</svg>
