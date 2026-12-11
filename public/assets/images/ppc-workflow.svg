@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Detect to reconcile: who owns each step and what it records</title>
+  <desc id="desc">Seven steps from the post, each with an owner and a durable record. Detect: the agent reads quarantine rows, run logs, dbt failures, the catalog and lineage, and records evidence. Propose: the agent calls a narrow MCP tool that writes a row to data_correction_proposals with proposal_type, proposed_change and evidence. Validate: the tool and proposal schema reject unknown types and check row limits. Approve: a human reviewer, or a stricter controlled job, records reviewed_by, reviewed_at and review_note. Apply: a controlled job checks the expected state, then writes in a transaction and records applied_by, applied_at, applied_run_id and an idempotency key. Rebuild: a backfill request rebuilds the affected marts and dbt tests must pass. Reconcile: compare old and new report snapshots and open a report impact review when a threshold is crossed. Below, the agent's database role can write only to proposal and queue tables; it cannot update source-of-truth tables such as asset_mappings, raw_provider_records or regulatory_report_line_items.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every arrow has an owner and a record</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent does the investigating. A reviewer and a controlled job decide what changes in the source of truth.</text>
+
+    <!-- owner bands -->
+    <rect x="40" y="116" width="318" height="28" rx="6" fill="#2c2445"/>
+    <text x="199" y="135" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">AGENT</text>
+    <rect x="368" y="116" width="150" height="28" rx="6" fill="#243345"/>
+    <text x="443" y="135" fill="#a9bdd0" font-size="12" font-weight="700" text-anchor="middle">TOOL</text>
+    <rect x="528" y="116" width="150" height="28" rx="6" fill="#3a2a1c"/>
+    <text x="603" y="135" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">REVIEWER</text>
+    <rect x="688" y="116" width="472" height="28" rx="6" fill="#1b3350"/>
+    <text x="924" y="135" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">CONTROLLED JOBS</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M190 228 H198"/><path d="M350 228 H366"/><path d="M510 228 H526"/><path d="M670 228 H686"/><path d="M830 228 H846"/><path d="M990 228 H1006"/>
+    </g>
+
+    <g font-size="13">
+      <rect x="40" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="56" y="184" fill="#c9a2ff" font-weight="700">1 · DETECT</text>
+      <text x="56" y="210" fill="#f6f9fc">reads quarantine,</text>
+      <text x="56" y="228" fill="#f6f9fc">run logs, dbt</text>
+      <text x="56" y="246" fill="#f6f9fc">failures, lineage</text>
+      <text x="56" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="56" y="310" fill="#a9bdd0">evidence: run ID,</text>
+      <text x="56" y="328" fill="#a9bdd0">raw record ID,</text>
+      <text x="56" y="346" fill="#a9bdd0">affected rows</text>
+
+      <rect x="200" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="216" y="184" fill="#c9a2ff" font-weight="700">2 · PROPOSE</text>
+      <text x="216" y="210" fill="#f6f9fc">calls a narrow</text>
+      <text x="216" y="228" fill="#f6f9fc">MCP tool, not</text>
+      <text x="216" y="246" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">run_sql</text>
+      <text x="216" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="216" y="310" fill="#a9bdd0">a proposal row:</text>
+      <text x="216" y="328" fill="#a9bdd0">type, change,</text>
+      <text x="216" y="346" fill="#a9bdd0">evidence</text>
+
+      <rect x="360" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="376" y="184" fill="#a9bdd0" font-weight="700">3 · VALIDATE</text>
+      <text x="376" y="210" fill="#f6f9fc">schema rejects</text>
+      <text x="376" y="228" fill="#f6f9fc">unknown types,</text>
+      <text x="376" y="246" fill="#f6f9fc">enforces limits</text>
+      <text x="376" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="376" y="310" fill="#a9bdd0">status: validated</text>
+      <text x="376" y="328" fill="#a9bdd0">or rejected</text>
+
+      <rect x="520" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="536" y="184" fill="#f0a35e" font-weight="700">4 · APPROVE</text>
+      <text x="536" y="210" fill="#f6f9fc">a person checks</text>
+      <text x="536" y="228" fill="#f6f9fc">identity, dates</text>
+      <text x="536" y="246" fill="#f6f9fc">and blast radius</text>
+      <text x="536" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="536" y="310" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">reviewed_by</text>
+      <text x="536" y="328" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">reviewed_at</text>
+      <text x="536" y="346" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">review_note</text>
+
+      <rect x="680" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="696" y="184" fill="#6cb6ff" font-weight="700">5 · APPLY</text>
+      <text x="696" y="210" fill="#f6f9fc">expected-state</text>
+      <text x="696" y="228" fill="#f6f9fc">check, then one</text>
+      <text x="696" y="246" fill="#f6f9fc">transaction</text>
+      <text x="696" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="696" y="310" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">applied_by</text>
+      <text x="696" y="328" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">applied_run_id</text>
+      <text x="696" y="346" fill="#a9bdd0">idempotency key</text>
+
+      <rect x="840" y="156" width="150" height="300" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="856" y="184" fill="#6cb6ff" font-weight="700">6 · REBUILD</text>
+      <text x="856" y="210" fill="#f6f9fc">approved backfill</text>
+      <text x="856" y="228" fill="#f6f9fc">replays affected</text>
+      <text x="856" y="246" fill="#f6f9fc">marts</text>
+      <text x="856" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="856" y="310" fill="#a9bdd0">backfill request,</text>
+      <text x="856" y="328" fill="#a9bdd0">dbt tests pass</text>
+
+      <rect x="1000" y="156" width="160" height="300" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1016" y="184" fill="#6cb6ff" font-weight="700">7 · RECONCILE</text>
+      <text x="1016" y="210" fill="#f6f9fc">compare old and</text>
+      <text x="1016" y="228" fill="#f6f9fc">new snapshots</text>
+      <text x="1016" y="290" fill="#6f8aa3" font-size="11" font-weight="700">RECORDS</text>
+      <text x="1016" y="310" fill="#a9bdd0">report impact</text>
+      <text x="1016" y="328" fill="#a9bdd0">review when over</text>
+      <text x="1016" y="346" fill="#a9bdd0">the threshold</text>
+    </g>
+
+    <!-- write boundary -->
+    <rect x="40" y="480" width="1120" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="510" fill="#f6f9fc" font-size="15" font-weight="700">The agent's database role</text>
+    <text x="60" y="540" fill="#6cb6ff" font-size="13" font-weight="700">CAN WRITE</text>
+    <text x="60" y="562" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">data_correction_proposals</text>
+    <text x="60" y="584" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">backfill_requests</text>
+    <text x="60" y="606" fill="#a9bdd0" font-size="13">review and quality queues</text>
+    <text x="440" y="540" fill="#f0a35e" font-size="13" font-weight="700">CANNOT WRITE</text>
+    <text x="440" y="562" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">asset_mappings</text>
+    <text x="440" y="584" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">raw_provider_records</text>
+    <text x="440" y="606" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">regulatory_report_line_items</text>
+    <text x="800" y="540" fill="#a9bdd0" font-size="13" font-weight="700">WHY IT MATTERS</text>
+    <text x="800" y="562" fill="#a9bdd0" font-size="13"><tspan font-family="ui-monospace,monospace">updated_by = agent</tspan> says who</text>
+    <text x="800" y="584" fill="#a9bdd0" font-size="13">ran the update. A proposal row</text>
+    <text x="800" y="606" fill="#a9bdd0" font-size="13">says why it was acceptable.</text>
+
+    <text x="40" y="668" fill="#f6f9fc" font-size="14">A good refusal names the next step: "I can create an asset_mapping_correction proposal with the evidence."</text>
+    <text x="40" y="696" fill="#6f8aa3" font-size="12">Steps, tables and fields from the post's proposal workflow.</text>
+  </g>
+</svg>

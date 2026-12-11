@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">The bridged-USDC mapping correction, from proposal to amended-report review</title>
+  <desc id="desc">The post's case. A CoinGecko row from run_20260726_0200, raw record 3011, is labelled USDC, but its contract address is bridged USDC on Arbitrum while mapping 42 points to native USDC. The agent writes proposal 144, an asset_mapping_correction with high severity, proposing canonical_asset_id bridged-usdc-arbitrum effective from 2026-07-26, with evidence of 184 affected rows and the affected report daily_nav_2026_07_26. A reviewer approves it. The apply job then checks the expected state. If mapping 42 is still native-usdc, it applies the correction in one transaction. If another approved change already modified mapping 42, the proposal is marked stale and sent back for review, so an old proposal never overwrites a newer decision. A retry with the same idempotency key returns the first result. After apply, backfill request 88 for agent__portfolio_exposure from 2026-07-01 to 2026-07-26 is created with status pending_review; the rebuild compares old and new daily NAV snapshots, the delta exceeds the reporting threshold on 2026-07-18, and an amended-report review opens with the evidence.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One wrong USDC mapping, followed all the way through</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The ticker says USDC. The contract address says bridged USDC on Arbitrum. The mapping says native USDC.</text>
+
+    <!-- evidence -->
+    <rect x="40" y="110" width="350" height="240" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="60" y="140" fill="#c9a2ff" font-size="13" font-weight="700">AGENT · EVIDENCE</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="60" y="168">source run</text><text x="200" y="168" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">run_20260726_0200</text>
+      <text x="60" y="192">raw record</text><text x="200" y="192" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">3011 (coingecko)</text>
+      <text x="60" y="216">current mapping</text><text x="200" y="216" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">42 → native-usdc</text>
+      <text x="60" y="240">contract on</text><text x="200" y="240" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">Arbitrum, bridged</text>
+      <text x="60" y="264">affected rows</text><text x="200" y="264" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">184</text>
+      <text x="60" y="288">affected report</text><text x="200" y="288" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">daily_nav_2026_07_26</text>
+    </g>
+    <text x="60" y="328" fill="#a9bdd0" font-size="13">A ticker is not an identifier.</text>
+
+    <!-- proposal -->
+    <rect x="430" y="110" width="340" height="240" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="450" y="140" fill="#c9a2ff" font-size="13" font-weight="700">PROPOSAL 144</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="450" y="168">type      asset_mapping_correction</text>
+      <text x="450" y="190">severity  high</text>
+      <text x="450" y="212">target    mapping_id:42</text>
+      <text x="450" y="234">change    bridged-usdc-arbitrum</text>
+      <text x="450" y="256">effective 2026-07-26T00:00:00Z</text>
+      <text x="450" y="278">status    open → approved</text>
+    </g>
+    <text x="450" y="314" fill="#a9bdd0" font-size="13">No UPDATE statement. A reviewer can</text>
+    <text x="450" y="332" fill="#a9bdd0" font-size="13">reject it or narrow the effective date.</text>
+
+    <!-- expected-state check -->
+    <rect x="810" y="110" width="350" height="240" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="830" y="140" fill="#6cb6ff" font-size="13" font-weight="700">APPLY JOB · EXPECTED-STATE CHECK</text>
+    <text x="830" y="168" fill="#f6f9fc" font-size="14">Is mapping 42 still native-usdc?</text>
+    <rect x="830" y="184" width="310" height="62" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="846" y="208" fill="#6cb6ff" font-size="13" font-weight="700">yes → apply in one transaction</text>
+    <text x="846" y="230" fill="#a9bdd0" font-size="12">record applied_run_id and old/new versions</text>
+    <rect x="830" y="256" width="310" height="62" rx="8" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="846" y="280" fill="#f0a35e" font-size="13" font-weight="700">no → mark stale, back to review</text>
+    <text x="846" y="302" fill="#a9bdd0" font-size="12">an old proposal never overwrites a newer one</text>
+    <text x="830" y="338" fill="#a9bdd0" font-size="12">A retry with the same key returns the first result.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M390 230 H424"/><path d="M770 230 H804"/></g>
+
+    <!-- downstream -->
+    <text x="40" y="396" fill="#f6f9fc" font-size="16" font-weight="700">After apply: the correction reaches the reports</text>
+    <g font-size="13">
+      <rect x="40" y="414" width="260" height="140" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="442" fill="#6cb6ff" font-weight="700">BACKFILL REQUEST 88</text>
+      <text x="58" y="468" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="11">agent__portfolio_exposure</text>
+      <text x="58" y="490" fill="#a9bdd0">2026-07-01 to 2026-07-26</text>
+      <text x="58" y="512" fill="#a9bdd0">evidence: proposal 144</text>
+      <text x="58" y="534" fill="#f0a35e">status: pending_review</text>
+
+      <rect x="340" y="414" width="260" height="140" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="358" y="442" fill="#6cb6ff" font-weight="700">REBUILD</text>
+      <text x="358" y="468" fill="#a9bdd0">replay raw data from</text>
+      <text x="358" y="488" fill="#a9bdd0">1 July with the new mapping</text>
+      <text x="358" y="512" fill="#a9bdd0">dbt tests pass before it</text>
+      <text x="358" y="532" fill="#a9bdd0">is marked complete</text>
+
+      <rect x="640" y="414" width="240" height="140" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="658" y="442" fill="#6cb6ff" font-weight="700">COMPARE SNAPSHOTS</text>
+      <text x="658" y="468" fill="#a9bdd0">old vs new daily NAV</text>
+      <text x="658" y="492" fill="#f6f9fc">delta exceeds the</text>
+      <text x="658" y="512" fill="#f6f9fc">reporting threshold on</text>
+      <text x="658" y="532" fill="#f0a35e" font-weight="700">2026-07-18</text>
+
+      <rect x="920" y="414" width="240" height="140" rx="12" fill="#2a1f17" stroke="#f0a35e"/>
+      <text x="938" y="442" fill="#f0a35e" font-weight="700">AMENDED-REPORT REVIEW</text>
+      <text x="938" y="468" fill="#a9bdd0">opened with the evidence</text>
+      <text x="938" y="492" fill="#a9bdd0">A person decides what to</text>
+      <text x="938" y="512" fill="#a9bdd0">tell customers, auditors</text>
+      <text x="938" y="532" fill="#a9bdd0">or regulators.</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M300 484 H334"/><path d="M600 484 H634"/><path d="M880 484 H914"/></g>
+
+    <rect x="40" y="580" width="1120" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="610" fill="#f6f9fc" font-size="15" font-weight="700">What a direct agent UPDATE would have skipped</text>
+    <text x="60" y="638" fill="#a9bdd0" font-size="14">the review of the identity · the stale-proposal check · the backfill's blast-radius approval</text>
+    <text x="60" y="662" fill="#a9bdd0" font-size="14">the snapshot comparison · the decision about a number someone has already seen</text>
+
+    <text x="40" y="722" fill="#6f8aa3" font-size="12">IDs, dates, counts and statuses from the post's examples (proposal 144, backfill request 88). The 2026-07-18 threshold breach is the post's example.</text>
+  </g>
+</svg>

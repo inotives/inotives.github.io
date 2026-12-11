@@ -6,8 +6,6 @@ series: data-engineering
 summary: "For financial data, agents should create correction proposals, review tasks, and backfill requests instead of directly mutating source-of-truth tables. This guide shows the proposal, validation, approval, apply, and reconciliation workflow with a real crypto-data correction."
 ---
 
-# Why Agents Should Propose Changes, Not Apply Them
-
 An agent can find a bad row faster than a human.
 
 That does not mean it should update the table.
@@ -25,6 +23,8 @@ detect -> propose -> validate -> approve -> apply -> rebuild -> reconcile
 ```
 
 Each arrow has an owner and a durable record. The agent can do the investigative work quickly. A deterministic process decides whether a source-of-truth change is valid and records the result.
+
+![Seven steps, each with an owner and a record. The agent detects, recording evidence such as the run ID, raw record ID and affected rows, then proposes through a narrow MCP tool, writing a proposal row with its type, change and evidence. The tool validates, rejecting unknown types and enforcing limits. A reviewer approves, recording reviewed_by, reviewed_at and review_note. Controlled jobs apply with an expected-state check in one transaction, recording applied_by, applied_run_id and an idempotency key; rebuild through an approved backfill with dbt tests passing; and reconcile by comparing snapshots and opening a report impact review over the threshold. The agent's role can write data_correction_proposals, backfill_requests and review queues, but not asset_mappings, raw_provider_records or regulatory_report_line_items.](/assets/images/ppc-workflow.svg)
 
 ## The agent is good at detection
 
@@ -265,12 +265,9 @@ A simple apply state machine is enough:
 
 ```text
 open -> validated -> approved -> applying -> applied
-                  |              |            |
-                  v              v            v
-               rejected        failed     reconciled
-                                  |
-                                  v
-                               stale
+            |            |           |          |
+            v            v           v          v
+        rejected       stale      failed   reconciled
 ```
 
 The apply job should attach its run ID, the old and new versions, and an idempotency key to the proposal. A retry must return the first successful result rather than create a second correction or launch the same backfill twice.
@@ -326,6 +323,8 @@ mapping proposal 144 applied
 ```
 
 That prevents a technically correct correction from silently rewriting a number that a customer, auditor, or regulator has already seen.
+
+![The bridged-USDC case. Evidence: source run run_20260726_0200, raw record 3011 from CoinGecko, current mapping 42 to native-usdc, a contract address for bridged USDC on Arbitrum, 184 affected rows and the report daily_nav_2026_07_26. Proposal 144, an asset_mapping_correction of high severity, targets mapping_id 42 with bridged-usdc-arbitrum effective 2026-07-26 and moves from open to approved. The apply job checks whether mapping 42 is still native-usdc: if yes it applies in one transaction; if not it marks the proposal stale and sends it back for review, and a retry with the same key returns the first result. Then backfill request 88 for agent__portfolio_exposure from 2026-07-01 to 2026-07-26, pending review; a rebuild from 1 July with dbt tests passing; a comparison of old and new daily NAV whose delta exceeds the reporting threshold on 2026-07-18; and an amended-report review opened with the evidence.](/assets/images/ppc-usdc-case.svg)
 
 ## Good refusals are part of the workflow
 
