@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Data engineers do not all need to become Kubernetes platform engineers, but they do need to understand the Kubernetes concepts that affect real pipelines: pods, jobs, cronjobs, resources, secrets, logs, networking, scaling, and failure behavior."
 ---
 
-# Is Kubernetes a Must for Data Engineers?
-
 Short answer: no, not every data engineer needs to be a Kubernetes expert.
 
 Longer answer: yes, a modern data engineer should understand enough Kubernetes to run, debug, and reason about data workloads in production.
@@ -101,6 +99,8 @@ secure the control plane
 ```
 
 Most data engineers need Level 1. Senior data engineers and analytics platform engineers often need Level 2. Level 3 is not required unless the role owns infrastructure.
+
+![Three stacked levels of Kubernetes knowledge. Level 1, user of Kubernetes, for most data engineers: read pod logs, understand job failures, check requests and limits, know where secrets and config come from, understand namespaces, debug why a worker cannot connect to Postgres or ClickHouse. Level 2, operator of data workloads, for senior data engineers and analytics platform engineers: define Jobs and CronJobs, configure retries and timeouts, set sane resources, run parallel workers, deploy Airflow, Prefect, Dagster, Spark or dbt workloads, monitor workload health. Level 3, platform engineer, only if the role owns infrastructure: manage clusters, design networking, operate ingress controllers, configure autoscalers, write operators, handle node pools and upgrades, secure the control plane.](/assets/images/k8s-levels.svg)
 
 ## Real use case: crypto ingestion on Kubernetes
 
@@ -200,6 +200,8 @@ dbt build failed
 
 That tells you this is likely networking or service discovery, not dbt SQL.
 
+![Triage path for a failed job in three steps. Step 1, did it run: kubectl get pods and kubectl get jobs show whether the pod started or is pending, its status (Running, Error, Completed), restart count, and job retries used against backoffLimit. Step 2, what did Kubernetes do to it: kubectl describe pod and kubectl get events show image pull errors, OOMKilled or evicted, which node ran it, and a secret or ConfigMap not found. Step 3, what did the app say: kubectl logs shows the last lines before exit, a provider rate limit (429), host not found or connection refused, and the exit code. What each finding usually means: OOMKilled points to a memory limit too low; secret not found points to a wrong name or namespace; host not found or refused points to Service DNS, network policy or egress; a clean pod with an app error points to SQL, Python or bad input data. Example: dbt build failed, logs show a database timeout, events show no OOM, the secret exists, ClickHouse service DNS failed, so it is networking, not dbt SQL. The cause mapping is an illustrative rule of thumb.](/assets/images/k8s-pod-triage.svg)
+
 ## Jobs and CronJobs: batch work
 
 Data engineers should understand Kubernetes Jobs.
@@ -233,7 +235,7 @@ Important fields:
 backoffLimit              how many retries before failure
 activeDeadlineSeconds     total timeout
 ttlSecondsAfterFinished   cleanup after completion
-concurrencyPolicy         whether scheduled runs can overlap
+concurrencyPolicy         whether scheduled runs can overlap (CronJob field)
 ```
 
 For crypto ingestion, `concurrencyPolicy` matters.
@@ -247,6 +249,8 @@ Replace    stop the old run and start a new one
 ```
 
 For financial data, overlapping runs can create duplicate snapshots unless the loader is idempotent. A data engineer should know this.
+
+![Timeline of an hourly exchange-balance CronJob scheduled at 00:00, 01:00 and 02:00, where the 00:00 run takes 80 minutes and the others take 40 (illustrative durations). Allow, the default: the 01:00 run starts while the 00:00 run is still going, giving 20 minutes of double API pressure. Forbid: the 01:00 run is skipped and the 01:00 snapshot is missing. Replace: the 00:00 run is stopped at 01:00 and the 01:00 run takes its place, so the 00:00 snapshot never lands. In all three the 02:00 run is normal. Overlap needs an idempotent loader; skips and kills need a gap check.](/assets/images/k8s-concurrency-policy.svg)
 
 ## Resource requests and limits
 

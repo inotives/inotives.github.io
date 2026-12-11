@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Triage path for a failed data job on Kubernetes</title>
+  <desc id="desc">Three commands, read in order. kubectl get pods and get jobs show whether the pod started, its status, restart count and job retries. kubectl describe pod and get events show what Kubernetes did to the workload: image pull errors, OOMKilled, eviction, which node ran it, and a missing secret or config. kubectl logs shows what happened inside the workload: the app error, rate limits, DNS or connection failures, the exit code. Each finding points to a cause: OOMKilled means resources, a missing secret means config, host not found or connection refused means networking or service discovery, and a clean pod with a SQL or Python error means application logic. Worked example: a dbt build failed, logs show a database timeout, events show no OOM, the secret exists, ClickHouse service DNS failed, so the cause is networking, not dbt SQL.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A failed job: outside the pod first, then inside</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Kubernetes tells you what happened to the workload. Application logs tell you what happened inside it.</text>
+
+    <g font-size="13">
+      <rect x="40" y="116" width="340" height="210" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="148" fill="#6cb6ff" font-size="22" font-weight="700">1</text>
+      <text x="84" y="147" fill="#f6f9fc" font-size="15" font-weight="700">Did it run?</text>
+      <text x="58" y="176" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">kubectl get pods</text>
+      <text x="58" y="194" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">kubectl get jobs</text>
+      <text x="58" y="226" fill="#a9bdd0">pod started or pending</text>
+      <text x="58" y="248" fill="#a9bdd0">status: Running, Error, Completed</text>
+      <text x="58" y="270" fill="#a9bdd0">restart count</text>
+      <text x="58" y="292" fill="#a9bdd0">job retries used vs backoffLimit</text>
+
+      <rect x="430" y="116" width="340" height="210" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="448" y="148" fill="#6cb6ff" font-size="22" font-weight="700">2</text>
+      <text x="474" y="147" fill="#f6f9fc" font-size="15" font-weight="700">What did Kubernetes do to it?</text>
+      <text x="448" y="176" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">kubectl describe pod &lt;pod&gt;</text>
+      <text x="448" y="194" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">kubectl get events</text>
+      <text x="448" y="226" fill="#a9bdd0">image pull errors</text>
+      <text x="448" y="248" fill="#a9bdd0">OOMKilled, evicted</text>
+      <text x="448" y="270" fill="#a9bdd0">which node ran it</text>
+      <text x="448" y="292" fill="#a9bdd0">secret or ConfigMap not found</text>
+
+      <rect x="820" y="116" width="340" height="210" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="838" y="148" fill="#c9a2ff" font-size="22" font-weight="700">3</text>
+      <text x="864" y="147" fill="#f6f9fc" font-size="15" font-weight="700">What did the app say?</text>
+      <text x="838" y="176" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">kubectl logs &lt;pod&gt;</text>
+      <text x="838" y="226" fill="#a9bdd0">last lines before exit</text>
+      <text x="838" y="248" fill="#a9bdd0">provider rate limit (429)</text>
+      <text x="838" y="270" fill="#a9bdd0">host not found, connection refused</text>
+      <text x="838" y="292" fill="#a9bdd0">exit code</text>
+    </g>
+    <path d="M380 221 H426" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M770 221 H816" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- causes -->
+    <text x="40" y="372" fill="#f6f9fc" font-size="16" font-weight="700">What the finding usually means</text>
+    <g font-size="13">
+      <rect x="40" y="388" width="262" height="76" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="414" fill="#f0a35e" font-weight="700">OOMKilled</text>
+      <text x="56" y="438" fill="#a9bdd0">resources: memory limit</text>
+      <text x="56" y="456" fill="#a9bdd0">too low for the model</text>
+
+      <rect x="326" y="388" width="262" height="76" rx="10" fill="#0f1d2f"/>
+      <text x="342" y="414" fill="#f0a35e" font-weight="700">Secret not found</text>
+      <text x="342" y="438" fill="#a9bdd0">config: wrong name or</text>
+      <text x="342" y="456" fill="#a9bdd0">namespace for the credential</text>
+
+      <rect x="612" y="388" width="262" height="76" rx="10" fill="#0f1d2f"/>
+      <text x="628" y="414" fill="#f0a35e" font-weight="700">Host not found / refused</text>
+      <text x="628" y="438" fill="#a9bdd0">networking: Service DNS,</text>
+      <text x="628" y="456" fill="#a9bdd0">network policy, egress</text>
+
+      <rect x="898" y="388" width="262" height="76" rx="10" fill="#0f1d2f"/>
+      <text x="914" y="414" fill="#f0a35e" font-weight="700">Pod clean, app error</text>
+      <text x="914" y="438" fill="#a9bdd0">application logic: SQL,</text>
+      <text x="914" y="456" fill="#a9bdd0">Python, bad input data</text>
+    </g>
+
+    <!-- worked example -->
+    <rect x="40" y="488" width="1120" height="82" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="518" fill="#f6f9fc" font-size="14" font-weight="700">Example from the post</text>
+    <text x="60" y="548" fill="#a9bdd0" font-size="14">dbt build failed  →  logs: database timeout  →  events: no OOM  →  secret exists  →  ClickHouse service DNS failed  →  <tspan fill="#f0a35e" font-weight="700">networking, not dbt SQL</tspan></text>
+
+    <text x="40" y="604" fill="#6f8aa3" font-size="12">Commands are standard kubectl. Cause mapping is a rule of thumb, illustrative.</text>
+  </g>
+</svg>
