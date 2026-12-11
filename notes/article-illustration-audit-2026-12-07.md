@@ -1,78 +1,125 @@
 # Articles without illustrations — inotives.github.io
 
-Scanned 2026-12-07 against the local copy at `master` `7d9d0e6e`. "Illustration" means an image reference in the article body (SVG/PNG/JPG in `public/assets/images/`, any Markdown image, any `<img>` tag, or a Mermaid diagram).
+First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on branch `post/illustrate-old-articles`. "Illustration" means an image reference in the article body (SVG/PNG/JPG in `public/assets/images/`, any Markdown image, any `<img>` tag, or a Mermaid diagram).
 
-- **Total posts:** 253
-- **With at least one illustration:** 81
-- **Without any illustration:** 172
+- **Total posts:** 265
+- **With at least one illustration:** 137
+- **Without any illustration:** 128
 
-## By month
+## Progress (as of 2026-12-12)
+
+44 posts illustrated on `post/illustrate-old-articles` (not yet merged), two or three house-style SVG figures each, one commit per post. Clear-cut errors found along the way (arithmetic, contradictions, dead links, broken code, duplicate title headings) were fixed in the same or a follow-up commit.
+
+| Date | Title | File |
+|---|---|---|
+| 2026-05-06 | AI Terminology Catch-Up Sheet: What Changed From Late 2025 to Mid-2026 | `2026-05-06-ai-terminology-catch-up-sheet.md` |
+| 2026-05-13 | Prompt Engineering: Tokenization, Structure, and Prompt-Optimizer Integration | `2026-05-13-prompt-optimizer-and-llm-tokens.md` |
+| 2026-05-20 | Evaluating mattpocock/skills for Data Engineering and Analysis Workflows | `2026-05-20-evaluating-mattpocock-skills.md` |
+| 2026-05-21 | Postgres Is the Engine of Agentic Workflows | `2026-05-21-postgres-in-agentic-workflows.md` |
+| 2026-05-24 | CI/CD in Agentic AI Workflows — How Pipelines Change When AI Agents Write Code | `2026-05-24-cicd-agentic-ai-workflows.md` |
+| 2026-05-29 | The FRAME Workflow: How I Structure My Day as a Crypto Data Analyst | `2026-05-29-frame-workflow-crypto-data-analyst.md` |
+| 2026-06-01 | The CPU Renaissance: Why Agent Harnesses Move the Bottleneck Off the GPU | `2026-06-01-ai-computation-shift-gpu-to-cpu-agent-harness.md` |
+| 2026-06-01 | Your $20 ChatGPT Subscription Is a Subsidy — and It's Ending | `2026-06-01-ai-economics-frontier-inference-costs.md` |
+| 2026-06-04 | Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills | `2026-06-04-skill-chaining-stock-trading-pipeline.md` |
+| 2026-06-04 | How to Build Agent Skills the Right Way — With Real Data Workflow Examples | `2026-06-04-skills-for-crypto-compliance-workflows.md` |
+| 2026-06-07 | Seven AI Coding Tools, One Year of Churn, and What I Actually Use | `2026-06-07-ai-dev-tools-comparison.md` |
+| 2026-06-12 | The Engineer's Job Isn't Writing Code Anymore — It's Maintaining Intent | `2026-06-12-goal-directed-ai-engineering-workflow.md` |
+| 2026-06-14 | Training My Own Local SLM: Fine-Tuning Gemma 4 with mlx-lm for a Coding Agent | `2026-06-14-fine-tune-local-slm-mlx-lm.md` |
+| 2026-06-24 | The AI Honesty Problem: Why Your Agent Would Rather Lie Than Say 'I Don't Know' | `2026-06-24-ai-honesty-problem.md` |
+| 2026-06-28 | Asia's AI Regulation Wave: Seven Jurisdictions, Seven Approaches, Zero Coordination | `2026-06-28-asia-ai-regulation-wave.md` |
+| 2026-07-02 | Plan-and-Execute vs ReAct: The Architecture Decision That Shapes Your Agent's Cost, Speed, and Failure Mode | `2026-07-02-plan-vs-react-agent-patterns.md` |
+| 2026-07-03 | Scalable Agentic Systems: Seven Loop Types, Layered Guardrails, and When Humans Should Pull the Plug | `2026-07-03-scalable-agentic-systems-loop-prevention.md` |
+| 2026-07-24 | AI Agents Are Only as Good as Their Data Marts | `2026-07-24-ai-agents-only-as-good-as-data-marts.md` |
+| 2026-07-25 | How to Structure Data Pipelines So Agents Can Extend Them | `2026-07-25-how-to-structure-data-pipelines-so-agents-can-extend-them.md` |
+| 2026-07-26 | Why Agents Should Propose Changes, Not Apply Them | `2026-07-26-why-agents-should-propose-changes-not-apply-them.md` |
+| 2026-07-28 | Lakehouse and Warehouse Architectures with Snowflake, BigQuery, and ClickHouse | `2026-07-28-lakehouse-warehouse-architectures-snowflake-bigquery-clickhouse.md` |
+| 2026-07-28 | Monitoring, Alerting, and Logging for Crypto Data Pipelines | `2026-07-28-monitoring-alerting-logging-crypto-pipelines.md` |
+| 2026-08-06 | MCP Goes Stateless: Load Balancers, Auth, Caching, and Multi-Round Trips | `2026-08-06-mcp-stateless-core-agent-safe-data-servers.md` |
+| 2026-08-09 | Designing MCP Authentication for Stateless Servers | `2026-08-09-designing-mcp-auth-stateless-servers.md` |
+| 2026-08-10 | Data Engineering in 30 Days, Days 1–2: How Data Systems Actually Work | `2026-08-10-data-engineering-day-1-2-data-systems.md` |
+| 2026-08-10 | Data Engineering in 30 Days, Days 3–4: Files, Formats, and the First Trust Checks | `2026-08-10-data-engineering-day-3-4-files-formats.md` |
+| 2026-08-10 | Data Engineering in 30 Days, Days 5–7: SQL Foundations and Database Vocabulary | `2026-08-10-data-engineering-day-5-7-sql-foundations.md` |
+| 2026-08-10 | Data Engineering in 30 Days, Days 8–10: The Python Toolkit for Pipelines | `2026-08-10-data-engineering-day-8-10-python-toolkit.md` |
+| 2026-08-11 | Data Engineering in 30 Days, Days 11–12: Ingestion, Incremental Loads, and Trustworthy Retries | `2026-08-11-data-engineering-day-11-12-ingestion-incremental-loads.md` |
+| 2026-08-11 | Data Engineering in 30 Days, Days 13–15: Data Modelling, Marts, and dbt | `2026-08-11-data-engineering-day-13-15-data-modelling-dbt.md` |
+| 2026-08-12 | Data Engineering in 30 Days, Days 16–17: Advanced dbt Transformations That Stay Maintainable | `2026-08-12-data-engineering-day-16-17-advanced-dbt-transformations.md` |
+| 2026-08-12 | Data Engineering in 30 Days, Days 18–20: Orchestration, Testing, and Deployment Environments | `2026-08-12-data-engineering-day-18-20-orchestration-testing-environments.md` |
+| 2026-08-16 | Data Engineering in 30 Days, Days 21–22: Warehouses and Query Performance | `2026-08-16-data-engineering-day-21-22-warehouses-query-performance.md` |
+| 2026-08-17 | Data Engineering in 30 Days, Days 23–24: Data Observability, Quality, and Schema Drift | `2026-08-17-data-engineering-day-23-24-data-observability-quality.md` |
+| 2026-08-17 | Data Engineering in 30 Days, Days 25–26: Governance, Lineage, and Safe Delivery | `2026-08-17-data-engineering-day-25-26-governance-delivery.md` |
+| 2026-08-18 | Data Engineering in 30 Days, Day 27: Streaming and Event Thinking | `2026-08-18-data-engineering-day-27-streaming-event-thinking.md` |
+| 2026-08-18 | Data Engineering in 30 Days, Day 29: Data for AI Systems | `2026-08-18-data-engineering-day-29-data-for-ai-systems.md` |
+| 2026-08-21 | DeepSeek Harness: A Plugin-First Agent Runtime Compared with Hermes, Pi, and OpenCode | `2026-08-21-deepseek-harness-agent-runtime-comparison.md` |
+| 2026-08-26 | TencentDB Agent Memory and Strata Memory: Two Different Takes on Long-Term Agent Context | `2026-08-26-tencentdb-agent-memory-vs-strata-memory.md` |
+| 2026-08-29 | One Memory Core, Many Agent Harnesses: What Portability Actually Requires | `2026-08-29-portable-agent-memory-across-harnesses.md` |
+| 2026-08-31 | Archivy for Data Engineering: Turn Runbooks, Decisions, and Pipeline Evidence into a Searchable Knowledge Base | `2026-08-31-archivy-data-engineering-knowledge-base.md` |
+| 2026-09-01 | How to Engineer an AI Agent That Works in a Real Business | `2026-09-01-engineering-ai-agents-real-business-context.md` |
+| 2026-09-07 | A Private Memory Vault for a Hermes Agent Fleet | `2026-09-07-private-memory-vault-hermes-agent-fleet.md` |
+| 2026-09-16 | dbt vs Lakeflow Declarative Pipelines for a Databricks Warehouse | `2026-09-16-dbt-vs-lakeflow-declarative-pipelines.md` |
+
+### Open follow-ups (not fixed, need a human decision or source)
+
+- **Body H1 repeats the title:** about 100 other posts start with an H1 that duplicates the title `Note.jsx` already renders. Only the posts touched on this branch were fixed.
+- **`2026-11-06-cognitive-surrender.md`:** cites "73% … 1,372 participants" for Shaw & Nave; these numbers were not found in the source.
+- **`2026-05-29-frame-workflow-crypto-data-analyst.md`:** Workflow A reuses the MiCA report's 12% → 2% error rate; no real figures to replace it.
+- **`2026-06-12-goal-directed-ai-engineering-workflow.md`:** Storey's "Triple Debt Model", the Osmani posts and the "under 60% on SWE-bench Pro" claim are unchecked.
+- **`2026-05-21-postgres-in-agentic-workflows.md`:** the Dockerfile and compose fixes are checked against docs but not run with `docker build`; "350x faster" (Plexigrid), the production figures and the HNSW "2–3x" numbers are unsourced.
+- **`2026-06-01-ai-computation-shift-gpu-to-cpu-agent-harness.md`:** names its papers (PASTE, SAGA, Agentix, AgentRM) without links; numbers not checked against the papers.
+- **`2026-05-06-ai-terminology-catch-up-sheet.md`:** no `## References` section.
+- **`2026-06-24-ai-honesty-problem.md`:** café budget ($16k/$21k), PocketOS details and TruDi counts unverified (sources block automated fetches); the "context window" explanation for duplicate orders is unsupported.
+- **`2026-05-20-evaluating-mattpocock-skills.md`:** "105k stars" can't be checked for May (about 345k today).
+- **`2026-08-09-designing-mcp-auth-stateless-servers.md`:** describes the `iss` check as unconditional; the spec makes it a SHOULD.
+
+## Remaining by month
 
 | Month | Without illustrations |
 |---|---:|
-| 2026-05 | 20 |
-| 2026-06 | 40 |
-| 2026-07 | 61 |
-| 2026-08 | 36 |
-| 2026-09 | 13 |
+| 2026-05 | 14 |
+| 2026-06 | 31 |
+| 2026-07 | 54 |
+| 2026-08 | 17 |
+| 2026-09 | 10 |
 | 2026-11 | 2 |
 
-Every post from October 2026 onwards has at least one illustration; the gap is concentrated in May–September 2026, with July the worst (61).
+## Next batch — the longest remaining posts
 
-## Suggested first batch — the longest unillustrated posts
+1. 2026-05-22 — **Grafana in Agentic Workflows: Observability, Dashboards via MCP, and Common Patterns** (2,021 words)
+2. 2026-09-03 — **When an AI Agent Makes a Wrong Move: An Incident Response Playbook** (1,982 words)
+3. 2026-07-31 — **Is Kubernetes a Must for Data Engineers?** (1,964 words)
+4. 2026-07-28 — **Partitioning, Indexing, and Caching for Faster Crypto Queries** (1,958 words)
+5. 2026-06-17 — **Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity** (1,957 words)
+6. 2026-07-04 — **Production PDF Handling for RAG: Why Text Extraction Fails and What to Do Instead** (1,955 words)
+7. 2026-09-02 — **AI Agents Need Expiring Permissions, Not Permanent Access** (1,953 words)
+8. 2026-06-15 — **Web Scraping for AI Agents: Why Your webfetch Keeps Failing and What to Use Instead** (1,940 words)
+9. 2026-08-19 — **Data Engineering in 30 Days, Day 30: Build the Capstone and Choose a Direction** (1,923 words)
+10. 2026-07-28 — **Self-Healing, Auto-Scaling Crypto Data Pipelines** (1,921 words)
 
-Long articles gain the most from diagrams, so these are the biggest gaps:
-
-1. 2026-08-10 — **Data Engineering in 30 Days, Days 5–7: SQL Foundations and Database Vocabulary** (3,834 words)
-2. 2026-05-29 — **The FRAME Workflow: How I Structure My Day as a Crypto Data Analyst** (3,198 words)
-3. 2026-08-17 — **Data Engineering in 30 Days, Days 25–26: Governance, Lineage, and Safe Delivery** (3,121 words)
-4. 2026-06-04 — **How to Build Agent Skills the Right Way — With Real Data Workflow Examples** (3,050 words)
-5. 2026-08-12 — **Data Engineering in 30 Days, Days 18–20: Orchestration, Testing, and Deployment Environments** (3,001 words)
-6. 2026-07-02 — **Plan-and-Execute vs ReAct: The Architecture Decision That Shapes Your Agent's Cost, Speed, and Failure Mode** (2,993 words)
-7. 2026-08-16 — **Data Engineering in 30 Days, Days 21–22: Warehouses and Query Performance** (2,818 words)
-8. 2026-08-17 — **Data Engineering in 30 Days, Days 23–24: Data Observability, Quality, and Schema Drift** (2,783 words)
-9. 2026-08-18 — **Data Engineering in 30 Days, Day 29: Data for AI Systems** (2,680 words)
-10. 2026-06-04 — **Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills** (2,629 words)
-
-## Full list — oldest first (172)
+## Full remaining list — oldest first (128)
 
 | Date | Title | Words | File |
 |---|---|---:|---|
 | 2026-05-02 | What Are Agent Harnesses? | 1,558 | `2026-05-02-what-are-agent-harnesses.md` |
 | 2026-05-06 | So You Want to Be an Agentic Engineer: Role, Learning Path, and Market in 2026 | 1,373 | `2026-05-06-agent-operator-learning-path.md` |
-| 2026-05-06 | AI Terminology Catch-Up Sheet: What Changed From Late 2025 to Mid-2026 | 2,203 | `2026-05-06-ai-terminology-catch-up-sheet.md` |
 | 2026-05-10 | OpenCode Alongside Claude Code: Two Agents, One Workflow | 1,205 | `2026-05-10-opencode-alongside-claude-code.md` |
 | 2026-05-12 | Building agent-knowledge: A Persistent Memory System for AI Agents | 1,381 | `2026-05-12-agent-knowledge-plugin.md` |
 | 2026-05-12 | AirLLM: Running 70B Models on a 4GB GPU (But Pack a Lunch) | 800 | `2026-05-12-airllm-deep-research.md` |
-| 2026-05-13 | Prompt Engineering: Tokenization, Structure, and Prompt-Optimizer Integration | 2,584 | `2026-05-13-prompt-optimizer-and-llm-tokens.md` |
 | 2026-05-15 | How the Pre-Market Summary Pipeline Works | 1,162 | `2026-05-15-pre-market-summary-pipeline.md` |
 | 2026-05-15 | Stock Market Close Summary: Detailed Steps | 1,228 | `2026-05-15-stock-market-close-summary-detailed-steps.md` |
 | 2026-05-19 | RTK: The Token Killer for Agentic Workflows | 1,636 | `2026-05-19-rtk-token-killer-for-agentic-workflows.md` |
 | 2026-05-20 | CodeGraph for Agentic Codebase Work | 1,336 | `2026-05-20-codegraph-for-agentic-codebase-work.md` |
-| 2026-05-20 | Evaluating mattpocock/skills for Data Engineering and Analysis Workflows | 2,030 | `2026-05-20-evaluating-mattpocock-skills.md` |
 | 2026-05-20 | Graphify for Agentic Knowledge Work | 1,719 | `2026-05-20-graphify-for-agentic-knowledge-work.md` |
-| 2026-05-21 | Postgres Is the Engine of Agentic Workflows | 2,263 | `2026-05-21-postgres-in-agentic-workflows.md` |
 | 2026-05-22 | Grafana in Agentic Workflows: Observability, Dashboards via MCP, and Common Patterns | 2,021 | `2026-05-22-grafana-in-agentic-workflows.md` |
 | 2026-05-23 | Context Degradation in AI Coding Sessions — What It Looks Like and How We Work Around It | 1,553 | `2026-05-23-context-degradation-in-coding-sessions.md` |
 | 2026-05-24 | Bumblebee — Supply-Chain Security Scanning in Daily Coding Workflows | 1,202 | `2026-05-24-bumblebee-supply-chain-scanner.md` |
-| 2026-05-24 | CI/CD in Agentic AI Workflows — How Pipelines Change When AI Agents Write Code | 2,518 | `2026-05-24-cicd-agentic-ai-workflows.md` |
 | 2026-05-28 | AI Isn't Cutting Work — It's Intensifying It. The Layoff Data Proves Both. | 1,228 | `2026-05-28-ai-work-intensification-layoffs.md` |
-| 2026-05-29 | The FRAME Workflow: How I Structure My Day as a Crypto Data Analyst | 3,198 | `2026-05-29-frame-workflow-crypto-data-analyst.md` |
-| 2026-06-01 | The CPU Renaissance: Why Agent Harnesses Move the Bottleneck Off the GPU | 2,285 | `2026-06-01-ai-computation-shift-gpu-to-cpu-agent-harness.md` |
-| 2026-06-01 | Your $20 ChatGPT Subscription Is a Subsidy — and It's Ending | 2,310 | `2026-06-01-ai-economics-frontier-inference-costs.md` |
 | 2026-06-01 | The Provider Mesh: Why AI Agents Are Becoming a Network of Specialists | 1,211 | `2026-06-01-provider-mesh-agent-delegation.md` |
 | 2026-06-02 | The AI Cost Reckoning Is Here — Local Inference Is the Only Escape Hatch | 1,662 | `2026-06-02-ai-inference-cost-crisis-local-models.md` |
-| 2026-06-04 | Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills | 2,629 | `2026-06-04-skill-chaining-stock-trading-pipeline.md` |
-| 2026-06-04 | How to Build Agent Skills the Right Way — With Real Data Workflow Examples | 3,050 | `2026-06-04-skills-for-crypto-compliance-workflows.md` |
 | 2026-06-05 | Free Comments on a Static Site: Giscus + Discussion-to-Issue Pipeline | 1,497 | `2026-06-05-giscus-comments-discussions-to-issues.md` |
-| 2026-06-07 | Seven AI Coding Tools, One Year of Churn, and What I Actually Use | 2,493 | `2026-06-07-ai-dev-tools-comparison.md` |
 | 2026-06-08 | Crypto Asset Data: Why Clean Data is the Difference Between an Agent That Works and One That Hallucinates | 1,330 | `2026-06-08-crypto-asset-data-cleanup-agentic-spaces.md` |
 | 2026-06-09 | Apple Finally Gets It: Siri AI at WWDC 2026 and Why They Came Right on Time | 1,144 | `2026-06-09-apple-wwdc-2026-siri-ai-personal-assistant.md` |
 | 2026-06-09 | Your AI Agent Needs a Passport: Why Blockchain Identity is the Missing Layer for Agentic Commerce | 1,734 | `2026-06-09-crypto-agent-identity-blockchain-anchored.md` |
-| 2026-06-12 | The Engineer's Job Isn't Writing Code Anymore — It's Maintaining Intent | 2,561 | `2026-06-12-goal-directed-ai-engineering-workflow.md` |
 | 2026-06-12 | Loop Engineering: Stop Prompting Agents, Start Building Systems That Prompt Them | 1,788 | `2026-06-12-loop-engineering-patterns.md` |
 | 2026-06-13 | Claude Fable 5 Got Jailbroken in 48 Hours, Then the US Government Shut It Down | 1,743 | `2026-06-13-claude-fable-5-jailbreak-government-shutdown.md` |
-| 2026-06-14 | Training My Own Local SLM: Fine-Tuning Gemma 4 with mlx-lm for a Coding Agent | 2,331 | `2026-06-14-fine-tune-local-slm-mlx-lm.md` |
 | 2026-06-15 | Web Scraping for AI Agents: Why Your webfetch Keeps Failing and What to Use Instead | 1,940 | `2026-06-15-web-scraping-tools-for-ai-agents.md` |
 | 2026-06-17 | Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity | 1,957 | `2026-06-17-agent-identity-revocation-problem.md` |
 | 2026-06-18 | DBX: The Agent-Reach for Databases | 671 | `2026-06-18-dbx-agent-reach-for-databases.md` |
@@ -87,7 +134,6 @@ Long articles gain the most from diagrams, so these are the biggest gaps:
 | 2026-06-21 | Git Worktrees: The Missing Piece for Multi-Agent Development | 1,104 | `2026-06-21-git-worktrees-multi-agent-isolation.md` |
 | 2026-06-23 | Google's OKF: The Knowledge Format We've Been Building Toward | 840 | `2026-06-23-okf-open-knowledge-format.md` |
 | 2026-06-23 | Turso: SQLite Rewritten in Rust — And Why I'm Evaluating It for strata-memory | 1,067 | `2026-06-23-turso-vs-sqlite-comparison.md` |
-| 2026-06-24 | The AI Honesty Problem: Why Your Agent Would Rather Lie Than Say 'I Don't Know' | 2,114 | `2026-06-24-ai-honesty-problem.md` |
 | 2026-06-24 | Fusion Models: When One LLM Isn't Enough, Use Five | 852 | `2026-06-24-fusion-models-trinity-architecture.md` |
 | 2026-06-25 | Agent Analytics: Stop Trying to Detect Bots, Let Them Report Themselves | 1,253 | `2026-06-25-agent-side-analytics-landscape.md` |
 | 2026-06-25 | Web Traffic Just Flipped: 57% Is Bots Now, and Your Website Isn't Ready | 1,299 | `2026-06-25-web-traffic-composition-dead-internet-aso.md` |
@@ -95,19 +141,16 @@ Long articles gain the most from diagrams, so these are the biggest gaps:
 | 2026-06-26 | Multi-Agent Patterns and When to Actually Use Them | 825 | `2026-06-26-multi-agent-patterns-and-when-to-use-them.md` |
 | 2026-06-27 | Context Bloat: How Skills, Tools, and MCP Servers Eat Your Agent's Working Memory | 1,326 | `2026-06-27-context-bloat-from-skills-tools-mcp.md` |
 | 2026-06-27 | The Effectiveness of Loop Engineering: When Autonomy Burns More Than It Builds | 1,548 | `2026-06-27-loop-engineering-effectiveness.md` |
-| 2026-06-28 | Asia's AI Regulation Wave: Five Countries, Five Approaches, Zero Coordination | 2,312 | `2026-06-28-asia-ai-regulation-wave.md` |
 | 2026-06-30 | DeepSeek DSpark: Making LLMs Faster Without Retraining | 1,032 | `2026-06-30-deepseek-dspark-speculative-decoding.md` |
 | 2026-06-30 | Before You Deploy AI, Consolidate Your Data | 1,594 | `2026-06-30-enterprise-ai-data-consolidation.md` |
 | 2026-07-01 | Enterprise AI's Split Screen: What Separates Winners From Losers in 2026 | 1,195 | `2026-07-01-enterprise-ai-split-screen-what-separates-winners-from-losers.md` |
 | 2026-07-01 | Loop Engineering Without Controls Is Just Tokenmaxxing | 1,121 | `2026-07-01-loop-engineering-without-going-broke.md` |
 | 2026-07-02 | Codex Role-Specific Plugins: Pre-Built Agent Personas? | 1,465 | `2026-07-02-codex-role-specific-plugins-deep-dive.md` |
-| 2026-07-02 | Plan-and-Execute vs ReAct: The Architecture Decision That Shapes Your Agent's Cost, Speed, and Failure Mode | 2,993 | `2026-07-02-plan-vs-react-agent-patterns.md` |
 | 2026-07-03 | Apache Airflow: The Workflow Orchestrator That 80% of the Data Stack Still Runs On | 1,844 | `2026-07-03-apache-airflow-deep-dive.md` |
 | 2026-07-03 | Apache Spark in 2026: The Compute Engine That 80% of Fortune 500 Still Runs On | 1,465 | `2026-07-03-apache-spark-deep-dive.md` |
 | 2026-07-03 | Kestra: Open-Source Workflow Orchestrator, Compared Against Airflow, Prefect, Spark, and n8n | 1,566 | `2026-07-03-kestra-workflow-orchestrator-deep-dive.md` |
 | 2026-07-03 | n8n: The Low-Code Platform With 195K GitHub Stars That Isn't What You Think | 1,176 | `2026-07-03-n8n-deep-dive.md` |
 | 2026-07-03 | Prefect: Python-Native Orchestration That Feels Like Writing Plain Python | 1,401 | `2026-07-03-prefect-deep-dive.md` |
-| 2026-07-03 | Scalable Agentic Systems: Seven Loop Types, Layered Guardrails, and When Humans Should Pull the Plug | 2,521 | `2026-07-03-scalable-agentic-systems-loop-prevention.md` |
 | 2026-07-04 | Agentic Memory Management: How Production Agents Remember, Retrieve, and Forget | 1,893 | `2026-07-04-agentic-memory-management-production-architecture.md` |
 | 2026-07-04 | dbt Fusion and Core v2.0: The Rust Rewrite, Free Binary, and AI Integration | 1,503 | `2026-07-04-dbt-fusion-core-v2-rust-rewrite.md` |
 | 2026-07-04 | Production PDF Handling for RAG: Why Text Extraction Fails and What to Do Instead | 1,955 | `2026-07-04-production-pdf-document-handling-for-rag.md` |
@@ -133,23 +176,18 @@ Long articles gain the most from diagrams, so these are the biggest gaps:
 | 2026-07-23 | Backfills Without Breaking Crypto Reports | 1,093 | `2026-07-23-backfills-without-breaking-crypto-reports.md` |
 | 2026-07-23 | The Data Quality Review Queue | 906 | `2026-07-23-data-quality-review-queue.md` |
 | 2026-07-23 | What Makes a Mart Agent-Safe | 810 | `2026-07-23-what-makes-a-mart-agent-safe.md` |
-| 2026-07-24 | AI Agents Are Only as Good as Their Data Marts | 2,189 | `2026-07-24-ai-agents-only-as-good-as-data-marts.md` |
 | 2026-07-24 | Data Lineage for Small Crypto Pipelines | 864 | `2026-07-24-data-lineage-small-crypto-pipelines.md` |
 | 2026-07-24 | MCP Is Becoming the API Layer for Internal Data | 1,440 | `2026-07-24-mcp-api-layer-internal-data.md` |
 | 2026-07-24 | Point-in-Time Correctness in Crypto Analytics | 965 | `2026-07-24-point-in-time-correctness-crypto-analytics.md` |
 | 2026-07-25 | Auditable Database Design for Financial Data | 1,632 | `2026-07-25-auditable-database-design-financial-data.md` |
-| 2026-07-25 | How to Structure Data Pipelines So Agents Can Extend Them | 2,040 | `2026-07-25-how-to-structure-data-pipelines-so-agents-can-extend-them.md` |
 | 2026-07-25 | Immutable Raw Tables for Financial Pipelines | 1,458 | `2026-07-25-immutable-raw-tables-financial-pipelines.md` |
 | 2026-07-25 | Keep a Docs Folder for Agent Memory | 1,378 | `2026-07-25-keep-docs-folder-for-agent-memory.md` |
 | 2026-07-26 | Corrections Are Not Deletions | 1,241 | `2026-07-26-corrections-are-not-deletions.md` |
 | 2026-07-26 | What Is a Data Lake, and Why Financial Pipelines Need One | 1,377 | `2026-07-26-what-is-a-data-lake-financial-data.md` |
 | 2026-07-26 | What Is CDC Streaming, and Why Financial Pipelines Need It | 1,588 | `2026-07-26-what-is-cdc-streaming-crypto-financial-data.md` |
-| 2026-07-26 | Why Agents Should Propose Changes, Not Apply Them | 2,075 | `2026-07-26-why-agents-should-propose-changes-not-apply-them.md` |
 | 2026-07-28 | AI-Assisted Analytics with MCP and ClickHouse | 1,899 | `2026-07-28-ai-assisted-analytics-mcp-clickhouse.md` |
 | 2026-07-28 | Partnering with Data Scientists on MLOps Pipelines | 1,857 | `2026-07-28-data-science-mlops-model-serving-pipelines.md` |
 | 2026-07-28 | ELT with dbt Across Prefect, Airflow, Dagster, and n8n | 1,843 | `2026-07-28-elt-dbt-orchestrators-prefect-airflow-dagster-n8n.md` |
-| 2026-07-28 | Lakehouse and Warehouse Architectures with Snowflake, BigQuery, and ClickHouse | 2,063 | `2026-07-28-lakehouse-warehouse-architectures-snowflake-bigquery-clickhouse.md` |
-| 2026-07-28 | Monitoring, Alerting, and Logging for Crypto Data Pipelines | 2,342 | `2026-07-28-monitoring-alerting-logging-crypto-pipelines.md` |
 | 2026-07-28 | Partitioning, Indexing, and Caching for Faster Crypto Queries | 1,958 | `2026-07-28-partitioning-indexing-caching-bigquery-clickhouse.md` |
 | 2026-07-28 | Self-Healing, Auto-Scaling Crypto Data Pipelines | 1,921 | `2026-07-28-self-healing-auto-scaling-crypto-pipelines.md` |
 | 2026-07-28 | Validation, Version Control, and Rollback in Data Engineering | 1,918 | `2026-07-28-validation-version-control-rollback-data-engineering.md` |
@@ -168,45 +206,23 @@ Long articles gain the most from diagrams, so these are the biggest gaps:
 | 2026-08-05 | Schema Drift Is a Production Incident, Not a Parsing Error | 1,063 | `2026-08-05-schema-drift-production-incident.md` |
 | 2026-08-05 | When Two Providers Disagree, Store the Disagreement | 1,092 | `2026-08-05-when-two-providers-disagree-store-disagreement.md` |
 | 2026-08-06 | Agent Evaluation Needs Reusable Environments, Not Another Benchmark | 1,441 | `2026-08-06-agent-evaluation-reusable-environments.md` |
-| 2026-08-06 | MCP Goes Stateless: Load Balancers, Auth, Caching, and Multi-Round Trips | 2,177 | `2026-08-06-mcp-stateless-core-agent-safe-data-servers.md` |
 | 2026-08-06 | OKF v0.2 Gives Agent Memory a Trust Layer | 1,242 | `2026-08-06-okf-v02-agent-memory-trust-layer.md` |
 | 2026-08-07 | Policy as Code Will Be the Core Skill of AI Engineering | 1,430 | `2026-08-07-policy-as-code-core-ai-engineering-skill.md` |
-| 2026-08-09 | Designing MCP Authentication for Stateless Servers | 2,110 | `2026-08-09-designing-mcp-auth-stateless-servers.md` |
 | 2026-08-09 | PostgreSQL 19 Adds Property Graphs Without Leaving SQL Behind | 1,699 | `2026-08-09-postgres-19-property-graphs-sql-pgq.md` |
 | 2026-08-09 | ThinkingCap and the Case for Training Models to Stop Thinking | 1,493 | `2026-08-09-thinkingcap-efficient-reasoning-model-tuning.md` |
-| 2026-08-10 | Data Engineering in 30 Days, Days 1–2: How Data Systems Actually Work | 2,288 | `2026-08-10-data-engineering-day-1-2-data-systems.md` |
-| 2026-08-10 | Data Engineering in 30 Days, Days 3–4: Files, Formats, and the First Trust Checks | 2,089 | `2026-08-10-data-engineering-day-3-4-files-formats.md` |
-| 2026-08-10 | Data Engineering in 30 Days, Days 5–7: SQL Foundations and Database Vocabulary | 3,834 | `2026-08-10-data-engineering-day-5-7-sql-foundations.md` |
-| 2026-08-10 | Data Engineering in 30 Days, Days 8–10: The Python Toolkit for Pipelines | 2,622 | `2026-08-10-data-engineering-day-8-10-python-toolkit.md` |
 | 2026-08-10 | Data Engineering in 30 Days: A Learning Path for the AI Era | 1,665 | `2026-08-10-data-engineering-in-30-days-learning-path.md` |
-| 2026-08-11 | Data Engineering in 30 Days, Days 11–12: Ingestion, Incremental Loads, and Trustworthy Retries | 2,256 | `2026-08-11-data-engineering-day-11-12-ingestion-incremental-loads.md` |
-| 2026-08-11 | Data Engineering in 30 Days, Days 13–15: Data Modelling, Marts, and dbt | 2,571 | `2026-08-11-data-engineering-day-13-15-data-modelling-dbt.md` |
-| 2026-08-12 | Data Engineering in 30 Days, Days 16–17: Advanced dbt Transformations That Stay Maintainable | 2,256 | `2026-08-12-data-engineering-day-16-17-advanced-dbt-transformations.md` |
-| 2026-08-12 | Data Engineering in 30 Days, Days 18–20: Orchestration, Testing, and Deployment Environments | 3,001 | `2026-08-12-data-engineering-day-18-20-orchestration-testing-environments.md` |
-| 2026-08-16 | Data Engineering in 30 Days, Days 21–22: Warehouses and Query Performance | 2,818 | `2026-08-16-data-engineering-day-21-22-warehouses-query-performance.md` |
-| 2026-08-17 | Data Engineering in 30 Days, Days 23–24: Data Observability, Quality, and Schema Drift | 2,783 | `2026-08-17-data-engineering-day-23-24-data-observability-quality.md` |
-| 2026-08-17 | Data Engineering in 30 Days, Days 25–26: Governance, Lineage, and Safe Delivery | 3,121 | `2026-08-17-data-engineering-day-25-26-governance-delivery.md` |
-| 2026-08-18 | Data Engineering in 30 Days, Day 27: Streaming and Event Thinking | 2,415 | `2026-08-18-data-engineering-day-27-streaming-event-thinking.md` |
-| 2026-08-18 | Data Engineering in 30 Days, Day 29: Data for AI Systems | 2,680 | `2026-08-18-data-engineering-day-29-data-for-ai-systems.md` |
 | 2026-08-19 | Data Engineering in 30 Days, Day 30: Build the Capstone and Choose a Direction | 1,923 | `2026-08-19-data-engineering-day-30-capstone.md` |
-| 2026-08-21 | DeepSeek Harness: A Plugin-First Agent Runtime Compared with Hermes, Pi, and OpenCode | 2,440 | `2026-08-21-deepseek-harness-agent-runtime-comparison.md` |
 | 2026-08-25 | Needle 2: A 14MB Model for Tool Calling and Structured Extraction | 1,895 | `2026-08-25-needle-tiny-tool-calling-model.md` |
-| 2026-08-26 | TencentDB Agent Memory and Strata Memory: Two Different Takes on Long-Term Agent Context | 2,425 | `2026-08-26-tencentdb-agent-memory-vs-strata-memory.md` |
-| 2026-08-29 | One Memory Core, Many Agent Harnesses: What Portability Actually Requires | 2,273 | `2026-08-29-portable-agent-memory-across-harnesses.md` |
 | 2026-08-29 | Tool Selection Is Now a Retrieval Problem, Not a Prompt Problem | 1,834 | `2026-08-29-tool-selection-is-a-retrieval-problem.md` |
-| 2026-08-31 | Archivy for Data Engineering: Turn Runbooks, Decisions, and Pipeline Evidence into a Searchable Knowledge Base | 2,151 | `2026-08-31-archivy-data-engineering-knowledge-base.md` |
 | 2026-09-01 | A2A, ACP, ANP, and MCP: Four Agent Protocols, Four Different Jobs | 1,597 | `2026-09-01-a2a-acp-anp-mcp-agent-protocols.md` |
-| 2026-09-01 | How to Engineer an AI Agent That Works in a Real Business | 2,221 | `2026-09-01-engineering-ai-agents-real-business-context.md` |
 | 2026-09-02 | AI Agents Need Expiring Permissions, Not Permanent Access | 1,953 | `2026-09-02-ai-agents-expiring-permissions.md` |
 | 2026-09-03 | The Agent Action Gateway: The Missing Layer Between an LLM and a Business System | 1,874 | `2026-09-03-agent-action-gateway.md` |
 | 2026-09-03 | When an AI Agent Makes a Wrong Move: An Incident Response Playbook | 1,982 | `2026-09-03-agent-incident-response-playbook.md` |
 | 2026-09-03 | How to Roll Out an Agent Change Without Breaking Operations | 1,859 | `2026-09-03-roll-out-agent-change-without-breaking-operations.md` |
 | 2026-09-05 | AI Agents Need Budgets, Not Just Rate Limits | 1,862 | `2026-09-05-ai-agents-need-budgets.md` |
-| 2026-09-07 | A Private Memory Vault for a Hermes Agent Fleet | 2,206 | `2026-09-07-private-memory-vault-hermes-agent-fleet.md` |
 | 2026-09-11 | Building an AWS and Databricks Lakehouse for 10 TB of Data | 1,855 | `2026-09-11-aws-databricks-lakehouse-10tb.md` |
 | 2026-09-15 | When a Crypto Exchange Winds Down: Liquidity Pressure and the Data You Need to Save | 1,483 | `2026-09-15-crypto-exchange-closure-data-preservation.md` |
 | 2026-09-15 | How to Structure Repositories for an AWS Databricks Lakehouse | 1,655 | `2026-09-15-databricks-lakehouse-repository-structure.md` |
-| 2026-09-16 | dbt vs Lakeflow Declarative Pipelines for a Databricks Warehouse | 2,066 | `2026-09-16-dbt-vs-lakeflow-declarative-pipelines.md` |
 | 2026-09-16 | 9 Databricks Updates That Change How Data Teams Build on the Lakehouse | 1,673 | `2026-09-16-nine-databricks-platform-updates.md` |
 | 2026-11-05 | Why banks are taking AI coding tools away from traders | 1,566 | `2026-11-05-why-banks-limit-ai-coding-for-non-engineers.md` |
 | 2026-11-29 | Skills over MCP: the skill is now part of the integration | 1,318 | `2026-11-29-skills-over-mcp.md` |
