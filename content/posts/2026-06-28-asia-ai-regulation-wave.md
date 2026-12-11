@@ -9,6 +9,8 @@ summary: "By mid-2026, five Asia-Pacific jurisdictions have enacted binding AI l
 
 Asia stopped debating AI regulation and started building the rulebook. At least five APAC jurisdictions now have binding AI laws or enforceable standards, with several more in development. The approaches vary wildly.
 
+![Seven jurisdictions in four groups. Binding: China (30+ standards, 796 services filed with the CAC by February 2026, 13,421 accounts penalised in February 2026, national law 2027 at the earliest); Vietnam (EU-modelled law with three risk tiers, in force March 2026, decree May 2026, 72-hour serious incident reporting and 5 working days for others); South Korea (AI Basic Act in force 22 January 2026, fines from September 2026 capped at KRW 30 million). Framework law: Taiwan (AI Basic Act promulgated 14 January 2026, 7 principles, sector rules within 2 years). Promotion and voluntary: Japan (AI Promotion Act, September 2025, no fines); Singapore (no binding law, AI Verify, agentic AI framework January 2026). No AI-specific law: India (IndiaAI Mission, 38,000+ GPUs).](/assets/images/arw-spectrum.svg)
+
 ## China: Sectoral Regulations, Not One Big Law
 
 China hasn't passed a single comprehensive AI law. Instead, it has over 30 enforceable standards targeting specific technologies. The approach is granular and fast-moving.
@@ -129,7 +131,11 @@ A Bernstein report from June 2026 warns India needs its own "DeepSeek" or risks 
 **Key differences:**
 The EU built a single regulation and spent three years debating it. Asia issued targeted rules one by one. The result is more regulation in Asia (30+ instruments in China alone) but less coordination.
 
+![Timeline January 2025 to January 2027. China: labelling rules September 2025, TC260 guidelines May 2026, chatbot and agent rules July 2026, national law 2027 at the earliest. Japan: Act passed May 2025, in effect September 2025, reform draft June 2026. Vietnam: enacted December 2025, in force March 2026, decree May 2026. Taiwan: passed December 2025, promulgated January 2026. South Korea: in force January 2026, fines September 2026. Singapore: agentic framework January 2026, AI council February 2026, strategy update May 2026. EU high-risk duties from August 2026.](/assets/images/arw-timeline.svg)
+
 The penalty gap is enormous. The EU's EUR 35 million / 7% ceiling is roughly 1,800 times South Korea's KRW 30 million cap. This creates a two-tier compliance incentive: companies prioritize EU compliance because the financial risk is existential, while Asian compliance becomes operational overhead.
+
+![The EU AI Act's fixed cap of EUR 35 million (about $37 million) drawn as 1,800 squares, each equal to South Korea's KRW 30 million (about $20,700) cap. China: up to RMB 1 million plus account shutdowns. Vietnam: to be decided. Japan: no fines. Singapore: no binding AI law.](/assets/images/arw-penalty-gap.svg)
 
 Vietnam's law is explicitly modeled on the EU AI Act -- risk-based classification, mandatory conformity assessment, incident reporting. Korea's AI Basic Act shares structural similarities but emphasizes industrial promotion alongside regulation. The "Asian AI Act" equivalent is unlikely given the diversity of political systems and legal traditions.
 
