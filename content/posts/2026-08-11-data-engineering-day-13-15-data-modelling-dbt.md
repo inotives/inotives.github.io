@@ -78,6 +78,8 @@ price_observation(market_id, observed_at, price, received_at)
 
 Normalisation is valuable in operational and canonical layers where data needs clear ownership, relationships, and low duplication. It is not a commandment to split every field into its own table. Over-normalising can make ordinary analytical questions require many joins and make models hard to use.
 
+![Illustrative rows. A flat table repeats Binance and its country, Cayman Islands, on every observation: BTCUSDT at 09:00 for 118450.25, ETHUSDT at 09:00 for 3850.10, and BTCUSDT at 09:01 for 118472.10, where one copy of the country was edited to "Cayman Is.", leaving two versions of the same fact. The normalised design stores provider 1 Binance, Cayman Islands once; market 101 BTCUSDT and 102 ETHUSDT point to provider 1; three price observations point to markets 101 and 102. A correction is one update.](/assets/images/dmd-normalisation.svg)
+
 ## 3. Dimensional modelling makes analysis easier
 
 Analytics often benefits from a different shape. A **fact table** records measurable events at a defined grain. A **dimension table** provides the descriptive context used to filter, group, and label those facts.
@@ -107,6 +109,8 @@ GROUP BY m.provider, m.symbol;
 ```
 
 The fact table may be very large. The dimension is comparatively small and stable. This is a useful pattern for events, orders, payments, clicks, and inventory movements.
+
+![The same question, average price per provider and symbol on 11 August 2026, against two shapes. The normalised model needs 4 joins: price_observation to market, market to provider, and market to asset twice for base and quote. The star schema needs 1 join: fct_price_observation to dim_market, which already carries provider, symbol, base and quote. The fact is large and grows with every observation; the dimension is small and stable.](/assets/images/dmd-star-vs-normalised.svg)
 
 Two warnings matter:
 
@@ -141,6 +145,8 @@ raw.binance_ticker_payloads
 The staging model can turn provider-specific JSON fields into consistent names and types. The intermediate model can map `BTCUSDT` to a canonical market ID and reject ambiguous records. The mart can expose daily open, high, low, close, and volume to a dashboard or AI analyst.
 
 This is not ceremony for its own sake. When the provider renames `lastPrice`, the change should mostly be contained in its staging model. Consumers of `mart_daily_market_price` should not need to know that an upstream API changed a field name.
+
+![Five models from raw.binance_ticker_payloads through stg_binance__price_observations, int_price_observations_standardised and fct_price_observation to mart_daily_market_price. When the provider renames lastPrice (the new name lastTradePrice is illustrative), the raw payload changes and one line of the staging model is edited; the intermediate, fact and mart models and their consumers are unchanged. dbt build --select +mart_daily_market_price builds the 4 dbt models in dependency order; the raw table is a source() that dbt reads but does not build.](/assets/images/dmd-layer-containment.svg)
 
 ## 5. dbt makes SQL transformations a software project
 

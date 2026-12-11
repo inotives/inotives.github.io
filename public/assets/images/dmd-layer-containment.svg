@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How layered models contain an upstream field rename</title>
+  <desc id="desc">The provider price feed flows through five models. Raw, raw.binance_ticker_payloads, preserves source evidence as sent. Staging, stg_binance__price_observations, renames, types and standardises one source. Intermediate, int_price_observations_standardised, maps BTCUSDT to a canonical market ID and rejects ambiguous records. Fact, fct_price_observation, holds one row per provider market and observation time. Mart, mart_daily_market_price, publishes daily open, high, low, close and volume for dashboards and AI analysts. When the provider renames the lastPrice field (the new name shown is illustrative), the raw payload changes, one mapping in the staging model is edited, and the intermediate, fact and mart models and their consumers are unchanged. dbt build --select +mart_daily_market_price builds the mart and its 3 upstream dbt models in dependency order, 4 models in total; the raw table is declared with source() and read but not built by dbt.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The provider renames a field. One model changes.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Layers keep source chaos at the edge, so the mart's consumers never learn the API changed.</text>
+
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="56" y="128">LAYER</text><text x="196" y="128">MODEL</text><text x="520" y="128">JOB</text><text x="870" y="128">AFTER THE RENAME</text>
+    </g>
+
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)">
+      <path d="M110 204 V218"/><path d="M110 284 V298"/><path d="M110 364 V378"/><path d="M110 444 V458"/>
+    </g>
+
+    <!-- rows -->
+    <g font-size="13">
+      <rect x="40" y="140" width="1120" height="64" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="177" fill="#f0a35e" font-weight="700">RAW</text>
+      <text x="196" y="177" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">raw.binance_ticker_payloads</text>
+      <text x="520" y="177" fill="#a9bdd0">Preserve source evidence as sent</text>
+      <rect x="870" y="160" width="112" height="24" rx="12" fill="#3a2a1c"/>
+      <text x="926" y="177" fill="#f0a35e" font-size="11" font-weight="700" text-anchor="middle">CHANGED</text>
+      <text x="994" y="168" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">lastPrice →</text>
+      <text x="994" y="188" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">lastTradePrice</text>
+
+      <rect x="40" y="220" width="1120" height="64" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="56" y="257" fill="#c9a2ff" font-weight="700">STAGING</text>
+      <text x="196" y="257" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">stg_binance__price_observations</text>
+      <text x="520" y="257" fill="#a9bdd0">Rename, type, standardise one source</text>
+      <rect x="870" y="240" width="112" height="24" rx="12" fill="#2c2445"/>
+      <text x="926" y="257" fill="#c9a2ff" font-size="11" font-weight="700" text-anchor="middle">1 LINE EDITED</text>
+      <text x="994" y="257" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">… AS price</text>
+
+      <rect x="40" y="300" width="1120" height="64" rx="10" fill="#1a2c44"/>
+      <text x="56" y="337" fill="#6cb6ff" font-weight="700">INTERMEDIATE</text>
+      <text x="196" y="337" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">int_price_observations_standardised</text>
+      <text x="520" y="327" fill="#a9bdd0">Map BTCUSDT to a canonical market ID;</text>
+      <text x="520" y="347" fill="#a9bdd0">reject ambiguous records</text>
+      <rect x="870" y="320" width="112" height="24" rx="12" fill="#1b3350"/>
+      <text x="926" y="337" fill="#6cb6ff" font-size="11" font-weight="700" text-anchor="middle">UNCHANGED</text>
+
+      <rect x="40" y="380" width="1120" height="64" rx="10" fill="#1a2c44"/>
+      <text x="56" y="417" fill="#6cb6ff" font-weight="700">FACT</text>
+      <text x="196" y="417" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">fct_price_observation</text>
+      <text x="520" y="417" fill="#a9bdd0">One row per provider market and time</text>
+      <rect x="870" y="400" width="112" height="24" rx="12" fill="#1b3350"/>
+      <text x="926" y="417" fill="#6cb6ff" font-size="11" font-weight="700" text-anchor="middle">UNCHANGED</text>
+
+      <rect x="40" y="460" width="1120" height="64" rx="10" fill="#1a2c44"/>
+      <text x="56" y="497" fill="#6cb6ff" font-weight="700">MART</text>
+      <text x="196" y="497" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">mart_daily_market_price</text>
+      <text x="520" y="487" fill="#a9bdd0">Daily open, high, low, close, volume</text>
+      <text x="520" y="507" fill="#a9bdd0">for dashboards and AI analysts</text>
+      <rect x="870" y="480" width="112" height="24" rx="12" fill="#1b3350"/>
+      <text x="926" y="497" fill="#6cb6ff" font-size="11" font-weight="700" text-anchor="middle">UNCHANGED</text>
+      <text x="994" y="497" fill="#a9bdd0" font-size="12">consumers unaware</text>
+    </g>
+
+    <!-- dbt selector bracket -->
+    <path d="M28 228 H20 V516 H28" stroke="#c9a2ff" stroke-width="2" fill="none"/>
+    <rect x="40" y="546" width="1120" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="572" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">dbt build --select +mart_daily_market_price</text>
+    <text x="470" y="572" fill="#a9bdd0" font-size="14">builds the bracketed 4 models in dependency order.</text>
+    <text x="60" y="594" fill="#a9bdd0" font-size="13">The raw table is a source(): dbt reads it and tracks it in lineage, but ingestion loads it, not dbt.</text>
+
+    <text x="40" y="638" fill="#6f8aa3" font-size="12">Model names from the post. The new field name lastTradePrice is illustrative; the post only says lastPrice is renamed.</text>
+  </g>
+</svg>
