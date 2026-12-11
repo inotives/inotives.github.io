@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The close-summary to pre-open-prediction chain across tickers</title>
+  <desc id="desc">After the US close at 16:00 ET on day T-1, stock_market_close_summary runs once per ticker and writes a brief to the deterministic path {ticker}/daily/{date}.md, for example nvda/daily/2026-06-01.md. Before the 09:30 ET open on day T, stock_pre_open_prediction runs in parallel, one sub-agent per ticker. Its first step checks that the anchor brief exists; if it does, it reads the brief and writes {ticker}/predictions/{date}.md, for example nvda/predictions/2026-06-02.md. If the brief is missing, it refuses and tells the user to run the close summary first. All prediction cards are then collected into one consolidated HTML report. The figure shows three tickers, NVDA, DELL and ORCL, plus one ticker with no brief. The 2026-06-02 run in the post covered close summaries for 18 tickers and 16 parallel pre-open predictions.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two skills, one file contract between them</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The skills never call each other. The prediction skill finds its input at a path derived from ticker and date.</text>
+
+    <!-- time bands -->
+    <rect x="40" y="110" width="430" height="40" rx="8" fill="#16283f"/>
+    <text x="56" y="136" fill="#6cb6ff" font-size="14" font-weight="700">T-1 evening · after the 16:00 ET close</text>
+    <rect x="490" y="110" width="670" height="40" rx="8" fill="#2a2119"/>
+    <text x="506" y="136" fill="#f0a35e" font-size="14" font-weight="700">T morning · before the 09:30 ET open · one sub-agent per ticker, in parallel</text>
+
+    <text x="40" y="180" fill="#6f8aa3" font-size="12" font-weight="700">CLOSE SUMMARY</text>
+    <text x="210" y="180" fill="#6f8aa3" font-size="12" font-weight="700">BRIEF (OWNED BY CLOSE SUMMARY)</text>
+    <text x="490" y="180" fill="#6f8aa3" font-size="12" font-weight="700">CHECK</text>
+    <text x="590" y="180" fill="#6f8aa3" font-size="12" font-weight="700">PREDICTION</text>
+    <text x="740" y="180" fill="#6f8aa3" font-size="12" font-weight="700">CARD (OWNED BY PREDICTION)</text>
+
+    <!-- rows -->
+    <g font-size="13">
+      <!-- NVDA -->
+      <rect x="40" y="196" width="150" height="44" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/><text x="56" y="223" fill="#f6f9fc" font-weight="700">NVDA</text>
+      <rect x="210" y="196" width="250" height="44" rx="8" fill="#0f1d2f"/><text x="224" y="223" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">nvda/daily/2026-06-01.md</text>
+      <rect x="490" y="200" width="80" height="36" rx="18" fill="#16283f"/><text x="530" y="223" fill="#6cb6ff" text-anchor="middle" font-weight="700">✓ exists</text>
+      <rect x="590" y="196" width="130" height="44" rx="8" fill="#0f1d2f" stroke="#f0a35e"/><text x="606" y="223" fill="#f6f9fc" font-weight="700">NVDA</text>
+      <rect x="740" y="196" width="270" height="44" rx="8" fill="#0f1d2f"/><text x="754" y="223" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">nvda/predictions/2026-06-02.md</text>
+
+      <!-- DELL -->
+      <rect x="40" y="256" width="150" height="44" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/><text x="56" y="283" fill="#f6f9fc" font-weight="700">DELL</text>
+      <rect x="210" y="256" width="250" height="44" rx="8" fill="#0f1d2f"/><text x="224" y="283" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">dell/daily/2026-06-01.md</text>
+      <rect x="490" y="260" width="80" height="36" rx="18" fill="#16283f"/><text x="530" y="283" fill="#6cb6ff" text-anchor="middle" font-weight="700">✓ exists</text>
+      <rect x="590" y="256" width="130" height="44" rx="8" fill="#0f1d2f" stroke="#f0a35e"/><text x="606" y="283" fill="#f6f9fc" font-weight="700">DELL</text>
+      <rect x="740" y="256" width="270" height="44" rx="8" fill="#0f1d2f"/><text x="754" y="283" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">dell/predictions/2026-06-02.md</text>
+
+      <!-- ORCL -->
+      <rect x="40" y="316" width="150" height="44" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/><text x="56" y="343" fill="#f6f9fc" font-weight="700">ORCL</text>
+      <rect x="210" y="316" width="250" height="44" rx="8" fill="#0f1d2f"/><text x="224" y="343" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">orcl/daily/2026-06-01.md</text>
+      <rect x="490" y="320" width="80" height="36" rx="18" fill="#16283f"/><text x="530" y="343" fill="#6cb6ff" text-anchor="middle" font-weight="700">✓ exists</text>
+      <rect x="590" y="316" width="130" height="44" rx="8" fill="#0f1d2f" stroke="#f0a35e"/><text x="606" y="343" fill="#f6f9fc" font-weight="700">ORCL</text>
+      <rect x="740" y="316" width="270" height="44" rx="8" fill="#0f1d2f"/><text x="754" y="343" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">orcl/predictions/2026-06-02.md</text>
+
+      <!-- missing -->
+      <rect x="40" y="396" width="150" height="44" rx="8" fill="none" stroke="#2a3f58" stroke-dasharray="5 4"/><text x="56" y="423" fill="#6f8aa3">not run</text>
+      <rect x="210" y="396" width="250" height="44" rx="8" fill="none" stroke="#2a3f58" stroke-dasharray="5 4"/><text x="224" y="423" fill="#6f8aa3" font-family="ui-monospace,monospace" font-size="12">xyz/daily/2026-06-01.md</text>
+      <rect x="490" y="400" width="80" height="36" rx="18" fill="#2a2119"/><text x="530" y="423" fill="#f0a35e" text-anchor="middle" font-weight="700">✗ missing</text>
+      <rect x="590" y="396" width="420" height="44" rx="8" fill="#2a2119" stroke="#f0a35e"/>
+      <text x="606" y="416" fill="#f0a35e" font-weight="700">Refuse. “Run stock_market_close_summary first.”</text>
+      <text x="606" y="433" fill="#a9bdd0" font-size="12">No fabricated anchor, no card written.</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)">
+      <path d="M190 218 H208"/><path d="M460 218 H488"/><path d="M570 218 H588"/><path d="M720 218 H738"/>
+      <path d="M190 278 H208"/><path d="M460 278 H488"/><path d="M570 278 H588"/><path d="M720 278 H738"/>
+      <path d="M190 338 H208"/><path d="M460 338 H488"/><path d="M570 338 H588"/><path d="M720 338 H738"/>
+      <path d="M460 418 H488"/>
+    </g>
+    <text x="40" y="382" fill="#6f8aa3" font-size="12">… one row per tracked ticker</text>
+
+    <!-- report -->
+    <rect x="1040" y="196" width="120" height="164" rx="10" fill="#16283f" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="1100" y="252" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">consolidated</text>
+    <text x="1100" y="272" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">HTML report</text>
+    <text x="1100" y="300" fill="#a9bdd0" font-size="12" text-anchor="middle">all cards,</text>
+    <text x="1100" y="316" fill="#a9bdd0" font-size="12" text-anchor="middle">one page</text>
+    <g stroke="#c9a2ff" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M1010 218 H1036"/><path d="M1010 278 H1036"/><path d="M1010 338 H1036"/>
+    </g>
+
+    <!-- contract strip -->
+    <rect x="40" y="470" width="1120" height="150" rx="14" fill="#1a2c44"/>
+    <text x="60" y="502" fill="#f6f9fc" font-size="16" font-weight="700">What makes the chain hold</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="60" y="534"><tspan fill="#6cb6ff" font-weight="700">Same path convention.</tspan> Both skills derive {ticker_lower} and {date} from their own inputs.</text>
+      <text x="60" y="562"><tspan fill="#6cb6ff" font-weight="700">Typed return.</tspan> {"status": "OK", "message_log": [...], "output": "&lt;path&gt;"} from either skill.</text>
+      <text x="60" y="590"><tspan fill="#f0a35e" font-weight="700">Check before work.</tspan> The prediction skill's first step is the anchor-brief check.</text>
+    </g>
+
+    <text x="40" y="668" fill="#6f8aa3" font-size="12">Three tickers shown; "xyz" is a placeholder for any ticker without a brief. The post's 2026-06-02 run: close summaries for 18 tickers, then 16 parallel predictions.</text>
+  </g>
+</svg>
