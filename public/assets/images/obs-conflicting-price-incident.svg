@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
   <title id="title">Two ways to handle a payload with conflicting price fields</title>
-  <desc id="desc">The post's example payload after an API upgrade: symbol BTCUSDT, eventTime 2026-08-17 10:00:00 UTC, lastPrice 118450.25, price 11845.025 and priceScale 2. The ingestion service returns 200 and the JSON parses. Path A, a naive loader, picks the new price field because it sounds canonical, publishes 11,845.025, and the dashboard shows BTC down 90%. Path B keeps evidence in four steps. Step 1 retains the raw payload with provider, received_at 10:00:02, endpoint_version v2 and request_id. Step 2, the staging model, keeps both lastPrice and price and marks the row quality_status conflicting_values. Step 3, the quality gate, quarantines the rows and fails, so the prior certified mart stays visible with a freshness warning. Step 4 confirms the provider contract, adds a documented versioned conversion, backfills only the affected interval with a run record, and keeps a drift monitor.</desc>
+  <desc id="desc">The post's example payload after an API upgrade: symbol BTCUSDT, eventTime 2026-08-17 10:00:00 UTC, lastPrice 118450.25, price 11845.025 and priceScale 1. The ingestion service returns 200 and the JSON parses. Path A, a naive loader, picks the new price field because it sounds canonical, publishes 11,845.025, and the dashboard shows BTC down 90%. Path B keeps evidence in four steps. Step 1 retains the raw payload with provider, received_at 10:00:02, endpoint_version v2 and request_id. Step 2, the staging model, keeps both lastPrice and price and marks the row quality_status conflicting_values. Step 3, the quality gate, quarantines the rows and fails, so the prior certified mart stays visible with a freshness warning. Step 4 confirms the provider contract, adds a documented versioned conversion, backfills only the affected interval with a run record, and keeps a drift monitor.</desc>
   <defs>
     <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
@@ -19,7 +19,7 @@
       <text x="76" y="212">"eventTime": "2026-08-17T10:00:00Z",</text>
       <text x="76" y="234" fill="#6cb6ff">"lastPrice": "118450.25",</text>
       <text x="76" y="256" fill="#f0a35e">"price": "11845.025",</text>
-      <text x="76" y="278">"priceScale": 2</text>
+      <text x="76" y="278">"priceScale": 1</text>
       <text x="60" y="298">}</text>
     </g>
 
@@ -67,7 +67,7 @@
       <g font-family="ui-monospace,monospace" font-size="12">
         <text x="350" y="462" fill="#6cb6ff">last_price   118450.25</text>
         <text x="350" y="482" fill="#f0a35e">price        11845.025</text>
-        <text x="350" y="502" fill="#a9bdd0">price_scale  2</text>
+        <text x="350" y="502" fill="#a9bdd0">price_scale  1</text>
       </g>
       <rect x="346" y="516" width="226" height="28" rx="6" fill="#3a2a1c"/>
       <text x="358" y="535" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace" font-weight="700">conflicting_values</text>
