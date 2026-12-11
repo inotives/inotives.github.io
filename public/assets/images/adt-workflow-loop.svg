@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The daily loop: portable agent configs, agents in the terminal, review in the editor</title>
+  <desc id="desc">Five steps. 1 Configure: each CLI agent has its own config directory in dotfiles with skills, plugins, custom tools and MCP endpoint definitions; a data pipeline agent gets Postgres, BigQuery and Snowflake MCPs, a code review agent gets the GitHub MCP, and a research agent gets web fetch and nothing else. 2 Run: the terminal, either Zed's built-in terminal or a tmux session, hosts Claude Code, Codex CLI, opencode and pi in parallel panes, and the agents talk to MCP servers for GitHub, Postgres, BigQuery, ClickHouse and Snowflake. 3 Review: agent changes land in the git working tree and are reviewed in the editor's diff view, which catches naming convention violations, architectural mismatches and security considerations. 4 Correct and iterate: manual edits or comments go back to the agents for the next round. 5 Push: the clean diff is committed and pushed, and the GitHub MCP closes related issues and links the pull request. The agents are the writers, the terminal is the workshop and the editor is the review desk.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agents write, the terminal hosts, the editor reviews</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">No single tool owns the pipeline. The agent configs live in dotfiles, so they survive a change of editor.</text>
+
+    <!-- 1 configure -->
+    <rect x="40" y="114" width="250" height="400" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="146" fill="#c9a2ff" font-size="13" font-weight="700">1 · CONFIGURE</text>
+    <text x="60" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Agent configs in dotfiles</text>
+    <g font-family="ui-monospace,monospace" font-size="13" fill="#a9bdd0">
+      <text x="60" y="206">skills/</text>
+      <text x="60" y="228">plugins</text>
+      <text x="60" y="250">custom tools</text>
+      <text x="60" y="272">mcp.json</text>
+    </g>
+    <line x1="60" y1="292" x2="270" y2="292" stroke="#2a3f58"/>
+    <text x="60" y="318" fill="#f6f9fc" font-size="13" font-weight="700">One config per job</text>
+    <text x="60" y="344" fill="#a9bdd0" font-size="13">Data pipeline agent</text>
+    <text x="60" y="362" fill="#c9a2ff" font-size="12">Postgres · BigQuery · Snowflake</text>
+    <text x="60" y="390" fill="#a9bdd0" font-size="13">Code review agent</text>
+    <text x="60" y="408" fill="#c9a2ff" font-size="12">GitHub</text>
+    <text x="60" y="436" fill="#a9bdd0" font-size="13">Research agent</text>
+    <text x="60" y="454" fill="#c9a2ff" font-size="12">web fetch, nothing else</text>
+    <text x="60" y="494" fill="#6f8aa3" font-size="12">editor-independent</text>
+
+    <path d="M290 250 H318" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- 2 run -->
+    <rect x="326" y="114" width="400" height="290" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="346" y="146" fill="#6cb6ff" font-size="13" font-weight="700">2 · RUN · THE WORKSHOP</text>
+    <text x="346" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Terminal: Zed's built-in or tmux</text>
+    <g font-family="ui-monospace,monospace" font-size="13">
+      <rect x="346" y="190" width="176" height="94" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="358" y="214" fill="#6cb6ff">Claude Code</text>
+      <text x="358" y="236" fill="#6f8aa3" font-size="11">&gt; querying Postgres…</text>
+      <rect x="530" y="190" width="176" height="94" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="542" y="214" fill="#6cb6ff">Codex CLI</text>
+      <text x="542" y="236" fill="#6f8aa3" font-size="11">&gt; parallel task</text>
+      <rect x="346" y="292" width="176" height="94" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="358" y="316" fill="#6cb6ff">opencode</text>
+      <text x="358" y="338" fill="#6f8aa3" font-size="11">&gt; orchestration</text>
+      <rect x="530" y="292" width="176" height="94" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="542" y="316" fill="#6cb6ff">pi</text>
+      <text x="542" y="338" fill="#6f8aa3" font-size="11">&gt; quick query</text>
+    </g>
+
+    <!-- MCP -->
+    <path d="M526 404 V430" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="326" y="438" width="400" height="76" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="346" y="462" fill="#6f8aa3" font-size="12" font-weight="700">MCP SERVERS · ALWAYS CONNECTED</text>
+    <g font-size="11" fill="#f6f9fc">
+      <rect x="346" y="474" width="56" height="26" rx="6" fill="#1a2c44"/><text x="374" y="491" text-anchor="middle">GitHub</text>
+      <rect x="406" y="474" width="64" height="26" rx="6" fill="#1a2c44"/><text x="438" y="491" text-anchor="middle">Postgres</text>
+      <rect x="474" y="474" width="66" height="26" rx="6" fill="#1a2c44"/><text x="507" y="491" text-anchor="middle">BigQuery</text>
+      <rect x="544" y="474" width="76" height="26" rx="6" fill="#1a2c44"/><text x="582" y="491" text-anchor="middle">ClickHouse</text>
+      <rect x="624" y="474" width="70" height="26" rx="6" fill="#1a2c44"/><text x="659" y="491" text-anchor="middle">Snowflake</text>
+    </g>
+
+    <path d="M726 250 H754" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="740" y="236" fill="#6f8aa3" font-size="11" text-anchor="middle">diff</text>
+
+    <!-- 3 review -->
+    <rect x="762" y="114" width="398" height="290" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="782" y="146" fill="#f0a35e" font-size="13" font-weight="700">3 · REVIEW · THE REVIEW DESK</text>
+    <text x="782" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Editor diff view</text>
+    <g font-family="ui-monospace,monospace" font-size="12">
+      <rect x="782" y="188" width="358" height="22" fill="#2a1d1d"/><text x="790" y="203" fill="#e08a8a">- def loadData(rows):</text>
+      <rect x="782" y="210" width="358" height="22" fill="#1b3326"/><text x="790" y="225" fill="#8fd1a6">+ def load_rows(rows):</text>
+      <rect x="782" y="232" width="358" height="22" fill="#1b3326"/><text x="790" y="247" fill="#8fd1a6">+     conn = connect(PROD_DSN)</text>
+      <text x="790" y="270" fill="#f0a35e"># review: use the read replica</text>
+    </g>
+    <text x="782" y="304" fill="#f6f9fc" font-size="13" font-weight="700">What agents consistently miss</text>
+    <text x="782" y="328" fill="#a9bdd0" font-size="13">• naming convention violations</text>
+    <text x="782" y="350" fill="#a9bdd0" font-size="13">• architectural mismatches</text>
+    <text x="782" y="372" fill="#a9bdd0" font-size="13">• security considerations</text>
+
+    <!-- 4 iterate -->
+    <path d="M800 404 V588 H308 V340 H322" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#arO)"/>
+    <text x="560" y="578" fill="#f0a35e" font-size="13" font-weight="700">4 · CORRECT AND ITERATE</text>
+    <text x="560" y="610" fill="#a9bdd0" font-size="13">edits and comments go back for the next round</text>
+
+    <!-- 5 push -->
+    <path d="M1000 404 V432" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="886" y="438" width="274" height="76" rx="14" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="906" y="464" fill="#6cb6ff" font-size="13" font-weight="700">5 · PUSH</text>
+    <text x="906" y="486" fill="#a9bdd0" font-size="13">commit; the GitHub MCP closes</text>
+    <text x="906" y="504" fill="#a9bdd0" font-size="13">issues and links the PR</text>
+
+    <text x="40" y="652" fill="#f6f9fc" font-size="14">Quality comes from step 4: not from the agent getting it right first time, but from the human tightening the output.</text>
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Steps from the post's "How the Workflow Actually Works". The diff lines are an illustrative example of what review catches.</text>
+  </g>
+</svg>

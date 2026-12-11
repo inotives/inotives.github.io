@@ -116,6 +116,8 @@ Zed is the one that stuck. Written in Rust, it's fast — startup is instant, th
 
 The **2x2 split terminal grid** is the killer feature. I dedicate one terminal pane to my primary coding agent ([Claude Code](https://claude.ai/code) or [opencode](https://opencode.ai)), one to a secondary agent or MCP server logs, one to git operations, and one to a scratch shell. All four are visible at once, and I can jump between them without leaving the editor. This is the sweet spot — more panes than VS Code's left/right splits, fewer than a full tmux grid, and integrated into the editor view so I can see diffs and agent output simultaneously.
 
+![Three terminal layouts. VS Code has left and right splits only, 3 panes at most on a standard monitor (agent, tests, git), and is used for diff review and manual correction. Zed has a 2×2 grid of 4 panes (primary agent, second agent or MCP logs, git, scratch shell) beside the diffs, and is the daily agent host. Terminal plus tmux runs a 2×3 grid of 6 panes (Claude Code with GitHub MCP and skills, Codex CLI, opencode or pi, git and builds, MCP logs and DB connections, scratch shell), up to 9 in a 3×3 grid, for fan-out.](/assets/images/adt-pane-layouts.svg)
+
 When an agent produces code changes, I review them in Zed's diff editor, make manual corrections or leave comments, then switch back to the agent terminal pane to iterate. The markdown preview renders agent-generated reports inline. Thread-per-agent means I can keep multiple agent conversations alive without losing context.
 
 Zed doesn't care about my agent configs — and that's the point. My Claude Code skills directory, opencode plugins, and MCP server configurations all live outside the editor. They survive whether I'm in Zed, VS Code, or a raw tmux session. Zed is just the window I put them in.
@@ -139,6 +141,8 @@ Putting it together, the daily loop looks like this:
 5. **Push** — Once the diff is clean, it gets committed and pushed. The GitHub MCP closes related issues and links the PR.
 
 The key insight: **the agents are the writers, the terminal is the workshop, the editor is the review desk.** No single tool owns the full pipeline.
+
+![The daily loop in five steps. 1 Configure: agent configs live in dotfiles (skills, plugins, custom tools, MCP JSON), one per job: a data pipeline agent with Postgres, BigQuery and Snowflake, a code review agent with GitHub, a research agent with web fetch only. 2 Run: Claude Code, Codex CLI, opencode and pi in terminal panes, connected to GitHub, Postgres, BigQuery, ClickHouse and Snowflake MCP servers. 3 Review: the editor's diff view catches naming, architecture and security problems. 4 Correct and iterate: edits and comments go back to the agents. 5 Push: commit, and the GitHub MCP closes issues and links the PR.](/assets/images/adt-workflow-loop.svg)
 
 ## What Changed About My Workflow
 
@@ -167,6 +171,8 @@ The biggest shift: **I stopped looking for the perfect AI editor and started loo
 ## Final Thoughts
 
 The AI developer tool landscape is still figuring out what the workflow actually looks like. Editor-first tools (Cursor, VS Code extensions) assume the AI is a feature of the editor. Terminal-first tools (Zed's terminal, tmux) assume the AI runs in the terminal and the editor is for review. Agent platforms (Antigravity) assume the AI replaces the human in the loop.
+
+![Seven tools grouped by where the AI lives. Agent platform: Antigravity, batch automation only, locked in and Google-only, very heavy at 5–8 GB of a 16 GB machine. Editor-first: VS Code, ranked #2, diff review and manual correction, portable configs, heavy; Cursor, not in the workflow, Cursor-specific AI, heavy. Terminal-first: Zed, ranked #1, daily agent host and review, fully portable 2×2 grid, light; terminal plus tmux, primary agent host, fully portable up to 3×3, minimal; Warp, ranked #3, research terminal, portable, medium; Terax, watching, portability unknown, light.](/assets/images/adt-tool-roles.svg)
 
 None of these assumptions is wrong. But for my work — data pipelines, multi-service architecture, infrastructure-connected coding — the terminal-agent model wins. The agents need to talk to databases, APIs, and repos through MCP servers. They need portable skill configurations. They need to run in parallel and produce diffs that a human reviews.
 
