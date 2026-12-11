@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The goal-to-merge workflow, by who owns each phase</title>
+  <desc id="desc">Six phases across two lanes, human and agents. Phase 1, human: set the ultimate goal, covering why the work exists, what done looks like, non-negotiable constraints and what is out of scope. Phase 2, human and AI together: diagnosis before solution; the human decides which problems matter and the agent surfaces code paths and past commits. Phase 3, human and AI together: collaborative decomposition; the human brings boundaries and past failures, the agent proposes steps and finds dependencies, and the unit of review is the unit of comprehension. Phase 4, human: set evaluation criteria that are verifiable by evidence, resistant to rationalization and not graded by the implementer. Phase 5, agents only: a maker agent such as Claude Code implements and produces a diff, a checker agent from a different model family such as Codex reviews against the criteria and rejects back to the maker or passes forward. Phase 6, human: the final review and merge gate, asking whether the work satisfies the original goal, whether there are architectural concerns, and whether the system is still coherent.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From goal to merge: who holds the pen</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The human sets intent and judges the result. Agents implement and check each other in between.</text>
+
+    <!-- lanes -->
+    <rect x="40" y="112" width="1120" height="190" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="132" fill="#f0a35e" font-size="12" font-weight="700">HUMAN</text>
+    <rect x="40" y="314" width="1120" height="190" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="334" fill="#6cb6ff" font-size="12" font-weight="700">AGENTS</text>
+
+    <!-- P1 -->
+    <rect x="56" y="144" width="166" height="146" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="68" y="166" fill="#f0a35e" font-size="11" font-weight="700">1 · GOAL</text>
+    <text x="68" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Set the</text>
+    <text x="68" y="206" fill="#f6f9fc" font-size="15" font-weight="700">ultimate goal</text>
+    <g fill="#a9bdd0" font-size="12"><text x="68" y="230">why the work exists</text><text x="68" y="246">what done looks like</text><text x="68" y="262">non-negotiables</text><text x="68" y="278">what is out of scope</text></g>
+
+    <!-- P2 -->
+    <rect x="238" y="144" width="166" height="348" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="250" y="166" fill="#c9a2ff" font-size="11" font-weight="700">2 · DIAGNOSE</text>
+    <text x="250" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Diagnosis</text>
+    <text x="250" y="206" fill="#f6f9fc" font-size="15" font-weight="700">before solution</text>
+    <g fill="#a9bdd0" font-size="12"><text x="250" y="232">Human decides which</text><text x="250" y="248">problems are worth</text><text x="250" y="264">solving</text>
+    <text x="250" y="390">Agent surfaces code</text><text x="250" y="406">paths and past</text><text x="250" y="422">commits</text></g>
+
+    <!-- P3 -->
+    <rect x="420" y="144" width="166" height="348" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="432" y="166" fill="#c9a2ff" font-size="11" font-weight="700">3 · DECOMPOSE</text>
+    <text x="432" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Collaborative</text>
+    <text x="432" y="206" fill="#f6f9fc" font-size="15" font-weight="700">decomposition</text>
+    <g fill="#a9bdd0" font-size="12"><text x="432" y="232">Human: boundaries,</text><text x="432" y="248">load-bearing decisions,</text><text x="432" y="264">past failures</text>
+    <text x="432" y="390">Agent: proposes steps,</text><text x="432" y="406">finds missing steps</text><text x="432" y="422">and dependencies</text></g>
+    <text x="432" y="458" fill="#f6f9fc" font-size="12" font-weight="700">Unit of review =</text>
+    <text x="432" y="474" fill="#f6f9fc" font-size="12" font-weight="700">unit of comprehension</text>
+
+    <text x="321" y="312" fill="#c9a2ff" font-size="11" font-weight="700" text-anchor="middle">HUMAN + AI</text>
+    <text x="503" y="312" fill="#c9a2ff" font-size="11" font-weight="700" text-anchor="middle">HUMAN + AI</text>
+
+    <!-- P4 -->
+    <rect x="602" y="144" width="166" height="146" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="614" y="166" fill="#f0a35e" font-size="11" font-weight="700">4 · CRITERIA</text>
+    <text x="614" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Set evaluation</text>
+    <text x="614" y="206" fill="#f6f9fc" font-size="15" font-weight="700">criteria</text>
+    <g fill="#a9bdd0" font-size="12"><text x="614" y="230">verifiable by evidence</text><text x="614" y="246">resists rationalization</text><text x="614" y="262">not graded by the</text><text x="614" y="278">implementer</text></g>
+
+    <!-- P5 -->
+    <text x="784" y="350" fill="#6cb6ff" font-size="11" font-weight="700">5 · MAKER–CHECKER</text>
+    <rect x="784" y="358" width="166" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="796" y="380" fill="#f6f9fc" font-size="14" font-weight="700">Maker</text>
+    <text x="796" y="398" fill="#a9bdd0" font-size="12">e.g. Claude Code</text>
+    <text x="796" y="412" fill="#a9bdd0" font-size="11">implements, produces diff</text>
+    <rect x="784" y="436" width="166" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="796" y="458" fill="#f6f9fc" font-size="14" font-weight="700">Checker</text>
+    <text x="796" y="476" fill="#a9bdd0" font-size="12">e.g. Codex</text>
+    <text x="796" y="490" fill="#a9bdd0" font-size="11">other model family</text>
+    <path d="M840 418 V434" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M950 466 H966 V388 H954" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arO)"/>
+    <text x="972" y="432" fill="#f0a35e" font-size="11" font-weight="700">reject</text>
+
+    <!-- P6 -->
+    <rect x="966" y="144" width="178" height="146" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="978" y="166" fill="#f0a35e" font-size="11" font-weight="700">6 · MERGE GATE</text>
+    <text x="978" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Human final</text>
+    <text x="978" y="206" fill="#f6f9fc" font-size="15" font-weight="700">review → merge</text>
+    <g fill="#a9bdd0" font-size="12"><text x="978" y="230">satisfies the goal?</text><text x="978" y="246">architectural concerns?</text><text x="978" y="262">still a coherent system</text><text x="978" y="278">to me?</text></g>
+
+    <!-- flow arrows -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M222 216 H236"/><path d="M404 318 H418"/><path d="M586 216 H600"/>
+      <path d="M685 290 V388 H782"/>
+      <path d="M1010 466 H1040 V294"/>
+    </g>
+    <path d="M950 466 H1010" stroke="#6f8aa3" stroke-width="2"/>
+    <text x="1050" y="400" fill="#6cb6ff" font-size="11" font-weight="700">pass</text>
+
+    <text x="40" y="546" fill="#f6f9fc" font-size="15"><tspan font-weight="700">The human steps out only in phase 5</tspan><tspan fill="#a9bdd0"> and comes back for the merge. That is also where surrender is most</tspan></text>
+    <text x="40" y="568" fill="#a9bdd0" font-size="15">tempting: the agents agree and everything looks clean, so the human still has to judge whether it is right.</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Phases as described in the post's "From Goal to Merge" section. Its six-line summary block folds diagnosis and decomposition into one step.</text>
+  </g>
+</svg>

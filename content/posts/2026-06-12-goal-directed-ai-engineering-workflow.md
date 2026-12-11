@@ -46,6 +46,8 @@ Why agents can't pay it down: an agent can infer a plausible rationale from the 
 
 The economic shift is what makes this urgent. Before agents, un-externalized intent cost you at onboarding or after someone left. Now you pay it **every session, multiplied by every agent**. Each agent starts every session cold. Twenty parallel agents are twenty teammates who have never met you, cannot read your mind, and will fill every gap in your intent with a plausible guess.
 
+![Illustrative month of 20 working days. Before agents, unwritten intent costs the team twice: a new teammate onboards on day 3 and someone leaves on day 17. With 20 parallel agents running one session a day, there are 400 cold starts in the same month, each of which either reads written intent or guesses it.](/assets/images/gdw-intent-cost.svg)
+
 ---
 
 ## Cognitive Surrender: The Comfortable Failure
@@ -60,6 +62,8 @@ The data: across 1,372 participants, **73% accepted the wrong answer** when AI w
 For me, surrender doesn't happen on the obvious stuff. I don't blindly accept fabricated APIs or invented imports. It happens further down the stack — the 600-line PR I scan and approve, the error I paste and accept the fix for without understanding the root cause, the design decision I adopt from a confident-sounding paragraph of justification.
 
 Addy Osmani nails the mechanism: *"Cognitive surrender is how you take on cognitive debt. Comprehension debt is the bill, denominated in lost mental model."*
+
+![A decision path. The agent produces an answer; did you form your own expectation first? If yes, you compare: a match means you are calibrated, a mismatch gives a real choice about who is wrong. That is cognitive offloading, handing off the how and keeping the what. If no, the AI's output becomes your output. That is cognitive surrender, which accrues cognitive debt, and comprehension debt is the bill.](/assets/images/gdw-offload-vs-surrender.svg)
 
 I wrote about this before in [Context Degradation in AI Coding Sessions](/notes/2026-05-23-context-degradation-in-coding-sessions) — the U-shaped curve where models lose mid-context information and start making stranger choices. The practical mitigation there (session segmentation, checkpoints, context budgeting) addresses the technical symptom. Intent debt is the deeper disease. Even a perfectly fresh session produces wrong output if the agent doesn't know *why* the system exists.
 
@@ -91,6 +95,8 @@ The synthesis of these frameworks produces a repeatable workflow. I've been runn
 5. Agents align on success      →  Auto-pass or auto-reject
 6. Human final review → Merge   →  System-level judgment
 ```
+
+![Six phases in two lanes. Human: 1, set the ultimate goal (why, done, non-negotiables, out of scope). Human and AI: 2, diagnosis before solution; 3, collaborative decomposition, where the unit of review is the unit of comprehension. Human: 4, set evaluation criteria that are verifiable, resist rationalization and are not graded by the implementer. Agents: 5, a maker such as Claude Code implements and a checker from a different model family such as Codex reviews, rejecting back to the maker or passing forward. Human: 6, final review and merge gate.](/assets/images/gdw-goal-to-merge.svg)
 
 ### Phase 1: Understand the Ultimate Goal (Human)
 
