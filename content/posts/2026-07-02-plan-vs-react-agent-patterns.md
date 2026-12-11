@@ -79,16 +79,16 @@ This is where the comparison gets concrete. The cost difference comes from a str
 |---|---|---|
 | Planner call | N/A (absorbed per step) | ~$0.05 (1 call, ~5K tokens) |
 | Per-step execution | ~$0.05 per step (10K tokens avg) | ~$0.005 per step (5K tokens, Haiku) |
-| Replanning (20% prob) | N/A | ~$0.01 per replan |
-| **Total** | **~$0.50** | **~$0.07** |
-| **Cost ratio** | **7x more expensive** | **Baseline** |
+| Replanning (20% prob) | N/A | ~$0.01 expected (20% × the planner call) |
+| **Total** | **~$0.50** | **~$0.11** |
+| **Cost ratio** | **~4.5x more expensive** | **Baseline** |
 
 At scale the difference compounds:
-- 100 tasks/day: ReAct $50/day vs Plan-and-Execute $7/day
-- 10,000 tasks/day: ReAct $5,000/day vs Plan-and-Execute $700/day
-- 100,000 tasks/day: ReAct $50,000/day vs Plan-and-Execute $7,000/day
+- 100 tasks/day: ReAct $50/day vs Plan-and-Execute $11/day
+- 10,000 tasks/day: ReAct $5,000/day vs Plan-and-Execute $1,100/day
+- 100,000 tasks/day: ReAct $50,000/day vs Plan-and-Execute $11,000/day
 
-The break-even point is around 4-5 steps. Below that, ReAct is simpler and cheaper because the planner call is a significant fraction of total cost. Above that, plan-and-execute wins on cost, predictability, and parallelism.
+With these prices the break-even point is under 2 steps: ReAct costs $0.05 per step, while plan-and-execute pays about $0.06 up front (planner plus expected replanning) and then $0.005 per step. So cost alone rarely favours ReAct. Its case for short tasks is simplicity: one model, one loop, nothing to orchestrate. On longer tasks plan-and-execute also wins on predictability and parallelism.
 
 **Context window pressure** is the other cost axis. ReAct's context grows with every step. A 10-step ReAct task with 10K tokens per step accumulates roughly 100K tokens of context. Plan-and-execute keeps each executor step at roughly 5K tokens. This matters for models with context limits and for latency — longer context means slower inference.
 
