@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">How many agent turns fit in a 128K context window</title>
+  <desc id="desc">Illustrative line chart of cumulative context tokens against agent turns, with a 128K-token window limit. Both sessions start with a 4K-token system prompt. A heavy session adds 10K tokens per turn, 8K of tool output and 2K of messages; it reaches 124K at turn 12 and would need 134K at turn 13, so 12 turns fit. A lean session adds 2.5K tokens per turn; it reaches 126.5K at turn 49 and would need 129K at turn 50, so 49 turns fit. Ranges in the post: system prompt 2K to 5K, conversation history 5K to 50K, tool outputs 1K to 20K per turn.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Turn size decides how long a session lasts</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same 128K window, same 4K system prompt. One session adds 10K tokens a turn, the other 2.5K.</text>
+
+    <!-- legend -->
+    <line x1="120" y1="120" x2="150" y2="120" stroke="#f0a35e" stroke-width="3"/>
+    <text x="158" y="125" fill="#f6f9fc" font-size="14">Heavy: 8K tool output + 2K messages per turn</text>
+    <line x1="560" y1="120" x2="590" y2="120" stroke="#6cb6ff" stroke-width="3"/>
+    <text x="598" y="125" fill="#f6f9fc" font-size="14">Lean: 2.5K per turn</text>
+
+    <!-- grid -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="120" y1="540" x2="1100" y2="540"/><line x1="120" y1="450.9" x2="1100" y2="450.9"/><line x1="120" y1="361.7" x2="1100" y2="361.7"/><line x1="120" y1="272.6" x2="1100" y2="272.6"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="end">
+      <text x="108" y="545">0</text><text x="108" y="456">32K</text><text x="108" y="367">64K</text><text x="108" y="278">96K</text><text x="108" y="188">128K</text>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <text x="120" y="564">0</text><text x="316" y="564">10</text><text x="512" y="564">20</text><text x="708" y="564">30</text><text x="904" y="564">40</text><text x="1100" y="564">50</text>
+    </g>
+    <text x="610" y="592" fill="#a9bdd0" font-size="13" text-anchor="middle">agent turns</text>
+    <text transform="translate(52 360) rotate(-90)" fill="#a9bdd0" font-size="13" text-anchor="middle">tokens in context</text>
+
+    <!-- window -->
+    <rect x="120" y="150" width="980" height="33.4" fill="#3a2a1c" opacity="0.5"/>
+    <line x1="120" y1="183.4" x2="1100" y2="183.4" stroke="#f6f9fc" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="1096" y="172" fill="#f6f9fc" font-size="13" text-anchor="end">128K window · past this, earlier tokens are lost</text>
+
+    <!-- lines -->
+    <path d="M120 528.9 L355.2 194.5" stroke="#f0a35e" stroke-width="3" fill="none"/>
+    <path d="M355.2 194.5 L374.8 166.7" stroke="#f0a35e" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+    <circle cx="355.2" cy="194.5" r="6" fill="#f0a35e"/>
+    <path d="M120 528.9 L1080.4 187.6" stroke="#6cb6ff" stroke-width="3" fill="none"/>
+    <path d="M1080.4 187.6 L1100 180.6" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+    <circle cx="1080.4" cy="187.6" r="6" fill="#6cb6ff"/>
+
+    <!-- annotations -->
+    <rect x="380" y="214" width="230" height="64" rx="8" fill="#0f1d2f"/>
+    <text x="394" y="240" fill="#f0a35e" font-size="15" font-weight="700">12 turns fit</text>
+    <text x="394" y="262" fill="#a9bdd0" font-size="13">124K at turn 12; turn 13 needs 134K</text>
+    <rect x="830" y="300" width="250" height="64" rx="8" fill="#0f1d2f"/>
+    <text x="844" y="326" fill="#6cb6ff" font-size="15" font-weight="700">49 turns fit</text>
+    <text x="844" y="348" fill="#a9bdd0" font-size="13">126.5K at turn 49; turn 50 needs 129K</text>
+    <text x="240" y="524" fill="#a9bdd0" font-size="13">← both start at 4K: the system prompt</text>
+
+    <text x="40" y="630" fill="#a9bdd0" font-size="14">The post's ranges: system prompt 2–5K, conversation history 5–50K, tool output 1–20K per turn. Tool output is usually the part you can shrink.</text>
+    <text x="40" y="656" fill="#6f8aa3" font-size="12">Illustrative token counts. 128K matches GPT-4o in the post's table; real usage varies by model, tokenizer and tool.</text>
+  </g>
+</svg>

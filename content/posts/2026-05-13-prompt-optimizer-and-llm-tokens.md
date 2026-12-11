@@ -113,6 +113,8 @@ At each step, the entire sequence up to that point is reprocessed through all tr
 
 This left-to-right causal constraint is what separates generative LLMs from masked language models like BERT (which attend to both directions). It is also why prompt ordering matters — earlier tokens have more opportunities to influence later attention patterns.
 
+![Six stages in a loop. Tokenize: "The cat sat" becomes the tokens The, cat and sat. Embed: each token ID becomes a vector of 4,096 floats in a 7B model, a 3 × 4,096 matrix. Self-attention: each token weighs every token at or before it. Feed-forward: each token is transformed on its own. Attention plus feed-forward is one block, repeated 32 times in a 7B model. Output head: a logit for every vocabulary token, turned into probabilities by softmax. Sample: pick one token, here " on" with P=0.22, then append it and repeat until end of sequence. Below, the post's illustrative trace from "The": cat 0.45, sat 0.38, on 0.22, the 0.51, mat 0.33, full stop 0.72, then stop.](/assets/images/pot-generation-loop.svg)
+
 ## Why Token Count Matters
 
 Every API call charges by tokens. More important: the **context window** is finite. Once the cumulative sequence exceeds the window (4K, 8K, 128K tokens depending on model), earlier tokens are truncated or lost. This is the bottleneck in every agentic workflow.
@@ -125,6 +127,8 @@ Every API call charges by tokens. More important: the **context window** is fini
 | LLaMA 3.1 8B | 8K | 6K |
 
 For agentic workflows, the context window fills fast — system prompt (2-5K), conversation history (5-50K), tool outputs (1-20K per turn). Every turn eats context. Token efficiency is not a nice-to-have; it determines whether a session survives 5 turns or 50.
+
+![Illustrative chart of context tokens against agent turns with a 128K window. Both sessions start with a 4K system prompt. A heavy session adding 10K tokens per turn (8K tool output, 2K messages) reaches 124K at turn 12 and would need 134K at turn 13, so 12 turns fit. A lean session adding 2.5K per turn reaches 126.5K at turn 49 and would need 129K at turn 50, so 49 turns fit.](/assets/images/pot-context-budget.svg)
 
 ## How to Structure a Good Prompt
 
@@ -283,6 +287,8 @@ A concrete workflow for a daily data extraction pipeline:
 4. **Evaluate** — run the optimized prompt against a test query to verify it produces correct output
 5. **Store** — save the prompt as a Prompt Garden asset or in version control
 6. **Monitor** — weekly, re-optimize against the latest schema. If the data source changes, the optimizer surfaces the drift
+
+![Six pipeline steps: 1 discover a new API endpoint or table; 2 draft a seed prompt such as Extract {columns} from {source} where {condition}; 3 optimize it through prompt-optimizer's MCP server, which adds date range, pagination, error and null handling; 4 evaluate against a test query; 5 store as a Prompt Garden asset or in version control; 6 monitor weekly and re-optimize against the latest schema, looping back to step 3. The MCP server at localhost:8081/mcp exposes optimize-user-prompt, optimize-system-prompt and iterate-prompt and calls your own LLM API. The post's estimates per call: 2–10 seconds, 500–2,000 tokens, $0.01–0.10 at GPT-4o pricing.](/assets/images/pot-pipeline-loop.svg)
 
 ### What the Integration Costs
 
