@@ -54,7 +54,7 @@ Metrics are numeric time series:
 ```text
 crypto_pipeline_rows_loaded_total{source="coingecko"} 250
 crypto_pipeline_freshness_lag_seconds{source="coingecko"} 180
-crypto_pipeline_quarantine_rows_total{reason="missing_asset_mapping"} 12
+crypto_quarantine_rows_total{reason="missing_asset_mapping"} 12
 ```
 
 Alerts are decisions:
@@ -222,10 +222,10 @@ groups:
           team: data
         annotations:
           summary: "CoinGecko prices are stale"
-          description: "Freshness lag is above 30 minutes for run {{ $labels.run_id }}."
+          description: "Freshness lag for {{ $labels.source }} is above 30 minutes. Find the latest run_id on the crypto-pipelines dashboard."
 
       - alert: MissingAssetMappingsBlockingReport
-        expr: crypto_quarantine_rows_total{reason="missing_asset_mapping"} > 0
+        expr: increase(crypto_quarantine_rows_total{reason="missing_asset_mapping"}[1h]) > 0
         for: 5m
         labels:
           severity: critical
@@ -234,6 +234,8 @@ groups:
           summary: "Missing asset mappings are blocking crypto marts"
           description: "Rows are quarantined because provider assets are unmapped."
 ```
+
+The quarantine counter only ever goes up, so the rule alerts on new quarantined rows in the last hour; `> 0` on the raw counter would never clear. The freshness metric carries a `source` label but no `run_id`: a per-run label would create a new time series every run, so the alert points to the dashboard instead.
 
 Prometheus should not send every alert directly to Slack by itself. Alertmanager handles grouping, routing, silencing, and deduplication.
 
@@ -548,7 +550,7 @@ Slack message:
 [warning] CoinGecko price freshness lag high
 Source: coingecko_prices
 Lag: 42 minutes
-Run: run_2026_07_28_090000
+Latest run: on the crypto-pipelines dashboard
 Impact: daily report not blocked yet
 Action: check provider latency and retry queue
 ```
