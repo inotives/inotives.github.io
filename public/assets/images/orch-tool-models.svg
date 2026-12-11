@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">What each orchestration tool treats as its unit of work</title>
+  <desc id="desc">Six cards. Apache Airflow: scheduled task DAGs, shown as a chain extract, load, staging, mart, gate; fits established batch scheduling across many systems. Dagster: data assets, shown as a provider landing table, a standardisation model and an exchange calendar feeding mart_daily_market_price; fits platforms where tables, freshness and lineage are first-class. Prefect: Python flows with dynamic fan-out, shown as reading the provider list and launching one fetch task per active provider, counted at runtime, then loading; fits small Python teams with dynamic API jobs. Argo Workflows: containers on Kubernetes, shown as ingest, dbt and Spark containers passing artefacts through object storage on a Kubernetes cluster; fits teams already running Kubernetes well. AWS Step Functions: managed state machines, shown as an S3 event, validate, container task, warehouse load, with a failure branch to notify; fits AWS-native service integration. Apache Spark: distributed compute, shown as a driver and executors inside one application, wrapped by an outer orchestrator; it is a compute engine, not an orchestrator.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Six tools, six different units of work</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The core concept decides what the tool shows you when something breaks.</text>
+
+    <!-- card frames -->
+    <rect x="40" y="114" width="360" height="270" rx="14" fill="#1a2c44"/>
+    <rect x="420" y="114" width="360" height="270" rx="14" fill="#1a2c44"/>
+    <rect x="800" y="114" width="360" height="270" rx="14" fill="#1a2c44"/>
+    <rect x="40" y="400" width="360" height="270" rx="14" fill="#1a2c44"/>
+    <rect x="420" y="400" width="360" height="270" rx="14" fill="#1a2c44"/>
+    <rect x="800" y="400" width="360" height="270" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="7 5"/>
+
+    <!-- Airflow -->
+    <text x="60" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Apache Airflow</text>
+    <text x="60" y="168" fill="#6cb6ff" font-size="13" font-weight="700">UNIT: SCHEDULED TASK</text>
+    <g font-size="11" fill="#f6f9fc" text-anchor="middle">
+      <rect x="60" y="220" width="56" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="88" y="241">extract</text>
+      <rect x="128" y="220" width="56" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="156" y="241">load</text>
+      <rect x="196" y="220" width="56" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="224" y="241">stg</text>
+      <rect x="264" y="220" width="56" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="292" y="241">mart</text>
+      <rect x="332" y="220" width="48" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="356" y="241">gate</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M116 237 H126"/><path d="M184 237 H194"/><path d="M252 237 H262"/><path d="M320 237 H330"/></g>
+    <text x="60" y="290" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">schedule: hourly · retries: 3 · backfill</text>
+    <text x="60" y="340" fill="#a9bdd0" font-size="13">Fits: many recurring batch jobs</text>
+    <text x="60" y="360" fill="#a9bdd0" font-size="13">across databases, files and APIs.</text>
+
+    <!-- Dagster -->
+    <text x="440" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Dagster</text>
+    <text x="440" y="168" fill="#6cb6ff" font-size="13" font-weight="700">UNIT: DATA ASSET</text>
+    <g font-size="11" fill="#f6f9fc">
+      <rect x="440" y="190" width="130" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/><text x="450" y="208">provider landing</text>
+      <rect x="440" y="226" width="130" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/><text x="450" y="244">standardise model</text>
+      <rect x="440" y="262" width="130" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/><text x="450" y="280">exchange calendar</text>
+      <rect x="600" y="222" width="170" height="36" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="610" y="244" font-family="ui-monospace,monospace" font-size="10">mart_daily_market_price</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"><path d="M570 204 C585 204 585 232 598 232"/><path d="M570 240 H598"/><path d="M570 276 C585 276 585 248 598 248"/></g>
+    <text x="600" y="278" fill="#6cb6ff" font-size="11">fresh · checks passed</text>
+    <text x="440" y="340" fill="#a9bdd0" font-size="13">Fits: platforms where tables, freshness,</text>
+    <text x="440" y="360" fill="#a9bdd0" font-size="13">ownership and lineage come first.</text>
+
+    <!-- Prefect -->
+    <text x="820" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Prefect</text>
+    <text x="820" y="168" fill="#6cb6ff" font-size="13" font-weight="700">UNIT: PYTHON FLOW AND TASK</text>
+    <g font-size="11" fill="#f6f9fc" text-anchor="middle">
+      <rect x="820" y="222" width="88" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="864" y="236">read active</text><text x="864" y="249">providers</text>
+      <rect x="950" y="190" width="80" height="26" rx="6" fill="#0f1d2f" stroke="#2a3f58"/><text x="990" y="207">fetch A</text>
+      <rect x="950" y="226" width="80" height="26" rx="6" fill="#0f1d2f" stroke="#2a3f58"/><text x="990" y="243">fetch B</text>
+      <rect x="950" y="262" width="80" height="26" rx="6" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="4 3"/><text x="990" y="279">fetch … n</text>
+      <rect x="1072" y="222" width="68" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="1106" y="243">load</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M908 239 C930 239 930 203 948 203"/><path d="M908 239 H948"/><path d="M908 239 C930 239 930 275 948 275"/>
+      <path d="M1030 203 C1052 203 1052 235 1070 235"/><path d="M1030 239 H1070"/><path d="M1030 275 C1052 275 1052 243 1070 243"/>
+    </g>
+    <text x="950" y="306" fill="#6cb6ff" font-size="11">n known only at runtime</text>
+    <text x="820" y="340" fill="#a9bdd0" font-size="13">Fits: Python teams, dynamic API jobs,</text>
+    <text x="820" y="360" fill="#a9bdd0" font-size="13">fan-out discovered during the run.</text>
+
+    <!-- Argo -->
+    <text x="60" y="432" fill="#f6f9fc" font-size="18" font-weight="700">Argo Workflows</text>
+    <text x="60" y="454" fill="#6cb6ff" font-size="13" font-weight="700">UNIT: CONTAINER STEP</text>
+    <g font-size="12" fill="#f6f9fc" text-anchor="middle">
+      <rect x="70" y="482" width="84" height="44" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="112" y="509">ingest</text>
+      <rect x="178" y="482" width="84" height="44" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="220" y="509">dbt</text>
+      <rect x="286" y="482" width="84" height="44" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="328" y="509">spark</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M154 504 H176"/><path d="M262 504 H284"/></g>
+    <rect x="70" y="536" width="300" height="22" rx="4" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="220" y="551" fill="#a9bdd0" font-size="11" text-anchor="middle">artefacts via object storage</text>
+    <rect x="60" y="566" width="320" height="26" rx="6" fill="#23405e"/>
+    <text x="220" y="584" fill="#f6f9fc" font-size="12" text-anchor="middle" font-weight="700">Kubernetes cluster</text>
+    <text x="60" y="626" fill="#a9bdd0" font-size="13">Fits: teams already running Kubernetes</text>
+    <text x="60" y="646" fill="#a9bdd0" font-size="13">well, with containerised workloads.</text>
+
+    <!-- Step Functions -->
+    <text x="440" y="432" fill="#f6f9fc" font-size="18" font-weight="700">AWS Step Functions</text>
+    <text x="440" y="454" fill="#6cb6ff" font-size="13" font-weight="700">UNIT: MANAGED STATE</text>
+    <g font-size="11" fill="#f6f9fc" text-anchor="middle">
+      <rect x="440" y="482" width="62" height="34" rx="17" fill="#0f1d2f" stroke="#2a3f58"/><text x="471" y="503">S3 event</text>
+      <rect x="520" y="482" width="64" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="552" y="503">validate</text>
+      <rect x="602" y="482" width="72" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="638" y="497">container</text><text x="638" y="510">task</text>
+      <rect x="692" y="482" width="72" height="34" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/><text x="728" y="497">warehouse</text><text x="728" y="510">load</text>
+      <rect x="602" y="552" width="72" height="30" rx="6" fill="#0f1d2f" stroke="#f0a35e"/><text x="638" y="571" fill="#f0a35e">notify</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"><path d="M502 499 H518"/><path d="M584 499 H600"/><path d="M674 499 H690"/></g>
+    <path d="M552 516 V567 H600" stroke="#f0a35e" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arO)"/>
+    <text x="560" y="546" fill="#f0a35e" font-size="11">on error</text>
+    <text x="440" y="626" fill="#a9bdd0" font-size="13">Fits: AWS-native work across Lambda,</text>
+    <text x="440" y="646" fill="#a9bdd0" font-size="13">ECS, Batch, Glue and S3 events.</text>
+
+    <!-- Spark -->
+    <text x="820" y="432" fill="#f6f9fc" font-size="18" font-weight="700">Apache Spark</text>
+    <text x="820" y="454" fill="#c9a2ff" font-size="13" font-weight="700">UNIT: DISTRIBUTED COMPUTE</text>
+    <rect x="820" y="470" width="320" height="128" rx="10" fill="none" stroke="#6f8aa3" stroke-dasharray="4 4"/>
+    <text x="832" y="488" fill="#6f8aa3" font-size="11">outer orchestrator: when it runs, what follows</text>
+    <rect x="836" y="498" width="288" height="88" rx="8" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="848" y="516" fill="#c9a2ff" font-size="11" font-weight="700">Spark application</text>
+    <rect x="848" y="530" width="64" height="44" rx="6" fill="#2c2445"/>
+    <text x="880" y="556" fill="#f6f9fc" font-size="11" text-anchor="middle">driver</text>
+    <g fill="#1a2c44" stroke="#c9a2ff">
+      <rect x="942" y="526" width="50" height="22" rx="4"/><rect x="1000" y="526" width="50" height="22" rx="4"/><rect x="1058" y="526" width="50" height="22" rx="4"/>
+      <rect x="942" y="556" width="50" height="22" rx="4"/><rect x="1000" y="556" width="50" height="22" rx="4"/><rect x="1058" y="556" width="50" height="22" rx="4"/>
+    </g>
+    <text x="1025" y="521" fill="#a9bdd0" font-size="10" text-anchor="middle">executors</text>
+    <path d="M912 552 H938" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="820" y="626" fill="#a9bdd0" font-size="13">A compute engine, not an orchestrator.</text>
+    <text x="820" y="646" fill="#a9bdd0" font-size="13">Pair it with one of the other five.</text>
+
+    <text x="40" y="700" fill="#6f8aa3" font-size="12">Simplified. Each tool can do more than its card shows; the card shows the concept the tool is organised around.</text>
+  </g>
+</svg>

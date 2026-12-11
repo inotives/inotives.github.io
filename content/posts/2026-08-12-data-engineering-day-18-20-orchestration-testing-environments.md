@@ -36,6 +36,8 @@ fetch provider pages
 
 `cron` can start one command at 09:00. It does not naturally model the dependency between these steps, the data interval being processed, a retry policy per step, a paused backfill, run logs, ownership, or a way to rerun only the failed database load.
 
+![Illustrative run. Cron starts run_pipeline.sh at 09:00 and gets back only exit 1: it can't say which step failed, which data interval ran, whether a rerun loads page one twice, who to tell or where to restart, so recovery means rerunning everything. An orchestrator records the same run for 2026-08-12 09:00–10:00 UTC as seven steps: fetch provider pages succeeded after page 2 timed out (attempt 2 of 3); retain raw payloads succeeded with 3 payloads; load observations succeeded with an upsert on the observation key; dbt staging and the daily mart succeeded; the freshness and completeness check failed because 1 active provider sent 0 rows; publish was skipped. The owner is alerted and reruns only the affected steps for that interval.](/assets/images/orch-cron-vs-orchestrator.svg)
+
 An orchestrator usually provides these core capabilities:
 
 | Capability | Why it matters |
@@ -63,6 +65,8 @@ There is no single list that fits every team, but the tools below cover the most
 | Argo Workflows | Kubernetes custom resources, usually YAML; SDKs exist | Container-native DAGs or steps running on Kubernetes. | A Kubernetes-first platform with containerised Spark, ML, or batch workloads. | Kubernetes is a serious operational dependency, not a shortcut. |
 | AWS Step Functions | Amazon States Language JSON/YAML; SDK integrations | Managed state machines that coordinate AWS services and code. | AWS-native event workflows, Lambda, ECS, Batch, and service integration. | Cloud coupling and state-machine definitions can be awkward for SQL-centric data graphs. |
 | Apache Spark | Scala, Python, Java, SQL, and R APIs | Distributed execution for large-scale batch and streaming computation. | Transforming data that is too large for one machine or warehouse query. | Spark runs computation; it still needs a scheduler/orchestrator around jobs and dependencies. |
+
+![Six cards showing each tool's unit of work. Airflow: scheduled tasks in a chain extract, load, staging, mart, gate. Dagster: data assets, with provider landing, standardise model and exchange calendar feeding mart_daily_market_price. Prefect: a Python flow that reads active providers and fans out one fetch task per provider, a count known only at runtime, then loads. Argo Workflows: ingest, dbt and Spark container steps passing artefacts through object storage on a Kubernetes cluster. AWS Step Functions: a state machine from an S3 event through validate, container task and warehouse load, with an error branch to notify. Apache Spark: a driver and executors inside one application, wrapped by an outer orchestrator; a compute engine, not an orchestrator.](/assets/images/orch-tool-models.svg)
 
 Other valid choices exist: managed Airflow services, cloud-native schedulers, Databricks Workflows, and warehouse-native task systems. The useful first question is not “which product is best?” It is “what work must coordinate, where does it execute, and what platform does the team already operate well?”
 
@@ -132,6 +136,8 @@ Pipeline testing has at least three layers.
 | Data completeness | Did the target receive the records it was meant to receive? | Every API page was consumed; expected provider-symbol pairs appear; source and target counts reconcile. |
 
 Code tests are necessary but insufficient. A perfect parser cannot detect that an API omitted one page. A `not_null` dbt test cannot prove that a late hour of source data was absent. Treat integrity and completeness as independent contracts.
+
+![Illustrative run. A source API has three pages of 100, 100 and 37 rows and reports a total of 237; a cursor bug skips page 2, so 137 rows are loaded. Code and configuration tests pass (parser unit tests, dbt compile). Data integrity tests pass on all 137 rows (no duplicate observation key, no null market key, no negative price). Data completeness tests fail: 2 of 3 pages consumed, and 137 rows loaded against a source total of 237. Only completeness sees the gap, and it blocks publication.](/assets/images/orch-test-layers.svg)
 
 ### Integrity tests
 

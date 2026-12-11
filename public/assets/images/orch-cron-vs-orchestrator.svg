@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The same failed run, as cron sees it and as an orchestrator sees it</title>
+  <desc id="desc">Illustrative run. On the left, cron starts run_pipeline.sh at 09:00 and gets back one result, exit 1. It cannot say which step failed, which data interval the run covered, whether page one loaded twice on a rerun, who should be told, or where to restart; the only option is to rerun from the top. On the right, an orchestrator records the same run for the interval 2026-08-12 09:00 to 10:00 UTC as seven steps with states. Fetch provider pages succeeded after page 2 timed out and was retried, attempt 2 of 3. Retain raw payloads succeeded with 3 payloads. Load observations succeeded using an upsert on the observation key. Run dbt staging models succeeded. Build daily mart succeeded. Check freshness and completeness failed because 1 active provider sent 0 rows. Publish for dashboards and agents was skipped because its upstream check failed. The pipeline owner is alerted and can rerun only the affected steps for this interval.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Scheduling starts a run. Orchestration explains it.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One market-data run at 09:00. Page two of a provider API times out, and one provider sends nothing.</text>
+
+    <!-- cron -->
+    <rect x="40" y="120" width="360" height="520" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="152" fill="#6f8aa3" font-size="13" font-weight="700">CRON</text>
+    <rect x="60" y="168" width="320" height="40" rx="8" fill="#0f1d2f"/>
+    <text x="76" y="194" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">0 9 * * *  run_pipeline.sh</text>
+    <rect x="60" y="226" width="320" height="64" rx="10" fill="#0f1d2f" stroke="#f0a35e" stroke-width="2"/>
+    <text x="76" y="254" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">run_pipeline.sh</text>
+    <text x="76" y="278" fill="#f0a35e" font-size="15" font-weight="700" font-family="ui-monospace,monospace">exit 1</text>
+    <text x="60" y="330" fill="#f6f9fc" font-size="15" font-weight="700">What the exit code can't tell you</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="60" y="362">• Which step failed?</text>
+      <text x="60" y="390">• Which data interval was this?</text>
+      <text x="60" y="418">• Will a rerun load page one twice?</text>
+      <text x="60" y="446">• Who should be told?</text>
+      <text x="60" y="474">• Where should a rerun start?</text>
+    </g>
+    <line x1="60" y1="508" x2="380" y2="508" stroke="#2a3f58"/>
+    <text x="60" y="540" fill="#f0a35e" font-size="15" font-weight="700">Recovery: rerun everything</text>
+    <text x="60" y="564" fill="#a9bdd0" font-size="14">and hope the steps are safe</text>
+    <text x="60" y="584" fill="#a9bdd0" font-size="14">to repeat.</text>
+
+    <!-- orchestrator -->
+    <rect x="440" y="120" width="720" height="520" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="460" y="152" fill="#6cb6ff" font-size="13" font-weight="700">ORCHESTRATOR RUN</text>
+    <text x="460" y="176" fill="#a9bdd0" font-size="14">Data interval <tspan fill="#f6f9fc" font-family="ui-monospace,monospace">2026-08-12 09:00–10:00 UTC</tspan> · trigger: schedule</text>
+
+    <g stroke="#2a3f58" stroke-width="2">
+      <path d="M484 236 V248"/><path d="M484 294 V306"/><path d="M484 352 V364"/><path d="M484 410 V422"/><path d="M484 468 V480"/><path d="M484 526 V538"/>
+    </g>
+
+    <g font-size="15">
+      <rect x="460" y="190" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="219" fill="#6f8aa3" font-size="13">1</text>
+      <text x="500" y="219" fill="#f6f9fc">fetch provider pages</text>
+      <rect x="770" y="201" width="110" height="24" rx="12" fill="#1b3350"/>
+      <text x="825" y="218" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">SUCCEEDED</text>
+      <text x="896" y="219" fill="#a9bdd0" font-size="13">page 2 timed out; attempt 2 of 3</text>
+
+      <rect x="460" y="248" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="277" fill="#6f8aa3" font-size="13">2</text>
+      <text x="500" y="277" fill="#f6f9fc">retain raw payloads</text>
+      <rect x="770" y="259" width="110" height="24" rx="12" fill="#1b3350"/>
+      <text x="825" y="276" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">SUCCEEDED</text>
+      <text x="896" y="277" fill="#a9bdd0" font-size="13">3 payloads kept</text>
+
+      <rect x="460" y="306" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="335" fill="#6f8aa3" font-size="13">3</text>
+      <text x="500" y="335" fill="#f6f9fc">load observations</text>
+      <rect x="770" y="317" width="110" height="24" rx="12" fill="#1b3350"/>
+      <text x="825" y="334" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">SUCCEEDED</text>
+      <text x="896" y="335" fill="#a9bdd0" font-size="13">upsert on observation key</text>
+
+      <rect x="460" y="364" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="393" fill="#6f8aa3" font-size="13">4</text>
+      <text x="500" y="393" fill="#f6f9fc">run dbt staging models</text>
+      <rect x="770" y="375" width="110" height="24" rx="12" fill="#1b3350"/>
+      <text x="825" y="392" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">SUCCEEDED</text>
+
+      <rect x="460" y="422" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="451" fill="#6f8aa3" font-size="13">5</text>
+      <text x="500" y="451" fill="#f6f9fc">build daily mart</text>
+      <rect x="770" y="433" width="110" height="24" rx="12" fill="#1b3350"/>
+      <text x="825" y="450" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">SUCCEEDED</text>
+
+      <rect x="460" y="480" width="680" height="46" rx="10" fill="#0f1d2f" stroke="#f0a35e" stroke-width="2"/>
+      <text x="476" y="509" fill="#6f8aa3" font-size="13">6</text>
+      <text x="500" y="509" fill="#f6f9fc">check freshness and completeness</text>
+      <rect x="770" y="491" width="110" height="24" rx="12" fill="#3a2a1c"/>
+      <text x="825" y="508" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">FAILED</text>
+      <text x="896" y="509" fill="#f0a35e" font-size="13">1 active provider sent 0 rows</text>
+
+      <rect x="460" y="538" width="680" height="46" rx="10" fill="#0f1d2f"/>
+      <text x="476" y="567" fill="#6f8aa3" font-size="13">7</text>
+      <text x="500" y="567" fill="#6f8aa3">publish for dashboards and agents</text>
+      <rect x="770" y="549" width="110" height="24" rx="12" fill="#243345"/>
+      <text x="825" y="566" fill="#a9bdd0" font-size="12" font-weight="700" text-anchor="middle">SKIPPED</text>
+      <text x="896" y="567" fill="#a9bdd0" font-size="13">upstream check failed</text>
+    </g>
+    <text x="460" y="616" fill="#f6f9fc" font-size="14"><tspan fill="#f0a35e" font-weight="700">Alert → pipeline owner.</tspan> Rerun only the affected steps, for this interval only.</text>
+
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Illustrative run of the post's market-data pipeline. Step names follow the pipeline in section 1.</text>
+  </g>
+</svg>

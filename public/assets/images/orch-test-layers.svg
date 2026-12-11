@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Code, integrity and completeness tests on a run that skipped a page</title>
+  <desc id="desc">Illustrative run. A source API returns three pages: page 1 with 100 rows, page 2 with 100 rows and page 3 with 37 rows, and reports a total of 237. A cursor bug skips page 2, so 137 rows reach fct_price_observation. Code and configuration tests pass: the parser unit tests and dbt compile both succeed. Data integrity tests pass on all 137 rows: no duplicate observation key, no null market key, no negative price. Data completeness tests fail: 2 of 3 pages consumed, and 137 rows loaded against a source total of 237. Only the completeness layer can see the missing page, and it blocks publication.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every row that arrived is valid. One page never arrived.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A cursor bug skips page 2. Two of the three test layers have no way to notice.</text>
+
+    <!-- source -->
+    <rect x="40" y="120" width="300" height="520" rx="14" fill="#1a2c44"/>
+    <text x="60" y="152" fill="#6f8aa3" font-size="13" font-weight="700">SOURCE API · RUN 09:00</text>
+    <rect x="60" y="170" width="260" height="56" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="76" y="196" fill="#f6f9fc" font-size="15" font-weight="700">Page 1</text>
+    <text x="76" y="216" fill="#a9bdd0" font-size="13">100 rows · fetched</text>
+    <rect x="60" y="238" width="260" height="56" rx="10" fill="#0f1d2f" stroke="#f0a35e" stroke-dasharray="6 4"/>
+    <text x="76" y="264" fill="#f0a35e" font-size="15" font-weight="700">Page 2</text>
+    <text x="76" y="284" fill="#f0a35e" font-size="13">100 rows · skipped by cursor bug</text>
+    <rect x="60" y="306" width="260" height="56" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="76" y="332" fill="#f6f9fc" font-size="15" font-weight="700">Page 3</text>
+    <text x="76" y="352" fill="#a9bdd0" font-size="13">37 rows · fetched</text>
+    <text x="60" y="390" fill="#a9bdd0" font-size="13">Source reports total: <tspan fill="#f6f9fc" font-weight="700">237</tspan></text>
+    <path d="M190 404 V440" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="60" y="448" width="260" height="70" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="76" y="476" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">fct_price_observation</text>
+    <text x="76" y="502" fill="#f6f9fc" font-size="20" font-weight="700">137 <tspan fill="#a9bdd0" font-size="14" font-weight="400">rows loaded</tspan></text>
+    <text x="60" y="560" fill="#a9bdd0" font-size="13">Each of the 137 rows is</text>
+    <text x="60" y="578" fill="#a9bdd0" font-size="13">correct. The table is still</text>
+    <text x="60" y="596" fill="#a9bdd0" font-size="13">missing 100 rows.</text>
+
+    <!-- layers -->
+    <rect x="380" y="120" width="780" height="150" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="400" y="152" fill="#6cb6ff" font-size="13" font-weight="700">1 · CODE AND CONFIGURATION</text>
+    <text x="400" y="178" fill="#f6f9fc" font-size="15">Does the code parse and behave correctly in isolation?</text>
+    <text x="400" y="214" fill="#a9bdd0" font-size="14">✓ symbol parser unit tests</text>
+    <text x="400" y="238" fill="#a9bdd0" font-size="14">✓ dbt project compiles</text>
+    <text x="700" y="214" fill="#a9bdd0" font-size="14">Sees: the code, on fixtures</text>
+    <text x="700" y="238" fill="#a9bdd0" font-size="14">Can't see: what the API sent today</text>
+    <rect x="1040" y="140" width="100" height="30" rx="15" fill="#1b3350"/>
+    <text x="1090" y="160" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">PASS</text>
+
+    <rect x="380" y="290" width="780" height="150" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="400" y="322" fill="#6cb6ff" font-size="13" font-weight="700">2 · DATA INTEGRITY</text>
+    <text x="400" y="348" fill="#f6f9fc" font-size="15">Do the loaded rows satisfy structural and business rules?</text>
+    <text x="400" y="384" fill="#a9bdd0" font-size="14">✓ no duplicate observation key</text>
+    <text x="400" y="408" fill="#a9bdd0" font-size="14">✓ no null market key, no negative price</text>
+    <text x="700" y="384" fill="#a9bdd0" font-size="14">Sees: the 137 rows that arrived</text>
+    <text x="700" y="408" fill="#a9bdd0" font-size="14">Can't see: rows that never arrived</text>
+    <rect x="1040" y="310" width="100" height="30" rx="15" fill="#1b3350"/>
+    <text x="1090" y="330" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">PASS</text>
+
+    <rect x="380" y="460" width="780" height="180" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="400" y="492" fill="#f0a35e" font-size="13" font-weight="700">3 · DATA COMPLETENESS</text>
+    <text x="400" y="518" fill="#f6f9fc" font-size="15">Did the target receive the records it was meant to receive?</text>
+    <text x="400" y="554" fill="#f0a35e" font-size="14">✗ pages consumed: 2 of 3</text>
+    <text x="400" y="578" fill="#f0a35e" font-size="14">✗ rows loaded 137 vs source total 237</text>
+    <text x="700" y="554" fill="#a9bdd0" font-size="14">Sees: expected set vs received set</text>
+    <text x="700" y="578" fill="#a9bdd0" font-size="14">Needs: source knowledge, run metadata</text>
+    <rect x="1040" y="480" width="100" height="30" rx="15" fill="#3a2a1c"/>
+    <text x="1090" y="500" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">FAIL</text>
+    <text x="400" y="616" fill="#f6f9fc" font-size="14" font-weight="700">Blocks publication. The mart is not released for this interval.</text>
+
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Illustrative counts. A count match alone can still hide a duplicate replacing a missing row; add stable source IDs or range coverage when the source allows it.</text>
+  </g>
+</svg>
