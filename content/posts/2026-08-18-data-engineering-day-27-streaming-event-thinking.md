@@ -112,7 +112,7 @@ Time is the core streaming problem. An event can have several meaningful times:
 
 For business analytics, event time is usually the right basis for hourly or daily windows. For operating the pipeline, receipt and processing time reveal lag, outages, and backlog.
 
-If a provider reconnects after an outage, it may deliver a 10:00 trade at 10:07. A processing-time window puts that trade in the 10:05–10:10 bucket. An event-time window correctly belongs it in 10:00–10:05. The choice changes the published result.
+If a provider reconnects after an outage, it may deliver a 10:00 trade at 10:07. A processing-time window puts that trade in the 10:05–10:10 bucket. An event-time window correctly places it in 10:00–10:05. The choice changes the published result.
 
 ![Top: one trade's four clocks on a normal day: event time 10:00:01.120, receipt time 10:00:01.350 (+230 ms), ingestion time 10:00:01.400 (+280 ms) and processing time 10:00:08 (+6.88 s). Bottom, illustrative: after an outage, a 10:00 trade is delivered at 10:07. Event-time windows count it in 10:00–10:05, giving 5 trades and 3 trades; processing-time windows count it in 10:05–10:10, giving 4 trades in each.](/assets/images/stm-two-clocks.svg)
 
