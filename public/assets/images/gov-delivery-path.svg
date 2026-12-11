@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">The delivery path for a data change, from local checks to production</title>
+  <desc id="desc">Four stages, left to right. Local: unit tests, parse and compile, run on fixture data with no real PII and development credentials only. CI: format, lint and type checks, unit tests, config and workflow parse, dbt parse and compile, a targeted dbt build in an isolated schema, a migration check and a policy check, on a clean environment with no production credentials. Staging: a bounded real integration run proving integrity, completeness, permissions, schedules and quality gates together, on bounded representative data that is de-identified or approved. Production: the same approved revision is released and monitored with consumer-facing freshness and quality checks. Each stage fails earlier and cheaper than the next. Below, rolling back code and repairing data are separate: reverting a commit fixes future runs, but a table already rebuilt with the wrong logic needs its own repair or backfill plan, written into the pull request.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every data change takes the same four steps</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each gate is cheaper than the one after it. A failure in CI costs a re-push; a failure in production costs a repair.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M302 290 H326"/><path d="M582 290 H606"/><path d="M862 290 H886"/>
+    </g>
+
+    <!-- local -->
+    <rect x="40" y="120" width="262" height="380" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="152" fill="#6cb6ff" font-size="13" font-weight="700">1 · LOCAL</text>
+    <text x="60" y="180" fill="#f6f9fc" font-size="17" font-weight="700">Your laptop</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="60" y="216">• Unit tests</text>
+      <text x="60" y="240">• Parse and compile</text>
+    </g>
+    <line x1="60" y1="404" x2="282" y2="404" stroke="#2a3f58"/>
+    <text x="60" y="428" fill="#6f8aa3" font-size="12" font-weight="700">DATA</text>
+    <text x="60" y="448" fill="#a9bdd0" font-size="14">Fixture data, no real PII</text>
+    <text x="60" y="472" fill="#6f8aa3" font-size="12" font-weight="700">CREDENTIALS</text>
+    <text x="60" y="490" fill="#a9bdd0" font-size="14">Development only</text>
+
+    <!-- CI -->
+    <rect x="326" y="120" width="256" height="380" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="346" y="152" fill="#6cb6ff" font-size="13" font-weight="700">2 · CI</text>
+    <text x="346" y="180" fill="#f6f9fc" font-size="17" font-weight="700">Every pull request</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="346" y="216">• Format, lint, type checks</text>
+      <text x="346" y="240">• Unit tests</text>
+      <text x="346" y="264">• Config and workflow parse</text>
+      <text x="346" y="288">• dbt parse and compile</text>
+      <text x="346" y="312">• Targeted dbt build</text>
+      <text x="346" y="336">• Migration check</text>
+      <text x="346" y="360">• Policy check: owner, class</text>
+    </g>
+    <line x1="346" y1="404" x2="562" y2="404" stroke="#2a3f58"/>
+    <text x="346" y="428" fill="#6f8aa3" font-size="12" font-weight="700">DATA</text>
+    <text x="346" y="448" fill="#a9bdd0" font-size="14">Clean env, isolated schema</text>
+    <text x="346" y="472" fill="#6f8aa3" font-size="12" font-weight="700">CREDENTIALS</text>
+    <text x="346" y="490" fill="#a9bdd0" font-size="14">No production credentials</text>
+
+    <!-- staging -->
+    <rect x="606" y="120" width="256" height="380" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="626" y="152" fill="#c9a2ff" font-size="13" font-weight="700">3 · STAGING</text>
+    <text x="626" y="180" fill="#f6f9fc" font-size="17" font-weight="700">Approved artefact</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="626" y="216">• Bounded real integration</text>
+      <text x="626" y="240">• Integrity and completeness</text>
+      <text x="626" y="264">• Permissions, schedules and</text>
+      <text x="636" y="286">quality gates working</text>
+      <text x="636" y="308">together</text>
+    </g>
+    <line x1="626" y1="404" x2="842" y2="404" stroke="#2a3f58"/>
+    <text x="626" y="428" fill="#6f8aa3" font-size="12" font-weight="700">DATA</text>
+    <text x="626" y="448" fill="#a9bdd0" font-size="14">Bounded, representative,</text>
+    <text x="626" y="466" fill="#a9bdd0" font-size="14">de-identified or approved</text>
+    <text x="626" y="490" fill="#6f8aa3" font-size="12" font-weight="700">SAME REVISION AS CI</text>
+
+    <!-- production -->
+    <rect x="886" y="120" width="274" height="380" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="906" y="152" fill="#f0a35e" font-size="13" font-weight="700">4 · PRODUCTION</text>
+    <text x="906" y="180" fill="#f6f9fc" font-size="17" font-weight="700">Monitored release</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="906" y="216">• Same revision promoted</text>
+      <text x="906" y="240">• Consumer-facing freshness</text>
+      <text x="916" y="262">checks</text>
+      <text x="906" y="286">• Quality checks on the</text>
+      <text x="916" y="308">published result</text>
+    </g>
+    <line x1="906" y1="404" x2="1140" y2="404" stroke="#2a3f58"/>
+    <text x="906" y="428" fill="#6f8aa3" font-size="12" font-weight="700">DATA</text>
+    <text x="906" y="448" fill="#a9bdd0" font-size="14">Production</text>
+    <text x="906" y="472" fill="#6f8aa3" font-size="12" font-weight="700">ON FAILURE</text>
+    <text x="906" y="490" fill="#a9bdd0" font-size="14">Known revision, small interval</text>
+
+    <!-- rollback vs repair -->
+    <text x="40" y="550" fill="#f6f9fc" font-size="18" font-weight="700">Rolling back code does not repair data</text>
+    <rect x="40" y="566" width="540" height="110" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="596" fill="#6cb6ff" font-size="13" font-weight="700">CODE</text>
+    <text x="60" y="624" fill="#f6f9fc" font-size="15">Revert the commit and redeploy.</text>
+    <text x="60" y="650" fill="#a9bdd0" font-size="14">Fixes every run from now on.</text>
+
+    <rect x="620" y="566" width="540" height="110" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="640" y="596" fill="#f0a35e" font-size="13" font-weight="700">DATA</text>
+    <text x="640" y="624" fill="#f6f9fc" font-size="15">The table was already rebuilt with the wrong logic.</text>
+    <text x="640" y="650" fill="#a9bdd0" font-size="14">Needs a repair or backfill plan, written in the PR.</text>
+
+    <text x="40" y="726" fill="#6f8aa3" font-size="12">Stages and checks as described in the post. Secrets stay in a secrets manager; the repository holds only variable names and expected shapes.</text>
+  </g>
+</svg>
