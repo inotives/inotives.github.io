@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
+  <title id="title">OAuth discovery, resource binding and step-up for an MCP server</title>
+  <desc id="desc">Three lanes: the MCP client, the MCP server as an OAuth protected resource, and the authorization server. One: the client calls the MCP server with no token. Two: the server returns 401 with a WWW-Authenticate header pointing at its Protected Resource Metadata. Three: the client fetches that metadata, which names the authorization servers. Four: the client fetches authorization server metadata and records the issuer. Five: the user authorizes with PKCE, and the request carries resource equal to the crypto-data MCP server URI. Six: the authorization response returns a code and iss, and the client checks iss against the recorded issuer. Seven: the token request repeats the same resource and returns an access token whose audience is the crypto-data server. Eight: every MCP request carries the bearer token, and the server validates signature, issuer, expiry and audience each time. Below: a token for crypto-data is accepted by crypto-data and rejected by the portfolio server. And step-up: calling report.publish with only portfolio.read returns 403 with error insufficient_scope and scope report.publish, and the client asks for that scope alongside the ones it already holds.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="860" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Discover, bind, check the issuer, then send it every time</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The MCP server is an OAuth protected resource. The client learns where to log in from the server itself.</text>
+
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="90" y="110" width="200" height="40" rx="10" fill="#1a2c44" stroke="#2a3f58"/><text x="190" y="135" fill="#f6f9fc">MCP client</text>
+      <rect x="500" y="110" width="200" height="40" rx="10" fill="#1a2c44" stroke="#6cb6ff"/><text x="600" y="135" fill="#6cb6ff">MCP server (resource)</text>
+      <rect x="910" y="110" width="200" height="40" rx="10" fill="#1a2c44" stroke="#c9a2ff"/><text x="1010" y="135" fill="#c9a2ff">authorization server</text>
+    </g>
+    <g stroke="#2a3f58" stroke-width="2" stroke-dasharray="4 5"><path d="M190 150 V600"/><path d="M600 150 V600"/><path d="M1010 150 V600"/></g>
+
+    <g font-size="13">
+      <!-- 1 -->
+      <path d="M192 186 H596" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="206" y="178" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">1 </tspan>tools/call, no token</text>
+      <!-- 2 -->
+      <path d="M598 236 H194" stroke="#f0a35e" stroke-width="2" marker-end="url(#arO)"/>
+      <text x="206" y="228" fill="#f0a35e"><tspan fill="#6f8aa3" font-weight="700">2 </tspan><tspan font-family="ui-monospace,monospace">401 · WWW-Authenticate: resource_metadata=…</tspan></text>
+      <!-- 3 -->
+      <path d="M192 284 H596" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="206" y="276" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">3 </tspan>GET Protected Resource Metadata</text>
+      <text x="206" y="302" fill="#a9bdd0" font-size="12">returns authorization_servers (RFC 9728)</text>
+      <!-- 4 -->
+      <path d="M192 344 H1006" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+      <text x="206" y="336" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">4 </tspan>GET authorization server metadata · <tspan fill="#c9a2ff">record the issuer</tspan></text>
+      <!-- 5 -->
+      <path d="M192 400 H1006" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+      <text x="206" y="392" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">5 </tspan>authorize: user signs in, PKCE challenge,</text>
+      <text x="206" y="418" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">resource=https://mcp.example.internal/crypto-data</text>
+      <!-- 6 -->
+      <path d="M1008 456 H194" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+      <text x="206" y="448" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">6 </tspan>code + <tspan font-family="ui-monospace,monospace">iss</tspan></text>
+      <text x="206" y="476" fill="#c9a2ff" font-size="12">iss must equal the recorded issuer, or the client stops</text>
+      <!-- 7 -->
+      <path d="M192 514 H1006" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+      <text x="206" y="506" fill="#f6f9fc"><tspan fill="#6f8aa3" font-weight="700">7 </tspan>token request: code, PKCE verifier, <tspan fill="#6cb6ff">same resource</tspan></text>
+      <path d="M1008 546 H194" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+      <text x="206" y="566" fill="#a9bdd0" font-size="12">access token, audience = crypto-data server</text>
+      <!-- 8 -->
+      <path d="M192 592 H596" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arB)"/>
+      <text x="206" y="586" fill="#6cb6ff"><tspan fill="#6f8aa3" font-weight="700">8 </tspan><tspan font-family="ui-monospace,monospace">Authorization: Bearer …</tspan> on every request</text>
+      <rect x="616" y="566" width="270" height="52" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="630" y="588" fill="#f6f9fc" font-size="12">validates signature, issuer, expiry</text>
+      <text x="630" y="606" fill="#f6f9fc" font-size="12">and audience on each call</text>
+    </g>
+
+    <!-- bottom cards -->
+    <rect x="40" y="644" width="550" height="166" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="672" fill="#6cb6ff" font-size="13" font-weight="700">RESOURCE BINDING</text>
+    <text x="60" y="700" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">token for …/crypto-data</text>
+    <text x="60" y="730" fill="#f6f9fc" font-size="14"><tspan fill="#6cb6ff" font-weight="700">✓ accepted</tspan> by the crypto-data MCP server</text>
+    <text x="60" y="756" fill="#f6f9fc" font-size="14"><tspan fill="#f0a35e" font-weight="700">✗ rejected</tspan> by the portfolio MCP server</text>
+    <text x="60" y="790" fill="#a9bdd0" font-size="13">A token leaked by one integration doesn't open the next one.</text>
+
+    <rect x="610" y="644" width="550" height="166" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="630" y="672" fill="#f0a35e" font-size="13" font-weight="700">STEP-UP, ONLY WHEN ASKED</text>
+    <text x="630" y="700" fill="#f6f9fc" font-size="14">calls report.publish holding only portfolio.read</text>
+    <text x="630" y="726" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">403 · error="insufficient_scope"</text>
+    <text x="630" y="744" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">      scope="report.publish"</text>
+    <text x="630" y="772" fill="#f6f9fc" font-size="14">The client asks for report.publish alongside</text>
+    <text x="630" y="792" fill="#f6f9fc" font-size="14">the scopes it already holds.</text>
+
+    <text x="40" y="840" fill="#6f8aa3" font-size="12">Flow per the MCP 2026-07-28 authorization specification (RFC 9728 metadata, RFC 8707 resource indicators, RFC 9207 iss). Server URIs are the post's examples.</text>
+  </g>
+</svg>

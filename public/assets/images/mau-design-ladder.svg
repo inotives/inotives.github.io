@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Four MCP authentication designs as a ladder</title>
+  <desc id="desc">Four designs, rising with exposure and consequence. One, local process trust: identity from the operating-system user and process, fits one developer with local tools, ceiling no multi-user or remote story; move up once another process, device or user can reach the server. Two, internal workload token: a short-lived workload token or JWT, fits private service-to-service MCP, ceiling limited user delegation and central policy; move up when a client acts on behalf of a person. Three, OAuth resource server: authorization code with PKCE and a token bound to the MCP resource, fits user-facing or multi-client MCP, ceiling it needs an identity provider and a token lifecycle; move up for tenants, regulated data or many systems. Four, enterprise policy plane: OAuth plus a gateway and workload identity, fits sensitive multi-tenant regulated data, ceiling more infrastructure and policy to maintain. Choose the least complex design that matches the server's exposure and authority.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Climb only as far as the server's exposure needs</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each step adds infrastructure. Move up when the trigger on the step's edge becomes true.</text>
+
+    <!-- steps -->
+    <rect x="40" y="450" width="260" height="160" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <rect x="320" y="370" width="260" height="240" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <rect x="600" y="290" width="260" height="320" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <rect x="880" y="210" width="280" height="400" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+
+    <g font-size="13">
+      <text x="56" y="478" fill="#a9bdd0" font-weight="700">1 · LOCAL PROCESS TRUST</text>
+      <text x="56" y="504" fill="#f6f9fc">OS user and process</text>
+      <text x="56" y="526" fill="#a9bdd0">stdio or loopback only</text>
+      <text x="56" y="556" fill="#6f8aa3" font-size="12">FITS</text>
+      <text x="56" y="574" fill="#f6f9fc">one developer, local tools</text>
+      <text x="56" y="598" fill="#a9bdd0" font-size="12">ceiling: no multi-user or remote story</text>
+
+      <text x="336" y="398" fill="#6cb6ff" font-weight="700">2 · INTERNAL WORKLOAD TOKEN</text>
+      <text x="336" y="424" fill="#f6f9fc">short-lived workload token</text>
+      <text x="336" y="446" fill="#a9bdd0">validated on every request</text>
+      <text x="336" y="476" fill="#6f8aa3" font-size="12">FITS</text>
+      <text x="336" y="494" fill="#f6f9fc">private service-to-service MCP</text>
+      <text x="336" y="524" fill="#6f8aa3" font-size="12">EXAMPLE SCOPE</text>
+      <text x="336" y="542" fill="#f6f9fc" font-family="ui-monospace,monospace">market-data.read</text>
+      <text x="336" y="580" fill="#a9bdd0" font-size="12">ceiling: little user delegation,</text>
+      <text x="336" y="598" fill="#a9bdd0" font-size="12">no central policy</text>
+
+      <text x="616" y="318" fill="#c9a2ff" font-weight="700">3 · OAUTH RESOURCE SERVER</text>
+      <text x="616" y="344" fill="#f6f9fc">authorization code + PKCE</text>
+      <text x="616" y="366" fill="#a9bdd0">token bound to this MCP server</text>
+      <text x="616" y="396" fill="#6f8aa3" font-size="12">FITS</text>
+      <text x="616" y="414" fill="#f6f9fc">user-facing or multi-client MCP</text>
+      <text x="616" y="444" fill="#6f8aa3" font-size="12">ADDS</text>
+      <text x="616" y="462" fill="#f6f9fc">metadata discovery</text>
+      <text x="616" y="482" fill="#f6f9fc">resource binding</text>
+      <text x="616" y="502" fill="#f6f9fc">issuer check</text>
+      <text x="616" y="522" fill="#f6f9fc">step-up scopes</text>
+      <text x="616" y="580" fill="#a9bdd0" font-size="12">ceiling: needs an identity provider</text>
+      <text x="616" y="598" fill="#a9bdd0" font-size="12">and a token lifecycle</text>
+
+      <text x="896" y="238" fill="#f0a35e" font-weight="700">4 · ENTERPRISE POLICY PLANE</text>
+      <text x="896" y="264" fill="#f6f9fc">OAuth at the edge, plus a gateway</text>
+      <text x="896" y="286" fill="#a9bdd0">and workload identity inside</text>
+      <text x="896" y="316" fill="#6f8aa3" font-size="12">FITS</text>
+      <text x="896" y="334" fill="#f6f9fc">sensitive, multi-tenant, regulated</text>
+      <text x="896" y="364" fill="#6f8aa3" font-size="12">ADDS</text>
+      <text x="896" y="382" fill="#f6f9fc">tenant isolation in every query</text>
+      <text x="896" y="402" fill="#f6f9fc">tool-level ABAC</text>
+      <text x="896" y="422" fill="#f6f9fc">separate database roles</text>
+      <text x="896" y="442" fill="#f6f9fc">short token lifetime</text>
+      <text x="896" y="462" fill="#f6f9fc">audit trail per decision</text>
+      <text x="896" y="482" fill="#f6f9fc">approval edge before writes</text>
+      <text x="896" y="580" fill="#a9bdd0" font-size="12">ceiling: more infrastructure and</text>
+      <text x="896" y="598" fill="#a9bdd0" font-size="12">policy to maintain</text>
+    </g>
+
+    <!-- triggers -->
+    <g font-size="12" fill="#f6f9fc">
+      <text x="56" y="414">another process, device or</text>
+      <text x="56" y="432">user can reach the server</text>
+      <path d="M232 438 C262 438 300 420 316 404" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+      <text x="336" y="334">a client acts on behalf</text>
+      <text x="336" y="352">of a person</text>
+      <path d="M470 352 C520 352 580 340 596 324" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+      <text x="616" y="254">tenants, regulated data,</text>
+      <text x="616" y="272">many systems</text>
+      <path d="M760 268 C810 268 860 258 876 244" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    </g>
+
+    <path d="M40 636 H1150" stroke="#2a3f58" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="40" y="658" fill="#a9bdd0" font-size="13">more users, wider network exposure, more consequential tools</text>
+    <text x="40" y="684" fill="#6f8aa3" font-size="12">Designs, identity sources and ceilings from the post's comparison table. A session or clientInfo never proves identity at any step.</text>
+  </g>
+</svg>
