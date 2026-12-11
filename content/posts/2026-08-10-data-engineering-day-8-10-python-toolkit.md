@@ -117,6 +117,8 @@ total = price + fee
 
 The practical rule is simple: keep financial values exact at ingestion and in database numeric types. Convert to a display-friendly float only at a boundary where small representation differences are acceptable.
 
+![Four comparisons computed in Python 3. The literal 0.1 stored as a float is exactly 0.1000000000000000055511151231257827021181583404541015625, while Decimal("0.1") is 0.1. 0.1 + 0.2 gives 0.30000000000000004 as floats and 0.3 as Decimals. Summing ten 0.1 fees gives 0.9999999999999999 as floats and 1.0 as Decimals. 118450.25 + 0.1 prints 118450.35 as a float but is stored as 118450.35000000000582076609134674072265625; as Decimals it is exactly 118450.35.](/assets/images/pyk-float-vs-decimal.svg)
+
 ### `map`, comprehensions, and generators: choose the clearest iteration
 
 These tools all transform or filter collections. Use the form that makes the intent obvious.
@@ -221,6 +223,8 @@ Pandas or Polars: local inspection, exploration, and file-oriented transforms
 
 There are exceptions, but this prevents a simple ingestion script from becoming an untestable second warehouse.
 
+![Data flows from sources (provider APIs, supplier CSVs, JSON files) to Python, which collects, parses, validates boundary data, loads and operates, then to SQL in the database, which joins, aggregates, models and publishes, then to dashboards, reports and agents. Pandas or Polars sit to one side for local inspection, exploration and file-oriented transforms. Three warning signs of a second warehouse: a scheduled job reads more data than memory holds, business logic hides in a long DataFrame chain, and DataFrame code duplicates transformations SQL models own.](/assets/images/pyk-division-of-labour.svg)
+
 ## 4. A minimal ingestion shape
 
 This pseudocode is intentionally boring. It identifies the pieces a first job needs without pretending to be a production framework:
@@ -248,6 +252,8 @@ The design decisions matter more than the function names:
 - Return a count and log enough context for the next person to investigate.
 
 If the process fails after raw retention but before loading, a retry can work from the stored input. If it fails before raw retention, the source evidence may be gone. That is why the ordering is intentional.
+
+![Six steps: fetch source, retain raw response, parse records, validate essentials, load rows, log result. Raw evidence is saved after step 2, and rejected rows are kept with a reason at step 4. If the run fails before raw retention, the source evidence may be gone and a retry has to call the source again. If it fails after raw retention but before loading, a retry works from the stored input, and an idempotent write avoids duplicates. An example log line reads provider=binance, valid=214, rejected=3 (illustrative), request_id=abc-123.](/assets/images/pyk-ingest-boundaries.svg)
 
 ## A small exercise for day 10
 

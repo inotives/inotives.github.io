@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Six boundaries in a small ingestion script, and why raw retention comes second</title>
+  <desc id="desc">The script's flow has six steps: fetch source (requests or httpx with a timeout), retain the raw response (pathlib and json), parse records (Decimal and UTC-aware datetime), validate essentials (valid rows go on, rejected rows are kept with a reason), load rows (an idempotent write), and log the result (logging with counts and identifiers). Raw evidence is saved after step 2. If the run fails before raw retention, the source evidence may be gone and a retry has to call the source again. If it fails after raw retention but before loading, a retry can parse and load again from the stored input. An example run log line reads: source binance, valid 214, rejected 3, request_id abc-123; the rejected count is illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every arrow is a place the script can fail</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Keep the boundaries visible. Where the run stops decides what a retry can recover.</text>
+
+    <!-- steps -->
+    <g font-size="15" font-weight="700" fill="#f6f9fc">
+      <rect x="40" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="158" fill="#6f8aa3" font-size="12">1</text><text x="56" y="182">fetch source</text>
+      <rect x="230" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="246" y="158" fill="#6f8aa3" font-size="12">2</text><text x="246" y="182">retain raw</text><text x="246" y="200">response</text>
+      <rect x="420" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="436" y="158" fill="#6f8aa3" font-size="12">3</text><text x="436" y="182">parse records</text>
+      <rect x="610" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="626" y="158" fill="#6f8aa3" font-size="12">4</text><text x="626" y="182">validate</text><text x="626" y="200">essentials</text>
+      <rect x="800" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="816" y="158" fill="#6f8aa3" font-size="12">5</text><text x="816" y="182">load rows</text>
+      <rect x="990" y="130" width="168" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="1006" y="158" fill="#6f8aa3" font-size="12">6</text><text x="1006" y="182">log result</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M208 178 H228"/><path d="M398 178 H418"/><path d="M588 178 H608"/><path d="M778 178 H798"/><path d="M968 178 H988"/>
+    </g>
+    <g font-size="12" fill="#a9bdd0" font-family="ui-monospace,monospace">
+      <text x="56" y="214">httpx · timeout</text>
+      <text x="246" y="218">pathlib · json</text>
+      <text x="436" y="200">Decimal</text><text x="436" y="216">aware datetime</text>
+      <text x="626" y="218">valid / rejected</text>
+      <text x="816" y="200">idempotent</text><text x="816" y="216">write</text>
+      <text x="1006" y="200">logging</text><text x="1006" y="216">counts, IDs</text>
+    </g>
+
+    <!-- raw saved marker -->
+    <line x1="409" y1="112" x2="409" y2="250" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="409" y="270" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">raw evidence saved</text>
+
+    <!-- rejected branch -->
+    <path d="M694 226 V292" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+    <rect x="610" y="296" width="232" height="44" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="626" y="323" fill="#f0a35e" font-size="13">rejected rows + reason, kept</text>
+
+    <!-- failure scenarios -->
+    <rect x="40" y="372" width="540" height="180" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="404" fill="#f0a35e" font-size="13" font-weight="700">FAILS BEFORE RAW RETENTION</text>
+    <text x="60" y="432" fill="#f6f9fc" font-size="16" font-weight="700">The source evidence may be gone.</text>
+    <text x="60" y="462" fill="#a9bdd0" font-size="14">A timeout or crash in steps 1–2 leaves nothing on disk.</text>
+    <text x="60" y="486" fill="#a9bdd0" font-size="14">A retry has to call the source again, and nobody can</text>
+    <text x="60" y="510" fill="#a9bdd0" font-size="14">check what the first attempt actually received.</text>
+
+    <rect x="620" y="372" width="540" height="180" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="404" fill="#6cb6ff" font-size="13" font-weight="700">FAILS AFTER RAW RETENTION, BEFORE LOADING</text>
+    <text x="640" y="432" fill="#f6f9fc" font-size="16" font-weight="700">A retry works from the stored input.</text>
+    <text x="640" y="462" fill="#a9bdd0" font-size="14">Parse, validate and load run again on the same</text>
+    <text x="640" y="486" fill="#a9bdd0" font-size="14">evidence. An idempotent write means the retry does</text>
+    <text x="640" y="510" fill="#a9bdd0" font-size="14">not duplicate observations that loaded the first time.</text>
+
+    <!-- log line -->
+    <text x="40" y="592" fill="#f6f9fc" font-size="15" font-weight="700">Step 6 leaves evidence for the person on call</text>
+    <rect x="40" y="606" width="1120" height="40" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="632" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace" xml:space="preserve">INFO loaded observations  provider=binance  valid=214  rejected=3  request_id=abc-123</text>
+
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Flow from sections 1 and 4 of the post. The rejected=3 count is illustrative; the other log values are the post's example.</text>
+  </g>
+</svg>

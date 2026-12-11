@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Who does what: Python, SQL, and pandas or Polars</title>
+  <desc id="desc">Data flows from sources (APIs and files) to Python, then to the database, then to consumers. Python collects, parses, validates boundary data, loads and operates, using tools such as httpx, pathlib, json, csv, Decimal, logging and psycopg. SQL in the database joins, aggregates, models and publishes relational data. Pandas or Polars sit to one side for local inspection, exploration and file-oriented transforms on raw or clean files. Three warning signs that a script is becoming a second warehouse: a scheduled job reads more data than memory can hold, business logic hides in a long chain of DataFrame operations, and DataFrame code duplicates transformations that SQL models already own.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Python is the glue. SQL owns the model.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A durable division of labour keeps an ingestion script from turning into an untested second warehouse.</text>
+
+    <rect x="40" y="130" width="170" height="190" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="58" y="162" fill="#6f8aa3" font-size="13" font-weight="700">SOURCES</text>
+    <text x="58" y="194" fill="#f6f9fc" font-size="15">Provider APIs</text>
+    <text x="58" y="218" fill="#f6f9fc" font-size="15">Supplier CSVs</text>
+    <text x="58" y="242" fill="#f6f9fc" font-size="15">JSON files</text>
+
+    <rect x="250" y="130" width="380" height="190" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="270" y="162" fill="#6cb6ff" font-size="13" font-weight="700">PYTHON</text>
+    <text x="270" y="190" fill="#f6f9fc" font-size="16" font-weight="700">collect, parse, validate boundary</text>
+    <text x="270" y="212" fill="#f6f9fc" font-size="16" font-weight="700">data, load, operate</text>
+    <text x="270" y="250" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">httpx · pathlib · json · csv</text>
+    <text x="270" y="272" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">Decimal · logging · psycopg</text>
+
+    <rect x="670" y="130" width="310" height="190" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="690" y="162" fill="#c9a2ff" font-size="13" font-weight="700">SQL IN THE DATABASE</text>
+    <text x="690" y="190" fill="#f6f9fc" font-size="16" font-weight="700">join, aggregate, model,</text>
+    <text x="690" y="212" fill="#f6f9fc" font-size="16" font-weight="700">and publish relational data</text>
+    <text x="690" y="250" fill="#a9bdd0" font-size="13">reviewable transformations</text>
+    <text x="690" y="272" fill="#a9bdd0" font-size="13">at a declared grain</text>
+
+    <rect x="1020" y="130" width="140" height="190" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="1036" y="162" fill="#6f8aa3" font-size="13" font-weight="700">CONSUMERS</text>
+    <text x="1036" y="194" fill="#f6f9fc" font-size="15">Dashboards</text>
+    <text x="1036" y="218" fill="#f6f9fc" font-size="15">Reports</text>
+    <text x="1036" y="242" fill="#f6f9fc" font-size="15">Agents</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M210 225 H246"/><path d="M630 225 H666"/><path d="M980 225 H1016"/>
+    </g>
+
+    <rect x="250" y="370" width="380" height="150" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-dasharray="7 5"/>
+    <text x="270" y="402" fill="#f0a35e" font-size="13" font-weight="700">PANDAS OR POLARS, TO ONE SIDE</text>
+    <text x="270" y="432" fill="#f6f9fc" font-size="15">Local inspection and exploration</text>
+    <text x="270" y="456" fill="#f6f9fc" font-size="15">File-oriented transforms</text>
+    <text x="270" y="490" fill="#a9bdd0" font-size="13">Profile a day's Parquet file, investigate</text>
+    <text x="270" y="508" fill="#a9bdd0" font-size="13">an incident, clean a one-off extract</text>
+    <path d="M440 320 V366" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+
+    <rect x="670" y="370" width="490" height="150" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="690" y="402" fill="#f6f9fc" font-size="15" font-weight="700">Signs it is becoming a second warehouse</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="690" y="434">• A scheduled job reads more data than memory holds</text>
+      <text x="690" y="462">• Business logic hides in a long DataFrame chain</text>
+      <text x="690" y="490">• It duplicates transformations SQL models own</text>
+    </g>
+
+    <text x="40" y="570" fill="#a9bdd0" font-size="14">NumPy sits under many DataFrame libraries as the numerical layer: fast typed arrays, but no relational names or</text>
+    <text x="40" y="592" fill="#a9bdd0" font-size="14">constraints, and binary floats by default. Keep Decimal or database numeric for money.</text>
+    <text x="40" y="626" fill="#6f8aa3" font-size="12">Division of labour from section 3 of the post, which notes there are exceptions.</text>
+  </g>
+</svg>
