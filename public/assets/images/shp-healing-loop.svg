@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">The five-step self-healing loop</title>
+  <desc id="desc">Five steps from left to right. Detect: source freshness failed, API timeout rate up, raw count below threshold, dbt test or asset check failed, run over expected duration. Classify: transient infrastructure failure, provider rate limit, bad source payload, mapping gap, business reconciliation failure, code regression. Retry: network calls with backoff, crashed workers, safe partitions, resume from the last successful cursor. Isolate: quarantine bad rows, mark failed partitions, keep the previous report version live, skip unrelated assets. Escalate: data quality review task, mapping approval, backfill request, notify the owner with run id and failure reason. Transient failures and rate limits go to retry; bad payloads go to isolate; mapping gaps, reconciliation failures and code regressions go to escalate. A failed retry falls through to isolate, then escalate.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Detect, classify, then pick one of three exits</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Classification decides the path. A retry that keeps failing falls through to isolate, then to a person.</text>
+
+    <g font-size="12.5">
+      <rect x="40" y="116" width="205" height="300" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="146" fill="#a9bdd0" font-size="13" font-weight="700">1</text>
+      <text x="74" y="146" fill="#f6f9fc" font-size="16" font-weight="700">Detect</text>
+      <text x="56" y="180" fill="#a9bdd0">source freshness failed</text>
+      <text x="56" y="204" fill="#a9bdd0">API timeout rate up</text>
+      <text x="56" y="228" fill="#a9bdd0">raw count below threshold</text>
+      <text x="56" y="252" fill="#a9bdd0">dbt test failed</text>
+      <text x="56" y="276" fill="#a9bdd0">asset check failed</text>
+      <text x="56" y="300" fill="#a9bdd0">run over expected duration</text>
+
+      <rect x="273" y="116" width="225" height="300" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="289" y="146" fill="#a9bdd0" font-size="13" font-weight="700">2</text>
+      <text x="307" y="146" fill="#f6f9fc" font-size="16" font-weight="700">Classify</text>
+      <circle cx="295" cy="176" r="5" fill="#6cb6ff"/><text x="308" y="180" fill="#f6f9fc">transient infrastructure</text>
+      <circle cx="295" cy="200" r="5" fill="#6cb6ff"/><text x="308" y="204" fill="#f6f9fc">provider rate limit</text>
+      <circle cx="295" cy="224" r="5" fill="#c9a2ff"/><text x="308" y="228" fill="#f6f9fc">bad source payload</text>
+      <circle cx="295" cy="248" r="5" fill="#f0a35e"/><text x="308" y="252" fill="#f6f9fc">mapping gap</text>
+      <circle cx="295" cy="272" r="5" fill="#f0a35e"/><text x="308" y="276" fill="#f6f9fc">reconciliation failure</text>
+      <circle cx="295" cy="296" r="5" fill="#f0a35e"/><text x="308" y="300" fill="#f6f9fc">code regression</text>
+      <text x="289" y="392" fill="#6f8aa3" font-size="12">dot colour = exit it takes</text>
+
+      <rect x="526" y="116" width="200" height="300" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="542" y="146" fill="#6cb6ff" font-size="13" font-weight="700">3</text>
+      <text x="560" y="146" fill="#6cb6ff" font-size="16" font-weight="700">Retry</text>
+      <text x="542" y="180" fill="#f6f9fc">network calls, backoff</text>
+      <text x="542" y="204" fill="#f6f9fc">crashed workers</text>
+      <text x="542" y="228" fill="#f6f9fc">safe partitions</text>
+      <text x="542" y="252" fill="#f6f9fc">resume from last</text>
+      <text x="542" y="272" fill="#f6f9fc">successful cursor</text>
+      <text x="542" y="392" fill="#6f8aa3" font-size="12">automatic</text>
+
+      <rect x="754" y="116" width="200" height="300" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="770" y="146" fill="#c9a2ff" font-size="13" font-weight="700">4</text>
+      <text x="788" y="146" fill="#c9a2ff" font-size="16" font-weight="700">Isolate</text>
+      <text x="770" y="180" fill="#f6f9fc">quarantine bad rows</text>
+      <text x="770" y="204" fill="#f6f9fc">mark failed partitions</text>
+      <text x="770" y="228" fill="#f6f9fc">keep previous report</text>
+      <text x="770" y="248" fill="#f6f9fc">version live</text>
+      <text x="770" y="272" fill="#f6f9fc">skip unrelated assets</text>
+      <text x="770" y="392" fill="#6f8aa3" font-size="12">automatic, contains damage</text>
+
+      <rect x="982" y="116" width="178" height="300" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="998" y="146" fill="#f0a35e" font-size="13" font-weight="700">5</text>
+      <text x="1016" y="146" fill="#f0a35e" font-size="16" font-weight="700">Escalate</text>
+      <text x="998" y="180" fill="#f6f9fc">review task</text>
+      <text x="998" y="204" fill="#f6f9fc">mapping approval</text>
+      <text x="998" y="228" fill="#f6f9fc">backfill request</text>
+      <text x="998" y="252" fill="#f6f9fc">notify owner with</text>
+      <text x="998" y="272" fill="#f6f9fc">run id and reason</text>
+      <text x="998" y="392" fill="#6f8aa3" font-size="12">a person decides</text>
+    </g>
+    <path d="M245 266 H267" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M498 266 H520" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M726 266 H748" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M954 266 H976" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- fall-through -->
+    <path d="M626 416 V448 H1071 V422" fill="none" stroke="#4f6780" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+    <text x="760" y="470" fill="#a9bdd0" font-size="13">retries exhausted: isolate, then escalate</text>
+
+    <text x="40" y="520" fill="#f6f9fc" font-size="14"><tspan font-weight="700">"The orchestrator will retry it" covers only step 3.</tspan> The other four have to be designed.</text>
+    <text x="40" y="560" fill="#6f8aa3" font-size="12">Steps and examples as listed in this post.</text>
+  </g>
+</svg>

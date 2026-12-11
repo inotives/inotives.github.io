@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">A recovery rule for each step of a crypto ELT pipeline</title>
+  <desc id="desc">Five pipeline steps, each with its own recovery rule. Extract: if it fails, retry with backoff. Raw write: retry idempotently using payload hash and run id. Staging: isolate bad rows in quarantine and fail only the affected model. Mart checks: a failed check blocks report publication. Publish: if the report fails, keep the previous published version active. The first two steps heal automatically, staging isolates, the last two block. Below, the failure line for financial data: safe to retry covers network timeouts, temporary 429 responses and a worker crash before commit; needs review covers a wrong asset mapping, a duplicate balance and an unexplained reconciliation gap; must block covers a report-critical mart that failed validation.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every step fails differently, so every step gets its own rule</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Early steps can retry because they are idempotent. Later steps stop at a boundary instead of guessing.</text>
+
+    <!-- stage boxes -->
+    <g font-size="13">
+      <rect x="40" y="116" width="200" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="148" fill="#f6f9fc" font-size="16" font-weight="700">Extract</text>
+      <text x="58" y="170" fill="#a9bdd0">API pages, accounts</text>
+      <rect x="58" y="222" width="164" height="26" rx="13" fill="#1b3350"/>
+      <text x="140" y="240" fill="#6cb6ff" font-weight="700" text-anchor="middle">RETRY</text>
+      <text x="58" y="276" fill="#f6f9fc">retry with backoff</text>
+
+      <rect x="270" y="116" width="200" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="288" y="148" fill="#f6f9fc" font-size="16" font-weight="700">Raw write</text>
+      <text x="288" y="170" fill="#a9bdd0">append-only tables</text>
+      <rect x="288" y="222" width="164" height="26" rx="13" fill="#1b3350"/>
+      <text x="370" y="240" fill="#6cb6ff" font-weight="700" text-anchor="middle">RETRY</text>
+      <text x="288" y="276" fill="#f6f9fc">retry idempotently:</text>
+      <text x="288" y="296" fill="#f6f9fc">payload hash + run id</text>
+
+      <rect x="500" y="116" width="200" height="200" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="518" y="148" fill="#f6f9fc" font-size="16" font-weight="700">Staging</text>
+      <text x="518" y="170" fill="#a9bdd0">normalize, map assets</text>
+      <rect x="518" y="222" width="164" height="26" rx="13" fill="#2c2445"/>
+      <text x="600" y="240" fill="#c9a2ff" font-weight="700" text-anchor="middle">ISOLATE</text>
+      <text x="518" y="276" fill="#f6f9fc">quarantine bad rows,</text>
+      <text x="518" y="296" fill="#f6f9fc">fail affected model only</text>
+
+      <rect x="730" y="116" width="200" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="748" y="148" fill="#f6f9fc" font-size="16" font-weight="700">Mart checks</text>
+      <text x="748" y="170" fill="#a9bdd0">tests, asset checks</text>
+      <rect x="748" y="222" width="164" height="26" rx="13" fill="#3a2a1c"/>
+      <text x="830" y="240" fill="#f0a35e" font-weight="700" text-anchor="middle">BLOCK</text>
+      <text x="748" y="276" fill="#f6f9fc">failed check blocks</text>
+      <text x="748" y="296" fill="#f6f9fc">report publication</text>
+
+      <rect x="960" y="116" width="200" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="978" y="148" fill="#f6f9fc" font-size="16" font-weight="700">Publish</text>
+      <text x="978" y="170" fill="#a9bdd0">versioned reports</text>
+      <rect x="978" y="222" width="164" height="26" rx="13" fill="#3a2a1c"/>
+      <text x="1060" y="240" fill="#f0a35e" font-weight="700" text-anchor="middle">BLOCK</text>
+      <text x="978" y="276" fill="#f6f9fc">keep the previous</text>
+      <text x="978" y="296" fill="#f6f9fc">version active</text>
+    </g>
+    <path d="M240 200 H264" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M470 200 H494" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M700 200 H724" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M930 200 H954" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- severity line -->
+    <text x="40" y="364" fill="#f6f9fc" font-size="17" font-weight="700">Where the line sits for financial data</text>
+    <g font-size="13">
+      <rect x="40" y="382" width="360" height="160" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="58" y="412" fill="#6cb6ff" font-size="14" font-weight="700">SAFE TO RETRY</text>
+      <text x="58" y="442" fill="#f6f9fc">network timeout</text>
+      <text x="58" y="466" fill="#f6f9fc">temporary 429</text>
+      <text x="58" y="490" fill="#f6f9fc">worker crash before commit</text>
+      <text x="58" y="524" fill="#a9bdd0" font-size="12">the pipeline heals this itself</text>
+
+      <rect x="420" y="382" width="360" height="160" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="438" y="412" fill="#c9a2ff" font-size="14" font-weight="700">NEEDS REVIEW</text>
+      <text x="438" y="442" fill="#f6f9fc">wrong asset mapping</text>
+      <text x="438" y="466" fill="#f6f9fc">duplicate balance</text>
+      <text x="438" y="490" fill="#f6f9fc">unexplained reconciliation gap</text>
+      <text x="438" y="524" fill="#a9bdd0" font-size="12">a person decides what is true</text>
+
+      <rect x="800" y="382" width="360" height="160" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="818" y="412" fill="#f0a35e" font-size="14" font-weight="700">MUST BLOCK</text>
+      <text x="818" y="442" fill="#f6f9fc">report-critical mart</text>
+      <text x="818" y="466" fill="#f6f9fc">failed validation</text>
+      <text x="818" y="524" fill="#a9bdd0" font-size="12">nothing new is published</text>
+    </g>
+
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Steps and rules as described in this post. Not tied to a specific orchestrator.</text>
+  </g>
+</svg>

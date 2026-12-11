@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Near-zero downtime in crypto data pipelines comes from retryable ingestion, partitioned recovery, autoscaling workers, idempotent writes, freshness checks, and clear rollback paths. Prefect and Dagster give different ways to build that operating model."
 ---
 
-# Self-Healing, Auto-Scaling Crypto Data Pipelines
-
 Near-zero downtime is not magic.
 
 It usually means the pipeline fails in small places, recovers automatically when it can, and tells a human when it cannot.
@@ -99,6 +97,8 @@ queue low-priority work behind report-critical work
 
 For a crypto pipeline, the bottleneck may be the provider rate limit, not CPU. Ten more workers do not help if CoinGecko allows fewer requests than that.
 
+![Illustrative stacked bar chart of requests per minute against 1 to 12 workers calling one provider. Each worker sends 10 requests a minute and the provider accepts 30. At 1, 2 and 3 workers, 10, 20 and 30 requests are accepted and none rejected. From 4 workers on, accepted requests stay at 30 a minute and the rest come back as 429s: 10 rejected at 4 workers, 30 at 6, 60 at 9 and 90 at 12. A concurrency limit of 3 is marked over the first three bars.](/assets/images/shp-rate-limit-ceiling.svg)
+
 ## The reliability shape
 
 A resilient ELT pipeline usually looks like this:
@@ -124,6 +124,8 @@ staging failed       isolate bad rows and fail affected model
 mart check failed    block report publication
 report failed        keep previous published version active
 ```
+
+![Five pipeline steps with their recovery rules. Extract: retry with backoff. Raw write: retry idempotently using payload hash and run id. Staging: quarantine bad rows and fail only the affected model. Mart checks: a failed check blocks report publication. Publish: keep the previous version active. Extract and raw write are marked retry, staging isolate, mart checks and publish block. Below, three groups. Safe to retry: network timeout, temporary 429, worker crash before commit. Needs review: wrong asset mapping, duplicate balance, unexplained reconciliation gap. Must block: report-critical mart failed validation.](/assets/images/shp-recovery-rules.svg)
 
 This is where most "self-healing" designs go wrong. They add retries but forget idempotency. Then every retry risks duplicate rows.
 
@@ -399,6 +401,8 @@ request mapping approval
 open backfill request
 notify owner with run id and failure reason
 ```
+
+![The five-step self-healing loop. 1 Detect: source freshness failed, API timeout rate up, raw count below threshold, dbt test failed, asset check failed, run over expected duration. 2 Classify: transient infrastructure and provider rate limit go to retry; bad source payload goes to isolate; mapping gap, reconciliation failure and code regression go to escalate. 3 Retry, automatic: network calls with backoff, crashed workers, safe partitions, resume from last successful cursor. 4 Isolate, automatic: quarantine bad rows, mark failed partitions, keep previous report version live, skip unrelated assets. 5 Escalate, a person decides: review task, mapping approval, backfill request, notify owner with run id and reason. A dashed path shows exhausted retries falling through to isolate, then escalate.](/assets/images/shp-healing-loop.svg)
 
 The loop should be explicit. "The orchestrator will retry it" is not a recovery design.
 
