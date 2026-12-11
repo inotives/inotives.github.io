@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">A freshness mart lets the agent decide when not to answer</title>
+  <desc id="desc">The agent queries agent__data_freshness before answering. Its row for agent__portfolio_exposure has max_age_minutes 15, latest_observed_at 09:40 UTC on 24 July 2026, freshness_status stale and blocking_issue_type price_source_lag. In an illustrative timeline, the data is fresh until 09:55 and the question arrives at 11:10, 90 minutes after the last observation. "What is exposure right now?" gets a refusal: "I cannot answer current exposure because the price mart is stale." "What did exposure look like at the last completed run?" can still be answered, labelled as of 09:40. How old is too old depends on the use: a wallet balance from an hour ago is fine for a weekly review but not for a liquidation-risk question; chain metadata can be a day old; a price table used for current NAV cannot.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The mart says when the data is too old to answer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent checks freshness first. The limit comes from the data, not from the model's sense of "probably old".</text>
+
+    <!-- freshness row -->
+    <rect x="40" y="114" width="1120" height="110" rx="14" fill="#1a2c44"/>
+    <text x="60" y="144" fill="#6f8aa3" font-size="13" font-weight="700">STEP 1 · QUERY agent__data_freshness</text>
+    <g font-size="14" font-family="ui-monospace,monospace">
+      <text x="60" y="176" fill="#6f8aa3">mart_name</text><text x="60" y="202" fill="#f6f9fc">agent__portfolio_exposure</text>
+      <text x="330" y="176" fill="#6f8aa3">max_age_minutes</text><text x="330" y="202" fill="#f6f9fc">15</text>
+      <text x="500" y="176" fill="#6f8aa3">latest_observed_at</text><text x="500" y="202" fill="#f6f9fc">2026-07-24T09:40:00Z</text>
+      <text x="730" y="176" fill="#6f8aa3">freshness_status</text><text x="730" y="202" fill="#f0a35e" font-weight="700">stale</text>
+      <text x="900" y="176" fill="#6f8aa3">blocking_issue_type</text><text x="900" y="202" fill="#f6f9fc">price_source_lag</text>
+    </g>
+
+    <!-- timeline -->
+    <text x="60" y="268" fill="#6f8aa3" font-size="13" font-weight="700">STEP 2 · COMPARE WITH THE QUESTION'S TIME</text>
+    <line x1="80" y1="310" x2="1120" y2="310" stroke="#2a3f58" stroke-width="2"/>
+    <rect x="200" y="300" width="130" height="20" rx="4" fill="#1b3350"/>
+    <text x="265" y="294" fill="#6cb6ff" font-size="12" text-anchor="middle">fresh for 15 min</text>
+    <rect x="330" y="300" width="650" height="20" rx="4" fill="#3a2a1c"/>
+    <text x="655" y="294" fill="#f0a35e" font-size="12" text-anchor="middle">stale</text>
+    <circle cx="200" cy="310" r="7" fill="#6cb6ff"/>
+    <text x="200" y="342" fill="#f6f9fc" font-size="13" text-anchor="middle">09:40 last observation</text>
+    <line x1="330" y1="300" x2="330" y2="322" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="330" y="362" fill="#a9bdd0" font-size="13" text-anchor="middle">09:55 limit</text>
+    <circle cx="980" cy="310" r="7" fill="#f0a35e"/>
+    <text x="980" y="342" fill="#f6f9fc" font-size="13" text-anchor="middle">11:10 question arrives · 90 min later</text>
+
+    <!-- branches -->
+    <text x="60" y="404" fill="#6f8aa3" font-size="13" font-weight="700">STEP 3 · THE QUESTION DECIDES WHETHER STALE IS A BLOCKER</text>
+    <rect x="40" y="418" width="540" height="140" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="448" fill="#f6f9fc" font-size="15" font-weight="700">"What is exposure right now?"</text>
+    <text x="60" y="476" fill="#f0a35e" font-size="13" font-weight="700">REFUSE OR QUALIFY</text>
+    <text x="60" y="504" fill="#a9bdd0" font-size="14">"I cannot answer current exposure because</text>
+    <text x="60" y="526" fill="#a9bdd0" font-size="14">the price mart is stale."</text>
+    <text x="60" y="548" fill="#f6f9fc" font-size="13">That is a successful answer.</text>
+
+    <rect x="620" y="418" width="540" height="140" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="448" fill="#f6f9fc" font-size="15" font-weight="700">"What did exposure look like at the last run?"</text>
+    <text x="640" y="476" fill="#6cb6ff" font-size="13" font-weight="700">ANSWER, AS OF 09:40</text>
+    <text x="640" y="504" fill="#a9bdd0" font-size="14">The question isn't asking for now, so the</text>
+    <text x="640" y="526" fill="#a9bdd0" font-size="14">same stale mart is still usable.</text>
+
+    <text x="40" y="600" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Set the limit per use:</tspan><tspan fill="#a9bdd0"> an hour-old balance suits a weekly review, not a liquidation-risk check. Chain metadata can be a</tspan></text>
+    <text x="40" y="622" fill="#a9bdd0" font-size="14">day old. A price table used for current NAV can't.</text>
+    <text x="40" y="660" fill="#6f8aa3" font-size="12">Freshness row from the post. The 11:10 question time is illustrative, matching the post's "90 minutes old" example.</text>
+  </g>
+</svg>

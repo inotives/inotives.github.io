@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Better models do not fix bad analytics tables. If an agent queries ambiguous symbols, stale prices, unsafe columns, or current-only dimensions, it will produce polished answers from broken data."
 ---
 
-# AI Agents Are Only as Good as Their Data Marts
-
 People keep trying to fix agent reliability at the model layer.
 
 Use a better model. Add more context. Improve the prompt. Add another tool. Wrap the output in a critic. Ask the agent to double-check itself.
@@ -142,6 +140,8 @@ These are shown separately because the mart marks them as different asset forms.
 
 That is a better answer because the mart carried the distinction.
 
+![The question "What is our BTC exposure across wallets and exchanges?" against two marts. A mart with only symbol, network and balance leads to a query on symbol = 'BTC' and the answer "Total BTC exposure: 12.4 BTC, worth $1.47M", which may blend native Bitcoin, wrapped BTC on Ethereum, a bridged token with the same symbol, and exchange and on-chain balances. A mart with canonical_asset_id, asset_type, is_native_asset, is_wrapped_asset and economic_exposure_group_id gives native BTC exposure of 8.1 BTC and wrapped BTC exposure of 4.3 BTC across Ethereum and Arbitrum, shown separately; 8.1 plus 4.3 is the same 12.4 BTC.](/assets/images/adm-btc-exposure.svg)
+
 The same issue shows up with stablecoins. "USDC exposure" may mean native USDC on Ethereum, bridged USDC on another chain, exchange balances, or a token that still uses the USDC symbol after a migration. A model can know this problem exists. It still needs the table to encode which row is which.
 
 ## Stale data gives fresh-sounding answers
@@ -196,6 +196,8 @@ If the user asks, "What is exposure right now?" the agent refuses or qualifies t
 If the user asks, "What did exposure look like at the last completed run?" the same stale mart may still be usable, because the question is not asking for now.
 
 This distinction matters in crypto because time changes the meaning of the answer. A wallet balance from an hour ago might be fine for a weekly review. It is not fine for a liquidation-risk question. A reference table of chain metadata can be a day old. A price table used for current NAV cannot.
+
+![The agent first queries agent__data_freshness: agent__portfolio_exposure has max_age_minutes 15, latest_observed_at 2026-07-24 09:40 UTC, freshness_status stale and blocking_issue_type price_source_lag. In an illustrative timeline the data is fresh until 09:55 and the question arrives at 11:10, 90 minutes later. "What is exposure right now?" gets a refusal because the price mart is stale; "What did exposure look like at the last run?" is answered as of 09:40.](/assets/images/adm-freshness-gate.svg)
 
 One freshness field is better than none, but the useful pattern is a small freshness mart:
 
@@ -341,6 +343,8 @@ join asset_provider_mappings m
 ```
 
 The exact SQL can vary. The principle should not: a historical answer must use historical truth.
+
+![Illustrative mapping history: token XYZ maps to contract v1 until 1 June, then to contract v2 after a migration; token ABC has an active mapping until it is delisted on 20 May. For the question "Why did portfolio value drop on May 10?" asked on 24 July, joining to today's mapping maps XYZ to v2, applying the migration backwards, and drops ABC because it has no active mapping. Joining on effective_from and effective_to uses the mappings valid on 10 May: XYZ to v1 and ABC still active.](/assets/images/adm-point-in-time.svg)
 
 Agent-facing marts should expose whether that work has already been done. The agent should not need to reconstruct point-in-time logic from raw tables unless the task is explicitly a data investigation.
 

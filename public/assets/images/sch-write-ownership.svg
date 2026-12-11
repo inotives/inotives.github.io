@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Which skill writes, reads or appends each shared resource</title>
+  <desc id="desc">Five shared resources between two skills. The close summary writes and owns daily/{date}.md and updates the snapshot and sources of the entity file {ticker}.md. The pre-open prediction reads daily/{date}.md only, never touches the entity file, writes and owns predictions/{date}.md, appends backtest data to the prior predictions/{prev_date}.md, and generates the multi-ticker consolidated HTML report. No resource has two writers, so each prediction writes only to its own ticker's directory and parallel runs need no locks.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every shared file has exactly one writer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Realised data belongs to the close summary. Forward-looking data belongs to the prediction skill.</text>
+
+    <!-- skills -->
+    <rect x="40" y="200" width="260" height="140" rx="14" fill="#16283f" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="232" fill="#6cb6ff" font-size="13" font-weight="700">SKILL 1</text>
+    <text x="60" y="260" fill="#f6f9fc" font-size="17" font-weight="700">Close summary</text>
+    <text x="60" y="288" fill="#a9bdd0" font-size="13">records what actually</text>
+    <text x="60" y="306" fill="#a9bdd0" font-size="13">happened at the close</text>
+
+    <rect x="900" y="300" width="260" height="140" rx="14" fill="#2a2119" stroke="#f0a35e" stroke-width="2"/>
+    <text x="920" y="332" fill="#f0a35e" font-size="13" font-weight="700">SKILL 2</text>
+    <text x="920" y="360" fill="#f6f9fc" font-size="17" font-weight="700">Pre-open prediction</text>
+    <text x="920" y="388" fill="#a9bdd0" font-size="13">writes forward-looking</text>
+    <text x="920" y="406" fill="#a9bdd0" font-size="13">cards and backtest notes</text>
+
+    <!-- resources -->
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <rect x="430" y="150" width="340" height="52" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="450" y="182" fill="#f6f9fc">entity {ticker}.md</text>
+      <rect x="430" y="230" width="340" height="52" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="450" y="262" fill="#f6f9fc">daily/{date}.md</text>
+      <rect x="430" y="330" width="340" height="52" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="450" y="362" fill="#f6f9fc">predictions/{prev_date}.md</text>
+      <rect x="430" y="410" width="340" height="52" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="450" y="442" fill="#f6f9fc">predictions/{date}.md</text>
+      <rect x="430" y="490" width="340" height="52" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="450" y="522" fill="#f6f9fc">consolidated HTML report</text>
+    </g>
+
+    <!-- skill 1 arrows -->
+    <path d="M300 240 C360 240 360 176 428 176" stroke="#6cb6ff" stroke-width="2.5" fill="none" marker-end="url(#arB)"/>
+    <path d="M300 270 C360 270 360 256 428 256" stroke="#6cb6ff" stroke-width="2.5" fill="none" marker-end="url(#arB)"/>
+    <text x="372" y="166" fill="#6cb6ff" font-size="12" font-weight="700">updates</text>
+    <text x="330" y="286" fill="#6cb6ff" font-size="12" font-weight="700">writes</text>
+
+    <!-- skill 2 arrows -->
+    <path d="M770 256 C840 256 840 330 898 330" stroke="#f0a35e" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#arO)"/>
+    <path d="M900 356 H772" stroke="#f0a35e" stroke-width="2" stroke-dasharray="2 4" fill="none" marker-end="url(#arO)"/>
+    <path d="M900 400 C840 400 840 436 772 436" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arO)"/>
+    <path d="M920 440 C920 516 840 516 772 516" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arO)"/>
+    <text x="790" y="244" fill="#f0a35e" font-size="12" font-weight="700">reads only</text>
+    <text x="790" y="350" fill="#f0a35e" font-size="12" font-weight="700">appends</text>
+    <text x="796" y="466" fill="#f0a35e" font-size="12" font-weight="700">writes</text>
+    <text x="796" y="540" fill="#f0a35e" font-size="12" font-weight="700">generates</text>
+
+    <!-- legend -->
+    <g font-size="13" fill="#a9bdd0">
+      <line x1="40" y1="586" x2="76" y2="586" stroke="#a9bdd0" stroke-width="2.5"/><text x="86" y="591">writes (owner)</text>
+      <line x1="220" y1="586" x2="256" y2="586" stroke="#a9bdd0" stroke-width="2" stroke-dasharray="2 4"/><text x="266" y="591">appends backtest values to a prior file</text>
+      <line x1="560" y1="586" x2="596" y2="586" stroke="#a9bdd0" stroke-width="2" stroke-dasharray="7 5"/><text x="606" y="591">reads only</text>
+    </g>
+    <text x="40" y="630" fill="#f6f9fc" font-size="14">The prediction skill never touches the entity file or the daily brief, so parallel per-ticker runs need no locks.</text>
+  </g>
+</svg>

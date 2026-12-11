@@ -54,7 +54,7 @@ Metrics are numeric time series:
 ```text
 crypto_pipeline_rows_loaded_total{source="coingecko"} 250
 crypto_pipeline_freshness_lag_seconds{source="coingecko"} 180
-crypto_pipeline_quarantine_rows_total{reason="missing_asset_mapping"} 12
+crypto_quarantine_rows_total{reason="missing_asset_mapping"} 12
 ```
 
 Alerts are decisions:
@@ -222,10 +222,10 @@ groups:
           team: data
         annotations:
           summary: "CoinGecko prices are stale"
-          description: "Freshness lag is above 30 minutes for run {{ $labels.run_id }}."
+          description: "Freshness lag for {{ $labels.source }} is above 30 minutes. Find the latest run_id on the crypto-pipelines dashboard."
 
       - alert: MissingAssetMappingsBlockingReport
-        expr: crypto_quarantine_rows_total{reason="missing_asset_mapping"} > 0
+        expr: increase(crypto_quarantine_rows_total{reason="missing_asset_mapping"}[1h]) > 0
         for: 5m
         labels:
           severity: critical
@@ -234,6 +234,8 @@ groups:
           summary: "Missing asset mappings are blocking crypto marts"
           description: "Rows are quarantined because provider assets are unmapped."
 ```
+
+The quarantine counter only ever goes up, so the rule alerts on new quarantined rows in the last hour; `> 0` on the raw counter would never clear. The freshness metric carries a `source` label but no `run_id`: a per-run label would create a new time series every run, so the alert points to the dashboard instead.
 
 Prometheus should not send every alert directly to Slack by itself. Alertmanager handles grouping, routing, silencing, and deduplication.
 
@@ -451,6 +453,8 @@ Do not page on every warning. Alert fatigue is an operations bug.
 
 Warnings should create visibility. Critical alerts should block reports. Pages should wake someone only when human action is urgent.
 
+![Four severity levels. Info: backfill completed; record it, no action. Warning: CoinGecko prices stale with the report not due yet, quarantine rows up more than 20%, or exchange API 429 rate increased; visibility in #data-alerts. Critical: daily NAV report blocked, mart reconciliation failed, or a canonical asset mapping missing for a held asset; block the report. Page: no successful production run in 1 hour, or CDC lag exceeding the report cutoff window; wake someone. Stale prices move from warning to critical as the cutoff nears. Not alerted at all: a retry that succeeds, expected backfill duration, a non-critical stale sandbox source, debug logs, a known maintenance window, or a provider revision already quarantined.](/assets/images/mal-severity-ladder.svg)
+
 ## Logging for traceability
 
 Logs should be structured.
@@ -492,6 +496,8 @@ published report
 
 Without a shared run ID, each tool tells a separate story.
 
+![The run ID run_2026_07_28_090000 connects the orchestrator run, raw rows, the dbt invocation 3ad6…, quarantined rows, the Grafana dashboard, the Slack alert and the published daily NAV report. Beside it, a bad alert reads only "Pipeline failed." The good alert reads: critical, daily_nav report blocked; reason, missing canonical asset mapping; rows quarantined, 12; run, run_2026_07_28_090000; source, binance_balances; owner, data-platform; action, review asset mappings before rerun. Never put secrets, payload samples, account balances, wallet owner names or customer data in Slack.](/assets/images/mal-run-id-trail.svg)
+
 ## A practical architecture
 
 For a crypto pipeline on AWS:
@@ -516,6 +522,8 @@ visual dashboards          Grafana
 alert delivery             Slack webhook
 traceability               structured logs and run IDs
 ```
+
+![Three alert sources share one route. CloudWatch (or Cloud Logging and Cloud Monitoring on GCP) watches cloud infrastructure, for example SQS queue age above 10 minutes. Prometheus watches pipeline behaviour, for example freshness lag above 1,800 seconds for 10 minutes. dbt tests check the data contract, for example not_null canonical_asset_id, via run_results.json, the orchestrator and a metric. All three feed one router, Alertmanager or Grafana Alerting, which groups, routes, silences and de-duplicates, then posts through a Slack incoming webhook to #data-alerts. Grafana dashboards read Prometheus and CloudWatch. Retries that succeed, expected backfill time and debug logs stay out of the route.](/assets/images/mal-alert-paths.svg)
 
 ## Example workflow: stale prices
 
@@ -542,7 +550,7 @@ Slack message:
 [warning] CoinGecko price freshness lag high
 Source: coingecko_prices
 Lag: 42 minutes
-Run: run_2026_07_28_090000
+Latest run: on the crypto-pipelines dashboard
 Impact: daily report not blocked yet
 Action: check provider latency and retry queue
 ```

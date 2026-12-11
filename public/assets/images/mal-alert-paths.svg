@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Three signal sources, one alert route, one Slack channel</title>
+  <desc id="desc">Three sources of alerts from the post. Cloud infrastructure, watched by CloudWatch on AWS or Cloud Logging and Cloud Monitoring on GCP, for example SQS queue age above 10 minutes or RDS replica lag above 60 seconds. Pipeline behaviour, emitted by the pipeline's own code and scraped by Prometheus, for example CoinGecko freshness lag above 1,800 seconds for 10 minutes. The data contract, where dbt tests write run_results.json, the orchestrator reads it and failed or warned tests become metrics, for example not_null canonical_asset_id failing on mart__daily_nav. All three go to one alert router, either Alertmanager or Grafana Alerting, which groups, routes, silences and de-duplicates, then posts through a Slack incoming webhook to #data-alerts. Grafana dashboards read Prometheus and CloudWatch to show current state. One alert has one owner and one route; two routing paths mean duplicate pages.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each layer watches one thing. One route delivers.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Infrastructure, pipeline behaviour and data contracts raise alerts in different tools, then share a single path to Slack.</text>
+
+    <!-- sources -->
+    <rect x="40" y="116" width="360" height="160" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="146" fill="#6cb6ff" font-size="13" font-weight="700">CLOUD INFRASTRUCTURE</text>
+    <text x="60" y="172" fill="#f6f9fc" font-size="16" font-weight="700">CloudWatch</text>
+    <text x="60" y="194" fill="#a9bdd0" font-size="13">GCP: Cloud Logging + Cloud Monitoring</text>
+    <text x="60" y="222" fill="#a9bdd0" font-size="13">"Is the platform under stress?"</text>
+    <text x="60" y="254" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">SQS queue age &gt; 10 min</text>
+
+    <rect x="420" y="116" width="360" height="160" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="440" y="146" fill="#c9a2ff" font-size="13" font-weight="700">PIPELINE BEHAVIOUR</text>
+    <text x="440" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Prometheus</text>
+    <text x="440" y="194" fill="#a9bdd0" font-size="13">scrapes metrics your workers emit</text>
+    <text x="440" y="222" fill="#a9bdd0" font-size="13">"Is the data arriving on time?"</text>
+    <text x="440" y="254" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">freshness_lag &gt; 1800 for 10m</text>
+
+    <rect x="800" y="116" width="360" height="160" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="820" y="146" fill="#f0a35e" font-size="13" font-weight="700">DATA CONTRACT</text>
+    <text x="820" y="172" fill="#f6f9fc" font-size="16" font-weight="700">dbt tests</text>
+    <text x="820" y="194" fill="#a9bdd0" font-size="13">run_results.json → orchestrator → metric</text>
+    <text x="820" y="222" fill="#a9bdd0" font-size="13">"Did the data pass its rules?"</text>
+    <text x="820" y="254" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">not_null canonical_asset_id</text>
+
+    <!-- arrows to router -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M220 276 C220 316 480 300 520 336"/>
+      <path d="M600 276 V332"/>
+      <path d="M980 276 C980 316 720 300 680 336"/>
+    </g>
+
+    <!-- router -->
+    <rect x="400" y="340" width="400" height="100" rx="14" fill="#0f1d2f" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="600" y="370" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Alertmanager <tspan fill="#a9bdd0" font-weight="400">or</tspan> Grafana Alerting</text>
+    <text x="600" y="394" fill="#a9bdd0" font-size="13" text-anchor="middle">group · route · silence · de-duplicate</text>
+    <text x="600" y="420" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">pick one: two routers mean duplicate pages</text>
+
+    <!-- grafana -->
+    <rect x="40" y="340" width="320" height="100" rx="14" fill="#1a2c44"/>
+    <text x="60" y="370" fill="#f6f9fc" font-size="16" font-weight="700">Grafana dashboards</text>
+    <text x="60" y="394" fill="#a9bdd0" font-size="13">reads Prometheus and CloudWatch</text>
+    <text x="60" y="414" fill="#a9bdd0" font-size="13">answers "is ingestion working?"</text>
+    <text x="60" y="432" fill="#a9bdd0" font-size="13">in five seconds</text>
+
+    <!-- not alerted -->
+    <rect x="840" y="340" width="320" height="100" rx="14" fill="#1a2c44" stroke="#2a3f58" stroke-dasharray="6 4"/>
+    <text x="860" y="370" fill="#a9bdd0" font-size="14" font-weight="700">Kept out of the route</text>
+    <text x="860" y="394" fill="#a9bdd0" font-size="13">a retry that succeeded, expected</text>
+    <text x="860" y="412" fill="#a9bdd0" font-size="13">backfill time, debug logs: track</text>
+    <text x="860" y="430" fill="#a9bdd0" font-size="13">them as metrics or logs</text>
+
+    <path d="M600 440 V476" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- slack -->
+    <rect x="300" y="482" width="600" height="160" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="320" y="512" fill="#6cb6ff" font-size="13" font-weight="700">SLACK INCOMING WEBHOOK → #data-alerts</text>
+    <g font-family="ui-monospace,monospace" font-size="13" fill="#f6f9fc">
+      <text x="320" y="542"><tspan fill="#f0a35e">[warning]</tspan> CoinGecko price freshness lag high</text>
+      <text x="320" y="564" fill="#a9bdd0">Source: coingecko_prices · Lag: 42 minutes</text>
+      <text x="320" y="586" fill="#a9bdd0">Latest run: on the crypto-pipelines dashboard</text>
+      <text x="320" y="608" fill="#a9bdd0">Impact: daily report not blocked yet</text>
+      <text x="320" y="630" fill="#a9bdd0">Action: check provider latency and retry queue</text>
+    </g>
+
+    <text x="40" y="680" fill="#a9bdd0" font-size="14">Slack is the notification surface, not the monitoring system. The rule stays in dbt; the routing stays in monitoring.</text>
+    <text x="40" y="704" fill="#6f8aa3" font-size="12">Tools, thresholds and the alert message as given in the post. On GCP, swap CloudWatch for Cloud Logging and Cloud Monitoring and keep the same split.</text>
+  </g>
+</svg>

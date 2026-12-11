@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">What a CI/CD pipeline adds as agent PR volume grows</title>
+  <desc id="desc">Three phases on a log scale of agent PRs per day. Phase 1, pilot, 1 to 5 PRs a day: a single monolithic pipeline, AI review on all PRs, human review required for everything. Phase 2, production, 5 to 30 PRs a day: pipelines split by the ai-generated label, dedicated runner pools for agent PRs, auto-approval for low-risk changes such as docs, comments and formatting, and human review only for new files, dependency changes and API surface changes. Phase 3, scale, 30 to 100 or more PRs a day: per-agent runner pools, merge queues that batch agent changes, risk-based routing per PR, automated rollback when post-deploy checks fail, and caching at every layer. For comparison, a human team handles 1 to 5 PRs a day, and the post puts the point where a full split pipeline with dedicated runners becomes worth maintaining at roughly 10 to 15 agent PRs a day.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="590" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">More agent PRs, more pipeline</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Without these controls, CI queue times balloon. Add runner capacity before the volume arrives.</text>
+    <rect x="84" y="130" width="314" height="250" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="102" y="160" fill="#6cb6ff" font-size="13" font-weight="700">PHASE 1 · PILOT</text>
+    <text x="102" y="186" fill="#f6f9fc" font-size="20" font-weight="700">1–5 PRs/day</text>
+    <text x="102" y="220" fill="#a9bdd0" font-size="14">• Single monolithic pipeline</text>
+    <text x="102" y="246" fill="#a9bdd0" font-size="14">• AI review runs on all PRs</text>
+    <text x="102" y="272" fill="#a9bdd0" font-size="14">• Human review required for</text>
+    <text x="114" y="292" fill="#a9bdd0" font-size="14">everything</text>
+    <rect x="406" y="130" width="350" height="250" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="424" y="160" fill="#c9a2ff" font-size="13" font-weight="700">PHASE 2 · PRODUCTION</text>
+    <text x="424" y="186" fill="#f6f9fc" font-size="20" font-weight="700">5–30 PRs/day</text>
+    <text x="424" y="220" fill="#a9bdd0" font-size="14">• Split pipelines by ai-generated</text>
+    <text x="424" y="246" fill="#a9bdd0" font-size="14">• Dedicated runner pools for agents</text>
+    <text x="424" y="272" fill="#a9bdd0" font-size="14">• Auto-approve low-risk: docs,</text>
+    <text x="436" y="292" fill="#a9bdd0" font-size="14">comments, formatting</text>
+    <text x="424" y="318" fill="#a9bdd0" font-size="14">• Humans review only new files,</text>
+    <text x="436" y="338" fill="#a9bdd0" font-size="14">dependency and API changes</text>
+    <rect x="765" y="130" width="372" height="250" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="783" y="160" fill="#f0a35e" font-size="13" font-weight="700">PHASE 3 · SCALE</text>
+    <text x="783" y="186" fill="#f6f9fc" font-size="20" font-weight="700">30–100+ PRs/day</text>
+    <text x="783" y="220" fill="#a9bdd0" font-size="14">• Per-agent runner pools</text>
+    <text x="783" y="246" fill="#a9bdd0" font-size="14">• Merge queues batch agent changes</text>
+    <text x="783" y="272" fill="#a9bdd0" font-size="14">• Risk-based routing per PR</text>
+    <text x="783" y="298" fill="#a9bdd0" font-size="14">• Automated rollback when</text>
+    <text x="795" y="318" fill="#a9bdd0" font-size="14">post-deploy checks fail</text>
+    <text x="783" y="344" fill="#a9bdd0" font-size="14">• Caching at every layer</text>
+    <line x1="80" y1="420" x2="1141" y2="420" stroke="#2a3f58" stroke-width="2"/>
+    <line x1="80" y1="412" x2="80" y2="428" stroke="#6f8aa3"/>
+    <text x="80" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">1</text>
+    <line x1="402" y1="412" x2="402" y2="428" stroke="#6f8aa3"/>
+    <text x="402" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">5</text>
+    <line x1="541" y1="412" x2="541" y2="428" stroke="#6f8aa3"/>
+    <text x="541" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">10</text>
+    <line x1="622" y1="412" x2="622" y2="428" stroke="#6f8aa3"/>
+    <text x="622" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">15</text>
+    <line x1="761" y1="412" x2="761" y2="428" stroke="#6f8aa3"/>
+    <text x="761" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">30</text>
+    <line x1="1001" y1="412" x2="1001" y2="428" stroke="#6f8aa3"/>
+    <text x="1001" y="450" fill="#a9bdd0" font-size="13" text-anchor="middle">100</text>
+    <text x="1141" y="404" fill="#6f8aa3" font-size="13" text-anchor="end">agent PRs per day, log scale</text>
+    <rect x="80" y="466" width="322" height="8" rx="4" fill="#6cb6ff" opacity="0.6"/>
+    <text x="80" y="494" fill="#a9bdd0" font-size="13">a human team: 1–5 PRs/day</text>
+    <rect x="541" y="466" width="81" height="8" rx="4" fill="#c9a2ff"/>
+    <text x="541" y="494" fill="#a9bdd0" font-size="13">~10–15/day: the post's point where</text>
+    <text x="541" y="512" fill="#a9bdd0" font-size="13">a full split pipeline starts to pay</text>
+    <text x="40" y="566" fill="#6f8aa3" font-size="12">Phases, ranges and the 10–15/day threshold as given in the post.</text>
+  </g>
+</svg>

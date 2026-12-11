@@ -56,9 +56,11 @@ Binance,BTC/USDT,"118,500.00",2026-08-10 09:10:00
 
 Is `10/08/2026` 10 August or 8 October? Is `N/A` missing data or a source error? Is `118,500.00` a quoted number or two columns because a writer did not escape it? CSV does not answer.
 
+![The post's CSV: a header and three Binance BTC/USDT rows. Row 1 is clean, 118450.25 at 2026-08-10T09:00:00Z. Row 2 has price N/A, which may be missing data or a source error and fails a decimal parse, and time 10/08/2026 09:05, which is 10 August 2026 read day first or 8 October 2026 read month first. Row 3 has price "118,500.00", one field 118500.00 when quoted but two fields, 118 and 500.00, if left unquoted, giving 5 fields under a 4-column header. Rows 2 and 3 have no time zone while row 1 says UTC. Below, 1,234.56 and 1.234,56: parsing the second with a dot as the decimal mark gives 1.23456, about 1,000 times too small.](/assets/images/dff-csv-ambiguity.svg)
+
 ### Real-life application: a finance export
 
-Finance may send a daily CSV of settled transactions. Before loading it, check the delimiter, header names, encoding, row count, duplicate transaction IDs, amount format, currency, and date convention. A report that contains `1,234.56` in one country and `1.234,56` in another can silently create a hundredfold error if it is parsed with the wrong locale.
+Finance may send a daily CSV of settled transactions. Before loading it, check the delimiter, header names, encoding, row count, duplicate transaction IDs, amount format, currency, and date convention. A report that contains `1,234.56` in one country and `1.234,56` in another can silently create a thousandfold error if it is parsed with the wrong locale.
 
 Treat CSV as a communication format. Keep the original file, document the expected columns, and convert it to typed tables before doing business logic.
 
@@ -116,6 +118,8 @@ Parquet is usually not the first format a source gives you. It is a format you c
 API response as JSON → raw JSON archive → cleaned typed table → Parquet partitions by date
 ```
 
+![The same observation, Binance BTC/USDT at 118450.25 on 2026-08-10 at 09:00 UTC, in three formats. CSV is one line of text where every field is a string until a reader parses it; use it for small handoffs. JSON keeps structure, with serverTime 1786352400000 in milliseconds equal to 2026-08-10 09:00:00 UTC and lastPrice as the string "118450.25"; use it as the raw record of what the API sent. Parquet carries a typed schema, for example a UTC timestamp and a decimal price, stored by column; use it for cleaned analytical history. Below, the pipeline: API response as JSON, a raw JSON archive with provider, received_at 09:00:02Z, request_url, status code 200 and the original bytes, a cleaned typed table, then Parquet partitions by date.](/assets/images/dff-three-containers.svg)
+
 ### Real-life application: daily research data
 
 An internal research team needs two years of hourly prices across many providers. Keeping the cleaned observations in Parquet by date lets a notebook or DuckDB query read a week of data without scanning the entire history. It also makes the dataset portable: a new environment can download typed files without connecting to a production database.
@@ -162,6 +166,8 @@ An empty field can mean more than one thing:
 | Zero | A genuine zero, or a source's placeholder for unknown. | Check the source contract before treating it as a fact. |
 
 The last case is a frequent production problem. A zero trading volume may mean a quiet market. It may also mean the provider’s volume endpoint failed. If the pipeline silently coalesces missing values to zero, downstream analysis can claim a market had no activity when the system simply did not know.
+
+![Five ways trading volume can be missing: null, an empty string, a missing field, a missing row, and zero. After coalesce(volume, 0) the first three become 0, a missing row adds 0 to a sum, and a zero stays 0, so all five read as no activity. The safe responses keep them apart: preserve null and document whether it is allowed; standardise an empty string explicitly; record a missing field as a schema-change signal; measure a missing row through freshness and expected volume; and check the source contract before treating zero as a fact.](/assets/images/dff-missing-meanings.svg)
 
 ## A small exercise for day 4
 

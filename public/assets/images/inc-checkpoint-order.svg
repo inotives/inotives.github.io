@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Why the ingestion checkpoint must advance last</title>
+  <desc id="desc">Illustrative run that loads records from 09:00 to 09:05. In the safe order the steps are: fetch the pages, retain the raw responses, load the rows and commit, then advance the checkpoint to 09:05. A crash after fetching keeps nothing, so the next run requests 09:00 to 09:05 again. A crash after raw retention leaves the responses on disk, so the rows can be reloaded or re-fetched. A crash after the commit leaves the checkpoint at 09:00, so the next run re-reads the same records and the unique key absorbs the repeats. After the checkpoint advances, the run is complete. In the unsafe order the checkpoint advances to 09:05 before the rows are written; a crash at that point means the next run starts at 09:05, and, without an overlap window, the records from 09:00 to 09:05 are never requested again: a permanent hole.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Advance the checkpoint last</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A run loads 09:00–09:05. Where it crashes decides whether the next run can repair it.</text>
+
+    <!-- safe lane -->
+    <rect x="40" y="110" width="1120" height="290" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="142" fill="#6cb6ff" font-size="13" font-weight="700">SAFE ORDER</text>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M310 192 H328"/><path d="M584 192 H602"/><path d="M858 192 H876"/></g>
+    <g font-size="15">
+      <rect x="60" y="160" width="250" height="64" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="76" y="186" fill="#6cb6ff" font-size="12" font-weight="700">1</text><text x="96" y="186" fill="#f6f9fc" font-weight="700">Fetch the pages</text>
+      <text x="76" y="208" fill="#a9bdd0" font-size="13">09:00–09:05 from the API</text>
+      <rect x="334" y="160" width="250" height="64" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="350" y="186" fill="#6cb6ff" font-size="12" font-weight="700">2</text><text x="370" y="186" fill="#f6f9fc" font-weight="700">Retain raw responses</text>
+      <text x="350" y="208" fill="#a9bdd0" font-size="13">as sent, before parsing</text>
+      <rect x="608" y="160" width="250" height="64" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="624" y="186" fill="#6cb6ff" font-size="12" font-weight="700">3</text><text x="644" y="186" fill="#f6f9fc" font-weight="700">Load rows, commit</text>
+      <text x="624" y="208" fill="#a9bdd0" font-size="13">idempotent on the unique key</text>
+      <rect x="882" y="160" width="258" height="64" rx="10" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="898" y="186" fill="#6cb6ff" font-size="12" font-weight="700">4</text><text x="918" y="186" fill="#f6f9fc" font-weight="700">Advance checkpoint</text>
+      <text x="898" y="208" fill="#a9bdd0" font-size="13">to 09:05, only now</text>
+    </g>
+    <g font-size="13">
+      <text x="60" y="262" fill="#f0a35e" font-weight="700">✕ crash after 1</text>
+      <text x="60" y="286" fill="#a9bdd0">Nothing kept. The next run</text>
+      <text x="60" y="306" fill="#a9bdd0">requests 09:00–09:05 again.</text>
+      <text x="334" y="262" fill="#f0a35e" font-weight="700">✕ crash after 2</text>
+      <text x="334" y="286" fill="#a9bdd0">Raw responses are on disk.</text>
+      <text x="334" y="306" fill="#a9bdd0">Reload the rows from them,</text>
+      <text x="334" y="326" fill="#a9bdd0">or re-fetch.</text>
+      <text x="608" y="262" fill="#f0a35e" font-weight="700">✕ crash after 3</text>
+      <text x="608" y="286" fill="#a9bdd0">Rows committed, checkpoint</text>
+      <text x="608" y="306" fill="#a9bdd0">still 09:00. The next run</text>
+      <text x="608" y="326" fill="#a9bdd0">re-reads them; the unique key</text>
+      <text x="608" y="346" fill="#a9bdd0">absorbs the repeats.</text>
+      <text x="882" y="262" fill="#6cb6ff" font-weight="700">✓ complete</text>
+      <text x="882" y="286" fill="#a9bdd0">The next run starts at 09:05,</text>
+      <text x="882" y="306" fill="#a9bdd0">minus any overlap window.</text>
+    </g>
+    <text x="60" y="384" fill="#f6f9fc" font-size="14">Every crash point leaves a state the next run can repair.</text>
+
+    <!-- unsafe lane -->
+    <rect x="40" y="420" width="1120" height="250" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="452" fill="#f0a35e" font-size="13" font-weight="700">CHECKPOINT FIRST</text>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M310 502 H328"/></g>
+    <g font-size="15">
+      <rect x="60" y="470" width="250" height="64" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="76" y="496" fill="#f0a35e" font-size="12" font-weight="700">1</text><text x="96" y="496" fill="#f6f9fc" font-weight="700">Fetch the pages</text>
+      <text x="76" y="518" fill="#a9bdd0" font-size="13">09:00–09:05 from the API</text>
+      <rect x="334" y="470" width="250" height="64" rx="10" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+      <text x="350" y="496" fill="#f0a35e" font-size="12" font-weight="700">2</text><text x="370" y="496" fill="#f6f9fc" font-weight="700">Advance checkpoint</text>
+      <text x="350" y="518" fill="#a9bdd0" font-size="13">saved as 09:05</text>
+      <text x="596" y="510" fill="#f0a35e" font-size="22" font-weight="700">✕</text>
+      <text x="622" y="498" fill="#f0a35e" font-size="13" font-weight="700">crash before</text>
+      <text x="622" y="516" fill="#f0a35e" font-size="13" font-weight="700">any row is written</text>
+      <rect x="770" y="470" width="250" height="64" rx="10" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 4"/>
+      <text x="786" y="496" fill="#6f8aa3" font-size="12" font-weight="700">3</text><text x="806" y="496" fill="#6f8aa3" font-weight="700">Load rows</text>
+      <text x="786" y="518" fill="#6f8aa3" font-size="13">never reached</text>
+    </g>
+    <!-- timeline -->
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#6f8aa3" text-anchor="middle">
+      <text x="160" y="608">08:55</text><text x="380" y="608">09:00</text><text x="600" y="608">09:05</text><text x="820" y="608">09:10</text>
+    </g>
+    <rect x="160" y="566" width="220" height="22" rx="4" fill="#23405e"/>
+    <rect x="380" y="566" width="220" height="22" rx="4" fill="#3a2a1c" stroke="#f0a35e" stroke-dasharray="4 3"/>
+    <rect x="600" y="566" width="220" height="22" rx="4" fill="#23405e"/>
+    <text x="270" y="582" fill="#f6f9fc" font-size="12" text-anchor="middle">loaded</text>
+    <text x="490" y="582" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">hole</text>
+    <text x="710" y="582" fill="#f6f9fc" font-size="12" text-anchor="middle">next run starts here</text>
+    <text x="860" y="574" fill="#f6f9fc" font-size="14" font-weight="700">A permanent hole.</text>
+    <text x="860" y="594" fill="#a9bdd0" font-size="13">No later run asks for 09:00–09:05.</text>
+    <text x="60" y="648" fill="#a9bdd0" font-size="13">Without an overlap this is lost for good. A wide enough overlap would re-read it by luck; the ordering prevents it by design.</text>
+
+    <text x="40" y="702" fill="#6f8aa3" font-size="12">Illustrative times. Crash points follow the post's day-12 exercise: before raw retention, after raw retention, after loading, after checkpoint advancement.</text>
+  </g>
+</svg>

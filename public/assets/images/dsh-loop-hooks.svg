@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Where plugins can intercept the DeepSeek Harness agent loop</title>
+  <desc id="desc">One step of a turn, with the point each plugin hook acts and the post's BTC/USDT price-disagreement example. Before the step, plugins can inspect or rewrite the admitted messages or stop the turn; here a context plugin adds the run ID and the approved marts. The model request follows; the model requests get_price_disagreement with the run ID. The tool call then passes three events. Pre-execute: a policy plugin checks the tool schema and caller permission and would reject raw-table access. Execute: the tool returns the provider values and the gap in basis points. Post-execute: a logging plugin stores the tool input, result reference and policy decision. If a tool result or queued input needs another model call, the next step begins; otherwise the turn ends and the model writes an explanation with evidence it can cite. Every stage writes events to the session log, from which the model's message history, forks, resumes, transcripts, telemetry and persistence are all derived.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Policy inside the loop, not beside it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One step of a turn: a model request plus its tool calls. Each box is a point where a plugin can act.</text>
+
+    <!-- loop back -->
+    <path d="M1116 240 H1150 V136 H142 V174" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+    <text x="600" y="128" fill="#f0a35e" font-size="13" text-anchor="middle">next step, only if a tool result or queued input needs another model call</text>
+
+    <!-- tool call bracket -->
+    <path d="M476 166 V158 H1116 V166" stroke="#c9a2ff" stroke-width="1.5" fill="none"/>
+    <text x="796" y="152" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">TOOL CALL EVENTS</text>
+
+    <!-- stages -->
+    <g>
+      <rect x="40" y="176" width="204" height="128" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="56" y="202" fill="#6cb6ff" font-size="12" font-weight="700">BEFORE THE STEP</text>
+      <text x="56" y="228" fill="#f6f9fc" font-size="14">inspect or rewrite the</text>
+      <text x="56" y="246" fill="#f6f9fc" font-size="14">admitted messages,</text>
+      <text x="56" y="264" fill="#f6f9fc" font-size="14">or stop the turn</text>
+
+      <rect x="258" y="176" width="204" height="128" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="274" y="202" fill="#a9bdd0" font-size="12" font-weight="700">MODEL REQUEST</text>
+      <text x="274" y="228" fill="#f6f9fc" font-size="14">one call to the model</text>
+      <text x="274" y="246" fill="#f6f9fc" font-size="14">through its adapter</text>
+
+      <rect x="476" y="176" width="204" height="128" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="492" y="202" fill="#c9a2ff" font-size="12" font-weight="700">PRE-EXECUTE</text>
+      <text x="492" y="228" fill="#f6f9fc" font-size="14">check the call before</text>
+      <text x="492" y="246" fill="#f6f9fc" font-size="14">anything runs</text>
+
+      <rect x="694" y="176" width="204" height="128" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="710" y="202" fill="#c9a2ff" font-size="12" font-weight="700">EXECUTE</text>
+      <text x="710" y="228" fill="#f6f9fc" font-size="14">the tool runs on its</text>
+      <text x="710" y="246" fill="#f6f9fc" font-size="14">configured backend</text>
+
+      <rect x="912" y="176" width="204" height="128" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="928" y="202" fill="#c9a2ff" font-size="12" font-weight="700">POST-EXECUTE</text>
+      <text x="928" y="228" fill="#f6f9fc" font-size="14">act on the result once</text>
+      <text x="928" y="246" fill="#f6f9fc" font-size="14">the tool returns</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M244 240 H256"/><path d="M462 240 H474"/><path d="M680 240 H692"/><path d="M898 240 H910"/></g>
+
+    <!-- example -->
+    <text x="40" y="346" fill="#6f8aa3" font-size="12" font-weight="700">EXAMPLE: "WHY DID BTC/USDT PROVIDERS DISAGREE?"</text>
+    <g font-size="13">
+      <rect x="40" y="358" width="204" height="96" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="384" fill="#a9bdd0">context plugin adds</text>
+      <text x="56" y="402" fill="#f6f9fc" font-family="ui-monospace,monospace">run_id</text>
+      <text x="56" y="420" fill="#a9bdd0">and the approved marts</text>
+
+      <rect x="258" y="358" width="204" height="96" rx="10" fill="#0f1d2f"/>
+      <text x="274" y="384" fill="#a9bdd0">model requests</text>
+      <text x="274" y="402" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">get_price_disagreement</text>
+      <text x="274" y="420" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">(run_id)</text>
+
+      <rect x="476" y="358" width="204" height="96" rx="10" fill="#0f1d2f"/>
+      <text x="492" y="384" fill="#a9bdd0">policy plugin checks the</text>
+      <text x="492" y="402" fill="#a9bdd0">schema and caller; a raw-</text>
+      <text x="492" y="420" fill="#f0a35e">table query is rejected</text>
+
+      <rect x="694" y="358" width="204" height="96" rx="10" fill="#0f1d2f"/>
+      <text x="710" y="384" fill="#a9bdd0">returns the provider</text>
+      <text x="710" y="402" fill="#a9bdd0">values and the gap in</text>
+      <text x="710" y="420" fill="#a9bdd0">basis points</text>
+
+      <rect x="912" y="358" width="204" height="96" rx="10" fill="#0f1d2f"/>
+      <text x="928" y="384" fill="#a9bdd0">logging plugin stores</text>
+      <text x="928" y="402" fill="#a9bdd0">input, result reference</text>
+      <text x="928" y="420" fill="#a9bdd0">and policy decision</text>
+    </g>
+
+    <!-- session log -->
+    <g stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)">
+      <path d="M142 454 V512"/><path d="M360 454 V512"/><path d="M578 454 V512"/><path d="M796 454 V512"/><path d="M1014 454 V512"/>
+    </g>
+    <rect x="40" y="516" width="1076" height="104" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="548" fill="#6cb6ff" font-size="13" font-weight="700">SESSION LOG · THE SOURCE OF TRUTH</text>
+    <text x="60" y="576" fill="#f6f9fc" font-size="15">Anything visible to the model must be reconstructable from this event stream.</text>
+    <text x="60" y="602" fill="#a9bdd0" font-size="14">Message history, forks, resumes, transcripts, telemetry and persistence are all derived from it.</text>
+
+    <text x="40" y="660" fill="#f6f9fc" font-size="15">The agent gets <tspan font-family="ui-monospace,monospace">get_price_disagreement</tspan>, not whatever production table holds a price today.</text>
+    <text x="40" y="694" fill="#6f8aa3" font-size="12">Lifecycle and example as described in the post's reading of the DeepSeek Harness architecture docs.</text>
+  </g>
+</svg>

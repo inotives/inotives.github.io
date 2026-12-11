@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">A deletion has to reach every copy, and each copy is handled differently</title>
+  <desc id="desc">Seven places a customer's record can be copied, in pipeline order, each with its retention action. Raw payload: delete or archive under policy after the documented evidence window. Staging table: delete, since it copies raw fields. Identity dimension, the restricted home of direct identifiers: delete. Aggregate mart: may be retained if it no longer identifies a person. Exports such as files, notebooks and extracts: trace and delete, because they sit outside the warehouse. Backups: expire on their own schedule rather than row by row. Search indexes: purge and reindex. A legal hold spans all seven and suspends the ordinary schedule. Every action is written to a deletion log recording what was removed, where, when and under which policy. Deletion jobs should be scoped, logged and idempotent.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="780" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Deleting one record means finding every copy</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">When a retention period ends or a valid deletion request arrives, the same customer exists in seven places.</text>
+
+    <text x="60" y="128" fill="#6f8aa3" font-size="13" font-weight="700">WHERE A COPY LIVES</text>
+    <text x="470" y="128" fill="#6f8aa3" font-size="13" font-weight="700">WHAT HAPPENS TO IT</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M200 196 V206"/><path d="M200 266 V276"/><path d="M200 336 V346"/><path d="M200 406 V416"/><path d="M200 476 V486"/><path d="M200 546 V556"/>
+    </g>
+
+    <!-- rows -->
+    <g>
+      <rect x="60" y="140" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="164" fill="#f6f9fc" font-size="16" font-weight="700">Raw payload</text>
+      <text x="80" y="185" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">raw.kyc_payloads</text>
+      <rect x="470" y="152" width="150" height="30" rx="15" fill="#3a2a1c"/>
+      <text x="545" y="172" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Delete or archive</text>
+      <text x="640" y="173" fill="#a9bdd0" font-size="14">after the documented evidence window</text>
+
+      <rect x="60" y="210" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="234" fill="#f6f9fc" font-size="16" font-weight="700">Staging table</text>
+      <text x="80" y="255" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">stg_kyc__customers</text>
+      <rect x="470" y="222" width="150" height="30" rx="15" fill="#3a2a1c"/>
+      <text x="545" y="242" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Delete</text>
+      <text x="640" y="243" fill="#a9bdd0" font-size="14">it copies the raw identity fields</text>
+
+      <rect x="60" y="280" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="304" fill="#f6f9fc" font-size="16" font-weight="700">Identity dimension</text>
+      <text x="80" y="325" fill="#a9bdd0" font-size="13">restricted home of direct identifiers</text>
+      <rect x="470" y="292" width="150" height="30" rx="15" fill="#3a2a1c"/>
+      <text x="545" y="312" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Delete</text>
+      <text x="640" y="313" fill="#a9bdd0" font-size="14">name, email, document reference</text>
+
+      <rect x="60" y="350" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="374" fill="#f6f9fc" font-size="16" font-weight="700">Aggregate mart</text>
+      <text x="80" y="395" fill="#a9bdd0" font-size="13">trend analysis, no direct identifiers</text>
+      <rect x="470" y="362" width="150" height="30" rx="15" fill="#1b3350"/>
+      <text x="545" y="382" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">May retain</text>
+      <text x="640" y="383" fill="#a9bdd0" font-size="14">if it no longer identifies a person</text>
+
+      <rect x="60" y="420" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="444" fill="#f6f9fc" font-size="16" font-weight="700">Exports</text>
+      <text x="80" y="465" fill="#a9bdd0" font-size="13">files, notebooks, dashboard extracts</text>
+      <rect x="470" y="432" width="150" height="30" rx="15" fill="#3a2a1c"/>
+      <text x="545" y="452" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Trace and delete</text>
+      <text x="640" y="453" fill="#a9bdd0" font-size="14">they live outside the warehouse</text>
+
+      <rect x="60" y="490" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="514" fill="#f6f9fc" font-size="16" font-weight="700">Backups</text>
+      <text x="80" y="535" fill="#a9bdd0" font-size="13">snapshots of any layer above</text>
+      <rect x="470" y="502" width="150" height="30" rx="15" fill="#2c2445"/>
+      <text x="545" y="522" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">Separate expiry</text>
+      <text x="640" y="523" fill="#a9bdd0" font-size="14">age out on the backup schedule</text>
+
+      <rect x="60" y="560" width="380" height="56" rx="10" fill="#1a2c44"/>
+      <text x="80" y="584" fill="#f6f9fc" font-size="16" font-weight="700">Search indexes</text>
+      <text x="80" y="605" fill="#a9bdd0" font-size="13">built from any layer above</text>
+      <rect x="470" y="572" width="150" height="30" rx="15" fill="#3a2a1c"/>
+      <text x="545" y="592" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Purge, reindex</text>
+      <text x="640" y="593" fill="#a9bdd0" font-size="14">a stale index still answers queries</text>
+    </g>
+
+    <!-- legal hold -->
+    <rect x="980" y="140" width="180" height="476" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="1070" y="350" fill="#c9a2ff" font-size="15" font-weight="700" text-anchor="middle">LEGAL HOLD</text>
+    <text x="1070" y="376" fill="#a9bdd0" font-size="13" text-anchor="middle">suspends the ordinary</text>
+    <text x="1070" y="394" fill="#a9bdd0" font-size="13" text-anchor="middle">schedule for every copy</text>
+    <text x="1070" y="412" fill="#a9bdd0" font-size="13" text-anchor="middle">it covers</text>
+
+    <!-- log -->
+    <rect x="60" y="644" width="1100" height="64" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="80" y="672" fill="#f6f9fc" font-size="15" font-weight="700">Deletion log</text>
+    <text x="196" y="672" fill="#a9bdd0" font-size="15">what was removed, where, when, and under which policy version</text>
+    <text x="80" y="694" fill="#a9bdd0" font-size="13">Jobs are scoped to a verified target, logged, and safe to re-run. A broad DELETE is not a retention policy.</text>
+
+    <text x="40" y="748" fill="#6f8aa3" font-size="12">Fictional platform from the post. Real retention periods and actions come from the organisation's policy, contracts and applicable regulation.</text>
+  </g>
+</svg>

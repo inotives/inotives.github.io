@@ -89,6 +89,8 @@ The important design pattern is **progressive disclosure**:
 
 That pattern is the same cost discipline as Code Mode, applied to behavior instead of tools.
 
+![Illustrative proportions of one context window. With naive MCP and full skills loaded, system instructions take 8%, every tool definition 40%, full skill text 12% and history 20%, leaving 20% for the task. With Code Mode and progressive disclosure, system instructions take 8%, a search() and execute() surface 2%, skill names and descriptions 3%, docs and skill bodies loaded on demand 7% and history 20%, leaving 60% for the task.](/assets/images/atc-context-budget.svg)
+
 A good skill is not a long prompt pasted into every session. It is a small capability package with instructions, examples, scripts, templates, and constraints that can be loaded just in time.
 
 This is why "skill author" is becoming a real role. Someone has to turn scattered workflow knowledge into durable, reusable agent behavior.
@@ -135,6 +137,8 @@ MCP adds its own security vocabulary too:
 
 The practical takeaway: tool descriptions are untrusted input. Treat them that way.
 
+![Three overlapping circles: private data, untrusted content and external communication; where all three meet, the agent is exploitable. A coding agent reads secrets, inspects GitHub issues and calls network tools; a workplace agent reads email, summarises shared documents and sends messages; a research agent reads private notes, browses the web and writes reports to external services. Containment: permission gates, data scoping, egress controls, tool pinning, audit logs and human review for sensitive actions. MCP adds rug-pull, tool poisoning and tool shadowing, so tool descriptions are untrusted input.](/assets/images/atc-lethal-trifecta.svg)
+
 ## Reasoning Models Need Budget Discipline
 
 Reasoning models changed the cost and latency profile of AI calls.
@@ -173,6 +177,8 @@ For engineering teams, this should shape where you apply agents first. Start wit
 - benchmark comparisons
 
 If you cannot verify the output, the agent may still help, but you should treat it as assistance, not automation.
+
+![A spectrum from cheap to weak verification. Cheap verifiers, where an agent can try, run, inspect and correct in a loop: tests, linters, type checks, SQL result checks, screenshots, schema validation, diff review and benchmark comparisons; automate there first. Weak or human-only verifiers: taste, strategy, interpersonal judgement and ambiguous product calls; there the agent assists rather than automates.](/assets/images/atc-verifiability.svg)
 
 ## Multi-Agent Systems Now Have a Failure Taxonomy
 

@@ -123,6 +123,8 @@ An adapter should contain configuration plus small translation logic. It should 
 
 Codex's official customization surfaces include MCP, hooks, skills, plugins, project guidance, and configuration. Claude Code exposes MCP, hooks, and plugin packaging. OpenCode offers MCP and a TypeScript plugin system with message, tool, session, and compaction events, as well as per-agent permissions. The available detail differs, so the adapter must target the common lifecycle floor and use richer hooks only as optional improvements.
 
+![Three harness adapters, each only configuration and translation: Codex uses the shared MCP server, a prompt-time hook or explicit recall, and turn-stop and pre-compaction triggers; Claude Code uses the same MCP server, a prompt-time hook, tool and lifecycle hooks, and stop, compaction and session triggers; OpenCode uses MCP or plugin-registered tools, plugin events for tools, messages, sessions and compaction, and an optional per-turn context transform. They reach the core through two surfaces: MCP tools for the model (recall, remember, get_memory_item) and a CLI or local API for adapters and operators (consolidate, query, stats, doctor). The memory core has six operations (recall, remember, consolidate, correct, revoke, status) and owns ranking, persistence, retention, access control and provenance. Model-pulled recall is the baseline; injected context is optional.](/assets/images/pam-core-adapters.svg)
+
 ## Retrieval: remember less, return less
 
 Memory systems often fail because they have two unbounded flows: every interaction is stored, then too much context is returned. Portability will not repair either problem.
@@ -185,6 +187,8 @@ Treat memory write operations as risk tiers:
 
 The tool schema should make the risky choice visible. `remember(text)` is too vague. `propose_memory(content, kind, source_refs, scope, retention)` gives a policy engine something concrete to validate.
 
+![Three requests from a code-review agent. Recall of repository architecture notes passes the harness permission and the core authorization and is allowed. Recall of another engineer's private draft passes the harness but the core denies it. Remember of a new long-term preference is denied by the harness and never reaches the core. Beside them, the five risk tiers: recall approved knowledge, allow; record an immutable source observation, allow with scope and redaction checks; promote an inferred preference or procedure, queue review or require strong evidence; change shared policy memory, ask for approval; revoke or delete durable memory, ask, log the reason and keep a tombstone.](/assets/images/pam-effective-access.svg)
+
 ## Isolation is a product feature
 
 Use a distinct store for each environment and evaluation run:
@@ -228,6 +232,8 @@ Track more than final-answer quality:
 
 The comparison must remain fair. Use the same task fixtures, tool schemas, core version, and store isolation for Codex, Claude Code, and OpenCode. Harnesses will not have identical prompt rendering or token accounting, so report those differences rather than hiding them behind a single aggregate score.
 
+![One fixture store is copied fresh into a separate evaluation store per harness, such as memory/eval/codex/price-disagreement/v3/run-0042, and driven through a non-interactive Codex run, a headless Claude Code prompt run and an OpenCode JSON run, with task fixtures, tool schemas, core version and store isolation held constant. Each run plays seven scenario steps, and each trace is scored per harness on seven metrics: retrieval precision and source coverage, scope-denial rate, tool trajectory correctness, context budget, consolidation duplication, resume behaviour, and cost and latency. Production, staging, local and evaluation stores never share a path.](/assets/images/pam-black-box-eval.svg)
+
 ## A practical rollout
 
 Build the portable floor first.
@@ -255,7 +261,7 @@ That is the useful division of labour: one core owns what memory means; each har
 - [OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers)
 - [OpenCode plugin documentation](https://opencode.ai/docs/plugins)
 - [OpenCode agent documentation](https://opencode.ai/docs/agents)
-- [OpenAI Codex manual: Model Context Protocol](https://developers.openai.com/codex/concepts/customization/mcp/)
+- [OpenAI Codex manual: Model Context Protocol](https://developers.openai.com/codex/mcp)
 - [OpenAI Codex manual: hooks](https://developers.openai.com/codex/config-advanced/#hooks)
 - [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp)
 - [Claude Code hooks documentation](https://code.claude.com/docs/en/hooks)

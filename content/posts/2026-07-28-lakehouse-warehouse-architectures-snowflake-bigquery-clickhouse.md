@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Snowflake, BigQuery, and ClickHouse can all support serious analytical systems, but they optimize for different shapes of work. A crypto data platform should choose storage, compute, partitioning, clustering, and serving layers based on freshness, cost, latency, and audit needs."
 ---
 
-# Lakehouse and Warehouse Architectures with Snowflake, BigQuery, and ClickHouse
-
 The warehouse question is rarely "which database is best?"
 
 The better question is:
@@ -88,6 +86,8 @@ regulatory report output -> versioned report table and immutable files
 ```
 
 The design choice is not whether everything goes into one system. The choice is which system owns which workload.
+
+![A matrix of seven crypto workloads against three homes. CoinGecko payloads: owned by lakehouse storage as S3/GCS Parquet plus Iceberg. Binance balances: owned by a raw warehouse table, with archived payloads copied to lakehouse storage. Ethereum logs: owned by lakehouse storage, partitioned by chain, date and block. Asset mappings: owned by a governed warehouse table with valid_from and valid_to. Daily portfolio marts: owned by Snowflake or BigQuery. Real-time price board: owned by ClickHouse. Regulatory report output: owned by a versioned report table in the warehouse, with immutable files copied to lakehouse storage. Lakehouse storage holds 4 of the 7 workloads, the warehouse 4 and ClickHouse 1.](/assets/images/lhw-workload-map.svg)
 
 ## Snowflake: governed warehouse with lakehouse options
 
@@ -343,6 +343,8 @@ Optimize with: MergeTree ORDER BY, partitioning, materialized views, projections
 Watch out for: poor sort keys and using it as an audit store without a retention design.
 ```
 
+![Three panels. Snowflake runs separate virtual warehouses for ingest, dbt, analysts and reports over shared micro-partition storage; compute costs accrue while a warehouse runs; levers are right-sized warehouses, clustering only large hot tables, transient tables, clones and Time Travel; the trap is idle or oversized warehouses. BigQuery runs queries on a shared serverless slot pool over managed storage; on-demand queries are billed by bytes scanned, or capacity is reserved; levers are partition filters, clustering, avoiding select star, materialized views and reservations; the trap is scans that read far more data than needed. ClickHouse keeps MergeTree parts sorted by the ORDER BY key with a sparse index, so an asset-first sort reads only the btc granules for a btc query; levers are a matching ORDER BY, coarse monthly partitions, materialized views and projections; the trap is a poor sort key or using it as the audit store without a retention design.](/assets/images/lhw-engine-levers.svg)
+
 ## Hot, warm, and cold crypto data
 
 A useful architecture is to divide data by temperature.
@@ -391,6 +393,8 @@ report snapshot archived back to object storage
 ```
 
 That is not duplication for its own sake. It is serving the same fact at different speeds and governance levels.
+
+![One CoinGecko price through four stops: cold, raw payloads in object storage with a lakehouse table format for replay and evidence; warm, a dbt-tested daily price mart in BigQuery or Snowflake; hot, a latest-price dashboard in ClickHouse for fast interactive reads; cold again, the report snapshot archived back to object storage as published evidence. Hot data: latest prices, order book snapshots, recent wallet activity, pipeline health metrics. Warm data: daily asset prices, portfolio exposure, account balances, report-ready marts. Cold data: raw provider payload history, old chain logs and replay files, published report evidence, large backfill outputs.](/assets/images/lhw-same-fact.svg)
 
 ## Designing for dbt
 
@@ -475,7 +479,7 @@ Everything else is vendor preference.
 ## References
 
 - [Snowflake key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts)
-- [Snowflake databases, tables, and views overview](https://docs.snowflake.com/en/en/guides-overview-db)
+- [Snowflake databases, tables, and views overview](https://docs.snowflake.com/en/guides-overview-db)
 - [BigQuery overview](https://docs.cloud.google.com/bigquery/docs/introduction)
 - [BigQuery partitioned tables](https://docs.cloud.google.com/bigquery/docs/partitioned-tables)
 - [BigQuery clustered tables](https://docs.cloud.google.com/bigquery/docs/clustered-tables)

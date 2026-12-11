@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Three idempotent load policies for the same record delivered twice</title>
+  <desc id="desc">Illustrative record with key Binance, BTC/USDT, observed 09:00. The first delivery, received at 09:04, has price 118,450.25. A second delivery, received at 09:12, has price 118,452.00. Under ignore duplicate, the table keeps 1 row with the first price, 118,450.25; use it when records are immutable and duplicates are retransmissions. Under upsert, the table keeps 1 row with the latest price, 118,452.00, received at 09:12, and the first value is gone; use it when the source legitimately corrects records and consumers need the latest version. Under append versions, the table keeps 2 rows, version 1 and version 2, and a later model marks version 2 as current; use it when auditability and source-change history matter. Deleting the date and reloading it is not a retry strategy.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One record, two deliveries, three policies</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each policy is idempotent. They differ in what survives when the second delivery carries a different price.</text>
+
+    <rect x="40" y="106" width="1120" height="76" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="130" fill="#6f8aa3" font-size="12" font-weight="700">KEY: (Binance, BTC/USDT, observed 09:00)</text>
+    <g font-size="14" font-family="ui-monospace,monospace">
+      <text x="60" y="160" fill="#f6f9fc">delivery 1 · received 09:04 · price 118,450.25</text>
+      <text x="620" y="160" fill="#f6f9fc">delivery 2 · received 09:12 · price <tspan fill="#f0a35e">118,452.00</tspan></text>
+    </g>
+
+    <!-- three columns -->
+    <rect x="40" y="200" width="360" height="330" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="232" fill="#6cb6ff" font-size="13" font-weight="700">IGNORE DUPLICATE</text>
+    <text x="60" y="254" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">ON CONFLICT DO NOTHING</text>
+    <text x="60" y="290" fill="#f6f9fc" font-size="20" font-weight="700">1 row</text>
+    <rect x="60" y="304" width="320" height="34" rx="6" fill="#23405e"/>
+    <text x="72" y="326" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">118,450.25 · received 09:04</text>
+    <text x="60" y="366" fill="#a9bdd0" font-size="13">The second delivery is dropped.</text>
+    <text x="60" y="440" fill="#6f8aa3" font-size="12" font-weight="700">USE WHEN</text>
+    <text x="60" y="462" fill="#a9bdd0" font-size="13">records are immutable and</text>
+    <text x="60" y="482" fill="#a9bdd0" font-size="13">duplicates are retransmissions</text>
+
+    <rect x="420" y="200" width="360" height="330" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="440" y="232" fill="#c9a2ff" font-size="13" font-weight="700">UPSERT</text>
+    <text x="440" y="254" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">ON CONFLICT DO UPDATE</text>
+    <text x="440" y="290" fill="#f6f9fc" font-size="20" font-weight="700">1 row</text>
+    <rect x="440" y="304" width="320" height="34" rx="6" fill="#2c2445"/>
+    <text x="452" y="326" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">118,452.00 · received 09:12</text>
+    <text x="440" y="366" fill="#a9bdd0" font-size="13">The first value is overwritten. If the two</text>
+    <text x="440" y="386" fill="#a9bdd0" font-size="13">prices were a disagreement, it is now gone.</text>
+    <text x="440" y="440" fill="#6f8aa3" font-size="12" font-weight="700">USE WHEN</text>
+    <text x="440" y="462" fill="#a9bdd0" font-size="13">the source legitimately corrects records</text>
+    <text x="440" y="482" fill="#a9bdd0" font-size="13">and consumers need the latest version</text>
+
+    <rect x="800" y="200" width="360" height="330" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="820" y="232" fill="#f0a35e" font-size="13" font-weight="700">APPEND VERSIONS</text>
+    <text x="820" y="254" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">key + received_at, current derived</text>
+    <text x="820" y="290" fill="#f6f9fc" font-size="20" font-weight="700">2 rows</text>
+    <rect x="820" y="304" width="320" height="34" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="832" y="326" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">v1 · 118,450.25 · 09:04</text>
+    <rect x="820" y="344" width="320" height="34" rx="6" fill="#3a2a1c"/>
+    <text x="832" y="366" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">v2 · 118,452.00 · 09:12 · current</text>
+    <text x="820" y="402" fill="#a9bdd0" font-size="13">Both kept; a later model picks current.</text>
+    <text x="820" y="440" fill="#6f8aa3" font-size="12" font-weight="700">USE WHEN</text>
+    <text x="820" y="462" fill="#a9bdd0" font-size="13">auditability and source-change</text>
+    <text x="820" y="482" fill="#a9bdd0" font-size="13">history matter</text>
+
+    <text x="40" y="572" fill="#f6f9fc" font-size="15"><tspan fill="#f0a35e" font-weight="700">Not a policy: delete the date and reload.</tspan> It can erase rows from other paths and leave consumers with no data mid-run.</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Illustrative prices and times. Policies and use cases from the post's idempotency table; a retry must reuse the same key and policy.</text>
+  </g>
+</svg>

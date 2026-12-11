@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The lifecycle of one pgmq message</title>
+  <desc id="desc">pgmq.send puts a message in the queue table, where it is visible. pgmq.read with a visibility timeout of 30 seconds hands it to one worker, hides it from other readers and adds 1 to its read count. If the worker finishes, it calls pgmq.delete to remove the message or pgmq.archive to move it to the archive table. If the worker crashes or runs past 30 seconds, the timeout expires and the message becomes visible again with no recovery job needed. The post's archive-poison job runs every 2 minutes and archives any message that has been read 5 or more times, so a message that keeps failing stops cycling.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A crashed worker doesn't lose the task</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">pgmq hides a message while a worker holds it. If the worker never finishes, the message comes back on its own.</text>
+
+    <!-- states -->
+    <rect x="40" y="200" width="170" height="80" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="125" y="236" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Producer</text>
+    <text x="125" y="258" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">pgmq.send()</text>
+
+    <rect x="290" y="180" width="240" height="120" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="410" y="218" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">VISIBLE</text>
+    <text x="410" y="244" fill="#f6f9fc" font-size="15" text-anchor="middle">waiting in the queue</text>
+    <text x="410" y="268" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">pgmq.q_agent_tasks</text>
+
+    <rect x="640" y="180" width="260" height="120" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="770" y="218" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">INVISIBLE FOR 30 s</text>
+    <text x="770" y="244" fill="#f6f9fc" font-size="15" text-anchor="middle">held by one worker</text>
+    <text x="770" y="268" fill="#a9bdd0" font-size="12" text-anchor="middle">read_ct + 1</text>
+
+    <rect x="990" y="140" width="170" height="70" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="1075" y="170" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Gone</text>
+    <text x="1075" y="192" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">pgmq.delete()</text>
+
+    <rect x="990" y="270" width="170" height="70" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="1075" y="300" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Archive table</text>
+    <text x="1075" y="322" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">pgmq.archive()</text>
+
+    <!-- arrows -->
+    <path d="M210 240 H282" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M530 240 H632" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="581" y="228" fill="#f6f9fc" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">read(vt=30)</text>
+    <path d="M900 220 C945 220 945 175 982 175" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M900 260 C945 260 945 305 982 305" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="948" y="246" fill="#6cb6ff" font-size="12" text-anchor="middle">done</text>
+
+    <!-- timeout loop -->
+    <path d="M770 300 C770 380 410 380 410 308" stroke="#c9a2ff" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arP)"/>
+    <text x="590" y="388" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">worker crashes or runs past 30 s</text>
+    <text x="590" y="408" fill="#a9bdd0" font-size="13" text-anchor="middle">the timeout expires and the message is visible again</text>
+
+    <!-- poison path -->
+    <path d="M330 300 V459 H462" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arO)"/>
+    <path d="M890 459 H1075 V350" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arO)"/>
+    <rect x="470" y="430" width="420" height="58" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="680" y="455" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">archive-poison job · pg_cron, every 2 minutes</text>
+    <text x="680" y="476" fill="#f6f9fc" font-size="13" text-anchor="middle">archives any message with read_ct ≥ 5</text>
+
+    <!-- notes -->
+    <rect x="40" y="530" width="550" height="104" rx="12" fill="#1a2c44"/>
+    <text x="60" y="560" fill="#f6f9fc" font-size="15" font-weight="700">No recovery job needed</text>
+    <text x="60" y="586" fill="#a9bdd0" font-size="14">An expired timeout is the retry. A job that pushes vt</text>
+    <text x="60" y="608" fill="#a9bdd0" font-size="14">forward on visible messages would hide work instead.</text>
+
+    <rect x="610" y="530" width="550" height="104" rx="12" fill="#1a2c44"/>
+    <text x="630" y="560" fill="#f6f9fc" font-size="15" font-weight="700">Redelivery happens, so make tasks idempotent</text>
+    <text x="630" y="586" fill="#a9bdd0" font-size="14">A worker that finishes after its 30 s expired may run</text>
+    <text x="630" y="608" fill="#a9bdd0" font-size="14">alongside a second worker that picked the message up.</text>
+
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Calls and timeout from the post's pgmq example; the 5-read threshold is the init.sql archive-poison job.</text>
+  </g>
+</svg>

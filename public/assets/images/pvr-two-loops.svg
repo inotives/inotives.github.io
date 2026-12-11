@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">ReAct and plan-and-execute, side by side</title>
+  <desc id="desc">Left, ReAct: one model runs a loop of thought, action and observation, choosing each next step from the latest observation, with no global plan, and every thought, action and observation is appended to the context. Right, plan-and-execute: a planner on a strong model writes the full plan of ordered steps before any tool is called; an executor on a cheap model runs one step at a time and sees only that step and its data; a replanner checks after each step whether the plan is still valid, moving to the next step if it is and sending the planner back to revise the remaining steps if it is not. ReAct fails by drifting; plan-and-execute fails by following a stale plan.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One loop, or a plan and a loop</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">ReAct decides every step as it goes. Plan-and-execute decides the steps first, then checks they still make sense.</text>
+
+    <!-- ReAct -->
+    <rect x="40" y="110" width="540" height="480" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="142" fill="#c9a2ff" font-size="13" font-weight="700">REACT</text>
+    <text x="60" y="166" fill="#a9bdd0" font-size="14">One model reasons and calls tools at every step</text>
+
+    <rect x="235" y="190" width="150" height="52" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="310" y="222" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Thought</text>
+    <rect x="370" y="340" width="150" height="52" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="445" y="372" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Action</text>
+    <rect x="100" y="340" width="150" height="52" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="175" y="372" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Observation</text>
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M385 230 C440 250 450 290 448 334"/>
+      <path d="M370 378 H256"/>
+      <path d="M172 340 C170 290 190 250 232 230"/>
+    </g>
+    <text x="440" y="270" fill="#a9bdd0" font-size="12">call a tool</text>
+    <text x="276" y="400" fill="#a9bdd0" font-size="12">read the result</text>
+    <text x="100" y="270" fill="#a9bdd0" font-size="12">decide next step</text>
+    <text x="310" y="300" fill="#6f8aa3" font-size="13" text-anchor="middle">repeat until done</text>
+
+    <g fill="#a9bdd0" font-size="14">
+      <text x="60" y="456">• Next step chosen from the latest observation</text>
+      <text x="60" y="482">• No global plan</text>
+      <text x="60" y="508">• Every thought, action and observation is</text>
+      <text x="72" y="528">appended: the context keeps growing</text>
+    </g>
+    <text x="60" y="568" fill="#f0a35e" font-size="14" font-weight="700">Fails by drifting, looping or running out of context</text>
+
+    <!-- Plan-and-execute -->
+    <rect x="620" y="110" width="540" height="480" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="142" fill="#6cb6ff" font-size="13" font-weight="700">PLAN-AND-EXECUTE</text>
+    <text x="640" y="166" fill="#a9bdd0" font-size="14">Separate roles, separate models</text>
+
+    <rect x="640" y="184" width="240" height="52" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="656" y="207" fill="#f6f9fc" font-size="15" font-weight="700">Planner</text>
+    <text x="656" y="226" fill="#a9bdd0" font-size="12">strong model, called once</text>
+    <path d="M760 236 V256" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="640" y="262" width="240" height="148" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="656" y="286" fill="#6f8aa3" font-weight="700" font-size="11">THE PLAN, BEFORE ANY TOOL CALL</text>
+      <text x="656" y="310" fill="#f6f9fc">Step 1 ✓</text>
+      <text x="656" y="332" fill="#f6f9fc" font-weight="700">Step 2 ← running</text>
+      <text x="656" y="354">Step 3</text>
+      <text x="656" y="376">Step 4</text>
+      <text x="656" y="398">…</text>
+    </g>
+    <rect x="920" y="300" width="220" height="52" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="936" y="323" fill="#f6f9fc" font-size="15" font-weight="700">Executor</text>
+    <text x="936" y="342" fill="#a9bdd0" font-size="12">cheap model, one step at a time</text>
+    <path d="M880 326 H914" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M1030 352 V378" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="920" y="384" width="220" height="52" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="936" y="407" fill="#f6f9fc" font-size="15" font-weight="700">Replanner</text>
+    <text x="936" y="426" fill="#a9bdd0" font-size="12">is the plan still valid?</text>
+    <path d="M920 420 C890 420 900 360 884 360" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="826" y="438" fill="#a9bdd0" font-size="12">yes: next step</text>
+    <path d="M1140 410 H1150 V210 H886" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+    <text x="900" y="250" fill="#f0a35e" font-size="12">no: revise the remaining steps</text>
+
+    <g fill="#a9bdd0" font-size="14">
+      <text x="640" y="482">• Each executor step sees only its step and data</text>
+      <text x="640" y="508">• Steps without dependencies can run in parallel</text>
+      <text x="640" y="534">• The plan doubles as an audit log</text>
+    </g>
+    <text x="640" y="568" fill="#f0a35e" font-size="14" font-weight="700">Fails by following a stale plan</text>
+
+    <text x="40" y="630" fill="#f6f9fc" font-size="15">Production systems use both: plan-and-execute as the outer loop, ReAct inside each step.</text>
+    <text x="40" y="670" fill="#6f8aa3" font-size="12">Roles and failure modes as described in the post. Model tiers are examples: a strong model plans, a cheap model executes.</text>
+  </g>
+</svg>

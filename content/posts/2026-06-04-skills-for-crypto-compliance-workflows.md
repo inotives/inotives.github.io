@@ -35,6 +35,8 @@ Skills use a three-tier loading model. Understanding this is the foundation of e
 
 **The rule:** Keep level 2 under 5000 tokens. Move reference material (templates, data dictionaries, API docs) to `references/`. Claude loads them when it navigates there — not before. This keeps the trigger evaluation cheap and the skill execution context-aware.
 
+![Illustrative session with 10 installed skills. Level 1 loads every name and description at session start, about 50–100 tokens each, so 500–1,000 tokens for 10. A request to file the weekly MiCA report matches one description, so level 2 loads that skill's full SKILL.md body, about 500–5,000 tokens. Level 3 loads references/mica-annex-iii-template.md only when step 4 reaches it. The description is the gate: kyt-alert-triage fired about 30% of the time with a vague description and over 90% after trigger phrases were added.](/assets/images/skc-progressive-disclosure.svg)
+
 ### 2. Skill Folder Anatomy
 
 ```
@@ -255,6 +257,8 @@ allowed-tools:
 - Maintenance: ~30 min/month (usually a template update)
 - Regulator feedback: clean audit
 
+![The mica-weekly-report skill in eight steps: query Dotfile, query Chainalysis KYT, merge per transaction, load the Annex III template, populate rows, validate (looping back to re-query and flag on a mismatch), draft to the compliance officer, and block submission until sign-off, because the agent does not file. Gotchas: 50 KYT wallet lookups per minute with 2-second delays between batches, a split report above 500 transfers, and template headers read from file because the template changes quarterly. Results: prep time 240 to 45 minutes, error rate 12% to 2%, 3.5 hours a week saved, about 30 minutes a month of maintenance.](/assets/images/skc-mica-skill-flow.svg)
+
 ### Example 3: KYT Alert Triage Runbook — Domain-Specific Intelligence
 
 **The problem:** The team ran three transaction screening tools (Chainalysis KYT, TRM Labs, Elliptic). Each returned risk scores on different scales. Analysts spent hours cross-referencing them for the same transaction.
@@ -291,6 +295,8 @@ description: >
 - "Elliptic returns risk scores as strings ('very_low', 'low', 'medium', 'high', 'very_high'). Normalise before comparing."
 
 **Outcome:** Review time per alert batch dropped 60%. Disagreement detection went from manual to automatic. The senior analyst who previously handled all escalations could focus only on the 8% of cases that genuinely needed their judgment.
+
+![kyt-alert-triage: Chainalysis KYT scores 0–10, TRM Labs scores low, medium or high, and Elliptic returns five strings from very_low to very_high. The skill normalises all three to a 1–5 scale, compares them, and routes each case to auto-clear, flag for review or escalate to compliance. Gotchas: TRM returns no score for unhosted wallets under $10k, so mark them no data, not zero risk; Chainalysis high with TRM low may mean they score different attributes, so always flag for human review. Review time per alert batch fell 60%, and the senior analyst handles only the 8% of cases that need judgment.](/assets/images/skc-kyt-triage.svg)
 
 ### Example 4: New Customer Onboarding QA — Encoded Preference + Sequential Orchestration
 
@@ -329,11 +335,11 @@ Looking back at the four skills:
 
 4. **Gotchas beat instructions** — in every case, the value of the skill grew most when real usage exposed edge cases. The initial SKILL.md was always too optimistic about data quality. The gotchas section became the most-read part of each skill.
 
-5. **Encoded preference first, capability uplift later** — three of four skills are pure SKILL.md with no executable code. The MiCA report uses MCP servers for data access (which already existed) but the skill itself is instructions. This kept build time under 30 minutes per skill and made iteration fast.
+5. **Encoded preference first, capability uplift later** — none of the four skills ships executable code. Two of them, the reconcile skill and the MiCA report, call MCP servers for data access (servers that already existed), but each skill itself is instructions. That kept first drafts quick and iteration fast; the weeks went into refining gotchas against real runs.
 
-The build order I followed: reconcile skill (2 weeks of gotcha refinement) → KYT triage (1 week) → MiCA report (3 weeks, because regulator deadlines concentrate the mind) → onboarding QA (ongoing). Each skill informed the structure of the next. The first one took the longest because the patterns weren't familiar. The third one took about 20 minutes to draft.
+The build order I followed: reconcile skill (2 weeks of gotcha refinement) → KYT triage (1 week) → MiCA report (3 weeks, because regulator deadlines concentrate the mind) → onboarding QA (ongoing). Each skill informed the structure of the next. The first draft took the longest because the patterns weren't familiar. By the third skill, the first draft took about 20 minutes; its 3 weeks went into refinement.
 
-There are no best skills, only skills that fits.
+There are no best skills, only skills that fit.
 
 ---
 

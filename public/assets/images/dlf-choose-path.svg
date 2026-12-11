@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing dbt, LDP or a hybrid for a Databricks warehouse</title>
+  <desc id="desc">A decision path in two questions. First: does data arrive continuously, change after landing, or come as CDC? If no, and the warehouse is small and batch-only, use dbt plus Databricks Jobs. If yes, LDP owns Bronze and Silver. Second: are the Gold tables analyst-owned marts where dbt conventions already live? If yes, use the hybrid: LDP for Bronze and Silver, dbt for Gold. If no, because the Gold tables are operational projections rather than analyst-owned marts, keep everything in LDP. The post's example, a 10 TB Databricks lakehouse with file-based CDC, lands on the hybrid: LDP for Bronze and Silver, dbt for stable Gold marts, each deployed through its own reviewed CI job.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Split the work only where the workflow splits</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two questions decide the owner. Hybrid is the answer when both are yes, not a default.</text>
+
+    <!-- Q1 -->
+    <rect x="40" y="130" width="400" height="96" rx="14" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="160" fill="#c9a2ff" font-size="13" font-weight="700">QUESTION 1</text>
+    <text x="60" y="186" fill="#f6f9fc" font-size="16" font-weight="700">Does data arrive continuously,</text>
+    <text x="60" y="208" fill="#f6f9fc" font-size="16" font-weight="700">change after landing, or come as CDC?</text>
+
+    <path d="M240 226 V292" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="252" y="266" fill="#a9bdd0" font-size="13" font-weight="700">no</text>
+    <rect x="40" y="298" width="400" height="110" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="60" y="330" fill="#c9a2ff" font-size="13" font-weight="700">dbt + DATABRICKS JOBS</text>
+    <text x="60" y="358" fill="#f6f9fc" font-size="15">Small, batch-only warehouse with a few</text>
+    <text x="60" y="380" fill="#f6f9fc" font-size="15">transformations. One tool, one deploy path.</text>
+
+    <path d="M440 178 H508" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="458" y="168" fill="#a9bdd0" font-size="13" font-weight="700">yes</text>
+    <rect x="514" y="130" width="300" height="96" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="534" y="160" fill="#6cb6ff" font-size="13" font-weight="700">LDP OWNS BRONZE + SILVER</text>
+    <text x="534" y="186" fill="#f6f9fc" font-size="15">checkpoints, AUTO CDC,</text>
+    <text x="534" y="208" fill="#f6f9fc" font-size="15">expectations, event log</text>
+
+    <!-- Q2 -->
+    <path d="M664 226 V292" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <rect x="514" y="298" width="300" height="110" rx="14" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="534" y="328" fill="#c9a2ff" font-size="13" font-weight="700">QUESTION 2</text>
+    <text x="534" y="354" fill="#f6f9fc" font-size="16" font-weight="700">Are the Gold tables analyst-</text>
+    <text x="534" y="376" fill="#f6f9fc" font-size="16" font-weight="700">owned marts where dbt</text>
+    <text x="534" y="398" fill="#f6f9fc" font-size="16" font-weight="700">conventions already live?</text>
+
+    <path d="M814 330 H880" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="832" y="320" fill="#a9bdd0" font-size="13" font-weight="700">yes</text>
+    <rect x="886" y="250" width="274" height="140" rx="14" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="906" y="282" fill="#f0a35e" font-size="13" font-weight="700">HYBRID</text>
+    <text x="906" y="310" fill="#f6f9fc" font-size="15">LDP: Bronze and Silver</text>
+    <text x="906" y="334" fill="#f6f9fc" font-size="15">dbt: Gold marts</text>
+    <text x="906" y="362" fill="#a9bdd0" font-size="13">plus a written handoff contract</text>
+    <text x="906" y="380" fill="#a9bdd0" font-size="13">on the Silver table</text>
+
+    <path d="M664 408 V474" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <text x="676" y="448" fill="#a9bdd0" font-size="13" font-weight="700">no</text>
+    <rect x="514" y="480" width="300" height="96" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="534" y="510" fill="#6cb6ff" font-size="13" font-weight="700">LDP ONLY</text>
+    <text x="534" y="536" fill="#f6f9fc" font-size="15">Gold tables are operational</text>
+    <text x="534" y="558" fill="#f6f9fc" font-size="15">projections, not analyst marts.</text>
+
+    <!-- example -->
+    <rect x="886" y="420" width="274" height="156" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="906" y="450" fill="#6f8aa3" font-size="12" font-weight="700">THE POST'S EXAMPLE</text>
+    <text x="906" y="476" fill="#f6f9fc" font-size="14">10 TB Databricks lakehouse,</text>
+    <text x="906" y="496" fill="#f6f9fc" font-size="14">file-based CDC</text>
+    <text x="906" y="524" fill="#a9bdd0" font-size="13">→ hybrid first version, each</text>
+    <text x="906" y="542" fill="#a9bdd0" font-size="13">tool deployed through its own</text>
+    <text x="906" y="560" fill="#a9bdd0" font-size="13">reviewed CI job</text>
+
+    <text x="40" y="616" fill="#a9bdd0" font-size="14">Hybrid has a cost: two deployment paths, two sets of run metadata, and a dbt run that must wait for the pipeline.</text>
+    <text x="40" y="642" fill="#6f8aa3" font-size="12">Decision rules and the 10 TB example as given in the post's "costs of hybrid" section.</text>
+  </g>
+</svg>

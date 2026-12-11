@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Lineage for a customer risk score, with the evidence recorded at each hop</title>
+  <desc id="desc">Six layers flow downwards on the left: the sources (a KYC provider response and a transaction event stream); the raw tables raw.kyc_payloads and raw.transaction_events; the staging models stg_kyc__customers and stg_transactions__events, one row per received source transaction event; int_customer_activity_window, one row per customer and trailing 30-day window; mart_customer_activity_risk, one row per customer evaluation including the policy version; and the compliance dashboard. On the right, the evidence each hop records: source identifier and raw payload location; ingestion run ID and receipt time; transformation model and code revision; model run ID, data interval and test result; input and output row counts; consumer model version and refresh time. An investigation walks this evidence back up from the dashboard to the raw event.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Lineage is the evidence behind a number</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A table graph says where a risk score came from. The evidence at each hop lets an investigator prove it.</text>
+
+    <text x="60" y="126" fill="#6f8aa3" font-size="13" font-weight="700">DATA FLOWS DOWN</text>
+    <text x="640" y="126" fill="#6f8aa3" font-size="13" font-weight="700">EVIDENCE RECORDED AT THIS HOP</text>
+
+    <!-- down arrows -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M295 214 V230"/><path d="M295 306 V322"/><path d="M295 398 V414"/><path d="M295 490 V506"/><path d="M295 582 V598"/>
+    </g>
+    <!-- connectors -->
+    <g stroke="#2a3f58" stroke-width="2" stroke-dasharray="5 5">
+      <path d="M530 176 H640"/><path d="M530 268 H640"/><path d="M530 360 H640"/><path d="M530 452 H640"/><path d="M530 544 H640"/><path d="M530 636 H640"/>
+    </g>
+
+    <!-- layers -->
+    <rect x="60" y="138" width="470" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="80" y="166" fill="#6cb6ff" font-size="12" font-weight="700">SOURCES</text>
+    <text x="80" y="194" fill="#f6f9fc" font-size="16">KYC provider response + transaction event stream</text>
+
+    <rect x="60" y="230" width="470" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="80" y="258" fill="#6cb6ff" font-size="12" font-weight="700">RAW</text>
+    <text x="80" y="286" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">raw.kyc_payloads + raw.transaction_events</text>
+
+    <rect x="60" y="322" width="470" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="80" y="348" fill="#6cb6ff" font-size="12" font-weight="700">STAGING</text>
+    <text x="80" y="370" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">stg_kyc__customers + stg_transactions__events</text>
+    <text x="80" y="390" fill="#a9bdd0" font-size="13">Grain: one row per received source transaction event</text>
+
+    <rect x="60" y="414" width="470" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="80" y="440" fill="#6cb6ff" font-size="12" font-weight="700">INTERMEDIATE</text>
+    <text x="80" y="462" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">int_customer_activity_window</text>
+    <text x="80" y="482" fill="#a9bdd0" font-size="13">Grain: one row per customer and trailing 30-day window</text>
+
+    <rect x="60" y="506" width="470" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="80" y="532" fill="#6cb6ff" font-size="12" font-weight="700">MART</text>
+    <text x="80" y="554" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">mart_customer_activity_risk</text>
+    <text x="80" y="574" fill="#a9bdd0" font-size="13">Grain: one row per customer evaluation, with policy version</text>
+
+    <rect x="60" y="598" width="470" height="76" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="80" y="626" fill="#f0a35e" font-size="12" font-weight="700">CONSUMER</text>
+    <text x="80" y="654" fill="#f6f9fc" font-size="16">Compliance dashboard: the analyst sees an alert</text>
+
+    <!-- evidence -->
+    <g font-size="15">
+      <rect x="640" y="150" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="182" fill="#f6f9fc">Source identifier and raw payload location</text>
+      <rect x="640" y="242" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="274" fill="#f6f9fc">Ingestion run ID and receipt time</text>
+      <rect x="640" y="334" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="366" fill="#f6f9fc">Transformation model and code revision</text>
+      <rect x="640" y="426" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="458" fill="#f6f9fc">Model run ID, data interval and test result</text>
+      <rect x="640" y="518" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="550" fill="#f6f9fc">Input and output row counts</text>
+      <rect x="640" y="610" width="480" height="52" rx="10" fill="#0f1d2f"/>
+      <text x="660" y="642" fill="#f6f9fc">Consumer model version and refresh time</text>
+    </g>
+
+    <!-- trace back arrow -->
+    <path d="M1150 650 V170" stroke="#f0a35e" stroke-width="3" fill="none" marker-end="url(#arO)"/>
+    <text x="1172" y="410" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle" transform="rotate(-90 1172 410)">INVESTIGATION WALKS BACK UP</text>
+
+    <text x="40" y="712" fill="#a9bdd0" font-size="14">A change in meaning is lineage too: a switch from source currency to USD, or a revised KYC status, belongs on the hop where it happens.</text>
+    <text x="40" y="738" fill="#6f8aa3" font-size="12">Fictional regulated trading platform from the post. Evidence is shown at one hop each for space; most hops record several of these items.</text>
+  </g>
+</svg>

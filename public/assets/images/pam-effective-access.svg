@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Effective memory access needs both a harness permission and a core authorization</title>
+  <desc id="desc">Left, three requests from a read-only code-review agent pass two checks. The harness permission asks whether this agent may call the memory tool; the core authorization asks whether this scoped identity may read or change this item. Recall of repository architecture notes passes both and is allowed. Recall of another engineer's private draft passes the harness check but the core denies it. A remember call that writes a new long-term preference is denied by the harness before it reaches the core. Right, the post's risk tiers for memory operations: recall approved repository knowledge, allow; record an immutable source observation, allow with scope and redaction checks; promote an inferred preference or procedure, queue review or require high-confidence evidence; change shared policy memory, ask for approval; revoke or delete durable memory, ask, log the reason and keep a tombstone where appropriate.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two checks before an agent touches memory</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The harness decides whether the tool can be called. The core decides whether this identity can see this item.</text>
+
+    <!-- headers -->
+    <text x="60" y="130" fill="#6f8aa3" font-size="12" font-weight="700">CODE-REVIEW AGENT ASKS</text>
+    <text x="388" y="118" fill="#a9bdd0" font-size="12" font-weight="700" text-anchor="middle">HARNESS</text>
+    <text x="388" y="134" fill="#6f8aa3" font-size="11" text-anchor="middle">may it call the tool?</text>
+    <text x="508" y="118" fill="#a9bdd0" font-size="12" font-weight="700" text-anchor="middle">CORE</text>
+    <text x="508" y="134" fill="#6f8aa3" font-size="11" text-anchor="middle">may it see this item?</text>
+    <text x="628" y="130" fill="#a9bdd0" font-size="12" font-weight="700" text-anchor="middle">RESULT</text>
+
+    <!-- row 1 -->
+    <rect x="40" y="148" width="640" height="92" rx="12" fill="#1a2c44"/>
+    <text x="60" y="180" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">recall</text>
+    <text x="60" y="204" fill="#a9bdd0" font-size="13">repository architecture notes</text>
+    <circle cx="388" cy="194" r="18" fill="#1b3350" stroke="#6cb6ff"/><text x="388" y="200" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="middle">✓</text>
+    <circle cx="508" cy="194" r="18" fill="#1b3350" stroke="#6cb6ff"/><text x="508" y="200" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="middle">✓</text>
+    <rect x="580" y="180" width="96" height="28" rx="14" fill="#1b3350"/><text x="628" y="199" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">allowed</text>
+    <path d="M406 194 H486" stroke="#6cb6ff" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <!-- row 2 -->
+    <rect x="40" y="256" width="640" height="92" rx="12" fill="#1a2c44"/>
+    <text x="60" y="288" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">recall</text>
+    <text x="60" y="312" fill="#a9bdd0" font-size="13">another engineer's private draft</text>
+    <circle cx="388" cy="302" r="18" fill="#1b3350" stroke="#6cb6ff"/><text x="388" y="308" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="middle">✓</text>
+    <circle cx="508" cy="302" r="18" fill="#3a2a1c" stroke="#f0a35e"/><text x="508" y="308" fill="#f0a35e" font-size="16" font-weight="700" text-anchor="middle">✗</text>
+    <rect x="580" y="288" width="96" height="28" rx="14" fill="#3a2a1c"/><text x="628" y="307" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">denied</text>
+    <path d="M406 302 H486" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <!-- row 3 -->
+    <rect x="40" y="364" width="640" height="92" rx="12" fill="#1a2c44"/>
+    <text x="60" y="396" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">remember</text>
+    <text x="60" y="420" fill="#a9bdd0" font-size="13">a new long-term preference</text>
+    <circle cx="388" cy="410" r="18" fill="#3a2a1c" stroke="#f0a35e"/><text x="388" y="416" fill="#f0a35e" font-size="16" font-weight="700" text-anchor="middle">✗</text>
+    <circle cx="508" cy="410" r="18" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="3 3"/><text x="508" y="415" fill="#4f6780" font-size="13" text-anchor="middle">–</text>
+    <rect x="580" y="396" width="96" height="28" rx="14" fill="#3a2a1c"/><text x="628" y="415" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">denied</text>
+    <text x="448" y="446" fill="#6f8aa3" font-size="11" text-anchor="middle">never reaches the core</text>
+
+    <rect x="40" y="476" width="640" height="76" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="506" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">harness ✓ + core ✓ = effective access</text>
+    <text x="60" y="532" fill="#a9bdd0" font-size="13">Either check alone leaks: one is per tool, the other per item.</text>
+
+    <!-- risk tiers -->
+    <rect x="720" y="110" width="440" height="442" rx="14" fill="#1a2c44"/>
+    <text x="740" y="142" fill="#a9bdd0" font-size="13" font-weight="700">MEMORY OPERATIONS BY RISK</text>
+    <g font-size="13">
+      <rect x="740" y="158" width="6" height="62" rx="3" fill="#6cb6ff"/>
+      <text x="760" y="180" fill="#f6f9fc">Recall approved repository knowledge</text>
+      <text x="760" y="204" fill="#6cb6ff" font-weight="700">Allow</text>
+
+      <rect x="740" y="234" width="6" height="62" rx="3" fill="#6cb6ff"/>
+      <text x="760" y="256" fill="#f6f9fc">Record an immutable source observation</text>
+      <text x="760" y="280" fill="#6cb6ff" font-weight="700">Allow with scope and redaction checks</text>
+
+      <rect x="740" y="310" width="6" height="62" rx="3" fill="#c9a2ff"/>
+      <text x="760" y="332" fill="#f6f9fc">Promote an inferred preference or procedure</text>
+      <text x="760" y="356" fill="#c9a2ff" font-weight="700">Queue review, or require strong evidence</text>
+
+      <rect x="740" y="386" width="6" height="62" rx="3" fill="#f0a35e"/>
+      <text x="760" y="408" fill="#f6f9fc">Change shared policy memory</text>
+      <text x="760" y="432" fill="#f0a35e" font-weight="700">Ask for approval</text>
+
+      <rect x="740" y="462" width="6" height="62" rx="3" fill="#f0a35e"/>
+      <text x="760" y="484" fill="#f6f9fc">Revoke or delete durable memory</text>
+      <text x="760" y="508" fill="#f0a35e" font-weight="700">Ask, log the reason, keep a tombstone</text>
+    </g>
+
+    <rect x="40" y="580" width="1120" height="70" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="610" fill="#a9bdd0" font-size="14"><tspan fill="#f0a35e" font-family="ui-monospace,monospace">remember(text)</tspan> gives a policy engine nothing to check.</text>
+    <text x="60" y="634" fill="#a9bdd0" font-size="14"><tspan fill="#6cb6ff" font-family="ui-monospace,monospace">propose_memory(content, kind, source_refs, scope, retention)</tspan> makes the risky choice visible.</text>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Requests, checks and risk tiers from the post's permissions section.</text>
+  </g>
+</svg>

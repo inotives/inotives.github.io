@@ -35,6 +35,8 @@ That gives a team a useful kind of control. A local development profile might us
 
 The harness does not treat this as a collection of environment flags. The composed plugin tree is the application. `dsh --dump-config` can show the tree that actually booted, which makes a configuration review more concrete than hunting through a mixture of source files and shell variables.
 
+![A DeepSeek Harness profile boots bottom up: the Cordis plugin framework; the base bundle with model adapters, tools, persistence, sandbox and approval policy, credentials, settings and telemetry; a web bundle (browser application) or headless bundle (one-shot runner); the profile's configuration patch; then a home-level patch or command-line overlay. dsh --dump-config shows the tree that booted. A local development profile uses the local filesystem and shell, a permissive policy, SQLite session storage and a cheap model; a production profile uses a remote sandbox, an approval policy, telemetry and a different model adapter. Both keep the same agent-facing tool contract.](/assets/images/dsh-profile-stack.svg)
+
 ## A loop that is visible and interceptable
 
 Most agent harnesses have the same basic loop:
@@ -58,6 +60,8 @@ agent asks: "Why did BTC/USDT providers disagree?"
 ```
 
 The important boundary is the contract. The agent receives `get_price_disagreement`, not unrestricted access to whatever production table happens to contain a price today.
+
+![One step of a turn with its plugin hooks and the BTC/USDT example. Before the step, plugins can inspect or rewrite admitted messages or stop the turn; a context plugin adds run_id and the approved marts. The model requests get_price_disagreement(run_id). Pre-execute: a policy plugin checks the schema and caller and rejects a raw-table query. Execute: the tool returns provider values and the gap in basis points. Post-execute: a logging plugin stores the input, result reference and policy decision. A new step runs only if a tool result or queued input needs another model call. Every stage writes to the session log, from which message history, forks, resumes, transcripts, telemetry and persistence are derived.](/assets/images/dsh-loop-hooks.svg)
 
 ## Session logs as a source of truth
 
@@ -128,6 +132,8 @@ Hermes documents command approval, pairing for direct messages, and container is
 Pi delegates the question. There are no built-in permission popups; the project recommends a container or an extension that fits the environment. This keeps the core simple, but an unreviewed extension can quietly become the security model.
 
 OpenCode has explicit, granular permissions for reads, edits, shell commands, external directories, skills, web access, and subagent tasks. It also includes a `doom_loop` guard for three identical repeated tool calls. For repository work, this is a practical policy surface: a review agent can read and search freely while being unable to edit files or launch an implementation agent without approval.
+
+![Four harnesses compared. DeepSeek Harness, a plugin-composed runtime in developer preview: policy lives in plugin seams for filesystem, subprocess, sandbox, approvals and tool-request interception; experimental, private opt-in Agent Teams with roster, mailbox, task DAG and replay, plus continuable subagents. Hermes Agent, a persistent personal agent: command approval, DM pairing and container isolation; one persistent assistant. Pi, a minimal toolkit with read, write, edit and bash: safety delegated to a container or extension; no built-in subagents. OpenCode, a configurable coding agent: granular permissions for reads, edits, shell, external directories, skills, web and subagent tasks, and a doom_loop guard after 3 identical calls; primary agents delegate to General, Explore, Scout or custom subagents.](/assets/images/dsh-policy-surface.svg)
 
 ## A useful way to compare them in practice
 

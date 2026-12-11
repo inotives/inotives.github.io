@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Four ways one CSV file can be read wrongly</title>
+  <desc id="desc">The post's CSV with a header and three Binance BTC/USDT rows. Row 1 is clean: 118450.25 at 2026-08-10T09:00:00Z. Row 2 has price N/A, which could be a missing value or a source error and fails a decimal parse, and time 10/08/2026 09:05, which is 10 August 2026 if read day first and 8 October 2026 if read month first, with no time zone. Row 3 has price "118,500.00": a reader that respects quotes gets one field, 118500.00, but if the writer had not quoted it the row would split into five fields, 118 and 500.00, under a four-column header; its time 2026-08-10 09:10:00 has no time zone either. Below, a locale example: 1,234.56 written in one convention and 1.234,56 in another. Parsing 1.234,56 with a dot as the decimal mark gives 1.23456, about one thousand times too small.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A CSV that opens is not a CSV that agrees with you</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Every value arrives as text. The reader decides what it means, and each row below gives it a choice to get wrong.</text>
+
+    <rect x="40" y="110" width="1120" height="210" rx="14" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="17">
+      <text x="60" y="150" fill="#6f8aa3">provider,symbol,price,observed_at</text>
+      <text x="60" y="196" fill="#f6f9fc">Binance,BTC/USDT,118450.25,2026-08-10T09:00:00Z</text>
+      <text x="60" y="242" fill="#f6f9fc">Binance,BTC/USDT,<tspan fill="#f0a35e" font-weight="700">N/A</tspan>,<tspan fill="#f0a35e" font-weight="700">10/08/2026 09:05</tspan></text>
+      <text x="60" y="288" fill="#f6f9fc">Binance,BTC/USDT,<tspan fill="#c9a2ff" font-weight="700">"118,500.00"</tspan>,<tspan fill="#f0a35e" font-weight="700">2026-08-10 09:10:00</tspan></text>
+    </g>
+    <g font-size="13">
+      <text x="760" y="196" fill="#6cb6ff">✓ typed price, explicit UTC (Z)</text>
+      <text x="760" y="242" fill="#f0a35e">row 2: two ambiguities</text>
+      <text x="760" y="288" fill="#f0a35e">row 3: two ambiguities</text>
+    </g>
+
+    <!-- cards -->
+    <rect x="40" y="340" width="268" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="58" y="368" fill="#f0a35e" font-size="13" font-weight="700">N/A</text>
+    <text x="58" y="394" fill="#f6f9fc" font-size="15">Missing, or an error?</text>
+    <text x="58" y="420" fill="#a9bdd0" font-size="13">The source might mean "no</text>
+    <text x="58" y="438" fill="#a9bdd0" font-size="13">price yet" or "feed failed".</text>
+    <text x="58" y="464" fill="#a9bdd0" font-size="13">A decimal parser rejects it;</text>
+    <text x="58" y="482" fill="#a9bdd0" font-size="13">a lenient one may turn it</text>
+    <text x="58" y="500" fill="#a9bdd0" font-size="13">into null or 0.</text>
+
+    <rect x="324" y="340" width="268" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="342" y="368" fill="#f0a35e" font-size="13" font-weight="700" font-family="ui-monospace,monospace">10/08/2026</text>
+    <text x="342" y="394" fill="#f6f9fc" font-size="15">Which day?</text>
+    <text x="342" y="424" fill="#a9bdd0" font-size="13">day first</text>
+    <text x="574" y="424" fill="#f6f9fc" font-size="13" text-anchor="end">10 Aug 2026</text>
+    <text x="342" y="448" fill="#a9bdd0" font-size="13">month first</text>
+    <text x="574" y="448" fill="#f6f9fc" font-size="13" text-anchor="end">8 Oct 2026</text>
+    <text x="342" y="482" fill="#a9bdd0" font-size="13">Two months apart, and both</text>
+    <text x="342" y="500" fill="#a9bdd0" font-size="13">parse without an error.</text>
+
+    <rect x="608" y="340" width="268" height="200" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="626" y="368" fill="#c9a2ff" font-size="13" font-weight="700" font-family="ui-monospace,monospace">"118,500.00"</text>
+    <text x="626" y="394" fill="#f6f9fc" font-size="15">One field, or two?</text>
+    <text x="626" y="424" fill="#a9bdd0" font-size="13">quoted</text>
+    <text x="858" y="424" fill="#f6f9fc" font-size="13" text-anchor="end" font-family="ui-monospace,monospace">118500.00</text>
+    <text x="626" y="448" fill="#a9bdd0" font-size="13">unquoted</text>
+    <text x="858" y="448" fill="#f6f9fc" font-size="13" text-anchor="end" font-family="ui-monospace,monospace">118 | 500.00</text>
+    <text x="626" y="482" fill="#a9bdd0" font-size="13">Unquoted, the row has 5 fields</text>
+    <text x="626" y="500" fill="#a9bdd0" font-size="13">under a 4-column header.</text>
+
+    <rect x="892" y="340" width="268" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="910" y="368" fill="#f0a35e" font-size="13" font-weight="700" font-family="ui-monospace,monospace">09:05 · 09:10:00</text>
+    <text x="910" y="394" fill="#f6f9fc" font-size="15">Which time zone?</text>
+    <text x="910" y="420" fill="#a9bdd0" font-size="13">Row 1 says Z (UTC). Rows 2</text>
+    <text x="910" y="438" fill="#a9bdd0" font-size="13">and 3 say nothing, so the</text>
+    <text x="910" y="456" fill="#a9bdd0" font-size="13">reader's default decides.</text>
+    <text x="910" y="482" fill="#a9bdd0" font-size="13">Three formats in one column</text>
+    <text x="910" y="500" fill="#a9bdd0" font-size="13">is a schema signal on its own.</text>
+
+    <!-- locale -->
+    <rect x="40" y="560" width="1120" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="590" fill="#f6f9fc" font-size="15" font-weight="700">Locale turns the same amount into a different number</text>
+    <g font-family="ui-monospace,monospace" font-size="15">
+      <text x="60" y="624" fill="#f6f9fc">1,234.56</text>
+      <text x="60" y="648" fill="#f6f9fc">1.234,56</text>
+    </g>
+    <text x="170" y="624" fill="#a9bdd0" font-size="13">comma thousands, dot decimal</text>
+    <text x="170" y="648" fill="#a9bdd0" font-size="13">dot thousands, comma decimal</text>
+    <text x="480" y="636" fill="#a9bdd0" font-size="14">Parse the second with a dot as the decimal mark:</text>
+    <text x="840" y="636" fill="#f0a35e" font-size="15" font-weight="700" font-family="ui-monospace,monospace">1.23456</text>
+    <text x="922" y="636" fill="#f6f9fc" font-size="14">≈ 1,000× too small</text>
+
+    <text x="40" y="700" fill="#6f8aa3" font-size="12">CSV rows from the post. Keep the original file, document the expected columns, and convert to typed tables before any business logic.</text>
+  </g>
+</svg>

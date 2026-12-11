@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">A vertical slice for one CoinGecko entity, and where an agent may make changes</title>
+  <desc id="desc">The slice for source coingecko, entity coins_markets, runs left to right: the source module extracts and validates records; they land in the raw table raw_coingecko__coins_markets; the run emits the event coingecko.coins_markets.completed; the dbt staging model stg_coingecko__coins_markets types and names the records; the quality check row_count_above_minimum runs; and small tests prove extraction and staging work. The mart mart__asset_prices is a follow-up, not part of day one, and scheduling stays manual until live validation passes. Below, the change boundary. For normal extension work an agent can touch sources/source, the unit and integration tests for that source, the dbt source declaration, the staging models for that source, and docs/source-notes/source.md. It should be more cautious with the shared ingestion framework, the production scheduler, canonical asset mapping tables, mart definitions used by reports, MCP allowlists, and secrets and settings; changing those needs an explicit task. If every new source needs a core runner edit, the source boundary is too weak.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Give the agent a slice, not a provider</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">"Add the provider" is too broad. One entity, end to end, with the smallest tests that prove it works.</text>
+
+    <text x="40" y="128" fill="#6f8aa3" font-size="13" font-weight="700">SLICE · SOURCE coingecko · ENTITY coins_markets</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M220 190 H236"/><path d="M420 190 H436"/><path d="M620 190 H636"/><path d="M820 190 H836"/><path d="M1000 190 H1016"/>
+    </g>
+    <g font-size="12">
+      <rect x="40" y="146" width="180" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="54" y="168" fill="#6cb6ff" font-weight="700">1 · EXTRACT</text>
+      <text x="54" y="190" fill="#f6f9fc" font-size="13">source module</text>
+      <text x="54" y="210" fill="#a9bdd0">parse and validate</text>
+      <text x="54" y="226" fill="#a9bdd0">provider records</text>
+
+      <rect x="240" y="146" width="180" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="254" y="168" fill="#6cb6ff" font-weight="700">2 · LAND RAW</text>
+      <text x="254" y="192" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">raw_coingecko__</text>
+      <text x="254" y="208" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">coins_markets</text>
+      <text x="254" y="226" fill="#a9bdd0">provider truth</text>
+
+      <rect x="440" y="146" width="180" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="454" y="168" fill="#6cb6ff" font-weight="700">3 · EMIT EVENT</text>
+      <text x="454" y="192" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">coingecko.</text>
+      <text x="454" y="208" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">coins_markets.completed</text>
+      <text x="454" y="226" fill="#a9bdd0">carries the run ID</text>
+
+      <rect x="640" y="146" width="180" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="654" y="168" fill="#6cb6ff" font-weight="700">4 · STAGE IN DBT</text>
+      <text x="654" y="192" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">stg_coingecko__</text>
+      <text x="654" y="208" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">coins_markets</text>
+      <text x="654" y="226" fill="#a9bdd0">typed, named, reviewable</text>
+
+      <rect x="840" y="146" width="160" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="854" y="168" fill="#6cb6ff" font-weight="700">5 · CHECK</text>
+      <text x="854" y="192" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">row_count_</text>
+      <text x="854" y="208" fill="#f6f9fc" font-size="11" font-family="ui-monospace,monospace">above_minimum</text>
+      <text x="854" y="226" fill="#a9bdd0">quality gate</text>
+
+      <rect x="1020" y="146" width="140" height="88" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1034" y="168" fill="#6cb6ff" font-weight="700">6 · TEST</text>
+      <text x="1034" y="192" fill="#f6f9fc" font-size="13">extraction</text>
+      <text x="1034" y="210" fill="#f6f9fc" font-size="13">and staging</text>
+      <text x="1034" y="226" fill="#a9bdd0">fast, local</text>
+    </g>
+
+    <g font-size="13">
+      <rect x="640" y="254" width="360" height="40" rx="10" fill="none" stroke="#6f8aa3" stroke-dasharray="6 5"/>
+      <text x="656" y="279" fill="#a9bdd0">later: <tspan font-family="ui-monospace,monospace" fill="#f6f9fc">mart__asset_prices</tspan> · not day one</text>
+      <rect x="40" y="254" width="380" height="40" rx="10" fill="none" stroke="#6f8aa3" stroke-dasharray="6 5"/>
+      <text x="56" y="279" fill="#a9bdd0">scheduling stays manual until live validation passes</text>
+    </g>
+
+    <!-- change boundary -->
+    <text x="40" y="346" fill="#f6f9fc" font-size="18" font-weight="700">The change boundary</text>
+    <rect x="40" y="362" width="540" height="290" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="394" fill="#6cb6ff" font-size="13" font-weight="700">NORMAL EXTENSION WORK · AGENT CAN TOUCH</text>
+    <g font-size="14" font-family="ui-monospace,monospace" fill="#f6f9fc">
+      <text x="60" y="432">sources/&lt;source&gt;/</text>
+      <text x="60" y="464">tests/unit/sources/&lt;source&gt;/</text>
+      <text x="60" y="496">tests/integration/sources/&lt;source&gt;/</text>
+      <text x="60" y="528">transforms/models/sources/&lt;source&gt;.yml</text>
+      <text x="60" y="560">transforms/models/staging/&lt;source&gt;/</text>
+      <text x="60" y="592">docs/source-notes/&lt;source&gt;.md</text>
+    </g>
+    <text x="60" y="632" fill="#a9bdd0" font-size="13">Most provider additions stay inside these paths.</text>
+
+    <rect x="620" y="362" width="540" height="290" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="640" y="394" fill="#f0a35e" font-size="13" font-weight="700">MORE CAUTION · NEEDS AN EXPLICIT TASK</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="640" y="432">shared ingestion framework</text>
+      <text x="640" y="464">production scheduler</text>
+      <text x="640" y="496">canonical asset mapping tables</text>
+      <text x="640" y="528">mart definitions used by reports</text>
+      <text x="640" y="560">MCP allowlists</text>
+      <text x="640" y="592">secrets and settings</text>
+    </g>
+    <text x="640" y="632" fill="#a9bdd0" font-size="13">Not forbidden, but never a side effect of adding a source.</text>
+
+    <text x="40" y="694" fill="#f6f9fc" font-size="15"><tspan font-weight="700">The test of the structure:</tspan> if every new source needs a core runner edit, the source boundary is too weak.</text>
+    <text x="40" y="736" fill="#6f8aa3" font-size="12">Slice names and path lists from the post's CoinGecko example and its "What agents should be allowed to change" section.</text>
+  </g>
+</svg>

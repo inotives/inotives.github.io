@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">GROUP BY collapses rows; a window function keeps them</title>
+  <desc id="desc">Illustrative data. The input price_observation table has six rows at the grain of one observation: provider 1 BTC/USDT at 09:00 for 118,450.25, at 09:01 for 118,472.10 and at 09:02 for 118,461.80; provider 1 ETH/USDT at 09:00 for 3,850.10 and at 09:01 for 3,852.40; provider 2 BTC/USDT at 09:01 for 118,468.90. GROUP BY provider_id, symbol returns three rows, one per provider-symbol pair: provider 1 BTC/USDT with 3 rows, latest 09:02, max price 118,472.10; provider 1 ETH/USDT with 2 rows, latest 09:01, max price 3,852.40; provider 2 BTC/USDT with 1 row, latest 09:01, max price 118,468.90. The max price for provider 1 BTC/USDT comes from the 09:01 row, not the latest 09:02 row. The window function row_number over partitions of provider_id and symbol, ordered by observed_at descending, keeps all six rows and adds a recency rank: 1, 2, 3 for provider 1 BTC/USDT; 1, 2 for provider 1 ETH/USDT; 1 for provider 2 BTC/USDT. Filtering on recency rank 1 returns three rows, each with its real latest price: 118,461.80, 3,852.40 and 118,468.90.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">GROUP BY changes the grain. A window function doesn't.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Question: what is the latest price for each provider and market? Same six rows, two ways to ask.</text>
+
+    <!-- input -->
+    <rect x="40" y="120" width="520" height="580" rx="14" fill="#1a2c44"/>
+    <text x="60" y="152" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">price_observation</text>
+    <text x="60" y="176" fill="#a9bdd0" font-size="14">6 rows · grain: one observation</text>
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <text x="70" y="214" fill="#6f8aa3">provider</text>
+      <text x="170" y="214" fill="#6f8aa3">symbol</text>
+      <text x="290" y="214" fill="#6f8aa3">observed_at</text>
+      <text x="540" y="214" fill="#6f8aa3" text-anchor="end">price</text>
+      <line x1="56" y1="224" x2="544" y2="224" stroke="#2a3f58"/>
+      <rect x="56" y="234" width="5" height="100" rx="2" fill="#f0a35e"/>
+      <text x="70" y="256" fill="#f6f9fc">1</text><text x="170" y="256" fill="#f6f9fc">BTC/USDT</text><text x="290" y="256" fill="#f6f9fc">09:00</text><text x="540" y="256" fill="#f6f9fc" text-anchor="end">118,450.25</text>
+      <text x="70" y="290" fill="#f6f9fc">1</text><text x="170" y="290" fill="#f6f9fc">BTC/USDT</text><text x="290" y="290" fill="#f6f9fc">09:01</text><text x="540" y="290" fill="#f6f9fc" text-anchor="end">118,472.10</text>
+      <text x="70" y="324" fill="#f6f9fc">1</text><text x="170" y="324" fill="#f6f9fc">BTC/USDT</text><text x="290" y="324" fill="#f6f9fc">09:02</text><text x="540" y="324" fill="#f6f9fc" text-anchor="end">118,461.80</text>
+      <rect x="56" y="340" width="5" height="66" rx="2" fill="#6cb6ff"/>
+      <text x="70" y="362" fill="#f6f9fc">1</text><text x="170" y="362" fill="#f6f9fc">ETH/USDT</text><text x="290" y="362" fill="#f6f9fc">09:00</text><text x="540" y="362" fill="#f6f9fc" text-anchor="end">3,850.10</text>
+      <text x="70" y="396" fill="#f6f9fc">1</text><text x="170" y="396" fill="#f6f9fc">ETH/USDT</text><text x="290" y="396" fill="#f6f9fc">09:01</text><text x="540" y="396" fill="#f6f9fc" text-anchor="end">3,852.40</text>
+      <rect x="56" y="412" width="5" height="32" rx="2" fill="#c9a2ff"/>
+      <text x="70" y="434" fill="#f6f9fc">2</text><text x="170" y="434" fill="#f6f9fc">BTC/USDT</text><text x="290" y="434" fill="#f6f9fc">09:01</text><text x="540" y="434" fill="#f6f9fc" text-anchor="end">118,468.90</text>
+    </g>
+    <text x="60" y="490" fill="#a9bdd0" font-size="14">Colour bars mark the three provider-symbol groups.</text>
+    <text x="60" y="540" fill="#f6f9fc" font-size="15" font-weight="700">Name the output grain first:</text>
+    <text x="60" y="564" fill="#a9bdd0" font-size="14">one row per provider and market, holding</text>
+    <text x="60" y="586" fill="#a9bdd0" font-size="14">that pair's latest observation.</text>
+
+    <!-- group by -->
+    <rect x="600" y="120" width="560" height="270" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="620" y="152" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">GROUP BY provider_id, symbol</text>
+    <text x="620" y="176" fill="#a9bdd0" font-size="14">3 rows · grain changes to one per provider-symbol</text>
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <text x="630" y="214" fill="#6f8aa3">prov</text>
+      <text x="690" y="214" fill="#6f8aa3">symbol</text>
+      <text x="850" y="214" fill="#6f8aa3" text-anchor="end">count</text>
+      <text x="980" y="214" fill="#6f8aa3" text-anchor="end">max(obs)</text>
+      <text x="1140" y="214" fill="#6f8aa3" text-anchor="end">max(price)</text>
+      <line x1="616" y1="224" x2="1144" y2="224" stroke="#2a3f58"/>
+      <rect x="616" y="238" width="5" height="24" rx="2" fill="#f0a35e"/>
+      <text x="630" y="256" fill="#f6f9fc">1</text><text x="690" y="256" fill="#f6f9fc">BTC/USDT</text><text x="850" y="256" fill="#f6f9fc" text-anchor="end">3</text><text x="980" y="256" fill="#f6f9fc" text-anchor="end">09:02</text><text x="1140" y="256" fill="#f0a35e" text-anchor="end" font-weight="700">118,472.10</text>
+      <rect x="616" y="272" width="5" height="24" rx="2" fill="#6cb6ff"/>
+      <text x="630" y="290" fill="#f6f9fc">1</text><text x="690" y="290" fill="#f6f9fc">ETH/USDT</text><text x="850" y="290" fill="#f6f9fc" text-anchor="end">2</text><text x="980" y="290" fill="#f6f9fc" text-anchor="end">09:01</text><text x="1140" y="290" fill="#f6f9fc" text-anchor="end">3,852.40</text>
+      <rect x="616" y="306" width="5" height="24" rx="2" fill="#c9a2ff"/>
+      <text x="630" y="324" fill="#f6f9fc">2</text><text x="690" y="324" fill="#f6f9fc">BTC/USDT</text><text x="850" y="324" fill="#f6f9fc" text-anchor="end">1</text><text x="980" y="324" fill="#f6f9fc" text-anchor="end">09:01</text><text x="1140" y="324" fill="#f6f9fc" text-anchor="end">118,468.90</text>
+    </g>
+    <text x="620" y="358" fill="#f0a35e" font-size="14">118,472.10 is the 09:01 price, not the 09:02 one. Each aggregate</text>
+    <text x="620" y="377" fill="#f0a35e" font-size="14">picks its own row, and the row-level detail is gone.</text>
+
+    <!-- window -->
+    <rect x="600" y="410" width="560" height="290" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="620" y="442" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">row_number() OVER (…) AS recency_rank</text>
+    <text x="620" y="462" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">PARTITION BY provider_id, symbol ORDER BY observed_at DESC</text>
+    <text x="620" y="484" fill="#a9bdd0" font-size="14">6 rows kept · each gains a rank inside its group</text>
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <text x="630" y="516" fill="#6f8aa3">prov</text>
+      <text x="690" y="516" fill="#6f8aa3">symbol</text>
+      <text x="830" y="516" fill="#6f8aa3">obs</text>
+      <text x="1060" y="516" fill="#6f8aa3" text-anchor="end">price</text>
+      <text x="1140" y="516" fill="#6f8aa3" text-anchor="end">rank</text>
+      <line x1="616" y1="524" x2="1144" y2="524" stroke="#2a3f58"/>
+      <rect x="610" y="530" width="540" height="25" rx="6" fill="#23405e"/>
+      <rect x="616" y="533" width="5" height="78" rx="2" fill="#f0a35e"/>
+      <text x="630" y="548" fill="#f6f9fc">1</text><text x="690" y="548" fill="#f6f9fc">BTC/USDT</text><text x="830" y="548" fill="#f6f9fc">09:02</text><text x="1060" y="548" fill="#f6f9fc" text-anchor="end">118,461.80</text><text x="1140" y="548" fill="#6cb6ff" text-anchor="end" font-weight="700">1</text>
+      <text x="630" y="575" fill="#a9bdd0">1</text><text x="690" y="575" fill="#a9bdd0">BTC/USDT</text><text x="830" y="575" fill="#a9bdd0">09:01</text><text x="1060" y="575" fill="#a9bdd0" text-anchor="end">118,472.10</text><text x="1140" y="575" fill="#a9bdd0" text-anchor="end">2</text>
+      <text x="630" y="602" fill="#a9bdd0">1</text><text x="690" y="602" fill="#a9bdd0">BTC/USDT</text><text x="830" y="602" fill="#a9bdd0">09:00</text><text x="1060" y="602" fill="#a9bdd0" text-anchor="end">118,450.25</text><text x="1140" y="602" fill="#a9bdd0" text-anchor="end">3</text>
+      <rect x="610" y="611" width="540" height="25" rx="6" fill="#23405e"/>
+      <rect x="616" y="614" width="5" height="51" rx="2" fill="#6cb6ff"/>
+      <text x="630" y="629" fill="#f6f9fc">1</text><text x="690" y="629" fill="#f6f9fc">ETH/USDT</text><text x="830" y="629" fill="#f6f9fc">09:01</text><text x="1060" y="629" fill="#f6f9fc" text-anchor="end">3,852.40</text><text x="1140" y="629" fill="#6cb6ff" text-anchor="end" font-weight="700">1</text>
+      <text x="630" y="656" fill="#a9bdd0">1</text><text x="690" y="656" fill="#a9bdd0">ETH/USDT</text><text x="830" y="656" fill="#a9bdd0">09:00</text><text x="1060" y="656" fill="#a9bdd0" text-anchor="end">3,850.10</text><text x="1140" y="656" fill="#a9bdd0" text-anchor="end">2</text>
+      <rect x="610" y="665" width="540" height="25" rx="6" fill="#23405e"/>
+      <rect x="616" y="668" width="5" height="21" rx="2" fill="#c9a2ff"/>
+      <text x="630" y="683" fill="#f6f9fc">2</text><text x="690" y="683" fill="#f6f9fc">BTC/USDT</text><text x="830" y="683" fill="#f6f9fc">09:01</text><text x="1060" y="683" fill="#f6f9fc" text-anchor="end">118,468.90</text><text x="1140" y="683" fill="#6cb6ff" text-anchor="end" font-weight="700">1</text>
+    </g>
+
+    <text x="40" y="736" fill="#6f8aa3" font-size="12">Illustrative prices. Filtering the window result with WHERE recency_rank = 1 returns the three highlighted rows, each with its real latest price.</text>
+  </g>
+</svg>

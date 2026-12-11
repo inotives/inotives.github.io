@@ -6,8 +6,6 @@ summary: "A practical engineering process for moving an AI agent from a promisin
 series: building-ai-systems
 ---
 
-# How to Engineer an AI Agent That Works in a Real Business
-
 An AI agent can look impressive in a demo and still be useless on a Tuesday morning.
 
 The demo has one clean question, a friendly operator, and a forgiving audience. The business version arrives late, receives incomplete data, touches systems with permissions, must explain its work, and has a cost ceiling. Somebody needs to own the result when it is wrong.
@@ -118,6 +116,8 @@ facts and policy  -> curated database or versioned repository
 
 Give each retrieved memory a source, timestamp, permission scope, and retention rule. Without those fields, the agent cannot tell a current policy from a stale anecdote.
 
+![Four kinds of agent memory and where each belongs. Working memory holds one run's request, tool results, decisions, retries and a compact task summary in a task record or short-lived store, and expires or attaches to the task record; illustrative example: today's run found 3 stale prices and retried once. Episodic memory holds prior cases with evidence, decision, owner and timestamp in a relational database. Documents such as policies, runbooks, resolved tickets and product documentation sit in object or file storage with a vector index, which helps find text but is not the state of record. Facts and policy such as task statuses, approvals, asset mappings, permissions, quotas and review queues sit in a curated database or versioned repository. Every retrieved memory carries a source, timestamp, permission scope and retention rule.](/assets/images/aib-memory-stores.svg)
+
 ## 5. Add tools and integrations in order of trust
 
 Tools are where the agent meets the business. They are also where a small mistake becomes a database write, a customer email, or a bill.
@@ -140,6 +140,8 @@ agent -> create_data_review(exception_id, evidence) -> review queue
 
 The second design is slower only in the places where a business should be slow.
 
+![Four integration types in order of trust, added only when the task needs them: 1, a local function for deterministic work such as validating a date range; 2, an API for a stable service boundary; 3, an MCP server when several agent clients share tools, resources and access policy; 4, a specialist agent as a tool that owns a separate workflow and returns a structured, reviewable result. Avoid an agent calling execute_sql on the production database; prefer create_data_review, which takes an exception ID and evidence and creates a review item. The ops agent's narrow tools are list_stale_prices, get_provider_disagreement and create_data_review. Every tool has an input schema, output schema, authorization, idempotency, a rate limit and an audit record.](/assets/images/aib-tool-trust.svg)
+
 ## 6. Orchestrate a workflow, not a swarm
 
 An agent needs a route through work. Sometimes that is one request and one response. More often it is a workflow with triggers, parameters, durable state, retries, and an owner for exceptions.
@@ -156,6 +158,8 @@ Every transition should be observable. Give the run an ID. Persist the input sna
 Routes keep behavior simple. A clean input may go directly to a report. A missing mapping goes to a human review queue. A failed provider call retries with bounded backoff, then produces an incomplete report rather than silently fabricating a result. Use a message queue when work can run asynchronously or must survive a worker restart. Use a scheduled trigger for predictable recurring work and an event trigger when an upstream system has already detected a meaningful change.
 
 Agent-to-agent delegation belongs here too, but it should be explicit. The operations agent might send a complex on-chain anomaly to a forensics specialist. It should pass a case schema and receive an artifact with evidence and a status. Do not replace a readable workflow with five agents chatting in a loop.
+
+![The daily report runs as seven steps: scheduler, validate input snapshot, run checks, classify exceptions, create reviews where needed, render report, notify operations. From classify exceptions there are four routes: clean input goes to the report; a missing asset mapping returns REVIEW_REQUIRED to a human review queue; a failed provider call retries with bounded backoff and then produces an incomplete report, never a fabricated one; a complex on-chain anomaly goes as a case schema to a forensics specialist that returns an artifact with evidence and status. Each run ID keeps the input snapshot, model and prompt version, tool calls, output, error and final status.](/assets/images/aib-daily-run.svg)
 
 ## 7. Choose an interface that matches the human decision
 

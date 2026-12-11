@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">The hybrid boundary between Lakeflow Declarative Pipelines and dbt</title>
+  <desc id="desc">Three columns. Left, Lakeflow Declarative Pipelines owns the moving data: S3 files and CDC events flow into main.bronze.orders, raw replayable evidence, and then into main.commerce.silver_orders, typed, deduplicated and CDC-aware, behind an expectations gate. LDP brings streaming checkpoints, AUTO CDC, expectations and a queryable event log. Middle, silver_orders is the handoff table, and its contract states the owner, primary key, update semantics, timezone, late-arrival policy, schema-change policy and freshness expectation. Right, dbt owns the meaning: it declares silver_orders as a source, builds fct_daily_revenue as an incremental merge on daily_revenue_key with a 3-day lookback, and feeds the finance dashboard, with ref graph, data tests, docs and pull-request review in CI. Below, the rule: one dataset has one owner; two tools writing the same table is a race condition with competing lineage.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">LDP owns the moving data. dbt owns the meaning.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One Silver table is the handoff. Its contract says what the dbt models can rely on.</text>
+
+    <!-- LDP column -->
+    <rect x="40" y="114" width="380" height="476" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="146" fill="#6cb6ff" font-size="13" font-weight="700">LAKEFLOW DECLARATIVE PIPELINES</text>
+    <rect x="60" y="164" width="340" height="56" rx="10" fill="#0f1d2f"/>
+    <text x="76" y="190" fill="#f6f9fc" font-size="15" font-weight="700">S3 files / CDC events</text>
+    <text x="76" y="210" fill="#a9bdd0" font-size="13">order updates, customers, payments</text>
+    <path d="M230 220 V242" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="60" y="248" width="340" height="62" rx="10" fill="#0f1d2f"/>
+    <text x="76" y="274" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace" font-weight="700">main.bronze.orders</text>
+    <text x="76" y="296" fill="#a9bdd0" font-size="13">raw, replayable evidence</text>
+    <path d="M230 310 V332" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="60" y="338" width="340" height="70" rx="10" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="76" y="364" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace" font-weight="700">main.commerce.silver_orders</text>
+    <text x="76" y="386" fill="#f0a35e" font-size="13">typed, deduplicated, CDC-aware</text>
+    <text x="76" y="402" fill="#a9bdd0" font-size="12">behind an expectations gate</text>
+    <line x1="60" y1="436" x2="400" y2="436" stroke="#2a3f58"/>
+    <text x="60" y="462" fill="#6f8aa3" font-size="12" font-weight="700">WHAT IT HANDLES</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="60" y="488">• streaming checkpoints and retries</text>
+      <text x="60" y="512">• AUTO CDC for changing records</text>
+      <text x="60" y="536">• expectations: warn, drop or fail</text>
+      <text x="60" y="560">• event log: progress and quality</text>
+    </g>
+
+    <!-- contract column -->
+    <path d="M400 373 H448" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="454" y="114" width="292" height="476" rx="14" fill="#0f1d2f" stroke="#f0a35e" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="474" y="146" fill="#f0a35e" font-size="13" font-weight="700">HANDOFF CONTRACT</text>
+    <text x="474" y="168" fill="#a9bdd0" font-size="13">written down for silver_orders</text>
+    <g font-size="15" fill="#f6f9fc">
+      <rect x="474" y="190" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="216">owner</text>
+      <rect x="474" y="238" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="264">primary key</text>
+      <rect x="474" y="286" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="312">update semantics</text>
+      <rect x="474" y="334" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="360">timezone</text>
+      <rect x="474" y="382" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="408">late-arrival policy</text>
+      <rect x="474" y="430" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="456">schema-change policy</text>
+      <rect x="474" y="478" width="252" height="40" rx="8" fill="#1a2c44"/><text x="490" y="504">freshness expectation</text>
+    </g>
+    <text x="474" y="548" fill="#a9bdd0" font-size="13">Without it, dbt quietly inherits</text>
+    <text x="474" y="566" fill="#a9bdd0" font-size="13">unknown streaming behaviour.</text>
+    <path d="M746 373 H794" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- dbt column -->
+    <rect x="800" y="114" width="360" height="476" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="820" y="146" fill="#c9a2ff" font-size="13" font-weight="700">dbt PROJECT</text>
+    <rect x="820" y="164" width="320" height="56" rx="10" fill="#0f1d2f"/>
+    <text x="836" y="190" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" font-weight="700">source('commerce',</text>
+    <text x="890" y="208" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" font-weight="700">'silver_orders')</text>
+    <path d="M980 220 V242" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="820" y="248" width="320" height="70" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="836" y="274" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace" font-weight="700">fct_daily_revenue</text>
+    <text x="836" y="296" fill="#a9bdd0" font-size="13">incremental merge on daily_revenue_key</text>
+    <text x="836" y="312" fill="#a9bdd0" font-size="12">re-reads a 3-day late-arrival window</text>
+    <path d="M980 318 V340" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="820" y="346" width="320" height="62" rx="10" fill="#0f1d2f"/>
+    <text x="836" y="372" fill="#f6f9fc" font-size="15" font-weight="700">finance dashboard</text>
+    <text x="836" y="394" fill="#a9bdd0" font-size="13">and agents that read the mart</text>
+    <line x1="820" y1="436" x2="1140" y2="436" stroke="#2a3f58"/>
+    <text x="820" y="462" fill="#6f8aa3" font-size="12" font-weight="700">WHAT IT HANDLES</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="820" y="488">• ref() graph and model selection</text>
+      <text x="820" y="512">• data tests on the business contract</text>
+      <text x="820" y="536">• docs, sources and exposures</text>
+      <text x="820" y="560">• pull-request review in CI</text>
+    </g>
+
+    <!-- rule -->
+    <rect x="40" y="610" width="1120" height="56" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="644" fill="#f6f9fc" font-size="15"><tspan font-weight="700">One dataset, one owner.</tspan><tspan fill="#a9bdd0"> Two tools writing the same table is not hybrid: it is a race condition with competing lineage.</tspan></text>
+    <text x="40" y="698" fill="#6f8aa3" font-size="12">Table names, lookback and contract fields from the post's hybrid example. The 3-day window is the post's example setting, not a default.</text>
+  </g>
+</svg>

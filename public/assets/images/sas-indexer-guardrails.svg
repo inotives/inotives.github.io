@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">A rate-limited blockchain indexer run, with and without three guardrail layers</title>
+  <desc id="desc">The post's example. An agent asks a blockchain indexer for blocks 1000 to 2000 and gets 1000 to 1500. It retries 1501 to 2000 and gets 1501 to 1800. It retries 1801 to 2000 and gets HTTP 429, rate limited, and again 429, and without guardrails it keeps going, burning tokens. Three layers stop it. Layer 1, a hard limit: at most 5 retries per range. Layer 2, progress tracking: after 3 consecutive 429 responses, pause 30 seconds, then resume. Layer 3, a circuit breaker: once total retries pass 10, escalate to a human with a partial data report. The report would show blocks 1000 to 1800 loaded and 1801 to 2000 missing.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every response looks like progress until it doesn't</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">An ingestion agent pulls blocks 1000–2000 from a rate-limited indexer. Each retry is reasonable on its own.</text>
+
+    <!-- run -->
+    <rect x="40" y="110" width="560" height="460" rx="14" fill="#1a2c44"/>
+    <text x="60" y="142" fill="#6f8aa3" font-size="13" font-weight="700">THE RUN, CALL BY CALL</text>
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <text x="60" y="180" fill="#6f8aa3">#</text><text x="96" y="180" fill="#6f8aa3">request</text><text x="290" y="180" fill="#6f8aa3">response</text>
+      <line x1="60" y1="190" x2="580" y2="190" stroke="#2a3f58"/>
+
+      <text x="60" y="222" fill="#a9bdd0">1</text><text x="96" y="222" fill="#f6f9fc">blocks 1000–2000</text>
+      <rect x="284" y="204" width="290" height="26" rx="5" fill="#1b3350"/>
+      <rect x="284" y="204" width="145" height="26" rx="5" fill="#6cb6ff" opacity="0.35"/>
+      <text x="292" y="222" fill="#6cb6ff">1000–1500</text><text x="566" y="222" fill="#a9bdd0" text-anchor="end">gap</text>
+
+      <text x="60" y="262" fill="#a9bdd0">2</text><text x="96" y="262" fill="#f6f9fc">blocks 1501–2000</text>
+      <rect x="284" y="244" width="290" height="26" rx="5" fill="#1b3350"/>
+      <rect x="284" y="244" width="174" height="26" rx="5" fill="#6cb6ff" opacity="0.35"/>
+      <text x="292" y="262" fill="#6cb6ff">1501–1800</text><text x="566" y="262" fill="#a9bdd0" text-anchor="end">gap</text>
+
+      <text x="60" y="302" fill="#a9bdd0">3</text><text x="96" y="302" fill="#f6f9fc">blocks 1801–2000</text>
+      <rect x="284" y="284" width="290" height="26" rx="5" fill="#3a2a1c"/>
+      <text x="292" y="302" fill="#f0a35e">429 rate limited</text>
+
+      <text x="60" y="342" fill="#a9bdd0">4</text><text x="96" y="342" fill="#f6f9fc">blocks 1801–2000</text>
+      <rect x="284" y="324" width="290" height="26" rx="5" fill="#3a2a1c"/>
+      <text x="292" y="342" fill="#f0a35e">429 rate limited</text>
+
+      <text x="60" y="382" fill="#a9bdd0">5</text><text x="96" y="382" fill="#f6f9fc">blocks 1801–2000</text>
+      <rect x="284" y="364" width="290" height="26" rx="5" fill="#3a2a1c"/>
+      <text x="292" y="382" fill="#f0a35e">429 rate limited</text>
+
+      <text x="60" y="422" fill="#6f8aa3">…</text><text x="96" y="422" fill="#6f8aa3">blocks 1801–2000</text>
+      <rect x="284" y="404" width="290" height="26" rx="5" fill="#3a2a1c" opacity="0.5"/>
+      <text x="292" y="422" fill="#f0a35e" opacity="0.7">429 …</text>
+    </g>
+    <line x1="60" y1="456" x2="580" y2="456" stroke="#2a3f58"/>
+    <text x="60" y="486" fill="#f0a35e" font-size="15" font-weight="700">Without guardrails: an infinite loop</text>
+    <text x="60" y="510" fill="#a9bdd0" font-size="14">Each call resends the conversation, so every 429 costs tokens.</text>
+    <text x="60" y="532" fill="#a9bdd0" font-size="14">Nothing errors out. The run just never finishes.</text>
+
+    <!-- guardrails -->
+    <path d="M600 340 H632" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="640" y="110" width="520" height="140" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="660" y="142" fill="#6cb6ff" font-size="13" font-weight="700">LAYER 1 · HARD LIMIT</text>
+    <text x="660" y="174" fill="#f6f9fc" font-size="20" font-weight="700">Max 5 retries per range</text>
+    <text x="660" y="202" fill="#a9bdd0" font-size="14">Checked before every call. Fires no matter</text>
+    <text x="660" y="222" fill="#a9bdd0" font-size="14">what the responses say.</text>
+
+    <rect x="640" y="270" width="520" height="140" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="660" y="302" fill="#c9a2ff" font-size="13" font-weight="700">LAYER 2 · PROGRESS TRACKING</text>
+    <text x="660" y="334" fill="#f6f9fc" font-size="20" font-weight="700">3 consecutive 429s → pause 30 s</text>
+    <text x="660" y="362" fill="#a9bdd0" font-size="14">Calls 3, 4 and 5 add no blocks. Back off,</text>
+    <text x="660" y="382" fill="#a9bdd0" font-size="14">then resume instead of hammering the indexer.</text>
+
+    <rect x="640" y="430" width="520" height="140" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="660" y="462" fill="#f0a35e" font-size="13" font-weight="700">LAYER 3 · CIRCUIT BREAKER</text>
+    <text x="660" y="494" fill="#f6f9fc" font-size="20" font-weight="700">Over 10 total retries → escalate</text>
+    <text x="660" y="522" fill="#a9bdd0" font-size="14">A human gets a partial data report instead</text>
+    <text x="660" y="542" fill="#a9bdd0" font-size="14">of an agent that never stops.</text>
+
+    <!-- report -->
+    <rect x="40" y="594" width="1120" height="70" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="622" fill="#f6f9fc" font-size="15" font-weight="700">Partial data report</text>
+    <rect x="240" y="608" width="660" height="22" rx="4" fill="#1b3350"/>
+    <rect x="240" y="608" width="528" height="22" rx="4" fill="#6cb6ff" opacity="0.45"/>
+    <text x="252" y="624" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">1000–1800 loaded</text>
+    <text x="774" y="623" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">1801–2000 missing</text>
+    <text x="60" y="650" fill="#a9bdd0" font-size="13">The work already done is kept. Someone decides whether to wait out the rate limit or switch source.</text>
+
+    <text x="40" y="696" fill="#6f8aa3" font-size="12">Calls and thresholds from the post's data-ingestion example. Bar widths are proportional to block counts.</text>
+  </g>
+</svg>

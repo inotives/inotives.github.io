@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "Agentic systems iterate, and iteration consumes tokens. Without guardrails, a stuck agent burns through budget while producing nothing. This covers the seven loop types that show up in production, the layered defense that actually works, and the R.A.I.L. framework for deciding when to involve humans. First in a series on building ai-systems that don't eat your wallet."
 ---
 
-# Scalable Agentic Systems: Seven Loop Types, Layered Guardrails, and When Humans Should Pull the Plug
-
 This is the first post in a series on building ai-systems that scale. The starting point is the problem that kills most agentic deployments: loops.
 
 Agentic workflows are loops by design. The ReAct pattern, Andrew Ng's four design patterns, multi-agent orchestration — they all repeat. Iteration is the entire point. But every iteration costs tokens, and every stuck loop costs tokens without progress. The $47K LangChain incident (Analyzer produces analysis, Verifier requests more analysis, mutual recursion runs for 11 days) is the worst-case scenario, but the everyday version is subtler: agents burning through budgets on marginal improvements, retrying failed tools with identical arguments, or oscillating between two equivalent approaches.
@@ -22,7 +20,7 @@ Production agentic systems produce seven distinct loop failure modes. Each needs
 
 Fix: exponential backoff with max retry count (3), then escalate or circuit-break.
 
-**Reasoning/reflection loops.** The agent re-examines its reasoning without making progress. Reflection works — Andrew Ng's data shows GPT-3.5 jumping from 48.1% to 95.1% on HumanEval with the reflection pattern. But without convergence detection, the agent oscillates between two near-equivalent solutions. An agent reconciling conflicting on-chain data oscillates between two interpretations, re-reading the same blocks each time.
+**Reasoning/reflection loops.** The agent re-examines its reasoning without making progress. Iteration works: in Andrew Ng's roundup of HumanEval results, GPT-3.5 goes from 48.1% zero-shot to up to 95.1% when wrapped in an agent loop. That figure covers agentic workflows in general, not reflection alone. But without convergence detection, the agent oscillates between two near-equivalent solutions. An agent reconciling conflicting on-chain data oscillates between two interpretations, re-reading the same blocks each time.
 
 Fix: cosine similarity check (threshold ~0.92) on successive outputs. If they converge, stop. If they oscillate, halt and return best-so-far.
 
@@ -45,6 +43,8 @@ Fix: hash call signature plus previous call's signature. Look for repeated pairs
 **Multi-agent delegation loops.** Agent A calls Agent B, which calls Agent C. If C's tool fails and B retries, and A retries B's workflow, exponential blowup occurs. Each retry resends full conversation context. Three agents with three retries = 27x token amplification. Traditional circuit breakers handle this worst because the retry decision happens at a different abstraction layer than the failure.
 
 Fix: cascade detection (3+ failures to stop), deadline propagation (sub-agents inherit shrinking deadline), backpressure signaling between agents.
+
+![Seven loop types with their call patterns and detectors. 1 Retry: the same call with the same arguments after an error, up to 15 times; cap at 3 retries with backoff, then escalate or circuit-break. 2 Reflection: near-equal answers alternating; cosine similarity around 0.92 on successive outputs, then stop or return the best so far. 3 Tool use: an indexer called for blocks 1000–2000, 1501–2000 and 1801–2000; SHA-256 of the tool name and sorted arguments, escalating after N repeats. 4 Planning: plans v1 to v4 with 0 tool calls; after M replans, force execution or escalate. 5 Semantic: three differently worded crypto tax searches; cosine around 0.92 or LSH around 0.85 on the query text. 6 Oscillation: A, B, A, B, A, B; hash each call with the previous one, and 3 repeated pairs in 6 steps means stuck. 7 Delegation: agents A, B and C each retrying 3 times gives 27 times the tokens; stop after 3 or more cascading failures, with shrinking deadlines and backpressure.](/assets/images/sas-loop-signatures.svg)
 
 ## Layered guardrails
 
@@ -143,6 +143,8 @@ The question is not whether to involve humans, but when.
 
 Each phase earns the right to the next. Skipping to full automation without monitoring underneath is how agents run all night producing nothing useful.
 
+![A risk matrix of reversibility against impact: reversible and low impact gets full autonomy; reversible and high impact, autonomy with audit; irreversible and low impact, autonomy with notification; irreversible and high impact, human approval, for example a trade over $10,000. The four control points are approval, review, escalation and interrupt. Progressive autonomy runs in 4 phases: the agent suggests and a human executes; the agent executes and a human reviews afterwards; routine cases run alone with edge cases reviewed; full autonomy with periodic audits. Bad placement fails as approval theater, unbounded friction or timeout blindness.](/assets/images/sas-autonomy-placement.svg)
+
 ### Failure modes of bad HITL
 
 - **Approval theater.** The human approval step exists on paper but the interface doesn't support real judgment. Reviewer gets a button, not the substance.
@@ -184,6 +186,8 @@ Data ingestion pipelines are high-loop-risk: repeated external API calls, variab
 A blockchain indexer API returning partial results due to rate limiting. Agent queries block range [1000, 2000], gets 1000-1500. Detects gap, retries [1501, 2000], gets 1501-1800. Detects gap, retries [1801, 2000], gets 429 (rate limited). Retries [1801, 2000], gets 429 again. Infinite loop burning tokens.
 
 Fix: Layer 1 (hard limit): max 5 retries per range. Layer 2 (progress tracking): 3 consecutive 429s, pause 30s then resume. Layer 3 (circuit breaker): total retries > 10, escalate to human with partial data report.
+
+![The indexer run call by call: blocks 1000–2000 returns 1000–1500; 1501–2000 returns 1501–1800; 1801–2000 then returns 429 rate limited three times and keeps going without guardrails. Layer 1 caps retries at 5 per range. Layer 2 pauses 30 seconds after 3 consecutive 429s. Layer 3 escalates once total retries pass 10, with a partial data report showing blocks 1000–1800 loaded and 1801–2000 missing.](/assets/images/sas-indexer-guardrails.svg)
 
 Prevention strategies: per-source circuit breakers (skip Exchange A after 3 failures, proceed with B and C), idempotent processing (each data point gets unique ID, re-processing is a no-op), batch + checkpoint (process N records, checkpoint after each batch), timeout per source (move on if no response within X seconds).
 

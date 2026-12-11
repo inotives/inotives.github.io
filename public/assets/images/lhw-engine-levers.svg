@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">How Snowflake, BigQuery and ClickHouse turn design into cost and speed</title>
+  <desc id="desc">Three panels. Snowflake: one shared storage layer of micro-partitions under separate virtual warehouses for ingest, dbt, analysts and reports, so a heavy analyst query does not starve a dbt build; compute costs accrue while a warehouse runs; the levers are right-sized warehouses, clustering only large hot tables, clones and Time Travel; the trap is idle or oversized warehouses. BigQuery: managed storage under a shared serverless slot pool with no clusters to run; on-demand queries are billed by bytes scanned, or capacity is reserved as slots; the levers are partition filters, clustering and materialized views; the trap is scans that read far more than needed. ClickHouse: MergeTree parts kept sorted by the ORDER BY key with a sparse primary index, so a query on the leading key reads a few granules; the levers are an ORDER BY that matches the query, coarse partitions, materialized views and projections; the trap is a poor sort key.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three engines, three places the bill comes from</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each one rewards a different design decision. A bad design is still bad on any of them.</text>
+
+    <!-- Snowflake -->
+    <rect x="40" y="114" width="360" height="530" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="146" fill="#6cb6ff" font-size="18" font-weight="700">Snowflake</text>
+    <text x="60" y="168" fill="#a9bdd0" font-size="13">isolated compute over shared storage</text>
+    <g font-size="12" text-anchor="middle" fill="#f6f9fc">
+      <rect x="60" y="186" width="74" height="44" rx="8" fill="#23405e" stroke="#6cb6ff"/><text x="97" y="213">ingest</text>
+      <rect x="140" y="186" width="74" height="44" rx="8" fill="#23405e" stroke="#6cb6ff"/><text x="177" y="213">dbt</text>
+      <rect x="220" y="186" width="74" height="44" rx="8" fill="#23405e" stroke="#6cb6ff"/><text x="257" y="213">analysts</text>
+      <rect x="300" y="186" width="80" height="44" rx="8" fill="#23405e" stroke="#6cb6ff"/><text x="340" y="213">reports</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5"><path d="M97 230 V250"/><path d="M177 230 V250"/><path d="M257 230 V250"/><path d="M340 230 V250"/></g>
+    <rect x="60" y="250" width="320" height="34" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="220" y="272" fill="#a9bdd0" font-size="12" text-anchor="middle">shared storage · micro-partitions</text>
+    <text x="60" y="314" fill="#f6f9fc" font-size="14">Compute costs accrue while a</text>
+    <text x="60" y="334" fill="#f6f9fc" font-size="14">warehouse runs.</text>
+    <text x="60" y="372" fill="#6f8aa3" font-size="12" font-weight="700">LEVERS</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="60" y="396">• right-sized warehouse per workload</text>
+      <text x="60" y="418">• cluster only large hot tables</text>
+      <text x="60" y="440">• transient tables for rebuildable data</text>
+      <text x="60" y="462">• zero-copy clones, Time Travel</text>
+    </g>
+    <line x1="60" y1="560" x2="380" y2="560" stroke="#2a3f58"/>
+    <text x="60" y="588" fill="#f0a35e" font-size="13" font-weight="700">TRAP</text>
+    <text x="60" y="612" fill="#f6f9fc" font-size="14">idle or oversized warehouses</text>
+
+    <!-- BigQuery -->
+    <rect x="420" y="114" width="360" height="530" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="440" y="146" fill="#c9a2ff" font-size="18" font-weight="700">BigQuery</text>
+    <text x="440" y="168" fill="#a9bdd0" font-size="13">serverless slots over managed storage</text>
+    <rect x="440" y="186" width="320" height="44" rx="8" fill="#2c2445" stroke="#c9a2ff"/>
+    <g fill="#c9a2ff">
+      <rect x="456" y="200" width="16" height="16" rx="3"/><rect x="478" y="200" width="16" height="16" rx="3"/><rect x="500" y="200" width="16" height="16" rx="3"/><rect x="522" y="200" width="16" height="16" rx="3"/><rect x="544" y="200" width="16" height="16" rx="3"/><rect x="566" y="200" width="16" height="16" rx="3"/>
+    </g>
+    <text x="596" y="213" fill="#f6f9fc" font-size="12">shared slot pool</text>
+    <path d="M600 230 V250" stroke="#6f8aa3" stroke-width="1.5"/>
+    <rect x="440" y="250" width="320" height="34" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="600" y="272" fill="#a9bdd0" font-size="12" text-anchor="middle">managed storage · partitions + clustering</text>
+    <text x="440" y="314" fill="#f6f9fc" font-size="14">On-demand queries are billed by</text>
+    <text x="440" y="334" fill="#f6f9fc" font-size="14">bytes scanned, or capacity is reserved.</text>
+    <text x="440" y="372" fill="#6f8aa3" font-size="12" font-weight="700">LEVERS</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="440" y="396">• require partition filters on big facts</text>
+      <text x="440" y="418">• cluster on filter and join keys</text>
+      <text x="440" y="440">• no select * on wide raw tables</text>
+      <text x="440" y="462">• materialized views for repeats</text>
+      <text x="440" y="484">• reservations for steady workloads</text>
+    </g>
+    <line x1="440" y1="560" x2="760" y2="560" stroke="#2a3f58"/>
+    <text x="440" y="588" fill="#f0a35e" font-size="13" font-weight="700">TRAP</text>
+    <text x="440" y="612" fill="#f6f9fc" font-size="14">simple-looking scans that read far more</text>
+    <text x="440" y="632" fill="#f6f9fc" font-size="14">data than needed</text>
+
+    <!-- ClickHouse -->
+    <rect x="800" y="114" width="360" height="530" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="820" y="146" fill="#f0a35e" font-size="18" font-weight="700">ClickHouse</text>
+    <text x="820" y="168" fill="#a9bdd0" font-size="13">sorted MergeTree parts, sparse index</text>
+    <g font-family="ui-monospace,monospace" font-size="11">
+      <rect x="820" y="186" width="76" height="98" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="902" y="186" width="76" height="98" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+      <rect x="984" y="186" width="76" height="98" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="1066" y="186" width="74" height="98" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="858" y="208" fill="#6f8aa3" text-anchor="middle">ada</text><text x="858" y="228" fill="#6f8aa3" text-anchor="middle">avax</text><text x="858" y="248" fill="#6f8aa3" text-anchor="middle">bnb</text>
+      <text x="940" y="208" fill="#f6f9fc" text-anchor="middle">btc</text><text x="940" y="228" fill="#f6f9fc" text-anchor="middle">btc</text><text x="940" y="248" fill="#f6f9fc" text-anchor="middle">btc</text>
+      <text x="1022" y="208" fill="#6f8aa3" text-anchor="middle">doge</text><text x="1022" y="228" fill="#6f8aa3" text-anchor="middle">eth</text><text x="1022" y="248" fill="#6f8aa3" text-anchor="middle">eth</text>
+      <text x="1103" y="208" fill="#6f8aa3" text-anchor="middle">sol</text><text x="1103" y="228" fill="#6f8aa3" text-anchor="middle">sol</text><text x="1103" y="248" fill="#6f8aa3" text-anchor="middle">xrp</text>
+      <text x="940" y="274" fill="#f0a35e" text-anchor="middle">read</text>
+    </g>
+    <text x="820" y="314" fill="#f6f9fc" font-size="14">ORDER BY decides which granules a</text>
+    <text x="820" y="334" fill="#f6f9fc" font-size="14">query reads. Asset-first finds btc fast.</text>
+    <text x="820" y="372" fill="#6f8aa3" font-size="12" font-weight="700">LEVERS</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="820" y="396">• ORDER BY matching the query shape</text>
+      <text x="820" y="418">• coarse PARTITION BY, e.g. by month</text>
+      <text x="820" y="440">• materialized views at ingest</text>
+      <text x="820" y="462">• projections for a second pattern</text>
+    </g>
+    <line x1="820" y1="560" x2="1140" y2="560" stroke="#2a3f58"/>
+    <text x="820" y="588" fill="#f0a35e" font-size="13" font-weight="700">TRAP</text>
+    <text x="820" y="612" fill="#f6f9fc" font-size="14">a poor sort key, or using it as the</text>
+    <text x="820" y="632" fill="#f6f9fc" font-size="14">audit store without a retention design</text>
+
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Levers and traps from the post. Billing models per vendor docs; the ClickHouse granules are an illustrative sort by canonical_asset_id.</text>
+  </g>
+</svg>

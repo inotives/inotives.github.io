@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">The diagnose skill's six phases, applied to a failing dbt test</title>
+  <desc id="desc">The diagnose skill runs six phases in order: 1, build a feedback loop; 2, reproduce the bug; 3, generate 3 to 5 ranked hypotheses; 4, instrument to tell them apart; 5, fix and add a regression test; 6, clean up and ask what would have prevented it. A gate after phase 1 says not to move on until there is a fast, deterministic pass or fail signal. Each phase is shown with an illustrative data-engineering version of the step for a failing dbt not_null test: a minimal query against a small test table; the exact failing test and row; three ranked causes such as a source field rename, a join that drops rows and a late batch; one probe per hypothesis, changing one thing at a time; a fix plus a dbt test that fails without it; and removing probes, then writing down what would have caught it earlier. For flaky failures, the skill says to raise the reproduction rate until the bug is debuggable.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The feedback loop comes before the first theory</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The diagnose skill's six phases, read for a dbt not_null test that started failing overnight.</text>
+
+    <text x="60" y="128" fill="#6f8aa3" font-size="13" font-weight="700">PHASE</text>
+    <text x="470" y="128" fill="#6f8aa3" font-size="13" font-weight="700">FOR A FAILING DBT TEST (ILLUSTRATIVE)</text>
+
+    <g font-size="15">
+      <rect x="40" y="142" width="1120" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="60" y="170" fill="#6cb6ff" font-weight="700">1</text>
+      <text x="88" y="170" fill="#f6f9fc" font-weight="700">Build a feedback loop</text>
+      <text x="88" y="190" fill="#a9bdd0" font-size="12">fast, deterministic pass or fail</text>
+      <text x="470" y="178" fill="#f6f9fc" font-size="14">A minimal query against a small test table that fails the same way, in seconds.</text>
+
+      <rect x="40" y="246" width="1120" height="56" rx="10" fill="#1a2c44"/>
+      <text x="60" y="280" fill="#6cb6ff" font-weight="700">2</text>
+      <text x="88" y="280" fill="#f6f9fc" font-weight="700">Reproduce</text>
+      <text x="470" y="280" fill="#f6f9fc" font-size="14">Capture the exact failing test, row and message, so the fix can be checked against it.</text>
+
+      <rect x="40" y="312" width="1120" height="56" rx="10" fill="#1a2c44"/>
+      <text x="60" y="346" fill="#6cb6ff" font-weight="700">3</text>
+      <text x="88" y="346" fill="#f6f9fc" font-weight="700">Rank 3–5 hypotheses</text>
+      <text x="470" y="346" fill="#f6f9fc" font-size="14">A source field was renamed · a join now drops rows · yesterday's batch arrived late.</text>
+
+      <rect x="40" y="378" width="1120" height="56" rx="10" fill="#1a2c44"/>
+      <text x="60" y="412" fill="#6cb6ff" font-weight="700">4</text>
+      <text x="88" y="412" fill="#f6f9fc" font-weight="700">Instrument</text>
+      <text x="470" y="412" fill="#f6f9fc" font-size="14">One probe per hypothesis, changing one variable at a time.</text>
+
+      <rect x="40" y="444" width="1120" height="56" rx="10" fill="#1a2c44"/>
+      <text x="60" y="478" fill="#6cb6ff" font-weight="700">5</text>
+      <text x="88" y="478" fill="#f6f9fc" font-weight="700">Fix + regression test</text>
+      <text x="470" y="478" fill="#f6f9fc" font-size="14">The fix, plus a dbt test that fails without it.</text>
+
+      <rect x="40" y="510" width="1120" height="56" rx="10" fill="#1a2c44"/>
+      <text x="60" y="544" fill="#6cb6ff" font-weight="700">6</text>
+      <text x="88" y="544" fill="#f6f9fc" font-weight="700">Clean up + post-mortem</text>
+      <text x="470" y="544" fill="#f6f9fc" font-size="14">Remove the probes. Write down what would have caught this earlier.</text>
+    </g>
+
+    <rect x="40" y="208" width="1120" height="32" rx="8" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="60" y="229" fill="#f0a35e" font-size="13" font-weight="700">GATE</text>
+    <text x="112" y="229" fill="#f6f9fc" font-size="13">No hypotheses until the loop exists. Can't build one? Stop, say what you tried, and ask for access or an artifact.</text>
+
+    <path d="M1150 538 C1190 538 1190 172 1162 172" stroke="#6f8aa3" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+
+    <text x="40" y="610" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Flaky failures:</tspan> raise the reproduction rate until the bug is debuggable, then run the same loop.</text>
+    <text x="40" y="636" fill="#a9bdd0" font-size="14">The fix is verified by re-running the phase 1 loop against the original, un-minimised case.</text>
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Phases from the diagnose SKILL.md in mattpocock/skills as of 20 May 2026. The dbt column is an illustrative reading, not part of the skill.</text>
+  </g>
+</svg>

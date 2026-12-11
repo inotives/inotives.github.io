@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">A flat price feed split into normalised provider, market and observation tables</title>
+  <desc id="desc">Illustrative rows. On the left, a flat observation table repeats the provider name and country on every row: Binance, Cayman Islands, BTCUSDT, BTC, USDT, 09:00, 118450.25; Binance, Cayman Islands, ETHUSDT, ETH, USDT, 09:00, 3850.10; and Binance, BTCUSDT at 09:01, 118472.10, where the country was edited to "Cayman Is." in this one row only, so the table now holds two versions of the same provider fact. On the right, the normalised design stores each fact once: provider has one row, provider_id 1, Binance, Cayman Islands; market has two rows, 101 for BTCUSDT and 102 for ETHUSDT, each pointing to provider 1 with base and quote assets; price_observation has three rows pointing to markets 101 and 102 with observation time and price. A correction to the country is now one update to one row.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Store each fact once</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A flat feed repeats provider details on every observation. One partial correction and the table disagrees with itself.</text>
+
+    <!-- flat -->
+    <rect x="40" y="114" width="560" height="440" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">FLAT OBSERVATION TABLE</text>
+    <g font-family="ui-monospace,monospace" font-size="12">
+      <g fill="#6f8aa3">
+        <text x="56" y="186">provider</text><text x="124" y="186">country</text><text x="250" y="186">symbol</text><text x="318" y="186">base</text><text x="360" y="186">quote</text><text x="410" y="186">time</text><text x="584" y="186" text-anchor="end">price</text>
+      </g>
+      <line x1="52" y1="196" x2="588" y2="196" stroke="#2a3f58"/>
+      <g fill="#f6f9fc">
+        <text x="56" y="222">Binance</text><text x="124" y="222" fill="#f0a35e">Cayman Islands</text><text x="250" y="222">BTCUSDT</text><text x="318" y="222">BTC</text><text x="360" y="222">USDT</text><text x="410" y="222">09:00</text><text x="584" y="222" text-anchor="end">118450.25</text>
+        <text x="56" y="252">Binance</text><text x="124" y="252" fill="#f0a35e">Cayman Islands</text><text x="250" y="252">ETHUSDT</text><text x="318" y="252">ETH</text><text x="360" y="252">USDT</text><text x="410" y="252">09:00</text><text x="584" y="252" text-anchor="end">3850.10</text>
+      </g>
+      <rect x="50" y="264" width="540" height="26" rx="5" fill="#3a2a1c"/>
+      <g fill="#f6f9fc">
+        <text x="56" y="282">Binance</text><text x="124" y="282" fill="#f0a35e" font-weight="700">Cayman Is.</text><text x="250" y="282">BTCUSDT</text><text x="318" y="282">BTC</text><text x="360" y="282">USDT</text><text x="410" y="282">09:01</text><text x="584" y="282" text-anchor="end">118472.10</text>
+      </g>
+    </g>
+    <text x="60" y="336" fill="#f6f9fc" font-size="15" font-weight="700">The country is copied into every row</text>
+    <text x="60" y="360" fill="#a9bdd0" font-size="14">Someone edits one copy. Now there are two answers to</text>
+    <text x="60" y="380" fill="#a9bdd0" font-size="14">"where is Binance registered?", and nothing says which wins.</text>
+    <text x="60" y="424" fill="#f6f9fc" font-size="15" font-weight="700">So are the market details</text>
+    <text x="60" y="448" fill="#a9bdd0" font-size="14">BTCUSDT → BTC / USDT is repeated for every price,</text>
+    <text x="60" y="468" fill="#a9bdd0" font-size="14">thousands of times a day.</text>
+
+    <!-- normalised -->
+    <rect x="640" y="114" width="520" height="440" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="660" y="146" fill="#6cb6ff" font-size="13" font-weight="700">NORMALISED</text>
+    <g font-family="ui-monospace,monospace" font-size="12">
+      <rect x="680" y="162" width="300" height="80" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text xml:space="preserve" x="692" y="182" fill="#f6f9fc" font-weight="700">provider</text>
+      <text xml:space="preserve" x="692" y="204" fill="#6f8aa3">id  name     country</text>
+      <text xml:space="preserve" x="692" y="226" fill="#f6f9fc">1   Binance  <tspan fill="#6cb6ff" font-weight="700">Cayman Islands</tspan></text>
+
+      <rect x="680" y="272" width="460" height="104" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text xml:space="preserve" x="692" y="292" fill="#f6f9fc" font-weight="700">market</text>
+      <text xml:space="preserve" x="692" y="314" fill="#6f8aa3">market_id  provider_id  source_symbol  base  quote</text>
+      <text xml:space="preserve" x="692" y="338" fill="#f6f9fc">101        1            BTCUSDT        BTC   USDT</text>
+      <text xml:space="preserve" x="692" y="360" fill="#f6f9fc">102        1            ETHUSDT        ETH   USDT</text>
+
+      <rect x="680" y="406" width="460" height="128" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text xml:space="preserve" x="692" y="426" fill="#f6f9fc" font-weight="700">price_observation</text>
+      <text xml:space="preserve" x="692" y="448" fill="#6f8aa3">market_id  observed_at  price</text>
+      <text xml:space="preserve" x="692" y="472" fill="#f6f9fc">101        09:00        118450.25</text>
+      <text xml:space="preserve" x="692" y="496" fill="#f6f9fc">102        09:00        3850.10</text>
+      <text xml:space="preserve" x="692" y="520" fill="#f6f9fc">101        09:01        118472.10</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M680 300 C662 300 662 212 678 212"/>
+      <path d="M680 470 C650 470 650 350 678 350"/>
+    </g>
+    <text x="996" y="196" fill="#a9bdd0" font-size="13">country stored once;</text>
+    <text x="996" y="214" fill="#a9bdd0" font-size="13">a fix is one update</text>
+    <text x="990" y="452" fill="#a9bdd0" font-size="13">many rows → 1 market</text>
+
+    <text x="40" y="598" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The trade-off:</tspan><tspan fill="#a9bdd0"> normalise source and canonical layers for ownership and consistency. Split too far and every analytical question</tspan></text>
+    <text x="40" y="618" fill="#a9bdd0" font-size="14">needs the joins put back, which is what dimensional models are for.</text>
+    <text x="40" y="656" fill="#6f8aa3" font-size="12">Illustrative rows based on the post's example feed. "Cayman Is." shows a partial correction; base and quote are shown as codes where a real table holds asset IDs.</text>
+  </g>
+</svg>

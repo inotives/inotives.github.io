@@ -89,6 +89,8 @@ ingestion_checkpoint
 
 The key rule is simple: advance the checkpoint only after the corresponding records are safely committed to the target. If a job stores `09:05` first and then crashes before the rows are written, the next run starts after `09:05` and creates a permanent hole.
 
+![Illustrative run loading 09:00–09:05. Safe order: fetch the pages, retain raw responses, load rows and commit, then advance the checkpoint to 09:05. A crash after fetching keeps nothing, so the next run requests 09:00–09:05 again; after raw retention the rows can be reloaded from disk or re-fetched; after the commit the checkpoint is still 09:00, so the next run re-reads the records and the unique key absorbs the repeats. Checkpoint first: the checkpoint is saved as 09:05, the job crashes before any row is written, the next run starts at 09:05, and without an overlap window 09:00–09:05 is never requested again.](/assets/images/inc-checkpoint-order.svg)
+
 ## 4. Watermarks need an overlap window
 
 Time-based cursors are common and useful, but they carry edge cases. A record created at `09:00:00` can arrive at `09:04`, be corrected at `09:10`, or be returned out of order by a paginated API.
@@ -117,7 +119,7 @@ DO UPDATE SET
   received_at = EXCLUDED.received_at;
 ```
 
-This is an example, not a universal conflict policy. If the old and new prices differ, overwriting may hide a source correction or a provider disagreement that deserves to be recorded. Some domains need an append-only raw table plus a separately derived “latest version” model. The policy should follow the source contract and audit requirement.
+`ON CONFLICT` needs a unique constraint on those three columns; section 5 adds it. This is an example, not a universal conflict policy. If the old and new prices differ, overwriting may hide a source correction or a provider disagreement that deserves to be recorded. Some domains need an append-only raw table plus a separately derived “latest version” model. The policy should follow the source contract and audit requirement.
 
 ## 5. Idempotency makes retries safe
 
@@ -139,6 +141,8 @@ Then the loader can use one of three explicit policies:
 | Upsert | Insert new records; update the current version of known records. | The source legitimately corrects records and the latest version is what consumers need. |
 | Append versions | Store every received version and identify the current one later. | Auditability and source-change history matter. |
 
+![Illustrative record with key Binance, BTC/USDT, observed 09:00, delivered at 09:04 with price 118,450.25 and again at 09:12 with price 118,452.00. Ignore duplicate keeps 1 row at 118,450.25. Upsert keeps 1 row at 118,452.00 received 09:12, and the first value is gone. Append versions keeps 2 rows, v1 at 118,450.25 and v2 at 118,452.00, and a later model marks v2 as current. Deleting the date and reloading is not a retry policy.](/assets/images/inc-idempotency-policies.svg)
+
 Never use “delete the date and reload it” as a casual retry strategy. It can erase records that arrived through another path or create a moment where consumers see no data. A scoped backfill with an explicit target and validation is safer.
 
 ## 6. Pagination is part of completeness
@@ -157,6 +161,8 @@ Treat pagination as a loop over a stable request boundary:
 ```
 
 Do not advance the high-water mark to the timestamp in the first page if later pages may contain records from the same or earlier time. Record the complete page chain and the final source cursor. If the API's ordering guarantee is weak, choose a wider overlap and reconcile with periodic full-range checks.
+
+![Illustrative request for 09:00–09:15 with 3 pages: 100 records with a next cursor, 100 records with a next cursor, and 64 records with no next cursor, 264 in total, each returned with HTTP 200. A loader that stops after the first page loads 100 of 264 records and never requests the other 164; its status should be partial or failed. A loader that follows the cursor until it is null loads all 264, records pages_requested=3 and records_received=264, and only then commits the run and advances the checkpoint.](/assets/images/inc-pagination.svg)
 
 ## 7. A retry is not the same as a new run
 

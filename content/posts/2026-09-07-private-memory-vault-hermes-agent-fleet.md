@@ -6,8 +6,6 @@ summary: "A concrete design for giving multiple Hermes agents durable shared mem
 series: building-ai-systems
 ---
 
-# A Private Memory Vault for a Hermes Agent Fleet
-
 One Hermes agent can remember a preference. A fleet needs to remember a decision.
 
 Those are different jobs.
@@ -49,6 +47,8 @@ The private GitHub repository contains the Markdown vault. It does not contain t
 Strata already follows the right source-of-truth model: Markdown is canonical; its SQLite index is derived and rebuildable with `strata refresh`. Every Hermes host can keep its own local index. That avoids treating a synchronised SQLite file as shared infrastructure and avoids Git conflicts in a database journal.
 
 Each Hermes profile should also have its own vault checkout or Git worktree. Sharing a checkout creates a new kind of concurrency bug: two agents can overwrite each other’s working tree, index, or merge state. Separate checkouts are cheap. Lost knowledge is not.
+
+![Three Hermes hosts, research, operations and reporting. Each keeps a private area that is never shared: profile-scoped MEMORY.md and USER.md and a session database of chats and tool calls. Each runs a Strata MCP sidecar with memory_search, memory_read, memory_capture_draft and memory_status over its own vault checkout and a local Strata SQLite index rebuilt with strata refresh. Hosts send drafts to a private GitHub memory repository as pull requests and pull approved changes back. The repository holds only canonical Strata Markdown with protected main, validation checks and human review, and never the index database, embedding cache, conversation exports, API keys or session databases.](/assets/images/pmv-fleet-architecture.svg)
 
 ## Give the vault a small, intentional information architecture
 
@@ -102,7 +102,7 @@ memory_capture_draft(title, content, tags, evidence)
 memory_status()
 ```
 
-`memory_search` calls `strata search --json` and returns a bounded set of excerpts with paths, source metadata, and review status. It should never inject an entire vault into the model context.
+`memory_search` calls `strata search --query … --json` and returns a bounded set of excerpts with paths, source metadata, and review status. It should never inject an entire vault into the model context.
 
 `memory_read` accepts only a path returned by search and only inside approved shared rooms. This blocks a model from treating the filesystem as a general discovery interface.
 
@@ -160,7 +160,7 @@ Hermes operations profile
 
 This gives every observation an author and a review trail. It also means an agent can contribute from any Hermes host that has its own checkout and credential, without sharing a filesystem or a Hermes home directory.
 
-GitHub repository permissions do not enforce a safe Markdown path by themselves. A bot that can write repository contents can still attempt to edit a durable knowledge file. Enforce the draft boundary twice:
+GitHub repository permissions do not enforce a safe Markdown path by themselves. A bot that can write repository contents can still attempt to edit a durable knowledge file. Enforce the draft boundary in more than one place:
 
 - the MCP sidecar writes only under the calling profile's `1_draft/inbox/` path;
 - a pull-request check rejects agent-authored changes outside that path;
@@ -168,6 +168,8 @@ GitHub repository permissions do not enforce a safe Markdown path by themselves.
 - human review and CODEOWNERS are required for changes to `2_knowledge/` and `3_intelligence/`.
 
 The human reviewer is not a bottleneck for every note. They are the point at which a candidate observation becomes a fleet-wide operating rule. A rejected draft stays useful evidence of what the agent saw; it simply does not become default guidance for other agents.
+
+![Eight steps from draft to fleet knowledge for incident INC-1042: 1, memory_capture_draft writes only to 1_draft/inbox/hermes-operations/; 2, branch draft/hermes-operations/INC-1042; 3, a pull request with source, task ID and validation output; 4, checks: strata doctor, link-review, tag-review, room-review and privacy-review plus a path check on agent PRs; 5, human review promotes the entry into 2_knowledge/providers/ or 3_intelligence/; 6, merge into protected main with no direct agent pushes and CODEOWNERS on durable rooms; 7, other hosts pull and run strata refresh; 8, the next agent retrieves the reviewed rule with its source and date. The draft boundary is enforced in four places: the MCP sidecar path, a PR path check, protected main and CODEOWNERS.](/assets/images/pmv-promotion-path.svg)
 
 ## Use GitHub as a ledger and review surface, not a hot path
 
@@ -185,12 +187,12 @@ Use one branch per promotion. Agent drafts should be append-only and namespaced 
 The repository’s `main` branch should require the validation workflow:
 
 ```text
-strata normalize --check
-strata doctor
-strata link-review
-strata tag-review
-strata room-review
-strata privacy-review
+strata normalize --target <changed-file> --check --vault .   # each changed Markdown file
+strata doctor --vault .
+strata link-review --vault .
+strata tag-review --vault .
+strata room-review --vault .
+strata privacy-review --vault .
 ```
 
 GitHub branch protection can require reviews and status checks before merge. For a private memory vault, that is a better default than trusting every agent process with direct write access to the fleet’s long-term beliefs.

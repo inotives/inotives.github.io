@@ -75,6 +75,8 @@ Why no consensus score? Each KYT tool has its own API, its own response schema, 
 
 **What I actually did:** Built a dbt model that ingests Chainalysis and TRM alerts into BigQuery, normalises the risk levels to a common 1-5 scale, and surfaces cases where they disagree. The analyst reviews only the disagreements. Screening time dropped 70%. No AI involved.
 
+![Three whys on a slow Travel Rules screening process. Symptom: screening is slow and deposits are held up. Layer 1: each hit is checked by hand in Chainalysis KYT and TRM, two tools with no unified view. Layer 2: Chainalysis says medium, TRM says high, and there is no consensus score. Layer 3, the root cause: separate APIs, response schemas and BigQuery tables. The fix is one dbt model that ingests both providers' alerts, normalises them to a 1–5 scale and surfaces disagreements for the analyst, cutting screening time by 70% with no AI. The anti-pattern stops at why 1 and asks an LLM to summarise the alerts.](/assets/images/frame-three-whys.svg)
+
 **The anti-pattern I still catch myself doing:** Stopping at Why #1. "Why is Travel Rules slow? — Lots of alerts. — OK let's get an LLM to summarise them all." That's how money gets wasted on the wrong problem.
 
 **How I set goals after Review — vague to measurable:**
@@ -82,7 +84,7 @@ Why no consensus score? Each KYT tool has its own API, its own response schema, 
 | Before | After |
 |---|---|
 | "Speed up Travel Rules" | "Cut per-case screening time from 12 min to 3 min with no false negatives on sanctions matches" |
-| "Better compliance reporting" | "Reduce MiCA weekly report prep from 4 hours to 1 hour with under 2% error rate on customer counts" |
+| "Better compliance reporting" | "Reduce MiCA weekly report prep from 4 hours to 1 hour with under 5% error rate on customer counts" |
 | "Improve PnL reconciliation" | "Detect 95% of exchange PnL discrepancies within 15 min of EOD data load" |
 | "Help asset management" | "Deliver portfolio NAV by 8 AM with under 0.5% variance across CoinMarketCap and CoinGecko" |
 
@@ -226,12 +228,16 @@ Goal from Review: "Cut MiCA weekly compliance report from 4 hours to 1 hour with
 | Regulator feedback | No comments | No findings | Clean audit | Pass |
 | Maintenance effort | N/A | < 2 hr/month | 30 min/month | Pass |
 
+![MiCA weekly report evaluation. Report prep time: 240 minutes before, 60 minute target, 45 minutes actual. Error rate: 12% before, under 5% target, 2% actual. Team time saved: 3.5 hours a week against a target of 3. Maintenance: 30 minutes a month against a target under 2 hours. Regulator feedback: a clean audit against a target of no findings. Every metric passed.](/assets/images/frame-mica-evaluation.svg)
+
 **My decision gates after evaluation:**
 
 - Improvement > 50% → Expand scope — more KYT providers, more exchanges, more assets
 - Improvement 20-50% → Keep running but investigate whether a different approach yields more
 - Improvement < 20% → Return to Analyse — wrong axis? Wrong tool? Wrong problem?
 - Worse than before → Return to Review — the 3 Whys missed the real problem
+
+![The FRAME cycle: Find, Review, Analyse, Model, Evaluate. After Evaluate, four gates: more than 50% better, expand scope; 20–50% better, keep running and look for a better approach; under 20% better, return to Analyse; worse than before, return to Review. Every Dagster pipeline also gets a weekly heartbeat check that alerts Slack when it stops passing.](/assets/images/frame-cycle.svg)
 
 **The failure mode I watch for:** When something works, I move on. Six months later, a KYT provider changes its API, MiCA updates its reporting template, or someone leaves and nobody knows how the dbt model works. I now bake a heartbeat check into every Dagster pipeline — a weekly assertion that X rows were processed with under Y failures, with a Slack alert if the check stops passing.
 
@@ -247,7 +253,7 @@ Goal from Review: "Cut MiCA weekly compliance report from 4 hours to 1 hour with
 | Review | 3 Whys: data lives in one system, KYT in another, report template changes quarterly | Goal: 1-hour report prep with 0 missed alerts |
 | Analyse | Accuracy is regulatory — must be correct. Speed is secondary | Decision: dbt model to join and normalise, Dagster to automate |
 | Model | dbt model pulling Travel Rules + Chainalysis into BigQuery, unified schema, Dagster runs Monday 6 AM | MVP in one day; I review output before it goes to compliance |
-| Evaluate | Prep time dropped from 4 hours to 1 hour. Error rate from 12% to 2%. No regulator findings | Expanded to MiCA and VARA reporting next quarter |
+| Evaluate | MAS Travel Rules report prep dropped from 4 hours to 1 hour, on the goal. Error rate from 12% to 2%. No regulator findings | Expanded to MiCA and VARA reporting next quarter |
 
 **Workflow B: Exchange PnL Reconciliation**
 

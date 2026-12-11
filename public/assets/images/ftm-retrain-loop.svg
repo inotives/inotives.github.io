@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The planned fine-tuning pipeline, run as a repeatable loop</title>
+  <desc id="desc">Five steps from the post's plan. 1, curate 500 to 1,000 examples from git history, project configs and code reviews, versioned. 2, train Gemma 4 12B with QLoRA on a 4-bit model on a 32 GB M2 Max. 3, evaluate on held-out coding tasks against the base model; if the tuned model is not better, go back to curating data. 4, fuse the adapter and export to GGUF. 5, load into Ollama and layer harnessing on top: system prompts, MCP tools and RAG. Because conventions change, the whole loop reruns every month or two from step 1. A note: 500 excellent examples beat 5,000 mediocre ones, and stable patterns are the ones worth fine-tuning.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Fine-tuning is a pipeline you rerun, not a one-off</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The codebase moves, so the model drifts out of date. Make each step cheap enough to repeat.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M248 260 H264"/><path d="M482 260 H498"/><path d="M716 260 H732"/><path d="M950 260 H966"/>
+    </g>
+
+    <!-- steps -->
+    <rect x="40" y="150" width="208" height="220" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="58" y="180" fill="#6cb6ff" font-size="13" font-weight="700">1 · CURATE</text>
+    <text x="58" y="210" fill="#f6f9fc" font-size="22" font-weight="700">500–1,000</text>
+    <text x="58" y="232" fill="#a9bdd0" font-size="13">examples, JSONL</text>
+    <text x="58" y="264" fill="#a9bdd0" font-size="13">git commits + diffs</text>
+    <text x="58" y="284" fill="#a9bdd0" font-size="13">code reviews</text>
+    <text x="58" y="304" fill="#a9bdd0" font-size="13">project patterns</text>
+    <text x="58" y="340" fill="#6cb6ff" font-size="13" font-weight="700">versioned dataset</text>
+
+    <rect x="274" y="150" width="208" height="220" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="292" y="180" fill="#6cb6ff" font-size="13" font-weight="700">2 · TRAIN</text>
+    <text x="292" y="210" fill="#f6f9fc" font-size="18" font-weight="700">QLoRA</text>
+    <text x="292" y="236" fill="#a9bdd0" font-size="13">Gemma 4 12B, 4-bit</text>
+    <text x="292" y="264" fill="#a9bdd0" font-size="13">M2 Max, 32 GB</text>
+    <text x="292" y="284" fill="#a9bdd0" font-size="13">unified memory</text>
+    <text x="292" y="340" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">mlx_lm.lora --train</text>
+
+    <rect x="508" y="150" width="208" height="220" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="526" y="180" fill="#f0a35e" font-size="13" font-weight="700">3 · EVALUATE</text>
+    <text x="526" y="210" fill="#f6f9fc" font-size="18" font-weight="700">Held-out tasks</text>
+    <text x="526" y="236" fill="#a9bdd0" font-size="13">tuned vs base model</text>
+    <text x="526" y="264" fill="#a9bdd0" font-size="13">on data it never saw,</text>
+    <text x="526" y="284" fill="#a9bdd0" font-size="13">not "looks right"</text>
+    <text x="526" y="340" fill="#f0a35e" font-size="13" font-weight="700">better for my projects?</text>
+
+    <rect x="742" y="150" width="208" height="220" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="760" y="180" fill="#6cb6ff" font-size="13" font-weight="700">4 · EXPORT</text>
+    <text x="760" y="210" fill="#f6f9fc" font-size="18" font-weight="700">Fuse → GGUF</text>
+    <text x="760" y="236" fill="#a9bdd0" font-size="13">adapter merged into</text>
+    <text x="760" y="256" fill="#a9bdd0" font-size="13">the base weights</text>
+    <text x="760" y="340" fill="#a9bdd0" font-size="12">open question: quality hit?</text>
+
+    <rect x="976" y="150" width="184" height="220" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="994" y="180" fill="#6cb6ff" font-size="13" font-weight="700">5 · SERVE</text>
+    <text x="994" y="210" fill="#f6f9fc" font-size="18" font-weight="700">Ollama</text>
+    <text x="994" y="236" fill="#a9bdd0" font-size="13">+ system prompts</text>
+    <text x="994" y="256" fill="#a9bdd0" font-size="13">+ MCP tools</text>
+    <text x="994" y="276" fill="#a9bdd0" font-size="13">+ RAG for docs</text>
+
+    <!-- eval fail loop -->
+    <path d="M612 370 V412 H144 V378" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+    <text x="378" y="404" fill="#f0a35e" font-size="13" text-anchor="middle">not better than the base model: revisit the dataset</text>
+
+    <!-- retrain loop -->
+    <path d="M1068 370 V470 H96 V378" stroke="#c9a2ff" stroke-width="2.5" fill="none" marker-end="url(#arP)"/>
+    <text x="600" y="462" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">conventions changed: rerun the loop every month or two</text>
+
+    <!-- notes -->
+    <rect x="40" y="500" width="540" height="90" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="530" fill="#f6f9fc" font-size="15" font-weight="700">Quality beats quantity</text>
+    <text x="60" y="554" fill="#a9bdd0" font-size="14">500 excellent, curated examples outperform</text>
+    <text x="60" y="574" fill="#a9bdd0" font-size="14">5,000 mediocre ones. Diversify across projects.</text>
+    <rect x="620" y="500" width="540" height="90" rx="12" fill="#0f1d2f"/>
+    <text x="640" y="530" fill="#f6f9fc" font-size="15" font-weight="700">Tune what's stable</text>
+    <text x="640" y="554" fill="#a9bdd0" font-size="14">Style, structure, preferred libraries. Anything that</text>
+    <text x="640" y="574" fill="#a9bdd0" font-size="14">changes weekly belongs in the harness instead.</text>
+
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Steps from the post's "Where I'm Headed" plan. This is the author's planned workflow, not a finished result.</text>
+  </g>
+</svg>

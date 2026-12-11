@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Four services, or one Postgres instance with extensions</title>
+  <desc id="desc">Left, the default stack of four services: Redis for state and queues, RabbitMQ or Kafka for eventing, Pinecone or Qdrant for vectors, and Celery Beat for scheduling, which means four monitoring dashboards, four backup strategies, four credential rotation schedules and four failure surfaces. Right, one Postgres instance covering eight functions: agent state and conversation context with JSONB; chat history with JSONB in time partitions managed by pg_partman; long-term memory with pgvector and an HNSW index; the async task queue with pgmq; scheduled jobs with pg_cron; event-driven wakeup with LISTEN and NOTIFY; agent lineage with ltree; and hybrid search with pgvector plus VectorChord BM25. One instance means one dashboard, one backup, one set of credentials, and agent state and queue writes in the same transaction.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Four services, or one database with extensions</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each extra service adds a dashboard, a backup, a credential and a way to fail. The extensions cover the same jobs in one place.</text>
+
+    <!-- left -->
+    <rect x="40" y="116" width="420" height="510" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="148" fill="#f0a35e" font-size="13" font-weight="700">THE DEFAULT STACK · 4 SERVICES</text>
+    <g font-size="15">
+      <rect x="60" y="166" width="380" height="70" rx="10" fill="#0f1d2f"/>
+      <text x="80" y="194" fill="#f6f9fc" font-weight="700">Redis</text><text x="80" y="218" fill="#a9bdd0" font-size="14">state and queues</text>
+      <rect x="60" y="248" width="380" height="70" rx="10" fill="#0f1d2f"/>
+      <text x="80" y="276" fill="#f6f9fc" font-weight="700">RabbitMQ or Kafka</text><text x="80" y="300" fill="#a9bdd0" font-size="14">eventing</text>
+      <rect x="60" y="330" width="380" height="70" rx="10" fill="#0f1d2f"/>
+      <text x="80" y="358" fill="#f6f9fc" font-weight="700">Pinecone or Qdrant</text><text x="80" y="382" fill="#a9bdd0" font-size="14">vectors</text>
+      <rect x="60" y="412" width="380" height="70" rx="10" fill="#0f1d2f"/>
+      <text x="80" y="440" fill="#f6f9fc" font-weight="700">Celery Beat</text><text x="80" y="464" fill="#a9bdd0" font-size="14">scheduling</text>
+    </g>
+    <line x1="60" y1="506" x2="440" y2="506" stroke="#2a3f58"/>
+    <g font-size="14" fill="#f0a35e">
+      <text x="60" y="534">4 monitoring dashboards</text>
+      <text x="60" y="558">4 backup strategies</text>
+      <text x="60" y="582">4 credential rotation schedules</text>
+      <text x="60" y="606">4 failure surfaces</text>
+    </g>
+
+    <path d="M470 370 H528" stroke="#6f8aa3" stroke-width="2.5" marker-end="url(#ar)"/>
+
+    <!-- right -->
+    <rect x="540" y="116" width="620" height="510" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="560" y="148" fill="#6cb6ff" font-size="13" font-weight="700">ONE POSTGRES INSTANCE</text>
+    <text x="560" y="176" fill="#6f8aa3" font-size="12" font-weight="700">FUNCTION</text>
+    <text x="860" y="176" fill="#6f8aa3" font-size="12" font-weight="700">POSTGRES FEATURE</text>
+    <line x1="560" y1="186" x2="1140" y2="186" stroke="#2a3f58"/>
+    <g font-size="14">
+      <text x="560" y="214" fill="#f6f9fc">Agent state, conversation context</text><text x="860" y="214" fill="#6cb6ff" font-family="ui-monospace,monospace">JSONB</text>
+      <text x="560" y="248" fill="#f6f9fc">Chat history</text><text x="860" y="248" fill="#6cb6ff" font-family="ui-monospace,monospace">JSONB + pg_partman</text>
+      <text x="560" y="282" fill="#f6f9fc">Long-term memory</text><text x="860" y="282" fill="#6cb6ff" font-family="ui-monospace,monospace">pgvector (HNSW)</text>
+      <text x="560" y="316" fill="#f6f9fc">Async task queue</text><text x="860" y="316" fill="#6cb6ff" font-family="ui-monospace,monospace">pgmq</text>
+      <text x="560" y="350" fill="#f6f9fc">Scheduled jobs</text><text x="860" y="350" fill="#6cb6ff" font-family="ui-monospace,monospace">pg_cron</text>
+      <text x="560" y="384" fill="#f6f9fc">Event-driven wakeup</text><text x="860" y="384" fill="#6cb6ff" font-family="ui-monospace,monospace">LISTEN / NOTIFY</text>
+      <text x="560" y="418" fill="#f6f9fc">Agent lineage</text><text x="860" y="418" fill="#6cb6ff" font-family="ui-monospace,monospace">ltree</text>
+      <text x="560" y="452" fill="#f6f9fc">Hybrid search</text><text x="860" y="452" fill="#6cb6ff" font-family="ui-monospace,monospace">pgvector + BM25</text>
+    </g>
+    <g stroke="#2a3f58"><line x1="560" y1="226" x2="1140" y2="226"/><line x1="560" y1="260" x2="1140" y2="260"/><line x1="560" y1="294" x2="1140" y2="294"/><line x1="560" y1="328" x2="1140" y2="328"/><line x1="560" y1="362" x2="1140" y2="362"/><line x1="560" y1="396" x2="1140" y2="396"/><line x1="560" y1="430" x2="1140" y2="430"/></g>
+    <line x1="560" y1="506" x2="1140" y2="506" stroke="#2a3f58"/>
+    <g font-size="14" fill="#6cb6ff">
+      <text x="560" y="534">1 dashboard · 1 backup · 1 set of credentials</text>
+      <text x="560" y="558">State and queue writes commit in one transaction</text>
+    </g>
+    <text x="560" y="590" fill="#a9bdd0" font-size="13">BM25 comes from the VectorChord BM25 extension;</text>
+    <text x="560" y="608" fill="#a9bdd0" font-size="13">the other features ship as Postgres extensions or built-ins.</text>
+
+    <text x="40" y="664" fill="#a9bdd0" font-size="14">The post's threshold: under about 1M requests a day, one instance (or a primary and replica) is enough.</text>
+    <text x="40" y="686" fill="#6f8aa3" font-size="12">Services and features as listed in the post's opening table.</text>
+  </g>
+</svg>

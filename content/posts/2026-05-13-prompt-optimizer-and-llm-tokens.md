@@ -9,7 +9,7 @@ summary: "How LLMs translate prompts into tokens and use them to predict respons
 
 LLMs do not read text. They read **token IDs** — integers that map to subword units. The pipeline:
 
-**1. Tokenization.** The input string is split into tokens by a tokenizer (BPE for GPT models, SentencePiece for LLaMA, etc.). Each token is 1-4 bytes. Example with GPT-4 tokenizer:
+**1. Tokenization.** The input string is split into tokens by a tokenizer (BPE for GPT models, SentencePiece for LLaMA 1 and 2, a tiktoken-style BPE for LLaMA 3, etc.). Each token is 1-4 bytes. Example with the GPT-2 tokenizer (GPT-4's cl100k tokenizer splits this the same way but uses different IDs):
 
 ```
 "Hello, world!" → [15496, 11, 995, 0]
@@ -47,10 +47,10 @@ Attention score = Q_bank · K_each  (dot product, higher = more relevant)
   score(the) = 0.1     score(bank) = 0.8     score(overflowed) = 0.5
 
 Softmax turns scores into probabilities:
-  P(the) = 0.12        P(bank) = 0.55        P(overflowed) = 0.33
+  P(the) = 0.22        P(bank) = 0.45        P(overflowed) = 0.33
 
 Final representation = weighted sum of Value vectors:
-  bank_updated = 0.12·V(the) + 0.55·V(bank) + 0.33·V(overflowed)
+  bank_updated = 0.22·V(the) + 0.45·V(bank) + 0.33·V(overflowed)
 ```
 
 Every token does this simultaneously. The result is a new matrix where each token's row now carries context-dependent meaning.
@@ -95,7 +95,7 @@ P(next_token | "Hello, world") = [0.02, 0.001, ..., 0.15, ...]
 
 This is why LLMs are called **autoregressive**: each token is generated conditioned on *all previous tokens*, one at a time. The model uses **causal (left-to-right) attention** — token at position i can only attend to tokens at positions ≤ i. No information flows from future tokens backward.
 
-Concrete trace for the prompt "The cat sat":
+Concrete trace for a generation that starts from "The":
 
 ```
 Step  Input tokens (left → right)    Prediction (next token)
@@ -113,6 +113,8 @@ At each step, the entire sequence up to that point is reprocessed through all tr
 
 This left-to-right causal constraint is what separates generative LLMs from masked language models like BERT (which attend to both directions). It is also why prompt ordering matters — earlier tokens have more opportunities to influence later attention patterns.
 
+![Six stages in a loop. Tokenize: "The cat sat" becomes the tokens The, cat and sat. Embed: each token ID becomes a vector of 4,096 floats in a 7B model, a 3 × 4,096 matrix. Self-attention: each token weighs every token at or before it. Feed-forward: each token is transformed on its own. Attention plus feed-forward is one block, repeated 32 times in a 7B model. Output head: a logit for every vocabulary token, turned into probabilities by softmax. Sample: pick one token, here " on" with P=0.22, then append it and repeat until end of sequence. Below, the post's illustrative trace from "The": cat 0.45, sat 0.38, on 0.22, the 0.51, mat 0.33, full stop 0.72, then stop.](/assets/images/pot-generation-loop.svg)
+
 ## Why Token Count Matters
 
 Every API call charges by tokens. More important: the **context window** is finite. Once the cumulative sequence exceeds the window (4K, 8K, 128K tokens depending on model), earlier tokens are truncated or lost. This is the bottleneck in every agentic workflow.
@@ -121,10 +123,12 @@ Every API call charges by tokens. More important: the **context window** is fini
 |---|---|---|
 | GPT-4o | 128K | 126K |
 | Claude 3.5 Sonnet | 200K | 198K |
-| DeepSeek-V3 | 64K | 62K |
-| LLaMA 3.1 8B | 8K | 6K |
+| DeepSeek-V3 | 128K (64K on DeepSeek's own API) | 126K (62K on the API) |
+| LLaMA 3.1 8B | 128K | 126K |
 
 For agentic workflows, the context window fills fast — system prompt (2-5K), conversation history (5-50K), tool outputs (1-20K per turn). Every turn eats context. Token efficiency is not a nice-to-have; it determines whether a session survives 5 turns or 50.
+
+![Illustrative chart of context tokens against agent turns with a 128K window. Both sessions start with a 4K system prompt. A heavy session adding 10K tokens per turn (8K tool output, 2K messages) reaches 124K at turn 12 and would need 134K at turn 13, so 12 turns fit. A lean session adding 2.5K per turn reaches 126.5K at turn 49 and would need 129K at turn 50, so 49 turns fit.](/assets/images/pot-context-budget.svg)
 
 ## How to Structure a Good Prompt
 
@@ -232,7 +236,7 @@ It also does not run server-side inference. All LLM calls go directly from the b
 
 - No prompt data ever touches a third-party server
 - You bring your own API keys
-- Works fully offline in the desktop app
+- The desktop app runs locally, but every optimization still calls your configured LLM API, so it needs a network connection to that provider
 
 ## Integrating prompt-optimizer into Data Workflows
 
@@ -284,13 +288,15 @@ A concrete workflow for a daily data extraction pipeline:
 5. **Store** — save the prompt as a Prompt Garden asset or in version control
 6. **Monitor** — weekly, re-optimize against the latest schema. If the data source changes, the optimizer surfaces the drift
 
+![Six pipeline steps: 1 discover a new API endpoint or table; 2 draft a seed prompt such as Extract {columns} from {source} where {condition}; 3 optimize it through prompt-optimizer's MCP server, which adds date range, pagination, error and null handling; 4 evaluate against a test query; 5 store as a Prompt Garden asset or in version control; 6 monitor weekly and re-optimize against the latest schema, looping back to step 3. The MCP server at localhost:8081/mcp exposes optimize-user-prompt, optimize-system-prompt and iterate-prompt and calls your own LLM API. The post's estimates per call: 2–10 seconds, 500–2,000 tokens, $0.01–0.10 at GPT-4o pricing.](/assets/images/pot-pipeline-loop.svg)
+
 ### What the Integration Costs
 
 - **Latency**: Each optimization call adds ~2-10 seconds (one LLM round trip)
 - **Tokens**: The optimizer uses ~500-2000 tokens per optimization call
 - **API cost**: At GPT-4o pricing, ~$0.01-0.10 per optimization
 
-For a pipeline running 50 extraction jobs daily, optimizing all prompts once a week costs ~$2-5/month in API calls. The alternative — debugging a broken prompt at 3 AM — costs far more in engineering time.
+For a pipeline running 50 extraction jobs daily, optimizing all prompts once a week is about 215 calls a month, or ~$2-21/month in API calls at the per-call cost above. The alternative — debugging a broken prompt at 3 AM — costs far more in engineering time.
 
 ## Comparison to Other Approaches
 

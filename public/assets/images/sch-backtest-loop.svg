@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How the prediction skill backtests its own prior prediction</title>
+  <desc id="desc">Three runs for one ticker, NVDA. Run 1, the pre-open prediction, writes a card with an opening cone of $222 to $231, an expected close of $225 plus or minus $5 (a band of $220 to $230) and a BULL bias, the NVDA row from the post's 2026-06-02 report. Run 2, the close summary, records the realised data for that session: in this illustrative example the open was $226.10, the close $232.40, and the price rose. Run 3, the next pre-open prediction, first opens Run 1's file and appends the realised values: open inside the cone, yes; close inside the band, no; direction correct, yes. Every 5 runs per ticker, the prediction skill adds a calibration summary with hit rates on the opening cone, the close band, the directional bias and the trigger lines.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each prediction run grades the one before it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One ticker, three runs. The chain keeps its own accuracy record without a separate audit pass.</text>
+
+    <!-- run 1 -->
+    <rect x="40" y="114" width="340" height="250" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">RUN 1 · PRE-OPEN PREDICTION</text>
+    <text x="60" y="174" fill="#f6f9fc" font-size="16" font-weight="700">NVDA card for session T</text>
+    <g font-size="14">
+      <text x="60" y="212" fill="#a9bdd0">Opening cone</text><text x="360" y="212" fill="#f6f9fc" text-anchor="end">$222–$231</text>
+      <text x="60" y="240" fill="#a9bdd0">Expected close</text><text x="360" y="240" fill="#f6f9fc" text-anchor="end">$225 ± $5</text>
+      <text x="60" y="268" fill="#a9bdd0">Bias</text><text x="360" y="268" fill="#6cb6ff" text-anchor="end" font-weight="700">BULL</text>
+    </g>
+    <line x1="60" y1="290" x2="360" y2="290" stroke="#2a3f58"/>
+    <text x="60" y="314" fill="#6f8aa3" font-size="12" font-weight="700">BACKTEST SECTION</text>
+    <text x="60" y="340" fill="#6f8aa3" font-size="13">empty until Run 3</text>
+
+    <!-- run 2 -->
+    <rect x="430" y="114" width="340" height="250" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="450" y="146" fill="#6cb6ff" font-size="13" font-weight="700">RUN 2 · CLOSE SUMMARY</text>
+    <text x="450" y="174" fill="#f6f9fc" font-size="16" font-weight="700">Records session T as it happened</text>
+    <g font-size="14">
+      <text x="450" y="212" fill="#a9bdd0">Actual open</text><text x="750" y="212" fill="#f6f9fc" text-anchor="end">$226.10</text>
+      <text x="450" y="240" fill="#a9bdd0">Actual close</text><text x="750" y="240" fill="#f6f9fc" text-anchor="end">$232.40</text>
+      <text x="450" y="268" fill="#a9bdd0">Direction</text><text x="750" y="268" fill="#f6f9fc" text-anchor="end">up</text>
+    </g>
+    <line x1="450" y1="290" x2="750" y2="290" stroke="#2a3f58"/>
+    <text x="450" y="314" fill="#a9bdd0" font-size="13">Writes the daily brief and the entity</text>
+    <text x="450" y="334" fill="#a9bdd0" font-size="13">snapshot. Never edits a prediction.</text>
+
+    <!-- run 3 -->
+    <rect x="820" y="114" width="340" height="250" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="840" y="146" fill="#f0a35e" font-size="13" font-weight="700">RUN 3 · NEXT PRE-OPEN PREDICTION</text>
+    <text x="840" y="174" fill="#f6f9fc" font-size="16" font-weight="700">Before writing the new card…</text>
+    <text x="840" y="206" fill="#a9bdd0" font-size="14">opens Run 1's file and appends</text>
+    <text x="840" y="226" fill="#a9bdd0" font-size="14">the realised values to its backtest</text>
+    <text x="840" y="246" fill="#a9bdd0" font-size="14">section, then writes the card for T+1.</text>
+    <line x1="840" y1="290" x2="1140" y2="290" stroke="#2a3f58"/>
+    <text x="840" y="314" fill="#a9bdd0" font-size="13">Appends to the prior file only;</text>
+    <text x="840" y="334" fill="#a9bdd0" font-size="13">the current card stays untouched.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M380 240 H426"/><path d="M770 240 H816"/></g>
+
+    <!-- append back -->
+    <path d="M990 364 V414 Q990 424 980 424 H220 Q210 424 210 414 V372" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arO)"/>
+    <text x="600" y="414" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">appends to Run 1's backtest section</text>
+
+    <rect x="40" y="444" width="720" height="116" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="60" y="474" fill="#f0a35e" font-size="13" font-weight="700">APPENDED TO RUN 1</text>
+    <g font-size="14">
+      <text x="60" y="504" fill="#f6f9fc">Open $226.10 in the $222–$231 cone?</text><text x="420" y="504" fill="#6cb6ff" font-weight="700">✓ yes</text>
+      <text x="60" y="530" fill="#f6f9fc">Close $232.40 in the $220–$230 band?</text><text x="420" y="530" fill="#f0a35e" font-weight="700">✗ no</text>
+      <text x="500" y="504" fill="#f6f9fc">BULL bias, price went up?</text><text x="740" y="504" fill="#6cb6ff" font-weight="700" text-anchor="end">✓ yes</text>
+    </g>
+
+    <rect x="790" y="444" width="370" height="116" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="810" y="474" fill="#c9a2ff" font-size="13" font-weight="700">EVERY 5 RUNS PER TICKER</text>
+    <text x="810" y="500" fill="#f6f9fc" font-size="14">Calibration summary: hit rate on</text>
+    <text x="810" y="522" fill="#f6f9fc" font-size="14">opening cone, close band, bias</text>
+    <text x="810" y="544" fill="#f6f9fc" font-size="14">and trigger lines.</text>
+
+    <text x="40" y="598" fill="#a9bdd0" font-size="14">Over time the trail shows which tickers the chain predicts well and which it doesn't, such as overnight-gap names.</text>
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Run 1 values are the NVDA row of the post's 2026-06-02 report. The actual open, close and direction are illustrative.</text>
+  </g>
+</svg>

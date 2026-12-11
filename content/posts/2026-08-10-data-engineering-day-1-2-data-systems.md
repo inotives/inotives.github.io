@@ -51,7 +51,7 @@ latest_price
 ┌──────────┬────────┬────────┬──────────────┐
 │ provider │ symbol │ price  │ updated_at   │
 ├──────────┼────────┼────────┼──────────────┤
-│ Binance  │ BTC/USD│ 118450 │ 10:05:00 UTC │
+│ Coinbase │ BTC/USD│ 118450 │ 10:05:00 UTC │
 └──────────┴────────┴────────┴──────────────┘
 ```
 
@@ -61,15 +61,17 @@ An analytical table preserves observations instead:
 
 ```text
 price_observation
-┌─────────────────────┬──────────┬─────────┬────────┬───────────┐
-│ observed_at         │ provider │ symbol  │ price  │ received_at│
-├─────────────────────┼──────────┼─────────┼────────┼───────────┤
-│ 2026-08-10 10:00:00 │ Binance  │ BTC/USD │ 118300 │ 10:00:02  │
-│ 2026-08-10 10:05:00 │ Binance  │ BTC/USD │ 118450 │ 10:05:03  │
-└─────────────────────┴──────────┴─────────┴────────┴───────────┘
+┌─────────────────────┬──────────┬─────────┬────────┬─────────────┐
+│ observed_at         │ provider │ symbol  │ price  │ received_at │
+├─────────────────────┼──────────┼─────────┼────────┼─────────────┤
+│ 2026-08-10 10:00:00 │ Coinbase │ BTC/USD │ 118300 │ 10:00:02    │
+│ 2026-08-10 10:05:00 │ Coinbase │ BTC/USD │ 118450 │ 10:05:03    │
+└─────────────────────┴──────────┴─────────┴────────┴─────────────┘
 ```
 
 Both tables can be correct. They support different work. Do not turn the application database into a warehouse by running large daily reports against live product tables. Do not try to serve every user request from a historical fact table. Good systems separate the responsibilities and move data between them deliberately.
+
+![Illustrative: five BTC/USD prices arrive at 10:00 (118,300), 10:05 (118,450), 10:10 (118,620), 10:15 (118,510) and 10:20 (118,480). The operational latest_price table updates in place and keeps only 118,480, so it cannot say the morning high was 118,620. The analytical price_observation table inserts every row, answers 118,620 at 10:10, and still gives the latest value, 118,480.](/assets/images/dsy-overwrite-vs-history.svg)
 
 ### A quick test
 
@@ -105,6 +107,8 @@ It also exposes questions we have not decided yet. Can the same provider send tw
 
 Grain prevents a common reporting error: joining two tables that represent different things and accidentally multiplying rows. If one table has one row per market per minute and another has many trades per market per minute, joining on the market alone repeats the minute-level price for every trade. The numbers may look plausible until an aggregate becomes much larger than reality.
 
+![Illustrative: minute_price has BTC/USD at 10:04 (118,300) and 10:05 (118,450); the trade table has four 10:05 trades with quantities 0.10, 0.25, 0.05 and 0.60, summing to 1.00. Joined on market alone the result has 2 × 4 = 8 rows, quantity sums to 2.00 and average price is 118,375. Joined on market and minute it has 4 rows, quantity 1.00 and average price 118,450.](/assets/images/dsy-grain-fanout.svg)
+
 ## 4. Keys connect data to reality
 
 A **key** identifies a record or links it to another record. Start with three kinds:
@@ -122,13 +126,15 @@ market                         provider_market_symbol
 ┌───────────┬──────────────┐    ┌───────────┬──────────┬───────────┐
 │ market_id │ canonical_id │    │ market_id │ provider │ symbol    │
 ├───────────┼──────────────┤    ├───────────┼──────────┼───────────┤
-│ 101       │ BTC/USD      │    │ 101       │ Binance  │ BTCUSDT   │
+│ 101       │ BTC/USD      │    │ 101       │ Coinbase │ BTC-USD   │
 └───────────┴──────────────┘    └───────────┴──────────┴───────────┘
                                  │ 101       │ Kraken   │ XBT/USD   │
                                  └───────────┴──────────┴───────────┘
 ```
 
-The point is not to memorise terminology. It is to make joins and history safe. A dashboard should not quietly treat `BTCUSDT` and `XBT/USD` as two unrelated assets because no one designed the mapping.
+The point is not to memorise terminology. It is to make joins and history safe. A dashboard should not quietly treat `BTC-USD` and `XBT/USD` as two unrelated assets because no one designed the mapping. The mapping also has to keep real differences: Binance's `BTCUSDT` is quoted in USDT, so it belongs to a separate BTC/USDT market, not to BTC/USD.
+
+![Coinbase BTC-USD and Kraken XBT/USD map to market_id 101, BTC/USD, quoted in US dollars; Binance BTCUSDT maps to market_id 102, BTC/USDT, quoted in Tether. Grouping by raw symbol shows 3 apparent assets; grouping by market_id shows 2 markets, BTC/USD from 2 providers and BTC/USDT from 1.](/assets/images/dsy-symbol-mapping.svg)
 
 ## 5. A schema is an agreement, not a list of columns
 

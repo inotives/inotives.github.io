@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Where prompt-optimizer sits in a daily data extraction pipeline</title>
+  <desc id="desc">Six steps from the post. 1, source discovery: a new API endpoint or table is added. 2, draft prompt: a seed such as "Extract {columns} from {source} where {condition}". 3, optimize: the seed goes to prompt-optimizer over MCP, which adds missing constraints such as date range, pagination, error handling and null handling. 4, evaluate: run the optimized prompt against a test query. 5, store: save it as a Prompt Garden asset or in version control. 6, monitor: each week, re-optimize against the latest schema, looping back to step 3, so source drift surfaces. The MCP server, at localhost:8081/mcp in the Docker setup, exposes three tools: optimize-user-prompt, optimize-system-prompt and iterate-prompt. It calls the user's configured LLM API. The post's estimates per optimization call: 2 to 10 seconds of latency, 500 to 2,000 tokens, and 0.01 to 0.10 US dollars at GPT-4o pricing.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A prompt-quality gate in the extraction pipeline</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The prompt is treated like code: drafted, improved, tested, versioned, and revisited when the source changes.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M210 175 H226"/><path d="M400 175 H416"/><path d="M590 175 H606"/><path d="M780 175 H796"/><path d="M970 175 H986"/>
+    </g>
+
+    <g font-size="13">
+      <rect x="40" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="146" fill="#6cb6ff" font-size="12" font-weight="700">1 · DISCOVER</text>
+      <text x="56" y="172" fill="#f6f9fc">New API endpoint</text>
+      <text x="56" y="192" fill="#f6f9fc">or table added</text>
+
+      <rect x="230" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="246" y="146" fill="#6cb6ff" font-size="12" font-weight="700">2 · DRAFT</text>
+      <text x="246" y="172" fill="#f6f9fc">Seed prompt</text>
+      <text x="246" y="194" fill="#a9bdd0" font-size="11" font-family="ui-monospace,monospace">Extract {columns}</text>
+      <text x="246" y="210" fill="#a9bdd0" font-size="11" font-family="ui-monospace,monospace">from {source} where</text>
+      <text x="246" y="226" fill="#a9bdd0" font-size="11" font-family="ui-monospace,monospace">{condition}</text>
+
+      <rect x="420" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="436" y="146" fill="#f0a35e" font-size="12" font-weight="700">3 · OPTIMIZE</text>
+      <text x="436" y="172" fill="#f6f9fc">Adds date range,</text>
+      <text x="436" y="192" fill="#f6f9fc">pagination, error</text>
+      <text x="436" y="212" fill="#f6f9fc">and null handling</text>
+
+      <rect x="610" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="626" y="146" fill="#6cb6ff" font-size="12" font-weight="700">4 · EVALUATE</text>
+      <text x="626" y="172" fill="#f6f9fc">Run against a</text>
+      <text x="626" y="192" fill="#f6f9fc">test query; check</text>
+      <text x="626" y="212" fill="#f6f9fc">the output</text>
+
+      <rect x="800" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="816" y="146" fill="#6cb6ff" font-size="12" font-weight="700">5 · STORE</text>
+      <text x="816" y="172" fill="#f6f9fc">Prompt Garden</text>
+      <text x="816" y="192" fill="#f6f9fc">asset or version</text>
+      <text x="816" y="212" fill="#f6f9fc">control</text>
+
+      <rect x="990" y="120" width="170" height="120" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="1006" y="146" fill="#c9a2ff" font-size="12" font-weight="700">6 · MONITOR</text>
+      <text x="1006" y="172" fill="#f6f9fc">Weekly, re-optimize</text>
+      <text x="1006" y="192" fill="#f6f9fc">against the latest</text>
+      <text x="1006" y="212" fill="#f6f9fc">schema</text>
+    </g>
+
+    <path d="M1075 240 V286 H505 V248" stroke="#c9a2ff" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arO)"/>
+    <text x="790" y="306" fill="#c9a2ff" font-size="13" text-anchor="middle">source changed? the next optimization surfaces the drift</text>
+
+    <!-- MCP box -->
+    <rect x="40" y="342" width="740" height="196" rx="14" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="60" y="372" fill="#f0a35e" font-size="13" font-weight="700">PROMPT-OPTIMIZER MCP SERVER · STEP 3</text>
+    <text x="380" y="372" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">localhost:8081/mcp</text>
+    <g font-size="14">
+      <text x="60" y="408" fill="#f6f9fc" font-family="ui-monospace,monospace">optimize-user-prompt</text>
+      <text x="330" y="408" fill="#a9bdd0">extraction queries for new sources</text>
+      <text x="60" y="438" fill="#f6f9fc" font-family="ui-monospace,monospace">optimize-system-prompt</text>
+      <text x="330" y="438" fill="#a9bdd0">agent behaviour for one pipeline</text>
+      <text x="60" y="468" fill="#f6f9fc" font-family="ui-monospace,monospace">iterate-prompt</text>
+      <text x="330" y="468" fill="#a9bdd0">A/B variants against ground truth</text>
+    </g>
+    <text x="60" y="512" fill="#a9bdd0" font-size="13">Calls your configured LLM API with your own key. No central prompt server.</text>
+
+    <!-- cost -->
+    <rect x="810" y="342" width="350" height="196" rx="14" fill="#1a2c44"/>
+    <text x="830" y="372" fill="#6f8aa3" font-size="13" font-weight="700">PER OPTIMIZATION CALL</text>
+    <text x="830" y="410" fill="#f6f9fc" font-size="22" font-weight="700">2–10 s</text>
+    <text x="960" y="410" fill="#a9bdd0" font-size="14">one LLM round trip</text>
+    <text x="830" y="448" fill="#f6f9fc" font-size="22" font-weight="700">500–2,000</text>
+    <text x="960" y="448" fill="#a9bdd0" font-size="14">tokens</text>
+    <text x="830" y="486" fill="#f6f9fc" font-size="22" font-weight="700">$0.01–0.10</text>
+    <text x="960" y="486" fill="#a9bdd0" font-size="14">at GPT-4o pricing</text>
+    <text x="830" y="518" fill="#a9bdd0" font-size="12">Optimized prompts are often longer.</text>
+
+    <text x="40" y="574" fill="#6f8aa3" font-size="12">Steps and estimates as given in the post. The optimizer adds structure, not brevity: it trades prompt tokens for fewer retries.</text>
+  </g>
+</svg>

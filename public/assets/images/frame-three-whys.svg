@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Three whys on a slow Travel Rules screening process</title>
+  <desc id="desc">The symptom: Travel Rules screening is taking too long and holding up deposits. Why one: an analyst checks each hit manually against Chainalysis KYT and TRM Labs, two tools with no unified view. Why two: Chainalysis says medium risk and TRM says high, and there is no consensus risk score across providers. Why three, the root cause: each tool has its own API and response schema, and results sit in different BigQuery tables, so the data is fragmented. The fix: a dbt model that ingests Chainalysis and TRM alerts into BigQuery, normalises risk levels to a common 1 to 5 scale, and surfaces the cases where they disagree; the analyst reviews only the disagreements. Screening time dropped 70 percent, with no AI involved. The anti-pattern stops at why one, sees lots of alerts, and asks an LLM to summarise them, spending money on the wrong problem.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The third why found the problem the first one hid</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Compliance: "Travel Rules screening is taking too long. We're holding up deposits."</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M300 200 V234"/><path d="M300 320 V354"/><path d="M300 440 V474"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="314" y="222">WHY?</text><text x="314" y="342">WHY?</text><text x="314" y="462">WHY?</text>
+    </g>
+
+    <rect x="40" y="116" width="560" height="84" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="144" fill="#6f8aa3" font-size="12" font-weight="700">SYMPTOM</text>
+    <text x="60" y="170" fill="#f6f9fc" font-size="16">Screening is slow and deposits are held up</text>
+    <text x="60" y="190" fill="#a9bdd0" font-size="13">a request that invites "make it faster"</text>
+
+    <rect x="40" y="236" width="560" height="84" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="264" fill="#6cb6ff" font-size="12" font-weight="700">LAYER 1 · MANUAL CROSS-REFERENCING</text>
+    <text x="60" y="290" fill="#f6f9fc" font-size="15">Each hit is checked by hand in Chainalysis KYT and TRM</text>
+    <text x="60" y="310" fill="#a9bdd0" font-size="13">two KYT tools, no unified view</text>
+
+    <rect x="40" y="356" width="560" height="84" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="384" fill="#6cb6ff" font-size="12" font-weight="700">LAYER 2 · NO CONSENSUS SCORE</text>
+    <text x="60" y="410" fill="#f6f9fc" font-size="15">Chainalysis says medium, TRM says high</text>
+    <text x="60" y="430" fill="#a9bdd0" font-size="13">the analyst has to decide which tool to trust</text>
+
+    <rect x="40" y="476" width="560" height="96" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="504" fill="#f0a35e" font-size="12" font-weight="700">LAYER 3 · ROOT CAUSE: DATA FRAGMENTATION</text>
+    <text x="60" y="530" fill="#f6f9fc" font-size="15">Separate APIs, separate response schemas,</text>
+    <text x="60" y="552" fill="#f6f9fc" font-size="15">results in different BigQuery tables</text>
+
+    <!-- anti-pattern -->
+    <path d="M600 278 H668" stroke="#c9a2ff" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#arP)"/>
+    <rect x="676" y="220" width="484" height="118" rx="12" fill="#0f1d2f" stroke="#c9a2ff" stroke-dasharray="7 5"/>
+    <text x="696" y="248" fill="#c9a2ff" font-size="12" font-weight="700">ANTI-PATTERN · STOP AT WHY 1</text>
+    <text x="696" y="274" fill="#f6f9fc" font-size="15">"Lots of alerts. Let's get an LLM to</text>
+    <text x="696" y="294" fill="#f6f9fc" font-size="15">summarise them all."</text>
+    <text x="696" y="320" fill="#a9bdd0" font-size="13">Money spent on the wrong problem.</text>
+
+    <!-- fix -->
+    <path d="M600 524 H668" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arB)"/>
+    <rect x="676" y="400" width="484" height="230" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="696" y="430" fill="#6cb6ff" font-size="12" font-weight="700">WHAT WAS BUILT · ONE DBT MODEL</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="696" y="460">• Ingest Chainalysis and TRM alerts into BigQuery</text>
+      <text x="696" y="486">• Normalise risk levels to a common 1–5 scale</text>
+      <text x="696" y="512">• Surface cases where the tools disagree</text>
+      <text x="696" y="538">• Analyst reviews only the disagreements</text>
+    </g>
+    <line x1="696" y1="560" x2="1140" y2="560" stroke="#2a3f58"/>
+    <text x="696" y="596" fill="#6cb6ff" font-size="26" font-weight="700">−70%</text>
+    <text x="786" y="588" fill="#f6f9fc" font-size="14">screening time</text>
+    <text x="786" y="608" fill="#a9bdd0" font-size="13">No AI involved.</text>
+
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Example and result as reported in the post's Review section.</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 712" role="img" aria-labelledby="title desc">
+  <title id="title">How an agent&#x27;s draft becomes fleet knowledge in the private memory vault</title>
+  <desc id="desc">Eight steps from draft to shared knowledge, using the post&#x27;s incident INC-1042. 1, capture: memory_capture_draft writes only to 1_draft/inbox/hermes-operations/. 2, branch: draft/hermes-operations/INC-1042, one branch per draft. 3, pull request with source, task ID and validation output, opened by the profile&#x27;s bot. 4, checks: strata doctor, link-review, tag-review, room-review and privacy-review, plus a path check on agent pull requests. 5, human review promotes the entry into 2_knowledge/providers/ or 3_intelligence/. 6, merge into protected main, with no direct agent pushes and CODEOWNERS on durable rooms. 7, sync: other hosts pull and run strata refresh to rebuild their local index. 8, retrieve: the next agent gets the reviewed rule with its source and date. The draft boundary is enforced in four places: the MCP sidecar writes only under the profile&#x27;s inbox, a pull-request check rejects agent changes outside that path, main is protected from direct agent pushes, and CODEOWNERS require human review for 2_knowledge/ and 3_intelligence/. A rejected draft stays as evidence but does not become guidance.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="712" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Read freely, promote carefully</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">An agent can contribute from any host. Only a human review turns its draft into a rule every agent follows.</text>
+    <rect x="40" y="116" width="260" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="58" y="146" fill="#6cb6ff" font-size="13" font-weight="700">1 · CAPTURE</text>
+    <text x="58" y="176" fill="#f6f9fc" font-size="13">memory_capture_draft</text>
+    <text x="58" y="198" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">writes only to</text>
+    <text x="58" y="228" fill="#a9bdd0" font-size="12">1_draft/inbox/hermes-operations/</text>
+    <path d="M300 191 H322" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="324" y="116" width="260" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="342" y="146" fill="#6cb6ff" font-size="13" font-weight="700">2 · BRANCH</text>
+    <text x="342" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">draft/hermes-operations/</text>
+    <text x="342" y="198" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">INC-1042</text>
+    <text x="342" y="228" fill="#a9bdd0" font-size="12">one branch per draft</text>
+    <path d="M584 191 H606" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="608" y="116" width="260" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="626" y="146" fill="#6cb6ff" font-size="13" font-weight="700">3 · PULL REQUEST</text>
+    <text x="626" y="176" fill="#f6f9fc" font-size="13">source, task ID,</text>
+    <text x="626" y="198" fill="#f6f9fc" font-size="13">validation output</text>
+    <text x="626" y="228" fill="#a9bdd0" font-size="12">opened by the profile&#x27;s bot</text>
+    <path d="M868 191 H890" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="892" y="116" width="260" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="910" y="146" fill="#c9a2ff" font-size="13" font-weight="700">4 · CHECKS</text>
+    <text x="910" y="176" fill="#f6f9fc" font-size="13">strata doctor, link-, tag-,</text>
+    <text x="910" y="198" fill="#f6f9fc" font-size="13">room-, privacy-review</text>
+    <text x="910" y="228" fill="#a9bdd0" font-size="12">+ path check on agent PRs</text>
+    <rect x="892" y="300" width="260" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="910" y="330" fill="#f0a35e" font-size="13" font-weight="700">5 · HUMAN REVIEW</text>
+    <text x="910" y="360" fill="#f6f9fc" font-size="13">promote into</text>
+    <text x="910" y="382" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">2_knowledge/providers/</text>
+    <text x="910" y="412" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">or 3_intelligence/</text>
+    <path d="M892 375 H870" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="608" y="300" width="260" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="626" y="330" fill="#f0a35e" font-size="13" font-weight="700">6 · MERGE</text>
+    <text x="626" y="360" fill="#f6f9fc" font-size="13">protected main</text>
+    <text x="626" y="382" fill="#f6f9fc" font-size="13">no direct agent pushes</text>
+    <text x="626" y="412" fill="#a9bdd0" font-size="12">CODEOWNERS on durable rooms</text>
+    <path d="M608 375 H586" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="324" y="300" width="260" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="342" y="330" fill="#6cb6ff" font-size="13" font-weight="700">7 · SYNC</text>
+    <text x="342" y="360" fill="#f6f9fc" font-size="13">other hosts pull</text>
+    <text x="342" y="382" fill="#f6f9fc" font-size="13">and run strata refresh</text>
+    <text x="342" y="412" fill="#a9bdd0" font-size="12">local index rebuilt</text>
+    <path d="M324 375 H302" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="40" y="300" width="260" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="58" y="330" fill="#6cb6ff" font-size="13" font-weight="700">8 · RETRIEVE</text>
+    <text x="58" y="360" fill="#f6f9fc" font-size="13">next agent gets the</text>
+    <text x="58" y="382" fill="#f6f9fc" font-size="13">reviewed rule with its</text>
+    <text x="58" y="412" fill="#a9bdd0" font-size="12">source and date</text>
+    <path d="M1010 266 V298" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="40" y="476" width="1120" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+    <text x="60" y="506" fill="#f6f9fc" font-size="13" font-weight="700">THE DRAFT BOUNDARY, ENFORCED IN FOUR PLACES</text>
+    <text x="60" y="540" fill="#c9a2ff" font-size="14" font-weight="700">MCP sidecar</text>
+    <text x="60" y="564" fill="#a9bdd0" font-size="13">writes only under the calling</text>
+    <text x="60" y="584" fill="#a9bdd0" font-size="13">profile&#x27;s 1_draft/inbox/</text>
+    <text x="335" y="540" fill="#c9a2ff" font-size="14" font-weight="700">PR check</text>
+    <text x="335" y="564" fill="#a9bdd0" font-size="13">rejects agent-authored changes</text>
+    <text x="335" y="584" fill="#a9bdd0" font-size="13">outside that path</text>
+    <text x="610" y="540" fill="#c9a2ff" font-size="14" font-weight="700">Protected main</text>
+    <text x="610" y="564" fill="#a9bdd0" font-size="13">no direct agent pushes;</text>
+    <text x="610" y="584" fill="#a9bdd0" font-size="13">checks must pass</text>
+    <text x="885" y="540" fill="#c9a2ff" font-size="14" font-weight="700">CODEOWNERS</text>
+    <text x="885" y="564" fill="#a9bdd0" font-size="13">human review for 2_knowledge/</text>
+    <text x="885" y="584" fill="#a9bdd0" font-size="13">and 3_intelligence/</text>
+    <text x="60" y="612" fill="#f6f9fc" font-size="13">Repository write permission alone doesn&#x27;t stop a bot editing a durable file.</text>
+    <text x="40" y="660" fill="#a9bdd0" font-size="14">A rejected draft stays as evidence of what the agent saw. It just doesn&#x27;t become guidance for other agents.</text>
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Paths, branch name and checks from the post&#x27;s operations-profile example (incident INC-1042).</text>
+  </g>
+</svg>

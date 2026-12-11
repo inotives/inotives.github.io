@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How an LLM turns a prompt into the next token, one loop at a time</title>
+  <desc id="desc">Six stages, left to right. Tokenize: the text "The cat sat" becomes the tokens "The", " cat" and " sat". Embed: each token ID becomes a vector, 4,096 floats each for a 7B-parameter model, giving a 3 by 4,096 matrix. Self-attention: each token weighs every token at or before its position. Feed-forward: each token's vector is transformed on its own. Attention and feed-forward together form one block, repeated 32 times in a 7B model. Output head: a logit for every token in the vocabulary, turned into probabilities by softmax. Sample: greedy, top-k, top-p or temperature picks one token, here " on" with probability 0.22. The token is appended and the loop repeats until an end-of-sequence token or the maximum length. Below, the post's illustrative trace starting from "The": " cat" with P 0.45, " sat" 0.38, " on" 0.22, " the" 0.51, " mat" 0.33, "." 0.72, then end of sequence.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One token out, then the whole loop again</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The model never sees text. It sees token IDs, predicts one next token, appends it, and repeats.</text>
+
+    <!-- block bracket -->
+    <rect x="416" y="118" width="384" height="232" rx="16" fill="none" stroke="#c9a2ff" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="608" y="140" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">ONE BLOCK · REPEATED 32× IN A 7B MODEL</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M200 250 H228"/><path d="M392 250 H420"/><path d="M584 250 H612"/><path d="M776 250 H804"/><path d="M968 250 H996"/>
+    </g>
+
+    <!-- 1 tokenize -->
+    <rect x="40" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="56" y="186" fill="#6cb6ff" font-size="12" font-weight="700">1 · TOKENIZE</text>
+    <text x="56" y="214" fill="#f6f9fc" font-size="14">"The cat sat"</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <rect x="56" y="232" width="128" height="22" rx="4" fill="#0f1d2f" stroke="#2a3f58"/><text x="66" y="248">The</text>
+      <rect x="56" y="260" width="128" height="22" rx="4" fill="#0f1d2f" stroke="#2a3f58"/><text x="66" y="276" xml:space="preserve">␣cat</text>
+      <rect x="56" y="288" width="128" height="22" rx="4" fill="#0f1d2f" stroke="#2a3f58"/><text x="66" y="304" xml:space="preserve">␣sat</text>
+    </g>
+    <text x="56" y="328" fill="#a9bdd0" font-size="11">fixed after training</text>
+
+    <!-- 2 embed -->
+    <rect x="232" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="248" y="186" fill="#6cb6ff" font-size="12" font-weight="700">2 · EMBED</text>
+    <text x="248" y="212" fill="#f6f9fc" font-size="13">token ID → vector</text>
+    <g fill="#23405e">
+      <rect x="248" y="226" width="128" height="14" rx="3"/><rect x="248" y="246" width="128" height="14" rx="3"/><rect x="248" y="266" width="128" height="14" rx="3"/>
+    </g>
+    <text x="248" y="302" fill="#a9bdd0" font-size="12">4,096 floats each (7B)</text>
+    <text x="248" y="320" fill="#a9bdd0" font-size="12">matrix: 3 × 4,096</text>
+
+    <!-- 3 attention -->
+    <rect x="424" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="440" y="186" fill="#c9a2ff" font-size="12" font-weight="700">3 · SELF-ATTENTION</text>
+    <text x="440" y="212" fill="#f6f9fc" font-size="13">tokens look around</text>
+    <g fill="#0f1d2f" stroke="#2a3f58"><circle cx="460" cy="256" r="10"/><circle cx="504" cy="256" r="10"/></g>
+    <circle cx="548" cy="256" r="10" fill="#2c2445" stroke="#c9a2ff"/>
+    <g stroke="#c9a2ff" stroke-width="1.5" fill="none"><path d="M548 246 C530 222 478 222 460 246"/><path d="M548 246 C535 232 517 232 504 246"/></g>
+    <text x="440" y="302" fill="#a9bdd0" font-size="12">weighs every token</text>
+    <text x="440" y="320" fill="#a9bdd0" font-size="12">at or before it</text>
+
+    <!-- 4 ffn -->
+    <rect x="616" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="632" y="186" fill="#c9a2ff" font-size="12" font-weight="700">4 · FEED-FORWARD</text>
+    <text x="632" y="212" fill="#f6f9fc" font-size="13">one token at a time</text>
+    <g fill="#0f1d2f" stroke="#2a3f58">
+      <rect x="632" y="228" width="40" height="12" rx="3"/><rect x="632" y="250" width="40" height="12" rx="3"/><rect x="632" y="272" width="40" height="12" rx="3"/>
+    </g>
+    <g fill="#2c2445" stroke="#c9a2ff">
+      <rect x="720" y="228" width="40" height="12" rx="3"/><rect x="720" y="250" width="40" height="12" rx="3"/><rect x="720" y="272" width="40" height="12" rx="3"/>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M674 234 H716"/><path d="M674 256 H716"/><path d="M674 278 H716"/></g>
+    <text x="632" y="302" fill="#a9bdd0" font-size="12">no mixing between</text>
+    <text x="632" y="320" fill="#a9bdd0" font-size="12">tokens; stores patterns</text>
+
+    <!-- 5 head -->
+    <rect x="808" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="824" y="186" fill="#6cb6ff" font-size="12" font-weight="700">5 · OUTPUT HEAD</text>
+    <text x="824" y="212" fill="#f6f9fc" font-size="13">last position only</text>
+    <g fill="#6cb6ff">
+      <rect x="826" y="262" width="10" height="20"/><rect x="842" y="272" width="10" height="10"/><rect x="858" y="236" width="10" height="46"/><rect x="874" y="268" width="10" height="14"/><rect x="890" y="256" width="10" height="26"/><rect x="906" y="276" width="10" height="6"/><rect x="922" y="264" width="10" height="18"/><rect x="938" y="274" width="10" height="8"/>
+    </g>
+    <text x="824" y="302" fill="#a9bdd0" font-size="12">a logit for every vocab</text>
+    <text x="824" y="320" fill="#a9bdd0" font-size="12">token → softmax</text>
+
+    <!-- 6 sample -->
+    <rect x="1000" y="160" width="160" height="176" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="1016" y="186" fill="#f0a35e" font-size="12" font-weight="700">6 · SAMPLE</text>
+    <text x="1016" y="212" fill="#f6f9fc" font-size="13">pick one token</text>
+    <rect x="1016" y="232" width="128" height="30" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="1080" y="253" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace" text-anchor="middle" xml:space="preserve">␣on  P=0.22</text>
+    <text x="1016" y="302" fill="#a9bdd0" font-size="12">greedy, top-k, top-p</text>
+    <text x="1016" y="320" fill="#a9bdd0" font-size="12">or temperature</text>
+
+    <!-- loop -->
+    <path d="M1080 336 V384 H120 V344" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arO)"/>
+    <text x="600" y="406" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">append the token, run again until &lt;EOS&gt; or max length</text>
+
+    <!-- trace -->
+    <text x="40" y="460" fill="#f6f9fc" font-size="16" font-weight="700">The post's trace, one loop per token</text>
+    <g font-family="ui-monospace,monospace" font-size="15" text-anchor="middle">
+      <rect x="40" y="478" width="120" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="100" y="506" fill="#a9bdd0">The</text>
+      <rect x="176" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="236" y="506" fill="#f6f9fc" xml:space="preserve">␣cat</text>
+      <rect x="312" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="372" y="506" fill="#f6f9fc" xml:space="preserve">␣sat</text>
+      <rect x="448" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/><text x="508" y="506" fill="#f6f9fc" xml:space="preserve">␣on</text>
+      <rect x="584" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="644" y="506" fill="#f6f9fc" xml:space="preserve">␣the</text>
+      <rect x="720" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="780" y="506" fill="#f6f9fc" xml:space="preserve">␣mat</text>
+      <rect x="856" y="478" width="120" height="44" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="916" y="506" fill="#f6f9fc">.</text>
+      <rect x="992" y="478" width="120" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 4"/><text x="1052" y="506" fill="#6f8aa3">&lt;EOS&gt;</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0" text-anchor="middle">
+      <text x="100" y="546">start</text>
+      <text x="236" y="546">step 1 · P=0.45</text>
+      <text x="372" y="546">step 2 · P=0.38</text>
+      <text x="508" y="546" fill="#f0a35e">step 3 · P=0.22</text>
+      <text x="644" y="546">step 4 · P=0.51</text>
+      <text x="780" y="546">step 5 · P=0.33</text>
+      <text x="916" y="546">step 6 · P=0.72</text>
+      <text x="1052" y="546">step 7 · stop</text>
+    </g>
+    <text x="40" y="590" fill="#a9bdd0" font-size="14">Causal attention: a token only sees positions before it. Each step re-reads the whole sequence unless a KV cache keeps earlier work.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Illustrative probabilities from the post's trace. Sizes (4,096-wide embeddings, 32 blocks) are the post's examples for a 7B-parameter model. ␣ marks a leading space.</text>
+  </g>
+</svg>

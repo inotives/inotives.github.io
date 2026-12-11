@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Three cases where software health is green and the data is broken</title>
+  <desc id="desc">Three rows, each pairing a healthy software signal with a broken data signal, from the post's introduction. One: the ingestion service has 100% successful requests, but a provider quietly returned an empty page. Two: the dbt job is green, but every price has become NULL after a field rename. Three: the dashboard renders in milliseconds, but it reports a price 100 times too large because a source changed a numeric convention. Software observability asks whether the service is up; data observability asks whether the data is fresh, complete, valid and plausible.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A green service can produce red data</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Software observability asks whether the service is up. Data observability asks whether the output is usable.</text>
+
+    <text x="60" y="130" fill="#6cb6ff" font-size="13" font-weight="700">SOFTWARE OBSERVABILITY SAYS</text>
+    <text x="640" y="130" fill="#f0a35e" font-size="13" font-weight="700">DATA OBSERVABILITY SAYS</text>
+
+    <g>
+      <rect x="40" y="146" width="500" height="104" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="64" y="184" fill="#6cb6ff" font-size="22" font-weight="700">✓</text>
+      <text x="96" y="184" fill="#f6f9fc" font-size="17" font-weight="700">Ingestion service healthy</text>
+      <text x="96" y="210" fill="#a9bdd0" font-size="14">100% of requests returned 200</text>
+      <rect x="620" y="146" width="540" height="104" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="644" y="184" fill="#f0a35e" font-size="22" font-weight="700">✗</text>
+      <text x="676" y="184" fill="#f6f9fc" font-size="17" font-weight="700">A provider returned an empty page</text>
+      <text x="676" y="210" fill="#a9bdd0" font-size="14">Signal: volume and completeness</text>
+      <path d="M548 198 H612" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    </g>
+    <g>
+      <rect x="40" y="270" width="500" height="104" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="64" y="308" fill="#6cb6ff" font-size="22" font-weight="700">✓</text>
+      <text x="96" y="308" fill="#f6f9fc" font-size="17" font-weight="700">dbt job green</text>
+      <text x="96" y="334" fill="#a9bdd0" font-size="14">every model built without an exception</text>
+      <rect x="620" y="270" width="540" height="104" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="644" y="308" fill="#f0a35e" font-size="22" font-weight="700">✗</text>
+      <text x="676" y="308" fill="#f6f9fc" font-size="17" font-weight="700">Every price is NULL after a field rename</text>
+      <text x="676" y="334" fill="#a9bdd0" font-size="14">Signal: validity, and the null rate</text>
+      <path d="M548 322 H612" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    </g>
+    <g>
+      <rect x="40" y="394" width="500" height="104" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="64" y="432" fill="#6cb6ff" font-size="22" font-weight="700">✓</text>
+      <text x="96" y="432" fill="#f6f9fc" font-size="17" font-weight="700">Dashboard fast</text>
+      <text x="96" y="458" fill="#a9bdd0" font-size="14">renders in milliseconds</text>
+      <rect x="620" y="394" width="540" height="104" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="644" y="432" fill="#f0a35e" font-size="22" font-weight="700">✗</text>
+      <text x="676" y="432" fill="#f6f9fc" font-size="17" font-weight="700">Reports a price 100× too large</text>
+      <text x="676" y="458" fill="#a9bdd0" font-size="14">a source changed a numeric convention · Signal: plausibility</text>
+      <path d="M548 446 H612" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    </g>
+
+    <text x="40" y="544" fill="#f6f9fc" font-size="15">Publish the specific promise a consumer relies on, not one "pipeline healthy" badge for everything.</text>
+    <text x="40" y="576" fill="#6f8aa3" font-size="12">Cases from the post's introduction.</text>
+  </g>
+</svg>

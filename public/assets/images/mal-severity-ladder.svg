@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Alert severity for crypto data, matched to business impact</title>
+  <desc id="desc">Four severity levels from the post. Info: backfill completed; no action. Warning: CoinGecko prices stale but the report is not due yet, quarantine rows up more than 20 percent, or the exchange API 429 rate increased; it creates visibility. Critical: daily NAV report blocked, mart reconciliation failed, or a canonical asset mapping is missing for a held asset; it blocks reports. Page: no successful production run in 1 hour, or CDC lag exceeds the report cutoff window; it wakes someone because human action is urgent. The same signal can move up a level: stale prices are a warning until the report cutoff approaches, then critical. Not alerted, tracked as metrics or logs: one transient retry that succeeds, expected backfill duration, a non-critical stale sandbox source, debug logs, a known maintenance window, and a raw provider revision that is already quarantined.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Severity follows the report, not the error</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Warnings create visibility. Critical alerts block reports. Pages wake someone only when a human has to act now.</text>
+
+    <text x="60" y="128" fill="#6f8aa3" font-size="12" font-weight="700">LEVEL</text>
+    <text x="220" y="128" fill="#6f8aa3" font-size="12" font-weight="700">EXAMPLES FROM THE POST</text>
+    <text x="860" y="128" fill="#6f8aa3" font-size="12" font-weight="700">WHAT IT DOES</text>
+
+    <!-- info -->
+    <rect x="40" y="140" width="1040" height="70" rx="12" fill="#1a2c44"/>
+    <rect x="60" y="160" width="120" height="30" rx="15" fill="#243345"/>
+    <text x="120" y="180" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="middle">INFO</text>
+    <text x="220" y="181" fill="#f6f9fc" font-size="14">backfill completed</text>
+    <text x="860" y="181" fill="#a9bdd0" font-size="14">record it; no action</text>
+
+    <!-- warning -->
+    <rect x="40" y="222" width="1040" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <rect x="60" y="255" width="120" height="30" rx="15" fill="#1b3350"/>
+    <text x="120" y="275" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">WARNING</text>
+    <text x="220" y="252" fill="#f6f9fc" font-size="14">CoinGecko prices stale, report not due yet</text>
+    <text x="220" y="276" fill="#f6f9fc" font-size="14">quarantine rows up more than 20%</text>
+    <text x="220" y="300" fill="#f6f9fc" font-size="14">exchange API 429 rate increased</text>
+    <text x="860" y="276" fill="#6cb6ff" font-size="14" font-weight="700">visibility in #data-alerts</text>
+
+    <!-- critical -->
+    <rect x="40" y="330" width="1040" height="96" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <rect x="60" y="363" width="120" height="30" rx="15" fill="#3a2a1c"/>
+    <text x="120" y="383" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">CRITICAL</text>
+    <text x="220" y="360" fill="#f6f9fc" font-size="14">daily NAV report blocked</text>
+    <text x="220" y="384" fill="#f6f9fc" font-size="14">mart reconciliation failed</text>
+    <text x="220" y="408" fill="#f6f9fc" font-size="14">canonical asset mapping missing for a held asset</text>
+    <text x="860" y="384" fill="#f0a35e" font-size="14" font-weight="700">block the report</text>
+
+    <!-- page -->
+    <rect x="40" y="438" width="1040" height="74" rx="12" fill="#2c2445" stroke="#c9a2ff" stroke-width="2"/>
+    <rect x="60" y="460" width="120" height="30" rx="15" fill="#3d2f5c"/>
+    <text x="120" y="480" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">PAGE</text>
+    <text x="220" y="468" fill="#f6f9fc" font-size="14">no successful production run in 1 hour</text>
+    <text x="220" y="492" fill="#f6f9fc" font-size="14">CDC lag exceeds the report cutoff window</text>
+    <text x="860" y="480" fill="#c9a2ff" font-size="14" font-weight="700">wake someone up</text>
+
+    <!-- escalation arrow -->
+    <path d="M1120 290 V362" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arO)"/>
+    <text transform="translate(1146 326) rotate(-90)" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">cutoff near</text>
+
+    <!-- not alerted -->
+    <rect x="40" y="532" width="1120" height="100" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="6 4"/>
+    <text x="60" y="562" fill="#f6f9fc" font-size="15" font-weight="700">No alert at all: track as metrics or logs</text>
+    <text x="60" y="588" fill="#a9bdd0" font-size="14">one transient retry that succeeds · expected backfill duration · non-critical stale sandbox source</text>
+    <text x="60" y="612" fill="#a9bdd0" font-size="14">debug logs · known maintenance window · raw provider revision already quarantined</text>
+
+    <text x="40" y="664" fill="#f6f9fc" font-size="14">A small team can't answer noisy alerts. Alert fatigue is an operations bug.</text>
+    <text x="40" y="686" fill="#6f8aa3" font-size="12">Levels and examples as listed in the post. The arrow shows the post's stale-price case moving from warning to critical as the report cutoff approaches.</text>
+  </g>
+</svg>

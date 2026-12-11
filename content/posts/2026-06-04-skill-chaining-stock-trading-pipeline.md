@@ -21,9 +21,9 @@ This post covers the guidelines for skill chaining first, then maps them to a re
 
 Every skill that participates in a chain must define explicit inputs and outputs. This is the single most important rule. Without it, you cannot guarantee that Skill A's output is usable as Skill B's input.
 
-The interface section sits in the skill's YAML frontmatter or a dedicated section in the body:
+The interface can live in the skill's YAML frontmatter or in a dedicated section of the body. Here it is a Markdown section:
 
-```yaml
+```markdown
 ## Interface
 
 * **Input:** `ticker` (`String`) — single uppercase symbol (e.g. `NVDA`)
@@ -138,7 +138,9 @@ daily/{date}.md  ──── reads ────>  predictions/{date}.md
                                backtest against prior prediction
 ```
 
-The pipeline is linear at the per-ticker level but fans out across tickers: run close summaries for 5-10 tickers after close, then run predictions for all of them in parallel the next morning.
+The pipeline is linear at the per-ticker level but fans out across tickers: run close summaries for every tracked ticker after close (18 in the 2026-06-02 run below), then run predictions for all of them in parallel the next morning.
+
+![After the 16:00 ET close on day T-1, the close summary runs per ticker and writes a brief such as nvda/daily/2026-06-01.md. Before the 09:30 ET open on day T, one prediction sub-agent per ticker checks that the brief exists, reads it, and writes a card such as nvda/predictions/2026-06-02.md; all cards are collected into one consolidated HTML report. A ticker without a brief is refused with an instruction to run stock_market_close_summary first. The post's 2026-06-02 run covered 18 close summaries and 16 parallel predictions.](/assets/images/sch-chain-flow.svg)
 
 ### Skill 1: Stock Market Close Summary
 
@@ -225,6 +227,8 @@ The two skills share a wiki filesystem but never conflict:
 
 The write boundaries are strict. The close summary is the sole writer to daily briefs and entity files because it records **realised data**. The prediction skill writes only forward-looking artifacts and backtest annotations — it never overwrites what actually happened.
 
+![The close summary writes daily/{date}.md and updates the entity file {ticker}.md. The pre-open prediction reads daily/{date}.md only, appends backtest values to predictions/{prev_date}.md, writes predictions/{date}.md, and generates the consolidated HTML report. Every shared file has exactly one writer, so parallel per-ticker runs need no locks.](/assets/images/sch-write-ownership.svg)
+
 ### The Backtest Loop as a Chain Improvement Mechanism
 
 The most interesting part of this chain isn't the forward flow — it's the feedback loop. Every prediction run automatically backtests the prior session's prediction:
@@ -238,7 +242,9 @@ Run 3: Predict NVDA open again → before writing new prediction,
        direction correct? Y/N"
 ```
 
-After 5 runs per ticker, the prediction skill includes a calibration summary: hit-rate on opening cone, on close band, on directional bias, on trigger lines. The chain learns which tickers it predicts well (low vol, catalyst-driven) and which it doesn't (overnight-gap names, Trump-linked).
+Every 5 runs per ticker (N = 5 in this chain), the prediction skill includes a calibration summary: hit-rate on opening cone, on close band, on directional bias, on trigger lines. The chain learns which tickers it predicts well (low vol, catalyst-driven) and which it doesn't (overnight-gap names, Trump-linked).
+
+![Run 1 writes an NVDA prediction with an opening cone of $222–$231, an expected close of $225 ± $5 and a BULL bias. Run 2, the close summary, records the session; in this illustrative example the open was $226.10, the close $232.40 and the price rose. Run 3 appends to Run 1's backtest section: open in the cone, yes; close in the $220–$230 band, no; direction correct, yes. Every 5 runs per ticker, a calibration summary reports hit rates on the opening cone, close band, bias and trigger lines.](/assets/images/sch-backtest-loop.svg)
 
 This is the difference between a vibe-coded prompt and an engineered skill chain. The prompt doesn't track its own accuracy. The skill chain does — automatically, every run.
 

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc">
+  <title id="title">Private memory vault architecture for three Hermes profiles</title>
+  <desc id="desc">Three Hermes hosts: research, operations and reporting. Each keeps a private area that is never shared: profile-scoped MEMORY.md and USER.md, and a session database of chats and tool calls. Each runs a Strata MCP sidecar with four tools, memory_search, memory_read, memory_capture_draft and memory_status, over its own vault checkout and a local Strata SQLite index rebuilt with strata refresh. Hosts send drafts to a private GitHub memory repository as pull requests and pull approved changes back, then refresh their index. The repository holds only canonical Strata Markdown, with protected main, validation checks and human review; it does not hold the index database, embedding cache, conversation exports, API keys or session databases. The MCP sidecar is a proposed design, not shipped software.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="730" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Shared knowledge, private everything else</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each Hermes host keeps its own memory, sessions, checkout and index. Only reviewed Markdown is shared.</text>
+    <rect x="40" y="116" width="360" height="366" rx="12" fill="#1a2c44" stroke="#2a3f58" stroke-width="1"/>
+    <text x="60" y="146" fill="#6cb6ff" font-size="13" font-weight="700">HERMES RESEARCH HOST</text>
+    <rect x="60" y="160" width="320" height="108" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="76" y="186" fill="#f0a35e" font-size="12" font-weight="700">PRIVATE · NEVER SHARED</text>
+    <text x="76" y="210" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">MEMORY.md, USER.md</text>
+    <text x="76" y="232" fill="#a9bdd0" font-size="13">profile-scoped local facts</text>
+    <text x="76" y="254" fill="#a9bdd0" font-size="13">session database: chats, tool calls</text>
+    <rect x="60" y="280" width="320" height="98" rx="12" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="76" y="306" fill="#c9a2ff" font-size="14" font-weight="700">Strata MCP sidecar</text>
+    <text x="76" y="328" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_search · memory_read</text>
+    <text x="76" y="346" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_capture_draft</text>
+    <text x="76" y="364" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_status</text>
+    <rect x="60" y="390" width="320" height="76" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="76" y="416" fill="#f6f9fc" font-size="14" font-weight="700">own vault checkout</text>
+    <text x="76" y="438" fill="#a9bdd0" font-size="13">+ local Strata index (SQLite),</text>
+    <text x="76" y="456" fill="#a9bdd0" font-size="13">rebuilt with strata refresh</text>
+    <path d="M170 482 V560" stroke="#f0a35e" stroke-width="1.5" fill="none" marker-end="url(#arO)"/>
+    <path d="M270 560 V488" stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#arB)"/>
+    <rect x="420" y="116" width="360" height="366" rx="12" fill="#1a2c44" stroke="#2a3f58" stroke-width="1"/>
+    <text x="440" y="146" fill="#6cb6ff" font-size="13" font-weight="700">HERMES OPERATIONS HOST</text>
+    <rect x="440" y="160" width="320" height="108" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="456" y="186" fill="#f0a35e" font-size="12" font-weight="700">PRIVATE · NEVER SHARED</text>
+    <text x="456" y="210" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">MEMORY.md, USER.md</text>
+    <text x="456" y="232" fill="#a9bdd0" font-size="13">profile-scoped local facts</text>
+    <text x="456" y="254" fill="#a9bdd0" font-size="13">session database: chats, tool calls</text>
+    <rect x="440" y="280" width="320" height="98" rx="12" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="456" y="306" fill="#c9a2ff" font-size="14" font-weight="700">Strata MCP sidecar</text>
+    <text x="456" y="328" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_search · memory_read</text>
+    <text x="456" y="346" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_capture_draft</text>
+    <text x="456" y="364" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_status</text>
+    <rect x="440" y="390" width="320" height="76" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="456" y="416" fill="#f6f9fc" font-size="14" font-weight="700">own vault checkout</text>
+    <text x="456" y="438" fill="#a9bdd0" font-size="13">+ local Strata index (SQLite),</text>
+    <text x="456" y="456" fill="#a9bdd0" font-size="13">rebuilt with strata refresh</text>
+    <path d="M550 482 V560" stroke="#f0a35e" stroke-width="1.5" fill="none" marker-end="url(#arO)"/>
+    <path d="M650 560 V488" stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#arB)"/>
+    <rect x="800" y="116" width="360" height="366" rx="12" fill="#1a2c44" stroke="#2a3f58" stroke-width="1"/>
+    <text x="820" y="146" fill="#6cb6ff" font-size="13" font-weight="700">HERMES REPORTING HOST</text>
+    <rect x="820" y="160" width="320" height="108" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="836" y="186" fill="#f0a35e" font-size="12" font-weight="700">PRIVATE · NEVER SHARED</text>
+    <text x="836" y="210" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">MEMORY.md, USER.md</text>
+    <text x="836" y="232" fill="#a9bdd0" font-size="13">profile-scoped local facts</text>
+    <text x="836" y="254" fill="#a9bdd0" font-size="13">session database: chats, tool calls</text>
+    <rect x="820" y="280" width="320" height="98" rx="12" fill="#0f1d2f" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="836" y="306" fill="#c9a2ff" font-size="14" font-weight="700">Strata MCP sidecar</text>
+    <text x="836" y="328" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_search · memory_read</text>
+    <text x="836" y="346" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_capture_draft</text>
+    <text x="836" y="364" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">memory_status</text>
+    <rect x="820" y="390" width="320" height="76" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="836" y="416" fill="#f6f9fc" font-size="14" font-weight="700">own vault checkout</text>
+    <text x="836" y="438" fill="#a9bdd0" font-size="13">+ local Strata index (SQLite),</text>
+    <text x="836" y="456" fill="#a9bdd0" font-size="13">rebuilt with strata refresh</text>
+    <path d="M930 482 V560" stroke="#f0a35e" stroke-width="1.5" fill="none" marker-end="url(#arO)"/>
+    <path d="M1030 560 V488" stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#arB)"/>
+    <text x="160" y="524" fill="#f0a35e" font-size="12" text-anchor="end">draft PR</text>
+    <text x="280" y="524" fill="#6cb6ff" font-size="12">pull + refresh</text>
+    <rect x="40" y="566" width="1120" height="104" rx="12" fill="#1b3350" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="596" fill="#6cb6ff" font-size="13" font-weight="700">PRIVATE GITHUB MEMORY REPOSITORY</text>
+    <text x="60" y="622" fill="#f6f9fc" font-size="15">Canonical Strata Markdown only · protected main · validation checks · human review</text>
+    <text x="60" y="650" fill="#a9bdd0" font-size="13">Not in the repo: the index database, embedding cache, conversation exports, API keys, session databases</text>
+    <text x="40" y="708" fill="#6f8aa3" font-size="12">Design as proposed in the post. The MCP sidecar is new code; Hermes and Strata don&#x27;t ship it today.</text>
+  </g>
+</svg>

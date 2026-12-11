@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">What four dbt selectors pick from the same model graph</title>
+  <desc id="desc">An illustrative graph of 7 models: stg_binance and stg_kraken feed int_standardised, which feeds fct_price_observation; fct_price_observation feeds mart_daily and mart_freshness; dim_market also feeds mart_daily. With fct_price_observation as the focus model: --select fct_price_observation picks 1 of the 7 models; --select +fct_price_observation picks 4, the model and its three upstream parents; --select fct_price_observation+ picks 3, the model and its two downstream children; --select +fct_price_observation+ picks 6. dim_market is never selected, because it is a parent of a child, not an ancestor or descendant of the focus model.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2a3f58"/></marker>
+  </defs>
+  <rect width="1200" height="780" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The plus sign says which way the selection grows</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same graph, same focus model. A + before the name adds parents; a + after it adds children.</text>
+    <rect x="40" y="120" width="540" height="270" rx="14" fill="#1a2c44"/>
+    <text x="60" y="152" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">--select fct_price_observation</text>
+    <text x="60" y="174" fill="#a9bdd0" font-size="13">the model only · 1 of 7 models</text>
+    <path d="M174 274.0 C180.0 274.0 180.0 304.0 182 304.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M174 334.0 C180.0 334.0 180.0 304.0 182 304.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M306 304.0 C312.0 304.0 312.0 304.0 314 304.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M438 304.0 C444.0 304.0 444.0 259.0 446 259.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M438 234.0 C444.0 234.0 444.0 259.0 446 259.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M438 304.0 C444.0 304.0 444.0 349.0 446 349.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <rect x="54" y="260" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="114.0" y="278" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">stg_binance</text>
+    <rect x="54" y="320" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="114.0" y="338" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">stg_kraken</text>
+    <rect x="186" y="290" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="246.0" y="308" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">int_standardised</text>
+    <rect x="318" y="220" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="378.0" y="238" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">dim_market</text>
+    <rect x="318" y="290" width="120" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="378.0" y="308" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">fct_price_obs</text>
+    <rect x="450" y="245" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="510.0" y="263" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">mart_daily</text>
+    <rect x="450" y="335" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="510.0" y="353" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">mart_freshness</text>
+    <rect x="620" y="120" width="540" height="270" rx="14" fill="#1a2c44"/>
+    <text x="640" y="152" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">--select +fct_price_observation</text>
+    <text x="640" y="174" fill="#a9bdd0" font-size="13">plus every upstream parent · 4 of 7 models</text>
+    <path d="M754 274.0 C760.0 274.0 760.0 304.0 762 304.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M754 334.0 C760.0 334.0 760.0 304.0 762 304.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M886 304.0 C892.0 304.0 892.0 304.0 894 304.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M1018 304.0 C1024.0 304.0 1024.0 259.0 1026 259.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M1018 234.0 C1024.0 234.0 1024.0 259.0 1026 259.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M1018 304.0 C1024.0 304.0 1024.0 349.0 1026 349.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <rect x="634" y="260" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="694.0" y="278" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">stg_binance</text>
+    <rect x="634" y="320" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="694.0" y="338" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">stg_kraken</text>
+    <rect x="766" y="290" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="826.0" y="308" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">int_standardised</text>
+    <rect x="898" y="220" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="958.0" y="238" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">dim_market</text>
+    <rect x="898" y="290" width="120" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="958.0" y="308" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">fct_price_obs</text>
+    <rect x="1030" y="245" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="1090.0" y="263" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">mart_daily</text>
+    <rect x="1030" y="335" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="1090.0" y="353" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">mart_freshness</text>
+    <rect x="40" y="410" width="540" height="270" rx="14" fill="#1a2c44"/>
+    <text x="60" y="442" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">--select fct_price_observation+</text>
+    <text x="60" y="464" fill="#a9bdd0" font-size="13">plus every downstream child · 3 of 7 models</text>
+    <path d="M174 564.0 C180.0 564.0 180.0 594.0 182 594.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M174 624.0 C180.0 624.0 180.0 594.0 182 594.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M306 594.0 C312.0 594.0 312.0 594.0 314 594.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M438 594.0 C444.0 594.0 444.0 549.0 446 549.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M438 524.0 C444.0 524.0 444.0 549.0 446 549.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M438 594.0 C444.0 594.0 444.0 639.0 446 639.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <rect x="54" y="550" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="114.0" y="568" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">stg_binance</text>
+    <rect x="54" y="610" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="114.0" y="628" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">stg_kraken</text>
+    <rect x="186" y="580" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="246.0" y="598" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">int_standardised</text>
+    <rect x="318" y="510" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="378.0" y="528" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">dim_market</text>
+    <rect x="318" y="580" width="120" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="378.0" y="598" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">fct_price_obs</text>
+    <rect x="450" y="535" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="510.0" y="553" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">mart_daily</text>
+    <rect x="450" y="625" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="510.0" y="643" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">mart_freshness</text>
+    <rect x="620" y="410" width="540" height="270" rx="14" fill="#1a2c44"/>
+    <text x="640" y="442" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">--select +fct_price_observation+</text>
+    <text x="640" y="464" fill="#a9bdd0" font-size="13">parents and children · 6 of 7 models</text>
+    <path d="M754 564.0 C760.0 564.0 760.0 594.0 762 594.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M754 624.0 C760.0 624.0 760.0 594.0 762 594.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M886 594.0 C892.0 594.0 892.0 594.0 894 594.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M1018 594.0 C1024.0 594.0 1024.0 549.0 1026 549.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <path d="M1018 524.0 C1024.0 524.0 1024.0 549.0 1026 549.0" stroke="#2a3f58" stroke-width="1.6" fill="none" marker-end="url(#arG)"/>
+    <path d="M1018 594.0 C1024.0 594.0 1024.0 639.0 1026 639.0" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#arB)"/>
+    <rect x="634" y="550" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="694.0" y="568" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">stg_binance</text>
+    <rect x="634" y="610" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="694.0" y="628" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">stg_kraken</text>
+    <rect x="766" y="580" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="826.0" y="598" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">int_standardised</text>
+    <rect x="898" y="510" width="120" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="958.0" y="528" fill="#6f8aa3" font-size="10.5" text-anchor="middle" font-family="ui-monospace,monospace">dim_market</text>
+    <rect x="898" y="580" width="120" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="958.0" y="598" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">fct_price_obs</text>
+    <rect x="1030" y="535" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="1090.0" y="553" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">mart_daily</text>
+    <rect x="1030" y="625" width="120" height="28" rx="6" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="1090.0" y="643" fill="#f6f9fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">mart_freshness</text>
+    <text x="40" y="718" fill="#f6f9fc" font-size="15"><tspan fill="#f0a35e" font-weight="700">dim_market is never picked.</tspan> It feeds mart_daily, but it is neither an ancestor nor a descendant of fct_price_observation.</text>
+    <text x="40" y="742" fill="#a9bdd0" font-size="14">Run dbt ls with the same selector to list what will build before you pay for it.</text>
+    <text x="40" y="766" fill="#6f8aa3" font-size="12">Illustrative graph built from the post's models; names shortened and mart_freshness added as an example second child.</text>
+  </g>
+</svg>

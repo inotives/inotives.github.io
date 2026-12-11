@@ -7,7 +7,7 @@ summary: "Why a single Postgres instance with the right extensions replaces Redi
 
 ## Why Postgres
 
-Every agentic system needs five things: **persistent state**, **memory** (vector + relational), **task queues**, **scheduling**, and **pub/sub eventing**. The default approach is five separate services — Redis for state and queues, RabbitMQ or Kafka for eventing, Pinecone or Qdrant for vectors, Celery Beat for scheduling. Five services means five monitoring dashboards, five backup strategies, five credential rotation schedules, five failure surfaces.
+Every agentic system needs five things: **persistent state**, **memory** (vector + relational), **task queues**, **scheduling**, and **pub/sub eventing**. The default approach is four separate services — Redis for state and queues, RabbitMQ or Kafka for eventing, Pinecone or Qdrant for vectors, Celery Beat for scheduling. Four services means four monitoring dashboards, four backup strategies, four credential rotation schedules, four failure surfaces.
 
 Postgres with the right extensions handles all five from one process. The consolidation thesis is backed by production results: Plexigrid measured 350x faster queries after consolidating from four databases to one Postgres instance. Databricks paid $1B for Neon in 2025. Snowflake acquired CrunchyData. The money follows the consolidation.
 
@@ -15,7 +15,7 @@ This is not theoretical. The architecture has been running in production at 100+
 
 ## What a Single Postgres Instance Covers
 
-An agentic system maps to five logical areas in one database:
+Those needs, plus lineage and hybrid search, map onto one database:
 
 | Function | Postgres feature | Replaces |
 |---|---|---|
@@ -27,6 +27,8 @@ An agentic system maps to five logical areas in one database:
 | Event-driven wakeup | LISTEN / NOTIFY | Kafka, RabbitMQ, webhooks |
 | Agent lineage tracking | ltree | Custom graph DBs, tracing tools |
 | Hybrid search (semantic + keyword) | pgvector + BM25 (VectorChord) | Elasticsearch, Meilisearch |
+
+![Left, the default stack of four services: Redis for state and queues, RabbitMQ or Kafka for eventing, Pinecone or Qdrant for vectors and Celery Beat for scheduling, meaning 4 dashboards, 4 backup strategies, 4 credential rotation schedules and 4 failure surfaces. Right, one Postgres instance covering eight functions: JSONB for state, JSONB with pg_partman for chat history, pgvector HNSW for memory, pgmq for the task queue, pg_cron for scheduling, LISTEN/NOTIFY for wakeups, ltree for lineage and pgvector plus BM25 for hybrid search, with 1 dashboard, 1 backup, 1 set of credentials and state and queue writes in one transaction.](/assets/images/pgw-four-to-one.svg)
 
 The schema splits cleanly into schemas:
 
@@ -81,18 +83,20 @@ SELECT pgmq.delete('agent_tasks', msg_id);
 Key properties:
 - **Exactly-once delivery within visibility timeout.** If a worker crashes, the message reappears after the timeout.
 - **Transactional with the database.** If enqueue fails, the entire transaction rolls back — no orphaned tasks.
-- **Archive support.** Delete moves to an archive table for replayability.
+- **Archive support.** `pgmq.archive()` moves a message to an archive table instead of deleting it, for replayability.
 - **Partitioned queues.** Via pg_partman for high-throughput scenarios.
 
 Why pgmq over Redis or RabbitMQ? One database to monitor, one backup strategy, one backup window. pgmq keeps the queue inside the same transactional boundary as agent state — if a session update and a task enqueue need to succeed together, they do.
+
+![A pgmq message's lifecycle. pgmq.send makes it visible in the queue; pgmq.read with a 30-second visibility timeout hides it from other readers and adds 1 to its read count. On success the worker deletes it or archives it. If the worker crashes or runs past 30 seconds, the timeout expires and the message is visible again with no recovery job. A pg_cron job every 2 minutes archives messages read 5 or more times.](/assets/images/pgw-pgmq-lifecycle.svg)
 
 ### pg_cron — Scheduling
 
 pg_cron runs scheduled SQL statements inside the database. No external scheduler, no credential management for a separate service:
 
 ```sql
-SELECT cron.schedule('daily-memory-compression', '0 3 * * *',
-  $$REINDEX INDEX CONCURRENTLY memories_embedding_hnsw$$
+SELECT cron.schedule('nightly-reindex-memories', '0 3 * * *',
+  $$REINDEX INDEX CONCURRENTLY idx_memories_embedding_hnsw$$
 );
 
 SELECT cron.schedule('stale-recovery', '*/2 * * * *',
@@ -131,7 +135,7 @@ pg_partman auto-partitions tables by time or integer range. Essential for messag
 SELECT partman.create_parent(
   p_parent_table := 'public.messages',
   p_control := 'created_at',
-  p_type := 'native',
+  p_type := 'range',
   p_interval := '1 day',
   p_premake := 7
 );
@@ -155,11 +159,32 @@ Combined with pg_cron, partition maintenance is fully automatic — new partitio
 
 ### Docker Compose
 
+The official `postgres:16` image ships none of these extensions, so build a small image on top of it. pgvector, pg_cron and pg_partman come from the PGDG apt repository the image already uses; pgmq is pure SQL and installs from source:
+
+```dockerfile
+# Dockerfile
+FROM postgres:16
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      postgresql-16-pgvector postgresql-16-cron postgresql-16-partman \
+      postgresql-server-dev-16 make git ca-certificates \
+ && git clone --depth 1 --branch v1.13.2 https://github.com/pgmq/pgmq.git /tmp/pgmq \
+ && make -C /tmp/pgmq/pgmq-extension \
+ && make -C /tmp/pgmq/pgmq-extension install \
+ && rm -rf /tmp/pgmq /var/lib/apt/lists/*
+```
+
+pg_cron and pg_stat_statements must be preloaded, and pg_cron must be told which database holds its job table:
+
 ```yaml
 # docker-compose.yml
 services:
   postgres:
-    image: postgres:16
+    build: .
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_cron,pg_stat_statements
+      -c cron.database_name=agentdb
     environment:
       POSTGRES_DB: agentdb
       POSTGRES_USER: agent
@@ -175,16 +200,17 @@ services:
       interval: 5s
 
   pgbouncer:
-    image: bitnami/pgbouncer:latest
+    image: edoburu/pgbouncer:v1.26.1-p0
     environment:
-      POSTGRESQL_HOST: postgres
-      POSTGRESQL_PORT: "5432"
-      POSTGRESQL_USERNAME: agent
-      POSTGRESQL_PASSWORD: changeme
-      PGBOUNCER_DATABASE: agentdb
-      PGBOUNCER_POOL_MODE: transaction
-      PGBOUNCER_MAX_CLIENT_CONN: "200"
-      PGBOUNCER_DEFAULT_POOL_SIZE: "25"
+      DB_HOST: postgres
+      DB_USER: agent
+      DB_PASSWORD: changeme
+      DB_NAME: agentdb
+      AUTH_TYPE: scram-sha-256
+      LISTEN_PORT: "6432"
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "25"
     ports:
       - "6432:6432"
     depends_on:
@@ -206,7 +232,8 @@ CREATE SCHEMA IF NOT EXISTS pgmq;
 CREATE EXTENSION IF NOT EXISTS pgmq SCHEMA pgmq; -- message queue
 CREATE EXTENSION IF NOT EXISTS pg_cron;          -- scheduler
 CREATE EXTENSION IF NOT EXISTS ltree;            -- lineage tracking
-CREATE EXTENSION IF NOT EXISTS pg_partman;       -- auto-partitioning
+CREATE SCHEMA IF NOT EXISTS partman;
+CREATE EXTENSION IF NOT EXISTS pg_partman SCHEMA partman; -- auto-partitioning
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 
 -- 01: Agent sessions (state per conversation)
@@ -226,14 +253,14 @@ CREATE TABLE messages (
     session_id UUID NOT NULL REFERENCES sessions(session_id),
     role       TEXT NOT NULL,           -- 'user' | 'assistant' | 'tool'
     content    JSONB NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()  -- pg_partman needs NOT NULL
 ) PARTITION BY RANGE (created_at);
 
 -- Create initial partitions (pg_partman handles future ones)
 SELECT partman.create_parent(
     p_parent_table := 'public.messages',
     p_control     := 'created_at',
-    p_type        := 'native',
+    p_type        := 'range',
     p_interval    := '1 day',
     p_premake     := 7
 );
@@ -268,15 +295,16 @@ SELECT pgmq.create('embedding_jobs');
 SELECT cron.schedule('reindex-vectors', '0 3 * * *',
     $$REINDEX INDEX CONCURRENTLY idx_memories_embedding_hnsw$$
 );
--- Recover stale pgmq messages every 2 minutes
-SELECT cron.schedule('recover-stale', '*/2 * * * *',
-    $$UPDATE pgmq.q_agent_tasks
-      SET vt = now() + interval '30 seconds'
-      WHERE vt < now()$$
+-- Unread messages reappear on their own when the visibility timeout
+-- expires. Every 2 minutes, archive poison messages read 5+ times.
+SELECT cron.schedule('archive-poison', '*/2 * * * *',
+    $$SELECT pgmq.archive('agent_tasks', msg_id)
+      FROM pgmq.q_agent_tasks
+      WHERE read_ct >= 5$$
 );
 -- Refresh partition management hourly
 SELECT cron.schedule('partman-refresh', '0 * * * *',
-    $$CALL partman.run_maintenance()$$
+    $$CALL partman.run_maintenance_proc()$$
 );
 
 -- 06: Agent lineage (ltree)
@@ -302,8 +330,8 @@ HNSW_EF_CONSTRUCTION=200
 ### Start
 
 ```bash
-docker compose up -d
-psql $PG_DSN -f init.sql
+docker compose up -d --build
+psql $PG_DSN -c '\dx'   # init.sql already ran on first start; list the extensions
 ```
 
 That is the entire infrastructure. One Postgres instance, one connection pooler, one SQL script. From here, agent processes connect via PgBouncer on port 6432 and have sessions, memory with vector search, async queues, scheduled maintenance, and lineage tracking available as SQL queries.
@@ -342,6 +370,8 @@ A concrete workflow for an agent turn:
 
 All within one ACID-compliant system. No Redis to check, no RabbitMQ to restart, no Pinecone to monitor.
 
+![Six steps of one agent turn, each through PgBouncer in transaction mode with a pool of 25: 1, load session state from public.sessions; 2, retrieve the top 5 similar memories from the pgvector HNSW index; 3, store the LLM result in public.messages, kept in daily partitions for 30 days; 4, enqueue a task with pgmq.send into agent_tasks; 5, a worker reads it with pgmq.read with a 30-second visibility timeout, processes it and deletes it; 6, register a recurring job with cron.schedule.](/assets/images/pgw-agent-turn.svg)
+
 ## Two-Agent Demo: Postgres as the Framework
 
 The simplest proof: two AI agents coordinating through nothing but Postgres. No Redis, no Kafka, no vector DB, no LangChain. ~200 lines of Python.
@@ -369,7 +399,7 @@ The simplest proof: two AI agents coordinating through nothing but Postgres. No 
 
 **Summarizer agent** (event-driven): `LISTEN` on the wakeup channel, wakes instantly when fetcher writes a result, rewrites the summary, stores with ltree lineage `fetcher.summarizer`.
 
-Both run as async coroutines in a single Python process with separate DB connections. This is the complete infrastructure for a multi-agent workflow — 200 lines of agent logic, one database.
+Both run as async coroutines in a single Python process with separate DB connections. The summarizer's `LISTEN` connection must go straight to Postgres on port 5432, or through a session-mode pool: PgBouncer in transaction mode does not support `LISTEN`. This is the complete infrastructure for a multi-agent workflow — 200 lines of agent logic, one database.
 
 ## Scaling the Single Instance
 
@@ -386,7 +416,7 @@ At the 1M tier, move `pgmq` and `pg_cron` to a dedicated Postgres instance. This
 
 **Connection pool starvation.** When a burst of traffic causes all agents to connect simultaneously, PgBouncer empties its pool and every query times out. Mitigation: separate connection pools per workload (vector writes vs. queue vs. sessions), exponential backoff with jitter in the agent process, max 3 retries.
 
-**Index fragmentation.** pgvector `maintenance_work_mem` too low during bulk insertion causes silent index degradation — query latency creeps from 5ms to 400ms. Fix: schedule `REINDEX INDEX CONCURRENTLY` via pg_cron with increased memory allocation.
+**Index bloat.** Heavy updates and deletes leave dead entries in an HNSW index, and query latency creeps up over time. A low `maintenance_work_mem` doesn't degrade the index, but it makes builds and rebuilds much slower, because pgvector builds fastest when the graph fits in memory. Fix: schedule `REINDEX INDEX CONCURRENTLY` via pg_cron, with `maintenance_work_mem` raised for that session.
 
 **Vacuum pressure.** pgmq stores messages in regular Postgres tables. A long backlog inflates dead tuple ratio and impacts vacuum performance. Set retention policies on queues. Monitor `pg_stat_user_tables.n_dead_tup` and trigger alert when it exceeds 10% of live tuples.
 
@@ -410,7 +440,5 @@ The art is knowing where the threshold is. For most teams building agents today,
 - pgEdge Agentic AI Toolkit: https://www.pgedge.com/blog/building-ai-agents-on-postgres-why-we-built-the-pgedge-agentic-ai-toolkit
 - Supabase PGMQ Docs: https://supabase.com/docs/guides/queues/pgmq
 - Why Postgres Is Becoming the Default AI Database in 2026: https://www.softwareseni.com/why-postgres-is-becoming-the-default-ai-database-in-2026/
-- LLM Agents and PostgreSQL in 2026: https://postgresqlhtx.com/llm-agents-and-postgresql-in-2026-building-intelligent-data-driven-ai-systems/
-- StackForge Postgres: https://github.com/amafjarkasi/stackforge-postgres
 - Prior evaluation — RTK (token compression): /notes/2026-05-19-rtk-token-killer-for-agentic-workflows
 - Prior note — prompt engineering: /notes/2026-05-13-prompt-optimizer-and-llm-tokens

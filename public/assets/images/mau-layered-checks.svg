@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">Where each request is stopped in an enterprise MCP deployment</title>
+  <desc id="desc">Three layers. The identity-aware gateway validates signature, issuer, expiry, resource and coarse scope, rate limits by subject, tenant, Mcp-Method and Mcp-Name, and writes audit records. The MCP server checks that headers match the JSON-RPC body, applies tool and argument policy, and adds the tenant predicate. The database uses a read-only mart role with row-level controls. Four illustrative requests: a token issued for the portfolio server and replayed at crypto-data is stopped at the gateway because the resource does not match. A request whose Mcp-Name header says get_market_snapshot but whose body calls execute_sql passes the gateway and is stopped at the MCP server on the header and body mismatch. A portfolio.read caller whose token is for tenant_42 asks for tenant_17; the gateway passes it, the MCP server adds the tenant_42 predicate from the token, and returns nothing for tenant_17, with row-level controls as the backstop. A valid market-data.read call for get_market_snapshot passes all three layers and reads the mart through the read-only role. The backend is reachable only through the gateway or validates tokens itself.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="740" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three layers, each able to say no</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The gateway checks the token. The server checks the request. The database limits what any request can touch.</text>
+
+    <!-- layer headers -->
+    <rect x="330" y="110" width="270" height="170" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="346" y="136" fill="#6cb6ff" font-size="13" font-weight="700">IDENTITY-AWARE GATEWAY</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="346" y="162">signature, issuer, expiry</text>
+      <text x="346" y="182">resource (audience), coarse scope</text>
+      <text x="346" y="202">rate limits by subject, tenant,</text>
+      <text x="346" y="220">Mcp-Method and Mcp-Name</text>
+      <text x="346" y="244">audit record per decision</text>
+    </g>
+    <rect x="620" y="110" width="270" height="170" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="636" y="136" fill="#c9a2ff" font-size="13" font-weight="700">MCP SERVER</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="636" y="162">headers match the JSON-RPC body</text>
+      <text x="636" y="182">tool and argument policy</text>
+      <text x="636" y="202">tenant predicate from the token,</text>
+      <text x="636" y="220">never from the arguments</text>
+    </g>
+    <rect x="910" y="110" width="250" height="170" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="926" y="136" fill="#f0a35e" font-size="13" font-weight="700">DATABASE</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="926" y="162">read-only mart role</text>
+      <text x="926" y="182">row-level controls</text>
+      <text x="926" y="202">separate roles for raw data,</text>
+      <text x="926" y="220">previews and writes</text>
+    </g>
+
+    <!-- rows -->
+    <g font-size="13">
+      <!-- row 1 -->
+      <rect x="40" y="300" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="328" fill="#f6f9fc" font-weight="700">Replayed token</text>
+      <text x="56" y="350" fill="#a9bdd0" font-size="12">issued for the portfolio server,</text>
+      <text x="56" y="368" fill="#a9bdd0" font-size="12">sent to crypto-data</text>
+      <rect x="346" y="320" width="238" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="465" y="346" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ resource doesn't match</text>
+      <text x="755" y="346" fill="#4f6780" text-anchor="middle">never reached</text>
+      <text x="1035" y="346" fill="#4f6780" text-anchor="middle">never reached</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="394" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="422" fill="#f6f9fc" font-weight="700">Mismatched intent</text>
+      <text x="56" y="444" fill="#a9bdd0" font-size="12">header Mcp-Name: get_market_snapshot,</text>
+      <text x="56" y="462" fill="#a9bdd0" font-size="12">body calls execute_sql</text>
+      <rect x="346" y="414" width="238" height="42" rx="21" fill="#1b3350"/>
+      <text x="465" y="440" fill="#6cb6ff" text-anchor="middle">✓ routes on the header</text>
+      <rect x="636" y="414" width="238" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="755" y="440" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ header and body differ</text>
+      <text x="1035" y="440" fill="#4f6780" text-anchor="middle">never reached</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="488" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="516" fill="#f6f9fc" font-weight="700">Wrong tenant</text>
+      <text x="56" y="538" fill="#a9bdd0" font-size="12">portfolio.read for tenant_42,</text>
+      <text x="56" y="556" fill="#a9bdd0" font-size="12">arguments ask for tenant_17</text>
+      <rect x="346" y="508" width="238" height="42" rx="21" fill="#1b3350"/>
+      <text x="465" y="534" fill="#6cb6ff" text-anchor="middle">✓ valid token and scope</text>
+      <rect x="636" y="508" width="238" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="755" y="534" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ adds tenant_42 filter</text>
+      <rect x="926" y="508" width="218" height="42" rx="21" fill="#2c2445"/>
+      <text x="1035" y="534" fill="#c9a2ff" text-anchor="middle">row-level backstop</text>
+
+      <!-- row 4 -->
+      <rect x="40" y="582" width="1120" height="82" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="56" y="610" fill="#f6f9fc" font-weight="700">Valid read</text>
+      <text x="56" y="632" fill="#a9bdd0" font-size="12">market-data.read,</text>
+      <text x="56" y="650" fill="#a9bdd0" font-size="12">get_market_snapshot, 31 days or less</text>
+      <rect x="346" y="602" width="238" height="42" rx="21" fill="#1b3350"/>
+      <text x="465" y="628" fill="#6cb6ff" text-anchor="middle">✓ passes, audited</text>
+      <rect x="636" y="602" width="238" height="42" rx="21" fill="#1b3350"/>
+      <text x="755" y="628" fill="#6cb6ff" text-anchor="middle">✓ tool and range allowed</text>
+      <rect x="926" y="602" width="218" height="42" rx="21" fill="#1b3350"/>
+      <text x="1035" y="628" fill="#6cb6ff" text-anchor="middle">✓ mart rows only</text>
+    </g>
+
+    <text x="40" y="696" fill="#f6f9fc" font-size="14"><tspan font-weight="700">No blind forwarding.</tspan> The backend is reachable only through the gateway with a signed internal identity, or it validates the token too.</text>
+    <text x="40" y="722" fill="#6f8aa3" font-size="12">Illustrative requests. Layers, checks, scopes and the 31-day limit from the post's enterprise design and crypto-server policy.</text>
+  </g>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 770" role="img" aria-labelledby="title desc">
+  <title id="title">The sandwich pipeline with label-based routing</title>
+  <desc id="desc">A pull request opened by an agent or a human is routed by its label. A PR labelled ai-generated takes the stricter path: standard CI (lint, type-check, unit tests, build, with longer timeouts and a broader test matrix); a mandatory AI review (hallucination check, convention compliance, security scan, architecture consistency), after which the review bot sets the safe-to-deploy label; a human gate (required reviewers and branch protection, mandatory for risky changes, and forced by the needs-human-review label); then deploy, automatically to staging and through an approval gate to production. A human PR takes the faster path: standard CI, a lighter review and a faster deploy. Below, standard CI catches programming errors, while the AI review layer catches generation errors: hallucinated imports, paths and functions; convention violations; security injection artifacts such as prompt-injection text, unusual comments and suspicious imports; and missing ai-generated provenance markers in commit messages.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="770" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One label decides which pipeline a PR gets</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Agent PRs get the full sandwich: standard CI, then AI review, then a human gate. Human PRs move faster.</text>
+
+    <!-- entry -->
+    <rect x="40" y="236" width="160" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="56" y="266" fill="#f6f9fc" font-size="15" font-weight="700">PR opened</text>
+    <text x="56" y="288" fill="#a9bdd0" font-size="13">by an agent</text>
+    <text x="56" y="306" fill="#a9bdd0" font-size="13">or a human</text>
+    <path d="M200 270 C220 270 220 212 236 212" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M200 300 C220 300 220 418 236 418" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <rect x="40" y="346" width="160" height="26" rx="13" fill="#2c2445"/>
+    <text x="120" y="364" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">ai-generated?</text>
+
+    <!-- agent lane -->
+    <text x="244" y="132" fill="#c9a2ff" font-size="13" font-weight="700">LABELLED ai-generated · STRICTER</text>
+    <g>
+      <rect x="244" y="146" width="210" height="140" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="260" y="172" fill="#c9a2ff" font-size="12" font-weight="700">1 · STANDARD CI</text>
+      <text x="260" y="196" fill="#f6f9fc" font-size="14">lint, type-check,</text>
+      <text x="260" y="214" fill="#f6f9fc" font-size="14">unit tests, build</text>
+      <text x="260" y="246" fill="#a9bdd0" font-size="12">longer timeouts,</text>
+      <text x="260" y="262" fill="#a9bdd0" font-size="12">broader test matrix</text>
+
+      <rect x="474" y="146" width="210" height="140" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="490" y="172" fill="#c9a2ff" font-size="12" font-weight="700">2 · AI REVIEW · MANDATORY</text>
+      <text x="490" y="196" fill="#f6f9fc" font-size="14">hallucination check</text>
+      <text x="490" y="214" fill="#f6f9fc" font-size="14">convention compliance</text>
+      <text x="490" y="232" fill="#f6f9fc" font-size="14">security scan</text>
+      <text x="490" y="250" fill="#f6f9fc" font-size="14">architecture consistency</text>
+      <rect x="490" y="258" width="150" height="20" rx="10" fill="#1b3350"/>
+      <text x="565" y="272" fill="#6cb6ff" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">sets safe-to-deploy</text>
+
+      <rect x="704" y="146" width="210" height="140" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="720" y="172" fill="#f0a35e" font-size="12" font-weight="700">3 · HUMAN GATE</text>
+      <text x="720" y="196" fill="#f6f9fc" font-size="14">required reviewers,</text>
+      <text x="720" y="214" fill="#f6f9fc" font-size="14">branch protection</text>
+      <text x="720" y="246" fill="#a9bdd0" font-size="12">mandatory for risky changes;</text>
+      <text x="720" y="262" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">needs-human-review</text>
+      <text x="720" y="278" fill="#a9bdd0" font-size="12">forces it, even on auto-merge</text>
+
+      <rect x="934" y="146" width="210" height="140" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="950" y="172" fill="#6cb6ff" font-size="12" font-weight="700">4 · DEPLOY</text>
+      <text x="950" y="196" fill="#f6f9fc" font-size="14">staging: automatic</text>
+      <text x="950" y="214" fill="#f6f9fc" font-size="14">production: approval gate</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M454 216 H472"/><path d="M684 216 H702"/><path d="M914 216 H932"/></g>
+
+    <!-- human lane -->
+    <text x="244" y="364" fill="#6cb6ff" font-size="13" font-weight="700">HUMAN PR · FASTER</text>
+    <g>
+      <rect x="244" y="378" width="210" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="260" y="404" fill="#6cb6ff" font-size="12" font-weight="700">1 · STANDARD CI</text>
+      <text x="260" y="428" fill="#f6f9fc" font-size="14">same checks, normal limits</text>
+      <rect x="474" y="378" width="210" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="490" y="404" fill="#6cb6ff" font-size="12" font-weight="700">2 · LIGHTER REVIEW</text>
+      <text x="490" y="428" fill="#f6f9fc" font-size="14">no mandatory AI layer</text>
+      <rect x="704" y="378" width="210" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="720" y="404" fill="#6cb6ff" font-size="12" font-weight="700">3 · FASTER DEPLOY</text>
+      <text x="720" y="428" fill="#f6f9fc" font-size="14">agent volume can't block it</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M454 418 H472"/><path d="M684 418 H702"/></g>
+
+    <!-- what each layer catches -->
+    <rect x="40" y="500" width="360" height="200" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="532" fill="#6f8aa3" font-size="12" font-weight="700">STANDARD CI CATCHES</text>
+    <text x="60" y="560" fill="#f6f9fc" font-size="17" font-weight="700">Programming errors</text>
+    <text x="60" y="590" fill="#a9bdd0" font-size="14">Code that won't lint, type-check,</text>
+    <text x="60" y="610" fill="#a9bdd0" font-size="14">pass its tests or build.</text>
+    <text x="60" y="650" fill="#a9bdd0" font-size="13">Agent code can pass all of this and</text>
+    <text x="60" y="668" fill="#a9bdd0" font-size="13">still reference files or APIs that</text>
+    <text x="60" y="686" fill="#a9bdd0" font-size="13">don't exist.</text>
+
+    <rect x="420" y="500" width="740" height="200" rx="14" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="440" y="532" fill="#c9a2ff" font-size="12" font-weight="700">AI REVIEW CATCHES</text>
+    <text x="440" y="560" fill="#f6f9fc" font-size="17" font-weight="700">Generation errors</text>
+    <g font-size="14">
+      <text x="440" y="592" fill="#f6f9fc" font-weight="700">Hallucination</text><text x="600" y="592" fill="#a9bdd0">non-existent imports, invented file paths, fake functions</text>
+      <text x="440" y="618" fill="#f6f9fc" font-weight="700">Conventions</text><text x="600" y="618" fill="#a9bdd0">wrong directory layout, naming violations, broken patterns</text>
+      <text x="440" y="644" fill="#f6f9fc" font-weight="700">Injection</text><text x="600" y="644" fill="#a9bdd0">prompt-injection artifacts, unusual comments, odd imports</text>
+      <text x="440" y="670" fill="#f6f9fc" font-weight="700">Provenance</text><text x="600" y="670" fill="#a9bdd0">missing <tspan font-family="ui-monospace,monospace">ai-generated:</tspan> markers in commit messages</text>
+    </g>
+
+    <text x="40" y="742" fill="#6f8aa3" font-size="12">Stages, labels and checks as described in the post.</text>
+  </g>
+</svg>

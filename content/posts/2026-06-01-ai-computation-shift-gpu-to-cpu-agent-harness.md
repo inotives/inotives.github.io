@@ -19,6 +19,8 @@ That whole runtime is the **agent harness**. And the harness is mostly CPU work.
 
 The research pattern is now hard to ignore: in real agent workflows, the model is not always the binding constraint. Tool execution and orchestration can consume **35-91% of end-to-end wall-clock time**, depending on the workload. A CPU-centric characterization paper found tool processing consuming up to **88%** of end-to-end latency. PASTE measured tool execution at **60%** of coding-task latency, **50%** of deep-research latency, and **36%** of scientific-task latency. Deep-research timing studies found web search alone taking **73%** of wall-clock time, and up to **91%** in some tasks.
 
+![Share of end-to-end time spent outside model inference in the studies the post cites: PASTE tool execution 60% of coding-task latency, 50% of deep-research latency and 36% of scientific-task latency; a CPU-centric characterization paper with tool processing up to 88%; a deep-research timing study with web search at 73% of wall-clock time on average and up to 91% on some tasks; and SpecCache with web environment latency up to 53.7%. The range runs from 36% to 91%.](/assets/images/gtc-tool-share.svg)
+
 The flow looks roughly like this:
 
 ```text
@@ -116,6 +118,8 @@ That ping-pong pattern is wasteful:
 5. Context is rebuilt.
 6. GPU runs inference again.
 
+![Illustrative loop with 4 seconds of GPU inference and 6 seconds of CPU tool work per step. Over three steps the GPU is busy 12 of 30 seconds and idle while tools run. One step as the GPU gets faster: today 10 seconds with tools at 60%; a GPU 2 times faster gives 8 seconds, tools 75%, the step 1.25 times faster; a GPU 4 times faster gives 7 seconds, tools 86%, the step only 1.43 times faster.](/assets/images/gtc-faster-gpu.svg)
+
 Serving systems designed for single model requests do not handle this well. Agent workflows are not isolated prompts. They are programs.
 
 SAGA and Agentix both point toward the same conclusion: the schedulable unit should be the workflow or program, not the individual LLM request. Otherwise the system throws away useful state between agent steps, regenerates KV cache, fragments memory, and underutilizes hardware.
@@ -140,6 +144,8 @@ Research on the "Tools Tax" estimates **10k-60k tokens per turn** in typical mul
 The performance difference between MCP implementations can be extreme. Benchmarks cited in the research show Python MCP servers around **26.45ms average latency** and **292 RPS**, while Go servers hit **0.855ms** and **1,624 RPS** with much lower memory use.
 
 Same protocol. Different CPU runtime. Thirty-ish times the latency difference.
+
+![MCP server benchmarks cited in the post: average latency 26.45 ms for Python and 0.855 ms for Go, about 31 times lower; throughput 292 requests per second for Python and 1,624 for Go, about 5.6 times more. Below, the tools tax of 10,000 to 60,000 tokens per turn when full tool schemas are serialized every turn, which inflates context and KV cache and adds CPU-side serialization, parsing, routing and validation.](/assets/images/gtc-mcp-runtime.svg)
 
 That should change how we think about "agent performance." It is not only model choice. It is also whether your tool server is doing expensive JSON work in the hot path, whether schemas are lazily loaded, whether tool results are compressed, whether the runtime is memory efficient, and whether slow tools can be isolated instead of blocking the whole chain.
 

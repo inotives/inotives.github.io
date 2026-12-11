@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Binary float versus Decimal on the same decimal values</title>
+  <desc id="desc">Four comparisons computed in Python 3. The literal 0.1 stored as a binary float is exactly 0.1000000000000000055511151231257827021181583404541015625; Decimal("0.1") is exactly 0.1. Adding 0.1 and 0.2 gives 0.30000000000000004 as floats and 0.3 as Decimals. Summing ten fees of 0.1 gives 0.9999999999999999 as floats and 1.0 as Decimals. A price of 118450.25 plus a 0.1 fee prints as 118450.35 with floats but is stored as 118450.35000000000582076609134674072265625; with Decimal it is exactly 118450.35.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A float can't hold 0.1. A Decimal can.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same values, two types. Prices arrive as decimal strings, so parse them into Decimal at ingestion.</text>
+
+    <text x="60" y="134" fill="#6f8aa3" font-size="13" font-weight="700">EXPRESSION</text>
+    <text x="350" y="134" fill="#f0a35e" font-size="13" font-weight="700">BINARY FLOAT</text>
+    <text x="860" y="134" fill="#6cb6ff" font-size="13" font-weight="700">decimal.Decimal</text>
+
+    <g font-family="ui-monospace,monospace">
+      <rect x="40" y="148" width="1120" height="92" rx="12" fill="#1a2c44"/>
+      <text x="60" y="186" fill="#f6f9fc" font-size="15">0.1</text>
+      <text x="60" y="210" fill="#a9bdd0" font-size="12" font-family="system-ui,sans-serif">the value actually stored</text>
+      <text x="350" y="186" fill="#f0a35e" font-size="13">0.1000000000000000055511151231257827</text>
+      <text x="350" y="206" fill="#f0a35e" font-size="13">021181583404541015625</text>
+      <text x="860" y="186" fill="#6cb6ff" font-size="15" font-weight="700">0.1</text>
+
+      <rect x="40" y="252" width="1120" height="70" rx="12" fill="#1a2c44"/>
+      <text x="60" y="292" fill="#f6f9fc" font-size="15">0.1 + 0.2</text>
+      <text x="350" y="292" fill="#f0a35e" font-size="15">0.30000000000000004</text>
+      <text x="860" y="292" fill="#6cb6ff" font-size="15" font-weight="700">0.3</text>
+
+      <rect x="40" y="334" width="1120" height="70" rx="12" fill="#1a2c44"/>
+      <text x="60" y="366" fill="#f6f9fc" font-size="15">sum of ten 0.1 fees</text>
+      <text x="60" y="388" fill="#a9bdd0" font-size="12" font-family="system-ui,sans-serif">sum([0.1] * 10)</text>
+      <text x="350" y="374" fill="#f0a35e" font-size="15">0.9999999999999999</text>
+      <text x="860" y="374" fill="#6cb6ff" font-size="15" font-weight="700">1.0</text>
+
+      <rect x="40" y="416" width="1120" height="92" rx="12" fill="#1a2c44"/>
+      <text x="60" y="452" fill="#f6f9fc" font-size="15">118450.25 + 0.1</text>
+      <text x="60" y="476" fill="#a9bdd0" font-size="12" font-family="system-ui,sans-serif">price plus fee, from the post</text>
+      <text x="350" y="452" fill="#f0a35e" font-size="13" xml:space="preserve">prints  118450.35</text>
+      <text x="350" y="476" fill="#f0a35e" font-size="13" xml:space="preserve">stores  118450.35000000000582076609</text>
+      <text x="414" y="496" fill="#f0a35e" font-size="13">134674072265625</text>
+      <text x="860" y="452" fill="#6cb6ff" font-size="15" font-weight="700">118450.35</text>
+      <text x="860" y="476" fill="#a9bdd0" font-size="12" font-family="system-ui,sans-serif">exactly</text>
+    </g>
+
+    <text x="40" y="552" fill="#f6f9fc" font-size="15"><tspan font-weight="700">The rule:</tspan><tspan fill="#a9bdd0"> keep money exact at ingestion and in database numeric types. Convert to float only at a display</tspan></text>
+    <text x="40" y="574" fill="#a9bdd0" font-size="15">boundary where a tiny representation difference is acceptable.</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Computed with Python 3 (IEEE 754 double-precision floats). Decimal values were built from strings, e.g. Decimal("0.1"), as the post recommends.</text>
+  </g>
+</svg>

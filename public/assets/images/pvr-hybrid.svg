@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">The hybrid pattern: plan-and-execute outside, ReAct inside</title>
+  <desc id="desc">The post's example of a coding agent building a feature. A planner decomposes "build feature X" into five sub-goals in order: write tests, implement code, run tests, fix failures, update docs. Each sub-goal runs its own ReAct loop: read, act, observe, repeat. After each sub-goal a reflector asks whether the agent is on track, done or stuck, and decides to continue to the next sub-goal, replan, or escalate to a human. The outer loop sets three budgets: max steps, typically 10 to 20 for routine tasks; max tokens across the loop; and max wall-clock time including tool calls.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Plan the sub-goals, react inside each one</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">How a coding agent builds a feature: the outer loop holds structure and budget, the inner loops adapt.</text>
+
+    <rect x="40" y="108" width="1120" height="448" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="138" fill="#6cb6ff" font-size="13" font-weight="700">OUTER LOOP · PLAN-AND-EXECUTE</text>
+
+    <rect x="450" y="152" width="300" height="52" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="600" y="176" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Planner</text>
+    <text x="600" y="195" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">"build feature X"</text>
+    <path d="M600 204 V226" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- sub-goals -->
+    <g>
+      <rect x="60" y="232" width="196" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="276" y="232" width="196" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="492" y="232" width="196" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="708" y="232" width="196" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <rect x="924" y="232" width="216" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    </g>
+    <g fill="#6f8aa3" font-size="11" font-weight="700">
+      <text x="76" y="254">SUB-GOAL 1</text><text x="292" y="254">SUB-GOAL 2</text><text x="508" y="254">SUB-GOAL 3</text><text x="724" y="254">SUB-GOAL 4</text><text x="940" y="254">SUB-GOAL 5</text>
+    </g>
+    <g fill="#f6f9fc" font-size="15" font-weight="700">
+      <text x="76" y="276">Write tests</text><text x="292" y="276">Implement code</text><text x="508" y="276">Run tests</text><text x="724" y="276">Fix failures</text><text x="940" y="276">Update docs</text>
+    </g>
+    <g fill="none" stroke="#c9a2ff" stroke-width="2">
+      <path d="M134 300 A24 24 0 1 1 134 348" marker-end="url(#arP)"/><path d="M350 300 A24 24 0 1 1 350 348" marker-end="url(#arP)"/><path d="M566 300 A24 24 0 1 1 566 348" marker-end="url(#arP)"/><path d="M782 300 A24 24 0 1 1 782 348" marker-end="url(#arP)"/><path d="M998 300 A24 24 0 1 1 998 348" marker-end="url(#arP)"/>
+    </g>
+    <g fill="#c9a2ff" font-size="11" font-weight="700" text-anchor="middle">
+      <text x="134" y="328">ReAct</text><text x="350" y="328">ReAct</text><text x="566" y="328">ReAct</text><text x="782" y="328">ReAct</text><text x="998" y="328">ReAct</text>
+    </g>
+    <g fill="#a9bdd0" font-size="11">
+      <text x="168" y="310">read</text><text x="168" y="326">act</text><text x="168" y="342">observe</text>
+      <text x="384" y="310">read</text><text x="384" y="326">act</text><text x="384" y="342">observe</text>
+      <text x="600" y="310">read</text><text x="600" y="326">act</text><text x="600" y="342">observe</text>
+      <text x="816" y="310">read</text><text x="816" y="326">act</text><text x="816" y="342">observe</text>
+      <text x="1032" y="310">read</text><text x="1032" y="326">act</text><text x="1032" y="342">observe</text>
+    </g>
+    <g fill="#6f8aa3" font-size="11">
+      <text x="76" y="372">repeat until done</text><text x="292" y="372">repeat until done</text><text x="508" y="372">repeat until done</text><text x="724" y="372">repeat until done</text><text x="940" y="372">repeat until done</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M256 307 H272"/><path d="M472 307 H488"/><path d="M688 307 H704"/><path d="M904 307 H920"/></g>
+
+    <path d="M600 382 V412" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="612" y="402" fill="#a9bdd0" font-size="12">after each sub-goal</text>
+    <rect x="400" y="418" width="400" height="52" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="2"/>
+    <text x="600" y="442" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Reflector</text>
+    <text x="600" y="461" fill="#a9bdd0" font-size="12" text-anchor="middle">on track, done, or stuck?</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M440 470 C400 500 290 500 270 506"/><path d="M600 470 V502"/><path d="M760 470 C800 500 910 500 930 506"/>
+    </g>
+    <rect x="160" y="508" width="220" height="34" rx="17" fill="#1b3350"/>
+    <text x="270" y="530" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">Continue: next sub-goal</text>
+    <rect x="490" y="508" width="220" height="34" rx="17" fill="#3a2a1c"/>
+    <text x="600" y="530" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Replan: back to the planner</text>
+    <rect x="820" y="508" width="220" height="34" rx="17" fill="#2c2445"/>
+    <text x="930" y="530" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">Escalate: ask a human</text>
+
+    <!-- budgets -->
+    <rect x="40" y="576" width="1120" height="76" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="604" fill="#6f8aa3" font-size="12" font-weight="700">BUDGETS THE OUTER LOOP ENFORCES</text>
+    <text x="60" y="634" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Max steps</tspan><tspan fill="#a9bdd0"> 10–20 for routine tasks</tspan></text>
+    <text x="420" y="634" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Max tokens</tspan><tspan fill="#a9bdd0"> across the whole loop</tspan></text>
+    <text x="780" y="634" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Max wall-clock</tspan><tspan fill="#a9bdd0"> including tool calls</tspan></text>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Sub-goals from the post's example. Keep the reflector separate from the executor: folded together, optimism bias produces false success.</text>
+  </g>
+</svg>

@@ -97,6 +97,8 @@ Key randomly:
 
 Choose a key from the unit that requires order: account, order, device, market, or customer. A poor key can create **hot partitions**, where one popular asset or customer receives most traffic and defeats parallelism.
 
+![Illustrative stream of 12 events (6 BTC/USD, 3 ETH/USD, 2 SOL/USD, 1 XRP/USD) across 4 partitions with a consumer group of 4 workers. Keyed by market, BTC/USD stays in order in partition 0, but that partition is hot: worker 1 handles 6 of the 12 events while the others handle 3, 2 and 1. Keyed randomly, every worker handles 3 events, but BTC/USD is spread over all four partitions, so b3 in partition 2 can be processed before b2 in partition 1. An offset is a position within one partition, not a global time.](/assets/images/stm-partition-key.svg)
+
 ## 4. One event carries several clocks
 
 Time is the core streaming problem. An event can have several meaningful times:
@@ -110,7 +112,9 @@ Time is the core streaming problem. An event can have several meaningful times:
 
 For business analytics, event time is usually the right basis for hourly or daily windows. For operating the pipeline, receipt and processing time reveal lag, outages, and backlog.
 
-If a provider reconnects after an outage, it may deliver a 10:00 trade at 10:07. A processing-time window puts that trade in the 10:05–10:10 bucket. An event-time window correctly belongs it in 10:00–10:05. The choice changes the published result.
+If a provider reconnects after an outage, it may deliver a 10:00 trade at 10:07. A processing-time window puts that trade in the 10:05–10:10 bucket. An event-time window correctly places it in 10:00–10:05. The choice changes the published result.
+
+![Top: one trade's four clocks on a normal day: event time 10:00:01.120, receipt time 10:00:01.350 (+230 ms), ingestion time 10:00:01.400 (+280 ms) and processing time 10:00:08 (+6.88 s). Bottom, illustrative: after an outage, a 10:00 trade is delivered at 10:07. Event-time windows count it in 10:00–10:05, giving 5 trades and 3 trades; processing-time windows count it in 10:05–10:10, giving 4 trades in each.](/assets/images/stm-two-clocks.svg)
 
 ## 5. Late, duplicate, and out-of-order is normal
 
@@ -153,6 +157,8 @@ If the source lacks an immutable ID, a deduplication key may combine provider, m
 ### Out-of-order events
 
 Out-of-order arrival means a later event arrives before an earlier one. Keep event-time order for calculations that require it, such as a price change or balance state. A windowed aggregate can update when an older event arrives within its allowed lateness. A stateful consumer may need to buffer, reorder, or issue a correction rather than publish a final answer immediately.
+
+![Illustrative trades: A executes at 10:00:01 for 118,450.25 with quantity 0.12, and B at 10:00:02 for 118,452.00 with quantity 0.05. B arrives at 10:00:08, A at 10:00:09, and B again at 10:00:10 after a retry. A naive consumer counts 3 trades, volume 0.22 and, at 10:00:09, a latest price of 118,450.25; an event-time, idempotent consumer counts 2 trades, volume 0.17 and a latest price of 118,452.00. Below, the 10:00–10:05 window closes when the watermark passes 10:05 and publishes a provisional result, accepts corrections for 30 minutes, then routes later events to backfill or review; the daily batch certifies the final value.](/assets/images/stm-arrival-order.svg)
 
 ## 6. “Exactly once” needs an end-to-end definition
 

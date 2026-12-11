@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Agent tool integrations in order of trust, and a narrow tool versus raw SQL</title>
+  <desc id="desc">Four integration types in order of trust, added only when the task needs them: 1, a local function for deterministic work such as validating a date range or calculating a variance; 2, an API for a stable service boundary; 3, an MCP server when several agent clients share the same tools, resources and access policy; 4, a specialist agent as a tool when it owns a separate workflow and returns a structured, reviewable result. Avoid giving an agent execute_sql against the production database, where one bad call becomes a database write, a customer email or a bill. Prefer a narrow tool: create_data_review takes an exception ID and evidence and puts an item in a review queue. The operations agent&#x27;s narrow tools are list_stale_prices, get_provider_disagreement and create_data_review. Every tool ships with an input schema, output schema, authorization, idempotency, a rate limit and an audit record.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Narrow tools, added in order of trust</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Tools are where a small mistake becomes a database write. Start with the narrowest integration that does the job.</text>
+    <text x="40" y="130" fill="#6f8aa3" font-size="12" font-weight="700">INTEGRATIONS, IN ORDER OF TRUST</text>
+    <rect x="40" y="146" width="520" height="84" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="60" y="178" fill="#6cb6ff" font-size="16" font-weight="700">1 · Local function</text>
+    <text x="60" y="202" fill="#f6f9fc" font-size="14">validate a date range, calculate a variance</text>
+    <text x="60" y="221" fill="#a9bdd0" font-size="13">deterministic work</text>
+    <rect x="40" y="242" width="520" height="84" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="60" y="274" fill="#6cb6ff" font-size="16" font-weight="700">2 · API</text>
+    <text x="60" y="298" fill="#f6f9fc" font-size="14">a stable service boundary</text>
+    <text x="60" y="317" fill="#a9bdd0" font-size="13">another system owns the logic</text>
+    <rect x="40" y="338" width="520" height="84" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="60" y="370" fill="#c9a2ff" font-size="16" font-weight="700">3 · MCP server</text>
+    <text x="60" y="394" fill="#f6f9fc" font-size="14">several agent clients share the same tools,</text>
+    <text x="60" y="413" fill="#a9bdd0" font-size="13">resources and access policy</text>
+    <rect x="40" y="434" width="520" height="84" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="60" y="466" fill="#f0a35e" font-size="16" font-weight="700">4 · Specialist agent as a tool</text>
+    <text x="60" y="490" fill="#f6f9fc" font-size="14">owns a separate workflow and returns</text>
+    <text x="60" y="509" fill="#a9bdd0" font-size="13">a structured, reviewable result</text>
+    <path d="M580 160 V520" stroke="#6f8aa3" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+    <text x="596" y="330" fill="#a9bdd0" font-size="13">add only</text>
+    <text x="596" y="348" fill="#a9bdd0" font-size="13">when the task</text>
+    <text x="596" y="366" fill="#a9bdd0" font-size="13">needs it</text>
+    <rect x="700" y="120" width="460" height="148" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="720" y="152" fill="#f0a35e" font-size="13" font-weight="700">AVOID</text>
+    <rect x="720" y="172" width="70" height="36" rx="8" fill="#0f1d2f"/>
+    <text x="755" y="195" fill="#f6f9fc" font-size="13" text-anchor="middle">agent</text>
+    <path d="M790 190 H836" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arO)"/>
+    <rect x="840" y="172" width="120" height="36" rx="8" fill="#3a2a1c"/>
+    <text x="900" y="195" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">execute_sql</text>
+    <path d="M960 190 H1006" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arO)"/>
+    <rect x="1010" y="172" width="130" height="36" rx="8" fill="#0f1d2f"/>
+    <text x="1075" y="195" fill="#f6f9fc" font-size="13" text-anchor="middle">production DB</text>
+    <text x="720" y="236" fill="#a9bdd0" font-size="13">“write whatever you need”: one bad call is a</text>
+    <text x="720" y="254" fill="#a9bdd0" font-size="13">database write, a customer email or a bill</text>
+    <rect x="700" y="284" width="460" height="148" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="720" y="316" fill="#6cb6ff" font-size="13" font-weight="700">PREFER</text>
+    <rect x="720" y="336" width="70" height="36" rx="8" fill="#0f1d2f"/>
+    <text x="755" y="359" fill="#f6f9fc" font-size="13" text-anchor="middle">agent</text>
+    <path d="M790 354 H816" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arB)"/>
+    <rect x="820" y="336" width="190" height="36" rx="8" fill="#1b3350"/>
+    <text x="915" y="359" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">create_data_review</text>
+    <path d="M1010 354 H1036" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arB)"/>
+    <rect x="1040" y="336" width="100" height="36" rx="8" fill="#0f1d2f"/>
+    <text x="1090" y="359" fill="#f6f9fc" font-size="13" text-anchor="middle">review queue</text>
+    <text x="720" y="398" fill="#a9bdd0" font-size="13">(exception_id, evidence) in; a review item out.</text>
+    <text x="720" y="418" fill="#a9bdd0" font-size="13">Slow only where the business should be slow.</text>
+    <rect x="700" y="448" width="460" height="98" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+    <text x="720" y="476" fill="#f6f9fc" font-size="14" font-weight="700">Narrow tools for the ops agent</text>
+    <text x="720" y="500" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">list_stale_prices</text>
+    <text x="890" y="500" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">get_provider_disagreement</text>
+    <text x="720" y="522" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">create_data_review</text>
+    <rect x="40" y="566" width="1120" height="74" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-width="1"/>
+    <text x="60" y="594" fill="#f6f9fc" font-size="14" font-weight="700">Every tool ships with</text>
+    <rect x="230" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="300" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">input schema</text>
+    <rect x="382" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="452" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">output schema</text>
+    <rect x="534" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="604" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">authorization</text>
+    <rect x="686" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="756" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">idempotency</text>
+    <rect x="838" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="908" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">rate limit</text>
+    <rect x="990" y="578" width="140" height="26" rx="13" fill="#23405e"/>
+    <text x="1060" y="596" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">audit record</text>
+    <text x="60" y="628" fill="#a9bdd0" font-size="13">A retry that creates a duplicate review is a tool bug. No prompt fixes it.</text>
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Integration order, tool names and properties as described in the post.</text>
+  </g>
+</svg>

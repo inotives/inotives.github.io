@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">What an incremental dbt run with a 10-minute overlap can and cannot see</title>
+  <desc id="desc">Illustrative incremental run at 10:06. The existing table's latest received_at is 10:00, so the filter re-reads rows received from 09:50 onwards. A row replayed at 09:55 matches an existing unique key and is merged, not duplicated. A late row observed at 09:40 but received at 09:58 is inserted, because the boundary is received_at, not observed_at. A new row received at 10:03 is inserted. A February row corrected in place, whose received_at did not change, sits outside the window and is never re-read; it needs a planned backfill, a periodic reconciliation or a full refresh, followed by checks of row counts, keys and business totals.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">An incremental run only sees what it re-reads</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The run at 10:06 reads rows received since the table's latest received_at, minus a 10-minute overlap.</text>
+
+    <rect x="40" y="106" width="1120" height="40" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="132" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace"><tspan fill="#c9a2ff">WHERE</tspan> received_at &gt;= (<tspan fill="#c9a2ff">SELECT</tspan> max(received_at) <tspan fill="#c9a2ff">FROM</tspan> {{ this }}) - interval '10 minutes'   <tspan fill="#6f8aa3">-- 10:00 - 10 min = 09:50</tspan></text>
+
+    <!-- window shading -->
+    <rect x="640" y="176" width="480" height="150" rx="8" fill="#1b3350" stroke="#6cb6ff" stroke-dasharray="6 4"/>
+    <text x="656" y="196" fill="#6cb6ff" font-size="12" font-weight="700">RE-READ WINDOW · 09:50 TO NOW</text>
+
+    <!-- axis -->
+    <line x1="80" y1="260" x2="300" y2="260" stroke="#2a3f58" stroke-width="2"/>
+    <path d="M306 270 L316 250 M318 270 L328 250" stroke="#6f8aa3" stroke-width="2"/>
+    <line x1="340" y1="260" x2="1130" y2="260" stroke="#2a3f58" stroke-width="2"/>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">
+      <text x="190" y="346">Feb 2026</text>
+      <text x="340" y="346">09:40</text><text x="640" y="346">09:50</text><text x="940" y="346">10:00</text><text x="1090" y="346">10:05</text>
+    </g>
+    <g stroke="#2a3f58"><line x1="340" y1="254" x2="340" y2="266"/><line x1="640" y1="254" x2="640" y2="266"/><line x1="940" y1="254" x2="940" y2="266"/><line x1="1090" y1="254" x2="1090" y2="266"/></g>
+    <line x1="940" y1="210" x2="940" y2="310" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="948" y="320" fill="#c9a2ff" font-size="12" font-weight="700">max(received_at)</text>
+
+    <!-- points -->
+    <circle cx="190" cy="260" r="9" fill="#f0a35e"/>
+    <text x="190" y="232" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">corrected in place</text>
+    <text x="190" y="294" fill="#a9bdd0" font-size="12" text-anchor="middle">received_at unchanged</text>
+
+    <circle cx="790" cy="260" r="9" fill="#6cb6ff"/>
+    <text x="790" y="232" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">replayed 09:55</text>
+    <text x="790" y="294" fill="#a9bdd0" font-size="12" text-anchor="middle">same key: merged</text>
+
+    <circle cx="880" cy="260" r="9" fill="#6cb6ff"/>
+
+    <circle cx="1030" cy="260" r="9" fill="#6cb6ff"/>
+    <text x="1030" y="232" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">new 10:03</text>
+    <text x="1030" y="294" fill="#a9bdd0" font-size="12" text-anchor="middle">inserted</text>
+
+    <!-- late row annotation below window -->
+    <path d="M880 270 V354" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="880" y="370" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">late row: observed 09:40, received 09:58</text>
+    <text x="880" y="390" fill="#a9bdd0" font-size="12" text-anchor="middle">inserted, because the boundary is received_at</text>
+
+    <!-- cards -->
+    <rect x="40" y="430" width="360" height="170" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="462" fill="#6cb6ff" font-size="13" font-weight="700">INSIDE THE WINDOW</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="60" y="490">Replays match the unique_key</text>
+      <text x="60" y="510" font-family="ui-monospace,monospace" font-size="13">(provider, symbol, observed_at)</text>
+      <text x="60" y="530">and merge instead of duplicating.</text>
+      <text x="60" y="558">Late rows are caught as long as</text>
+      <text x="60" y="578">they arrive within the overlap.</text>
+    </g>
+
+    <rect x="420" y="430" width="360" height="170" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="440" y="462" fill="#f0a35e" font-size="13" font-weight="700">OUTSIDE THE WINDOW</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="440" y="490">A February price corrected in place</text>
+      <text x="440" y="510">keeps its old received_at.</text>
+      <text x="440" y="538">The filter never reads it, so the</text>
+      <text x="440" y="558">fact table keeps the old value.</text>
+    </g>
+
+    <rect x="800" y="430" width="360" height="170" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="820" y="462" fill="#c9a2ff" font-size="13" font-weight="700">REPAIR PATH</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="820" y="490">Planned backfill, periodic</text>
+      <text x="820" y="510">reconciliation, or a full refresh:</text>
+      <text x="820" y="534" font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">dbt build --select</text>
+      <text x="820" y="552" font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">fct_price_observation --full-refresh</text>
+      <text x="820" y="578">then check row counts, keys and totals.</text>
+    </g>
+
+    <text x="40" y="640" fill="#f6f9fc" font-size="15">The overlap handles late arrivals. Old corrections need a deliberate rebuild that follows the source's correction policy.</text>
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Illustrative times. The filter, overlap and unique key are the post's fct_price_observation example.</text>
+  </g>
+</svg>

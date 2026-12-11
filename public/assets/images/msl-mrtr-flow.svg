@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">A Multi Round-Trip Request handled by two different server instances</title>
+  <desc id="desc">Four lanes: a human or policy component, the client, server A and server B. One: the client sends tools/call with id 42 for preview_provider_reconciliation, and server A receives it. Two: server A returns resultType input_required, with an inputRequests entry named asset_choice that is an elicitation/create form, and a sealed requestState; server A keeps nothing. Three: the client asks the human to choose the mapping for provider_b:USDC, ethereum-usdc or bridged-usdc. Four: the human picks ethereum-usdc. Five: the client retries as a new request with id 43, the same tool name and arguments, inputResponses.asset_choice with action accept, and the same requestState; the load balancer sends it to server B. Six: server B verifies the state's integrity, the caller, the original request and the expiry. Seven: server B returns resultType complete. requestState is attacker-controlled input, so the server protects it with an HMAC or AEAD. Durable work such as an export or a backfill preview belongs in the Tasks extension instead.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="800" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The server asks a question without holding a session</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">An ambiguous USDC mapping, resolved through a retry. A different instance finishes the job.</text>
+
+    <!-- lane heads -->
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="70" y="112" width="160" height="40" rx="10" fill="#2c2445" stroke="#c9a2ff"/><text x="150" y="137" fill="#c9a2ff">human or policy</text>
+      <rect x="350" y="112" width="160" height="40" rx="10" fill="#1a2c44" stroke="#2a3f58"/><text x="430" y="137" fill="#f6f9fc">client</text>
+      <rect x="690" y="112" width="160" height="40" rx="10" fill="#1a2c44" stroke="#6cb6ff"/><text x="770" y="137" fill="#f6f9fc">server A</text>
+      <rect x="970" y="112" width="160" height="40" rx="10" fill="#1a2c44" stroke="#6cb6ff"/><text x="1050" y="137" fill="#f6f9fc">server B</text>
+    </g>
+    <g stroke="#2a3f58" stroke-width="2" stroke-dasharray="4 5">
+      <path d="M150 152 V640"/><path d="M430 152 V640"/><path d="M770 152 V640"/><path d="M1050 152 V640"/>
+    </g>
+
+    <!-- 1 -->
+    <path d="M432 198 H766" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="446" y="190" fill="#f6f9fc" font-size="13"><tspan fill="#6f8aa3" font-weight="700">1 </tspan><tspan font-family="ui-monospace,monospace">tools/call · id 42</tspan></text>
+    <text x="446" y="216" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">preview_provider_reconciliation</text>
+
+    <!-- 2 -->
+    <path d="M768 262 H434" stroke="#f0a35e" stroke-width="2" marker-end="url(#arO)"/>
+    <text x="446" y="254" fill="#f0a35e" font-size="13"><tspan fill="#6f8aa3" font-weight="700">2 </tspan><tspan font-family="ui-monospace,monospace" font-weight="700">resultType: input_required</tspan></text>
+    <text x="446" y="282" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">inputRequests.asset_choice: elicitation/create</text>
+    <text x="446" y="300" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">requestState: &lt;sealed blob&gt;</text>
+    <rect x="800" y="300" width="170" height="54" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="814" y="322" fill="#a9bdd0" font-size="12">keeps nothing; context</text>
+    <text x="814" y="340" fill="#a9bdd0" font-size="12">sealed in requestState</text>
+
+    <!-- 3 -->
+    <path d="M428 348 H154" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+    <text x="166" y="340" fill="#f6f9fc" font-size="13"><tspan fill="#6f8aa3" font-weight="700">3 </tspan>map provider_b:USDC to…</text>
+    <text x="166" y="368" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">ethereum-usdc | bridged-usdc</text>
+
+    <!-- 4 -->
+    <path d="M152 412 H426" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arP)"/>
+    <text x="166" y="404" fill="#f6f9fc" font-size="13"><tspan fill="#6f8aa3" font-weight="700">4 </tspan><tspan font-family="ui-monospace,monospace">ethereum-usdc</tspan></text>
+
+    <!-- 5 -->
+    <path d="M432 470 H1046" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arB)"/>
+    <text x="446" y="462" fill="#f6f9fc" font-size="13"><tspan fill="#6f8aa3" font-weight="700">5 </tspan><tspan font-family="ui-monospace,monospace">tools/call · id 43</tspan><tspan fill="#a9bdd0"> · new request, same name and arguments</tspan></text>
+    <text x="446" y="490" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">inputResponses.asset_choice: { action: accept, mapping: ethereum-usdc }</text>
+    <text x="446" y="508" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">requestState: &lt;the same sealed blob, unchanged&gt;</text>
+    <text x="790" y="440" fill="#6cb6ff" font-size="12">load balancer picks B</text>
+
+    <!-- 6 -->
+    <rect x="930" y="530" width="240" height="56" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="946" y="552" fill="#f6f9fc" font-size="12"><tspan fill="#6f8aa3" font-weight="700">6 </tspan>verify integrity, caller,</text>
+    <text x="946" y="572" fill="#f6f9fc" font-size="12">original request, expiry</text>
+
+    <!-- 7 -->
+    <path d="M1048 616 H434" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arB)"/>
+    <text x="446" y="608" fill="#6cb6ff" font-size="13"><tspan fill="#6f8aa3" font-weight="700">7 </tspan><tspan font-family="ui-monospace,monospace" font-weight="700">resultType: complete</tspan></text>
+
+    <!-- bottom -->
+    <rect x="40" y="664" width="660" height="88" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="60" y="690" fill="#f0a35e" font-size="13" font-weight="700">requestState IS ATTACKER-CONTROLLED INPUT</text>
+    <text x="60" y="714" fill="#f6f9fc" font-size="14">It passes through the client. Protect it with an HMAC or AEAD and bind it</text>
+    <text x="60" y="736" fill="#f6f9fc" font-size="14">to the caller, the originating request and a short expiry.</text>
+    <rect x="716" y="664" width="444" height="88" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="736" y="690" fill="#a9bdd0" font-size="13" font-weight="700">MRTR IS FOR A MISSING INPUT</text>
+    <text x="736" y="714" fill="#f6f9fc" font-size="14">Durable work such as an export or a backfill</text>
+    <text x="736" y="736" fill="#f6f9fc" font-size="14">preview belongs in the Tasks extension.</text>
+    <text x="40" y="780" fill="#6f8aa3" font-size="12">The post's USDC example. Field names and retry rules per the MCP 2026-07-28 Multi Round-Trip Requests specification.</text>
+  </g>
+</svg>

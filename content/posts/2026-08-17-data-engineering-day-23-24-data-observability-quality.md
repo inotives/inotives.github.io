@@ -38,6 +38,8 @@ An effective incident response needs both. A 429 rate-limit error is a software 
 
 Do not use one vague “pipeline healthy” badge for all of this. Publish the specific promise that matters to a consumer.
 
+![Three cases where software health is green and the data is broken: the ingestion service has 100% successful requests but a provider returned an empty page (caught by volume and completeness); the dbt job is green but every price is NULL after a field rename (caught by validity and the null rate); the dashboard renders in milliseconds but reports a price 100 times too large after a numeric convention change (caught by plausibility).](/assets/images/obs-green-service-red-data.svg)
+
 ## 2. The five signals to track first
 
 Start with a small set of measurements that map to real failure modes.
@@ -51,6 +53,8 @@ Start with a small set of measurements that map to real failure modes.
 | Plausibility | Does the distribution look materially different from history? | Did median price, null rate, or distinct symbols shift sharply? |
 
 These signals complement dbt tests. A `not_null` test checks validity. It does not say whether 30 expected markets disappeared. A source freshness check says the latest record is recent. It does not say whether that one record is enough coverage for the entire market universe.
+
+![Matrix of five failures against the five signals. Provider outage, no records arrive: freshness, volume and completeness. Missing API page, fewer rows than usual: volume and completeness. One high-value market missing with a normal row count: completeness only. Field rename, every price NULL: validity and plausibility. Price scale change, BTC shows 90% lower while types still pass: plausibility only. No single signal catches all five.](/assets/images/obs-signal-coverage.svg)
 
 ### Freshness is about the dataset's promise
 
@@ -147,7 +151,7 @@ Suppose a market-data provider sends this familiar-looking payload after an API 
   "eventTime": "2026-08-17T10:00:00Z",
   "lastPrice": "118450.25",
   "price": "11845.025",
-  "priceScale": 2
+  "priceScale": 1
 }
 ```
 
@@ -179,7 +183,7 @@ stg_provider__price_observation
 ┌──────────┬──────────┬──────────────┬────────────┬────────────┬─────────────────────┐
 │ symbol   │ event_at │ last_price   │ price      │ price_scale│ quality_status      │
 ├──────────┼──────────┼──────────────┼────────────┼────────────┼─────────────────────┤
-│ BTC/USDT │ 10:00:00│ 118450.25    │ 11845.025  │ 2          │ conflicting_values  │
+│ BTC/USDT │ 10:00:00│ 118450.25    │ 11845.025  │ 1          │ conflicting_values  │
 └──────────┴──────────┴──────────────┴────────────┴────────────┴─────────────────────┘
 ```
 
@@ -214,12 +218,12 @@ For this incident, a sensible default is to quarantine the conflicting records a
 
 ### Step 4: repair and prevent recurrence
 
-After confirming the provider changed `price` to a scaled integer-like representation, the team could add a versioned conversion:
+After confirming the provider now sends `price` divided by 10 to the power of `priceScale`, the team could add a versioned conversion:
 
 ```sql
 CASE
   WHEN endpoint_version = 'v2'
-  THEN price / power(10, price_scale)
+  THEN price * power(10, price_scale)
   ELSE last_price
 END AS canonical_last_price
 ```
@@ -233,6 +237,8 @@ The exact SQL is less important than the process:
 5. Keep a drift monitor so the next unexpected field or scale change is visible.
 
 The production pipeline does not need to guess correctly on every new response. It needs to fail in a way that preserves evidence and gives a human or policy engine a safe decision point.
+
+![The incident payload has lastPrice 118450.25, price 11845.025 and priceScale 1 for BTCUSDT at 2026-08-17 10:00 UTC. Path A, a naive loader, picks price, publishes 11,845.025, and the dashboard shows BTC down 90%. Path B retains the raw payload with received_at 10:00:02, endpoint_version v2 and request_id; stages both values with quality_status conflicting_values; quarantines the rows and fails the gate so the prior certified mart stays visible with a freshness warning; then, once the provider contract is confirmed, adds a documented versioned conversion, tests before-and-after payloads, backfills only the affected interval with a run record, and keeps a drift monitor.](/assets/images/obs-conflicting-price-incident.svg)
 
 ## 5. Quality checks belong at several layers
 

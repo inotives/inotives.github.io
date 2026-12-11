@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Which system owns each crypto workload</title>
+  <desc id="desc">A matrix of seven crypto workloads against three homes: lakehouse object storage, a Snowflake or BigQuery warehouse, and ClickHouse serving. CoinGecko payloads go to S3 or GCS Parquet with Iceberg in lakehouse storage. Binance balances go to a raw warehouse table, with the payloads archived in lakehouse storage. Ethereum logs go to object storage partitioned by chain, date and block. Asset mappings go to a governed warehouse table with valid_from and valid_to. Daily portfolio marts go to Snowflake or BigQuery. The real-time price board goes to ClickHouse. Regulatory report output goes to a versioned report table in the warehouse and immutable files in lakehouse storage. Lakehouse storage holds 4 of the 7 workloads, the warehouse 4, and ClickHouse 1.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Not one system for everything: one owner per workload</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The post's reference crypto architecture. Two workloads keep a second copy as evidence.</text>
+
+    <!-- column headers -->
+    <text x="60" y="138" fill="#6f8aa3" font-size="12" font-weight="700">WORKLOAD</text>
+    <rect x="430" y="114" width="230" height="44" rx="10" fill="#2c2445"/>
+    <text x="545" y="142" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">Lakehouse storage</text>
+    <rect x="680" y="114" width="230" height="44" rx="10" fill="#1b3350"/>
+    <text x="795" y="142" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">Snowflake / BigQuery</text>
+    <rect x="930" y="114" width="230" height="44" rx="10" fill="#3a2a1c"/>
+    <text x="1045" y="142" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">ClickHouse serving</text>
+
+    <!-- rows -->
+    <g font-size="15">
+      <rect x="40" y="172" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="206" fill="#f6f9fc" font-weight="700">CoinGecko payloads</text>
+      <text x="545" y="198" fill="#c9a2ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="545" y="216" fill="#a9bdd0" font-size="12" text-anchor="middle">S3/GCS Parquet + Iceberg</text>
+
+      <rect x="40" y="238" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="272" fill="#f6f9fc" font-weight="700">Binance balances</text>
+      <text x="545" y="264" fill="#c9a2ff" font-size="13" text-anchor="middle">○ copy</text>
+      <text x="545" y="282" fill="#a9bdd0" font-size="12" text-anchor="middle">archived payloads</text>
+      <text x="795" y="264" fill="#6cb6ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="795" y="282" fill="#a9bdd0" font-size="12" text-anchor="middle">raw warehouse table</text>
+
+      <rect x="40" y="304" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="338" fill="#f6f9fc" font-weight="700">Ethereum logs</text>
+      <text x="545" y="330" fill="#c9a2ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="545" y="348" fill="#a9bdd0" font-size="12" text-anchor="middle">partitioned by chain/date/block</text>
+
+      <rect x="40" y="370" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="404" fill="#f6f9fc" font-weight="700">Asset mappings</text>
+      <text x="795" y="396" fill="#6cb6ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="795" y="414" fill="#a9bdd0" font-size="12" text-anchor="middle">governed, valid_from / valid_to</text>
+
+      <rect x="40" y="436" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="470" fill="#f6f9fc" font-weight="700">Daily portfolio marts</text>
+      <text x="795" y="462" fill="#6cb6ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="795" y="480" fill="#a9bdd0" font-size="12" text-anchor="middle">dbt marts, tests near them</text>
+
+      <rect x="40" y="502" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="536" fill="#f6f9fc" font-weight="700">Real-time price board</text>
+      <text x="1045" y="528" fill="#f0a35e" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="1045" y="546" fill="#a9bdd0" font-size="12" text-anchor="middle">MergeTree, sorted for the query</text>
+
+      <rect x="40" y="568" width="1120" height="58" rx="10" fill="#1a2c44"/>
+      <text x="60" y="602" fill="#f6f9fc" font-weight="700">Regulatory report output</text>
+      <text x="545" y="594" fill="#c9a2ff" font-size="13" text-anchor="middle">○ copy</text>
+      <text x="545" y="612" fill="#a9bdd0" font-size="12" text-anchor="middle">immutable files</text>
+      <text x="795" y="594" fill="#6cb6ff" font-size="13" text-anchor="middle" font-weight="700">● owner</text>
+      <text x="795" y="612" fill="#a9bdd0" font-size="12" text-anchor="middle">versioned report table</text>
+    </g>
+
+    <text x="40" y="660" fill="#a9bdd0" font-size="14">● owns the workload · ○ keeps a durable copy as evidence. ClickHouse serves hot reads; it is not the system of record here.</text>
+    <text x="40" y="684" fill="#6f8aa3" font-size="12">Workloads and destinations from the post's reference crypto architecture.</text>
+  </g>
+</svg>

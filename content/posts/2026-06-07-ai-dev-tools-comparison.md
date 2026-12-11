@@ -5,11 +5,9 @@ tags: [ai-tools, cursor, zed, warp, terminal, tmux, coding-workflow, tool-compar
 summary: "I spent a year rotating through seven AI-augmented development tools. This post covers what each does well, where each falls short, and how my actual workflow — CLI coding agents with skills, plugins, and MCP servers connecting to GitHub, Postgres, BigQuery, and more — shaped the tools that survived in my daily bag."
 ---
 
-## Seven AI Coding Tools, One Year of Churn, and What I Actually Use
-
 There's no shortage of AI-augmented editors and terminals right now. Every month brings a new one claiming to be the last editor you'll ever need. I tried most of them over the past year — not as a reviewer testing for an hour, but as a daily driver writing real code, running multi-agent workflows, and managing data pipelines.
 
-Here's the thing though: my actual workflow isn't centered on an editor. It's centered on **CLI coding agents** — [Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex-cli), [opencode](https://opencode.ai), pi — running in a terminal. These agents carry skills, plugins, custom tools, and MCP server configurations that connect them to GitHub, Postgres, BigQuery, ClickHouse, Snowflake, and whatever else the task needs. The editor is secondary. It's where I review diffs, make manual corrections, and leave comments on agent-generated code.
+Here's the thing though: my actual workflow isn't centered on an editor. It's centered on **CLI coding agents** — [Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex), [opencode](https://opencode.ai), pi — running in a terminal. These agents carry skills, plugins, custom tools, and MCP server configurations that connect them to GitHub, Postgres, BigQuery, ClickHouse, Snowflake, and whatever else the task needs. The editor is secondary. It's where I review diffs, make manual corrections, and leave comments on agent-generated code.
 
 With that bias established, here's what I learned about the seven tools I cycled through: Google Antigravity, VS Code, Cursor, plain terminal+tmux, Warp, Terax, and Zed.
 
@@ -41,7 +39,7 @@ But as a daily driver? It's not a terminal. You can't run a CLI agent in it, you
 
 VS Code has the deepest extension ecosystem in the game — GitHub Copilot, Cline, Cody, and dozens of AI extensions. If you're looking for an AI-augmented editor, it's a solid choice.
 
-But my AI agent workflow runs in the terminal, not through editor extensions. I found myself using VS Code primarily as a **diff viewer and manual correction tool** — reviewing what my CLI agents produced, leaving comments, making small edits. The built-in diff editor is excellent for this. The problem is the terminal: left/right splits only, no top/bottom. On a standard monitor you get three panes max, and when one of those needs to run a coding agent, another for tests, and a third for git, there's no room left for anything else.
+But my AI agent workflow runs in the terminal, not through editor extensions. I found myself using VS Code primarily as a **diff viewer and manual correction tool** — reviewing what my CLI agents produced, leaving comments, making small edits. The built-in diff editor is excellent for this. The problem is the terminal panel: its splits sit side by side, with no top/bottom. You can drag terminals into the editor area, which does support a grid, but then they take the space the diffs need. In the panel on a standard monitor you get three panes max, and when one of those needs to run a coding agent, another for tests, and a third for git, there's no room left for anything else.
 
 The Electron tax is real too. VS Code is heavy, and with enough extensions it becomes a memory hog — ironic when you're running LLM-powered agents that already consume significant RAM.
 
@@ -76,7 +74,7 @@ The multi-terminal flexibility is unmatched. A 3x3 tmux grid gives you nine pane
 | Bottom-center | MCP server logs, database connections |
 | Bottom-right | scratch shell, quick commands |
 
-Each CLI agent carries its own personality — different skills loaded, different MCP endpoints configured, different tool access levels. [Claude Code](https://claude.ai/code) might have the full suite (GitHub, Postgres, BigQuery, ClickHouse, Snowflake MCPs) for a data pipeline refactor. [Codex CLI](https://github.com/openai/codex-cli) might have a lighter config for quick codegen tasks. [opencode](https://opencode.ai) might handle project-level orchestration with its own plugin system.
+Each CLI agent carries its own personality — different skills loaded, different MCP endpoints configured, different tool access levels. [Claude Code](https://claude.ai/code) might have the full suite (GitHub, Postgres, BigQuery, ClickHouse, Snowflake MCPs) for a data pipeline refactor. [Codex CLI](https://github.com/openai/codex) might have a lighter config for quick codegen tasks. [opencode](https://opencode.ai) might handle project-level orchestration with its own plugin system.
 
 The MCP layer is where the real power lives. When an agent can query your production Postgres, pull schema from ClickHouse, read issues from GitHub, and run queries against BigQuery — all within a single session — the quality of code it generates is radically different from an agent working with zero context about your infrastructure.
 
@@ -116,6 +114,8 @@ Zed is the one that stuck. Written in Rust, it's fast — startup is instant, th
 
 The **2x2 split terminal grid** is the killer feature. I dedicate one terminal pane to my primary coding agent ([Claude Code](https://claude.ai/code) or [opencode](https://opencode.ai)), one to a secondary agent or MCP server logs, one to git operations, and one to a scratch shell. All four are visible at once, and I can jump between them without leaving the editor. This is the sweet spot — more panes than VS Code's left/right splits, fewer than a full tmux grid, and integrated into the editor view so I can see diffs and agent output simultaneously.
 
+![Three terminal layouts. VS Code's terminal panel splits side by side only, 3 panes at most on a standard monitor (agent, tests, git); a grid needs terminals moved into the editor area, and is used for diff review and manual correction. Zed has a 2×2 grid of 4 panes (primary agent, second agent or MCP logs, git, scratch shell) beside the diffs, and is the daily agent host. Terminal plus tmux runs a 2×3 grid of 6 panes (Claude Code with GitHub MCP and skills, Codex CLI, opencode or pi, git and builds, MCP logs and DB connections, scratch shell), up to 9 in a 3×3 grid, for fan-out.](/assets/images/adt-pane-layouts.svg)
+
 When an agent produces code changes, I review them in Zed's diff editor, make manual corrections or leave comments, then switch back to the agent terminal pane to iterate. The markdown preview renders agent-generated reports inline. Thread-per-agent means I can keep multiple agent conversations alive without losing context.
 
 Zed doesn't care about my agent configs — and that's the point. My Claude Code skills directory, opencode plugins, and MCP server configurations all live outside the editor. They survive whether I'm in Zed, VS Code, or a raw tmux session. Zed is just the window I put them in.
@@ -128,7 +128,7 @@ The extension ecosystem is smaller than VS Code, and Linux support lags behind m
 
 Putting it together, the daily loop looks like this:
 
-1. **Configure agent context** — Each CLI agent ([Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex-cli), [opencode](https://opencode.ai), pi) has its own config directory with skills, plugins, tools, and MCP endpoint definitions. A project might need different agents for different tasks: the data pipeline agent gets Postgres + BigQuery + Snowflake MCPs, the code review agent gets GitHub MCP, the research agent gets web fetch and nothing else.
+1. **Configure agent context** — Each CLI agent ([Claude Code](https://claude.ai/code), [Codex CLI](https://github.com/openai/codex), [opencode](https://opencode.ai), pi) has its own config directory with skills, plugins, tools, and MCP endpoint definitions. A project might need different agents for different tasks: the data pipeline agent gets Postgres + BigQuery + Snowflake MCPs, the code review agent gets GitHub MCP, the research agent gets web fetch and nothing else.
 
 2. **Run agents in terminal** — The terminal (Zed's built-in or a tmux session) hosts multiple agents in parallel. Each pane runs one agent with its own configuration. The agents talk to MCP servers — querying databases, reading issues, running queries — and produce code or analysis.
 
@@ -139,6 +139,8 @@ Putting it together, the daily loop looks like this:
 5. **Push** — Once the diff is clean, it gets committed and pushed. The GitHub MCP closes related issues and links the PR.
 
 The key insight: **the agents are the writers, the terminal is the workshop, the editor is the review desk.** No single tool owns the full pipeline.
+
+![The daily loop in five steps. 1 Configure: agent configs live in dotfiles (skills, plugins, custom tools, MCP JSON), one per job: a data pipeline agent with Postgres, BigQuery and Snowflake, a code review agent with GitHub, a research agent with web fetch only. 2 Run: Claude Code, Codex CLI, opencode and pi in terminal panes, connected to GitHub, Postgres, BigQuery, ClickHouse and Snowflake MCP servers. 3 Review: the editor's diff view catches naming, architecture and security problems. 4 Correct and iterate: edits and comments go back to the agents. 5 Push: commit, and the GitHub MCP closes issues and links the PR.](/assets/images/adt-workflow-loop.svg)
 
 ## What Changed About My Workflow
 
@@ -157,7 +159,7 @@ The biggest shift: **I stopped looking for the perfect AI editor and started loo
 | Tool | Role in My Workflow | Multi-Terminal | Agent Config Portability | MCP/Infra Support | Resource Footprint |
 |---|---|---|---|---|---|
 | Antigravity | Batch automation only | No | None (locked-in) | Google-only | Very heavy |
-| VS Code | Diff review + manual correction | Left/right splits | Portable (external) | Via terminal | Heavy |
+| VS Code | Diff review + manual correction | Side-by-side panel splits | Portable (external) | Via terminal | Heavy |
 | Cursor | Not in my workflow | VS Code-like | None (Cursor-specific AI) | Via terminal | Heavy |
 | terminal+tmux | Primary agent host | Up to 3x3 grid | Fully portable | Yes | Minimal |
 | Warp | Research terminal | Split panes | Portable (agnostic) | Via terminal | Medium |
@@ -167,6 +169,8 @@ The biggest shift: **I stopped looking for the perfect AI editor and started loo
 ## Final Thoughts
 
 The AI developer tool landscape is still figuring out what the workflow actually looks like. Editor-first tools (Cursor, VS Code extensions) assume the AI is a feature of the editor. Terminal-first tools (Zed's terminal, tmux) assume the AI runs in the terminal and the editor is for review. Agent platforms (Antigravity) assume the AI replaces the human in the loop.
+
+![Seven tools grouped by where the AI lives. Agent platform: Antigravity, batch automation only, locked in and Google-only, very heavy at 5–8 GB of a 16 GB machine. Editor-first: VS Code, ranked #2, diff review and manual correction, portable configs, heavy; Cursor, not in the workflow, Cursor-specific AI, heavy. Terminal-first: Zed, ranked #1, daily agent host and review, fully portable 2×2 grid, light; terminal plus tmux, primary agent host, fully portable up to 3×3, minimal; Warp, ranked #3, research terminal, portable, medium; Terax, watching, portability unknown, light.](/assets/images/adt-tool-roles.svg)
 
 None of these assumptions is wrong. But for my work — data pipelines, multi-service architecture, infrastructure-connected coding — the terminal-agent model wins. The agents need to talk to databases, APIs, and repos through MCP servers. They need portable skill configurations. They need to run in parallel and produce diffs that a human reviews.
 

@@ -81,6 +81,8 @@ This model encodes several choices that must be explicit:
 
 An incremental condition is a filter, not magic. If the source corrects a six-month-old price and the model only re-reads ten minutes, it will not notice. Use a planned backfill, a periodic reconciliation, or a wider update window when the source's correction policy requires it.
 
+![Illustrative incremental run at 10:06. The table's latest received_at is 10:00, so with a 10-minute overlap the filter re-reads rows received from 09:50. A row replayed at 09:55 matches the unique key (provider, symbol, observed_at) and is merged, not duplicated. A late row observed at 09:40 and received at 09:58 is inserted, because the boundary is received_at. A new row received at 10:03 is inserted. A February row corrected in place keeps its old received_at, falls outside the window and is never re-read; it needs a planned backfill, a reconciliation or a full refresh, then checks of row counts, keys and totals.](/assets/images/adb-incremental-window.svg)
+
 ### Know when to use `--full-refresh`
 
 Run a full refresh when a model's transformation logic, key, or historical interpretation changes enough that patching the old table is unsafe:
@@ -112,9 +114,9 @@ Used inside a model:
 
 ```sql
 SELECT
-  {{ normalise_symbol('source_symbol', 'USDT') }} AS symbol,
+  {{ normalise_symbol('symbol', 'USDT') }} AS symbol,
   last_price AS price
-FROM {{ source('raw', 'binance_price_observations') }}
+FROM {{ source('raw', 'binance_ticker_payloads') }}
 ```
 
 The macro is justified if the team agrees on this exact rule and uses it in more than one place. A repeated three-line expression alone is not enough reason to add it. A reader can inspect ordinary SQL quickly; generated SQL adds an indirection they must compile mentally.
@@ -187,6 +189,8 @@ dbt build --select +mart_daily_market_price
 ```
 
 Then choose the release scope based on risk. A shared macro change can affect many models, so a single downstream mart is not enough proof. Use `dbt ls` to see the selected resources before running an expensive command.
+
+![An illustrative graph of 7 models: stg_binance and stg_kraken feed int_standardised, which feeds fct_price_observation; fct_price_observation feeds mart_daily and mart_freshness; dim_market also feeds mart_daily. With fct_price_observation as the focus, --select fct_price_observation picks 1 model, +fct_price_observation picks 4 (the model and 3 upstream parents), fct_price_observation+ picks 3 (the model and 2 downstream children), and +fct_price_observation+ picks 6. dim_market is never picked, because it is neither an ancestor nor a descendant of the focus model.](/assets/images/adb-selectors.svg)
 
 ## 6. Documentation is part of the transformation contract
 

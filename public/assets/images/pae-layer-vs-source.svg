@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Where one CoinGecko change lands in a layer-based repo and in a source-module repo</title>
+  <desc id="desc">The task is to add a CoinGecko entity. In a layer-based repo the CoinGecko feature is spread across 10 files in 10 folders: extractors, schemas, runners, flows, events, deployments and cli, plus tests for extractors, runners and events. Each CoinGecko file sits beside the Alpha Vantage file for the same layer, so the agent reads another provider's code while editing this one. In a source-module repo the same change lives in one folder, sources/coingecko/, with eight files: constants, extractor, schemas, runner, flow, events, deployments and cli. Its unit and integration tests, its dbt source declaration and its staging models complete the slice: 5 paths, all named coingecko. Small shared helpers such as common/http.py, common/events.py, common/raw_writer.py and common/run_ids.py stay outside the source folder.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The folder boundary becomes the context boundary</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Task: "add a CoinGecko entity." Same code, two repo shapes. Orange marks what the agent has to open.</text>
+
+    <rect x="40" y="114" width="580" height="520" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">LAYER-BASED</text>
+    <text x="60" y="170" fill="#a9bdd0" font-size="13">grouped by technical layer</text>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <text x="64" y="214" fill="#a9bdd0">extractors/</text>
+      <rect x="246" y="197" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="214" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="214" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="248" fill="#a9bdd0">schemas/</text>
+      <rect x="246" y="231" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="248" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="248" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="282" fill="#a9bdd0">runners/</text>
+      <rect x="246" y="265" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="282" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="282" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="316" fill="#a9bdd0">flows/</text>
+      <rect x="246" y="299" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="316" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="316" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="350" fill="#a9bdd0">events/</text>
+      <rect x="246" y="333" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="350" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="350" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="384" fill="#a9bdd0">deployments/</text>
+      <rect x="246" y="367" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="384" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="384" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="418" fill="#a9bdd0">cli/</text>
+      <rect x="246" y="401" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="418" fill="#f6f9fc">coingecko.py</text>
+      <text x="430" y="418" fill="#4f6780">alphavantage.py</text>
+      <text x="64" y="452" fill="#a9bdd0">tests/extractors/</text>
+      <rect x="246" y="435" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="452" fill="#f6f9fc">test_coingecko.py</text>
+      <text x="430" y="452" fill="#4f6780">test_alphavantage.py</text>
+      <text x="64" y="486" fill="#a9bdd0">tests/runners/</text>
+      <rect x="246" y="469" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="486" fill="#f6f9fc">test_coingecko.py</text>
+      <text x="430" y="486" fill="#4f6780">test_alphavantage.py</text>
+      <text x="64" y="520" fill="#a9bdd0">tests/events/</text>
+      <rect x="246" y="503" width="172" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="256" y="520" fill="#f6f9fc">test_coingecko.py</text>
+      <text x="430" y="520" fill="#4f6780">test_alphavantage.py</text>
+    </g>
+    <text x="60" y="566" fill="#f6f9fc" font-size="20" font-weight="700">10 files in 10 folders</text>
+    <text x="60" y="592" fill="#a9bdd0" font-size="13">Every CoinGecko file sits beside Alpha Vantage's. The agent</text>
+    <text x="60" y="612" fill="#a9bdd0" font-size="13">sees the wrong provider's pattern while editing this one.</text>
+
+    <rect x="640" y="114" width="520" height="520" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="660" y="146" fill="#6cb6ff" font-size="13" font-weight="700">SOURCE-MODULE</text>
+    <text x="660" y="170" fill="#a9bdd0" font-size="13">grouped by the source a change is about</text>
+    <rect x="660" y="190" width="480" height="250" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <text x="676" y="216" fill="#f0a35e" font-weight="700">sources/coingecko/</text>
+      <text x="700" y="246" fill="#f6f9fc">constants.py</text>
+      <text x="700" y="272" fill="#f6f9fc">extractor.py</text>
+      <text x="700" y="298" fill="#f6f9fc">schemas.py</text>
+      <text x="700" y="324" fill="#f6f9fc">runner.py</text>
+      <text x="700" y="350" fill="#f6f9fc">flow.py</text>
+      <text x="700" y="376" fill="#f6f9fc">events.py</text>
+      <text x="700" y="402" fill="#f6f9fc">deployments.py</text>
+      <text x="700" y="428" fill="#f6f9fc">cli.py</text>
+    </g>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <rect x="660" y="452" width="480" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/><text x="676" y="469" fill="#f6f9fc">tests/unit/sources/coingecko/</text>
+      <rect x="660" y="482" width="480" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/><text x="676" y="499" fill="#f6f9fc">tests/integration/sources/coingecko/</text>
+      <rect x="660" y="512" width="480" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/><text x="676" y="529" fill="#f6f9fc">transforms/models/sources/coingecko.yml</text>
+      <rect x="660" y="542" width="480" height="24" rx="5" fill="#3a2a1c" stroke="#f0a35e"/><text x="676" y="559" fill="#f6f9fc">transforms/models/staging/coingecko/</text>
+    </g>
+    <text x="660" y="600" fill="#f6f9fc" font-size="20" font-weight="700">5 paths, all named coingecko</text>
+    <text x="660" y="622" fill="#a9bdd0" font-size="13">The diff should mostly say coingecko.</text>
+
+    <text x="40" y="676" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Shared code stays small:</tspan> <tspan font-family="ui-monospace,monospace" fill="#a9bdd0" font-size="14">common/http.py · common/events.py · common/raw_writer.py · common/run_ids.py</tspan></text>
+    <text x="40" y="700" fill="#a9bdd0" font-size="14">Provider behaviour, such as pagination quirks or HTTP-200 error envelopes, belongs at the edge.</text>
+    <text x="40" y="740" fill="#6f8aa3" font-size="12">File and folder lists from the post's layer-based and source-module examples.</text>
+  </g>
+</svg>

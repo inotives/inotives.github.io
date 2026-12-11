@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">The same question against a normalised model and a star schema</title>
+  <desc id="desc">The question: average price per provider and symbol on 11 August 2026. Against the normalised model, price_observation joins to market, market joins to provider for the name, and market joins to asset twice for the base and quote symbols: 4 joins before the GROUP BY. Against the star schema, fct_price_observation joins once to dim_market, which already carries provider, symbol, base and quote as descriptive columns: 1 join. The fact table is large and grows with every observation; the dimension is comparatively small and stable. The fact grain is one row per provider market and observation time.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same question, two shapes</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Average price per provider and symbol on 11 Aug 2026. Count the joins between the facts and the labels.</text>
+
+    <!-- normalised -->
+    <rect x="40" y="114" width="540" height="430" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">NORMALISED · SOURCE AND CANONICAL LAYERS</text>
+    <g font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">
+      <rect x="70" y="250" width="160" height="56" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="150" y="283" fill="#f6f9fc">price_observation</text>
+      <rect x="300" y="250" width="110" height="56" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="355" y="283" fill="#f6f9fc">market</text>
+      <rect x="440" y="170" width="120" height="48" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="500" y="199" fill="#f6f9fc">provider</text>
+      <rect x="440" y="254" width="120" height="48" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="500" y="283" fill="#f6f9fc">asset (base)</text>
+      <rect x="440" y="338" width="120" height="48" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="500" y="367" fill="#f6f9fc">asset (quote)</text>
+    </g>
+    <g stroke="#f0a35e" stroke-width="2" fill="none">
+      <path d="M230 278 H300"/><path d="M410 270 C425 250 425 200 440 194"/><path d="M410 278 H440"/><path d="M410 286 C425 306 425 356 440 362"/>
+    </g>
+    <g fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">
+      <circle cx="265" cy="278" r="11" fill="#3a2a1c" stroke="#f0a35e"/><text x="265" y="282">1</text>
+      <circle cx="425" cy="226" r="11" fill="#3a2a1c" stroke="#f0a35e"/><text x="425" y="230">2</text>
+      <circle cx="425" cy="278" r="11" fill="#3a2a1c" stroke="#f0a35e"/><text x="425" y="282">3</text>
+      <circle cx="425" cy="330" r="11" fill="#3a2a1c" stroke="#f0a35e"/><text x="425" y="334">4</text>
+    </g>
+    <text x="60" y="440" fill="#f6f9fc" font-size="22" font-weight="700">4 joins</text>
+    <text x="60" y="468" fill="#a9bdd0" font-size="14">to reach provider name and both asset symbols.</text>
+    <text x="60" y="490" fill="#a9bdd0" font-size="14">Right for keeping facts consistent; slow going for</text>
+    <text x="60" y="510" fill="#a9bdd0" font-size="14">every analyst who asks a routine question.</text>
+
+    <!-- star -->
+    <rect x="620" y="114" width="540" height="430" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="146" fill="#6cb6ff" font-size="13" font-weight="700">DIMENSIONAL · ANALYTICS LAYER</text>
+    <rect x="650" y="190" width="220" height="150" rx="10" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="666" y="216" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,monospace">fct_price_observation</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#a9bdd0">
+      <text x="666" y="244">market_id</text><text x="666" y="266">observed_at</text><text x="666" y="288">price</text>
+    </g>
+    <text x="666" y="322" fill="#6cb6ff" font-size="12">large · grows every observation</text>
+
+    <rect x="930" y="190" width="210" height="150" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="946" y="216" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,monospace">dim_market</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#a9bdd0">
+      <text x="946" y="244">market_id</text><text x="946" y="266" fill="#f6f9fc">provider</text><text x="1030" y="266" fill="#f6f9fc">symbol</text><text x="946" y="288" fill="#f6f9fc">base</text><text x="1030" y="288" fill="#f6f9fc">quote</text>
+    </g>
+    <text x="946" y="322" fill="#a9bdd0" font-size="12">small · stable</text>
+    <path d="M870 265 H930" stroke="#6cb6ff" stroke-width="2"/>
+    <circle cx="900" cy="265" r="11" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="900" y="269" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">1</text>
+
+    <text x="640" y="440" fill="#f6f9fc" font-size="22" font-weight="700">1 join</text>
+    <text x="640" y="468" fill="#a9bdd0" font-size="14">The dimension already carries the labels used to</text>
+    <text x="640" y="490" fill="#a9bdd0" font-size="14">filter and group. Fact grain: one row per provider</text>
+    <text x="640" y="510" fill="#a9bdd0" font-size="14">market and observation time.</text>
+
+    <text x="40" y="590" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Not a contest.</tspan><tspan fill="#a9bdd0"> The normalised model keeps source facts consistent; the star publishes them in the shape analysts query.</tspan></text>
+    <text x="40" y="614" fill="#a9bdd0" font-size="14">If a provider is renamed, decide whether history shows the old name or the new one: that is a slowly changing dimension.</text>
+    <text x="40" y="644" fill="#6f8aa3" font-size="12">Join counts for the post's example query. Column lists are trimmed to what the question needs.</text>
+  </g>
+</svg>

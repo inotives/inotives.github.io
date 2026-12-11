@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Late, duplicate and out-of-order events, and how a window absorbs them</title>
+  <desc id="desc">Illustrative trades. Event A executes at 10:00:01 for 118,450.25, quantity 0.12. Event B executes at 10:00:02 for 118,452.00, quantity 0.05. They arrive out of order: B at 10:00:08, A at 10:00:09, and B again at 10:00:10 after a retry. A naive consumer that trusts arrival order and treats every delivery as new counts 3 trades, a volume of 0.22, and, at 10:00:09, a latest price of 118,450.25 from A, which had just arrived; the retried B at 10:00:10 only corrects it by chance. A consumer that orders by event time and inserts with ON CONFLICT (event_id) DO NOTHING counts 2 trades, a volume of 0.17, and a latest price of 118,452.00 from B, the latest by event time. Below, the lifecycle of the 10:00 to 10:05 window under the post's policy: it closes when the event-time watermark passes 10:05 and publishes a provisional result; corrections are accepted for 30 minutes after close; later events are retained and routed to backfill or review; the daily batch reconciliation certifies the final value. A longer allowed lateness improves completeness but delays finality; a shorter one improves latency but produces more later corrections.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Arrival order is not event order</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two trades, three deliveries. Late, duplicate and out-of-order are normal, not edge cases.</text>
+
+    <!-- sequence -->
+    <rect x="40" y="108" width="540" height="290" rx="14" fill="#1a2c44"/>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <text x="60" y="140" fill="#f0a35e" font-weight="700">A</text><text x="80" y="140" fill="#a9bdd0">executed 10:00:01 · 118,450.25 · qty 0.12</text>
+      <text x="60" y="162" fill="#6cb6ff" font-weight="700">B</text><text x="80" y="162" fill="#a9bdd0">executed 10:00:02 · 118,452.00 · qty 0.05</text>
+    </g>
+    <text x="60" y="190" fill="#6f8aa3" font-size="12" font-weight="700">EVENT TIME</text>
+    <line x1="80" y1="226" x2="540" y2="226" stroke="#2a3f58" stroke-width="2"/>
+    <text x="60" y="322" fill="#6f8aa3" font-size="12" font-weight="700">ARRIVAL</text>
+    <line x1="80" y1="338" x2="540" y2="338" stroke="#2a3f58" stroke-width="2"/>
+    <g fill="none" stroke-width="2">
+      <path d="M121.8 232 L456.2 332" stroke="#f0a35e"/>
+      <path d="M163.6 232 L414.4 332" stroke="#6cb6ff"/>
+      <path d="M163.6 232 L498 332" stroke="#6cb6ff" stroke-dasharray="6 4"/>
+    </g>
+    <circle cx="121.8" cy="226" r="9" fill="#f0a35e"/><text x="121.8" y="230.5" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">A</text>
+    <circle cx="163.6" cy="226" r="9" fill="#6cb6ff"/><text x="163.6" y="230.5" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">B</text>
+    <circle cx="414.4" cy="338" r="9" fill="#6cb6ff"/><text x="414.4" y="342.5" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">B</text>
+    <circle cx="456.2" cy="338" r="9" fill="#f0a35e"/><text x="456.2" y="342.5" fill="#0b1522" font-size="11" font-weight="700" text-anchor="middle">A</text>
+    <circle cx="498" cy="338" r="9" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/><text x="498" y="342.5" fill="#6cb6ff" font-size="11" font-weight="700" text-anchor="middle">B</text>
+    <g fill="#6f8aa3" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">
+      <text x="121.8" y="208">:01</text><text x="163.6" y="208">:02</text>
+      <text x="414.4" y="364">:08</text><text x="456.2" y="364">:09</text><text x="498" y="364">:10</text>
+    </g>
+    <text x="498" y="386" fill="#6cb6ff" font-size="12" text-anchor="middle">retry</text>
+    <text x="300" y="212" fill="#a9bdd0" font-size="12">B overtakes A, then arrives twice</text>
+
+    <!-- consumer results -->
+    <rect x="600" y="108" width="560" height="290" rx="14" fill="#1a2c44"/>
+    <text x="620" y="140" fill="#f6f9fc" font-size="15" font-weight="700">What the consumer publishes</text>
+    <text x="790" y="176" fill="#f0a35e" font-size="12" font-weight="700">NAIVE</text>
+    <text x="790" y="192" fill="#a9bdd0" font-size="11">arrival order, no dedupe</text>
+    <text x="975" y="176" fill="#6cb6ff" font-size="11" font-weight="700">EVENT TIME + IDEMPOTENT</text>
+    <text x="975" y="192" fill="#a9bdd0" font-size="11" font-family="ui-monospace,monospace">ON CONFLICT (event_id)</text>
+    <line x1="620" y1="204" x2="1140" y2="204" stroke="#2a3f58"/>
+    <g font-size="15">
+      <text x="620" y="236" fill="#a9bdd0">trades counted</text><text x="790" y="236" fill="#f0a35e" font-weight="700">3</text><text x="975" y="236" fill="#6cb6ff" font-weight="700">2</text>
+      <text x="620" y="272" fill="#a9bdd0">volume</text><text x="790" y="272" fill="#f0a35e" font-weight="700">0.22</text><text x="975" y="272" fill="#6cb6ff" font-weight="700">0.17</text>
+      <text x="620" y="308" fill="#a9bdd0">latest price at :09</text><text x="790" y="308" fill="#f0a35e" font-weight="700">118,450.25</text><text x="975" y="308" fill="#6cb6ff" font-weight="700">118,452.00</text>
+    </g>
+    <g font-size="12" fill="#a9bdd0">
+      <text x="790" y="326">A had just arrived</text><text x="975" y="326">B is latest by event time</text>
+    </g>
+    <text x="620" y="372" fill="#a9bdd0" font-size="13">The duplicate inflates volume; arrival order picks the wrong "latest".</text>
+
+    <!-- window lifecycle -->
+    <rect x="40" y="418" width="1120" height="270" rx="14" fill="#1a2c44"/>
+    <text x="60" y="450" fill="#f6f9fc" font-size="15" font-weight="700">The 10:00–10:05 window under the post's lateness policy</text>
+    <text x="60" y="472" fill="#a9bdd0" font-size="13">Not to scale.</text>
+    <rect x="80" y="520" width="240" height="40" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="200" y="545" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">window open</text>
+    <rect x="320" y="520" width="380" height="40" rx="6" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="510" y="545" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">allowed lateness: 30 minutes</text>
+    <rect x="700" y="520" width="260" height="40" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="830" y="545" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="middle">window final</text>
+    <rect x="960" y="520" width="180" height="40" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="1050" y="545" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">daily batch</text>
+
+    <g font-size="12" fill="#f6f9fc">
+      <line x1="320" y1="506" x2="320" y2="574" stroke="#f6f9fc" stroke-width="2"/>
+      <text x="320" y="500" text-anchor="middle" font-weight="700">watermark passes 10:05</text>
+      <text x="320" y="592" text-anchor="middle" fill="#a9bdd0">publish provisional result</text>
+      <text x="510" y="610" text-anchor="middle" fill="#a9bdd0">late event arrives → window is updated</text>
+      <text x="830" y="610" text-anchor="middle" fill="#a9bdd0">later event → retained, routed to</text>
+      <text x="830" y="626" text-anchor="middle" fill="#a9bdd0">backfill or review</text>
+      <text x="1050" y="592" text-anchor="middle" fill="#a9bdd0">reconciles the full day,</text>
+      <text x="1050" y="608" text-anchor="middle" fill="#a9bdd0">certifies the final value</text>
+    </g>
+    <text x="60" y="668" fill="#f6f9fc" font-size="13"><tspan font-weight="700">Longer allowed lateness:</tspan> more complete, later finality. <tspan font-weight="700">Shorter:</tspan> lower latency, more corrections later.</text>
+
+    <text x="40" y="726" fill="#6f8aa3" font-size="12">Arrival sequence and lateness policy from the post. Prices and quantities are illustrative.</text>
+  </g>
+</svg>

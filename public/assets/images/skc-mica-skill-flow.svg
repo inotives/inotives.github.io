@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">The mica-weekly-report skill: steps, validation loop and human gate</title>
+  <desc id="desc">Eight steps. 1, query Dotfile for all CASP-to-CASP transfers in the period with identity verification status. 2, query Chainalysis KYT for alerts on the same wallets. 3, merge per transaction: both parties verified gets standard fields, an unhosted sender gets a wallet risk score, any KYT alert gets its disposition. 4, load the Annex III template from references. 5, populate template rows. 6, validate that the row count matches the Dotfile export and KYT references are complete; if not, re-query and flag discrepancies. 7, deliver a draft to the compliance officer. 8, block submission until the officer signs off; the agent does not file. Steps 1 to 5 are sequential orchestration, step 6 is iterative refinement, steps 7 and 8 are human in the loop. Gotchas: Chainalysis KYT rate-limits at 50 wallet lookups per minute, so batch with 2-second delays; more than 500 transfers exceeds the template row limit, so split the report; the template changes quarterly, so read column headers from the file. Results: prep time 240 to 45 minutes, error rate 12 to 2 percent, 3.5 hours a week saved, about 30 minutes a month of maintenance.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="780" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agent prepares the filing. A person submits it.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">mica-weekly-report: sequential steps, one validation loop, and a hard stop before the regulator portal.</text>
+
+    <!-- phase bands -->
+    <rect x="96" y="112" width="6" height="364" rx="3" fill="#6cb6ff"/>
+    <rect x="96" y="484" width="6" height="64" rx="3" fill="#c9a2ff"/>
+    <rect x="96" y="556" width="6" height="136" rx="3" fill="#f0a35e"/>
+
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <path d="M330 168 V178"/><path d="M330 240 V250"/><path d="M330 312 V322"/><path d="M330 384 V394"/><path d="M330 456 V466"/><path d="M330 528 V538"/><path d="M330 600 V610"/>
+    </g>
+
+    <g font-size="14">
+      <rect x="112" y="112" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="136" fill="#6cb6ff" font-weight="700">1</text><text x="150" y="136" fill="#f6f9fc" font-weight="700">Query Dotfile</text>
+      <text x="150" y="156" fill="#a9bdd0" font-size="13">CASP-to-CASP transfers + verification status</text>
+
+      <rect x="112" y="184" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="208" fill="#6cb6ff" font-weight="700">2</text><text x="150" y="208" fill="#f6f9fc" font-weight="700">Query Chainalysis KYT</text>
+      <text x="150" y="228" fill="#a9bdd0" font-size="13">alerts for the same wallets, same period</text>
+
+      <rect x="112" y="256" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="280" fill="#6cb6ff" font-weight="700">3</text><text x="150" y="280" fill="#f6f9fc" font-weight="700">Merge per transaction</text>
+      <text x="150" y="300" fill="#a9bdd0" font-size="13">verified · unhosted sender · KYT alert</text>
+
+      <rect x="112" y="328" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="352" fill="#6cb6ff" font-weight="700">4</text><text x="150" y="352" fill="#f6f9fc" font-weight="700">Load Annex III template</text>
+      <text x="150" y="372" fill="#a9bdd0" font-size="13">from references/</text>
+
+      <rect x="112" y="400" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="424" fill="#6cb6ff" font-weight="700">5</text><text x="150" y="424" fill="#f6f9fc" font-weight="700">Populate template rows</text>
+      <text x="150" y="444" fill="#a9bdd0" font-size="13">from the merged data</text>
+
+      <rect x="112" y="472" width="440" height="56" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="128" y="496" fill="#c9a2ff" font-weight="700">6</text><text x="150" y="496" fill="#f6f9fc" font-weight="700">Validate</text>
+      <text x="150" y="516" fill="#a9bdd0" font-size="13">rows = Dotfile export count; KYT refs complete</text>
+
+      <rect x="112" y="544" width="440" height="56" rx="10" fill="#1a2c44"/>
+      <text x="128" y="568" fill="#f0a35e" font-weight="700">7</text><text x="150" y="568" fill="#f6f9fc" font-weight="700">Draft to compliance officer</text>
+      <text x="150" y="588" fill="#a9bdd0" font-size="13">for human review and approval</text>
+
+      <rect x="112" y="616" width="440" height="76" rx="10" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+      <text x="128" y="642" fill="#f0a35e" font-weight="700">8</text><text x="150" y="642" fill="#f6f9fc" font-weight="700">Block submission until sign-off</text>
+      <text x="150" y="662" fill="#f0a35e" font-size="13">The agent does not file.</text>
+      <text x="150" y="680" fill="#a9bdd0" font-size="13">The compliance officer confirms, then files.</text>
+    </g>
+
+    <!-- loop -->
+    <path d="M112 500 H66 V140 H104" stroke="#c9a2ff" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#arP)"/>
+    <text x="56" y="330" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 56 330)">MISMATCH: RE-QUERY, FLAG</text>
+
+    <!-- legend -->
+    <g font-size="13">
+      <rect x="600" y="112" width="12" height="12" rx="3" fill="#6cb6ff"/><text x="620" y="123" fill="#a9bdd0">Steps 1–5: sequential orchestration</text>
+      <rect x="600" y="134" width="12" height="12" rx="3" fill="#c9a2ff"/><text x="620" y="145" fill="#a9bdd0">Step 6: iterative refinement</text>
+      <rect x="600" y="156" width="12" height="12" rx="3" fill="#f0a35e"/><text x="620" y="167" fill="#a9bdd0">Steps 7–8: human in the loop</text>
+    </g>
+
+    <!-- gotchas -->
+    <rect x="600" y="196" width="560" height="232" rx="14" fill="#1a2c44"/>
+    <text x="620" y="226" fill="#f6f9fc" font-size="15" font-weight="700">Gotchas added from real runs</text>
+    <g font-size="13">
+      <text x="620" y="260" fill="#f6f9fc" font-weight="700">KYT rate limit</text>
+      <text x="620" y="280" fill="#a9bdd0">50 wallet lookups per minute: batch the list, 2-second delays</text>
+      <text x="620" y="318" fill="#f6f9fc" font-weight="700">Template row limit</text>
+      <text x="620" y="338" fill="#a9bdd0">over 500 transfers: split into primary and supplementary</text>
+      <text x="620" y="376" fill="#f6f9fc" font-weight="700">Quarterly template changes</text>
+      <text x="620" y="396" fill="#a9bdd0">read column headers from the file; never hardcode positions</text>
+    </g>
+
+    <!-- outcome -->
+    <rect x="600" y="448" width="560" height="244" rx="14" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="620" y="478" fill="#f6f9fc" font-size="15" font-weight="700">Evaluate</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="620" y="508">Prep time</text>
+      <text x="620" y="550">Error rate</text>
+      <text x="620" y="592">Team time saved</text>
+      <text x="620" y="634">Maintenance</text>
+    </g>
+    <g font-size="20" font-weight="700">
+      <text x="800" y="510" fill="#f6f9fc">240 → <tspan fill="#6cb6ff">45 min</tspan></text>
+      <text x="800" y="552" fill="#f6f9fc">12% → <tspan fill="#6cb6ff">2%</tspan></text>
+      <text x="800" y="594" fill="#6cb6ff">3.5 h/week</text>
+      <text x="800" y="636" fill="#6cb6ff">~30 min/month</text>
+    </g>
+    <text x="620" y="674" fill="#a9bdd0" font-size="13">Regulator feedback: clean audit.</text>
+
+    <text x="40" y="740" fill="#6f8aa3" font-size="12">Steps condensed from the skill body shown in the post; figures from the post's Evaluate results.</text>
+  </g>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Filtering by permission before retrieval versus after it</title>
+  <desc id="desc">Illustrative corpus of 6 chunks. Four are allowed for operations and risk_analyst roles: alert runbook sections 1 and 2, the price mart documentation, and risk policy section 4.2. Two are restricted to the compliance investigator assigned to KYC case 1182: the case evidence and the case notes. An operations user asks why the BTC/USD alert triggered. In path A, the system authenticates the caller, resolves the operations role, filters the candidates to the 4 allowed chunks, ranks only those, and returns results with citations the caller may open; restricted chunks never enter ranking. In path B, the system ranks all 6 chunks, the top 3 include KYC case 1182 evidence, the restricted chunk is dropped, and 2 results are shown. Information still leaks through the citation title, the result count of 3 found and 2 shown, response timing, and a snippet preview rendered before the filter ran.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Permissions belong before ranking, not after it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">An operations user asks why the BTC/USD alert triggered. Two chunks in the index belong to a KYC case.</text>
+
+    <!-- corpus -->
+    <rect x="40" y="110" width="320" height="530" rx="14" fill="#1a2c44"/>
+    <text x="60" y="142" fill="#6f8aa3" font-size="13" font-weight="700">INDEX · 6 CHUNKS</text>
+    <g font-size="14">
+      <rect x="60" y="158" width="280" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="74" y="182" fill="#f6f9fc">Alert runbook §1</text>
+      <text x="74" y="203" fill="#6cb6ff" font-size="12">operations, risk_analyst</text>
+      <rect x="60" y="222" width="280" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="74" y="246" fill="#f6f9fc">Alert runbook §2</text>
+      <text x="74" y="267" fill="#6cb6ff" font-size="12">operations, risk_analyst</text>
+      <rect x="60" y="286" width="280" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="74" y="310" fill="#f6f9fc">Price mart documentation</text>
+      <text x="74" y="331" fill="#6cb6ff" font-size="12">operations, risk_analyst</text>
+      <rect x="60" y="350" width="280" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="74" y="374" fill="#f6f9fc">Risk policy §4.2</text>
+      <text x="74" y="395" fill="#6cb6ff" font-size="12">operations, risk_analyst</text>
+      <rect x="60" y="414" width="280" height="56" rx="8" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="74" y="438" fill="#f6f9fc">KYC case 1182: evidence</text>
+      <text x="74" y="459" fill="#f0a35e" font-size="12">assigned compliance investigator</text>
+      <rect x="60" y="478" width="280" height="56" rx="8" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="74" y="502" fill="#f6f9fc">KYC case 1182: notes</text>
+      <text x="74" y="523" fill="#f0a35e" font-size="12">assigned compliance investigator</text>
+    </g>
+    <text x="60" y="568" fill="#a9bdd0" font-size="13">Caller role: <tspan fill="#f6f9fc" font-weight="700">operations</tspan></text>
+    <text x="60" y="590" fill="#a9bdd0" font-size="13">The case chunks mention BTC/USD</text>
+    <text x="60" y="608" fill="#a9bdd0" font-size="13">transfers, so they rank highly.</text>
+
+    <!-- lane A -->
+    <rect x="390" y="110" width="770" height="210" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="410" y="142" fill="#6cb6ff" font-size="13" font-weight="700">A · FILTER, THEN RETRIEVE</text>
+    <g font-size="13" fill="#f6f9fc" text-anchor="middle">
+      <rect x="410" y="160" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="478" y="188">authenticate</text><text x="478" y="207">caller</text>
+      <rect x="562" y="160" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="630" y="188">resolve roles:</text><text x="630" y="207">operations</text>
+      <rect x="714" y="160" width="136" height="64" rx="8" fill="#16283f" stroke="#6cb6ff"/><text x="782" y="188" font-weight="700">candidates:</text><text x="782" y="207" font-weight="700">4 of 6 chunks</text>
+      <rect x="866" y="160" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="934" y="188">rank the</text><text x="934" y="207">4 candidates</text>
+      <rect x="1018" y="160" width="124" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="1080" y="188">results and</text><text x="1080" y="207">their citations</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M546 192 H560"/><path d="M698 192 H712"/><path d="M850 192 H864"/><path d="M1002 192 H1016"/></g>
+    <text x="410" y="262" fill="#f6f9fc" font-size="15">The two case chunks never enter ranking.</text>
+    <text x="410" y="288" fill="#a9bdd0" font-size="14">Nothing about them can appear in titles, counts, timing or previews.</text>
+
+    <!-- lane B -->
+    <rect x="390" y="340" width="770" height="300" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="410" y="372" fill="#f0a35e" font-size="13" font-weight="700">B · RETRIEVE, THEN FILTER</text>
+    <g font-size="13" fill="#f6f9fc" text-anchor="middle">
+      <rect x="410" y="390" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="478" y="418">authenticate</text><text x="478" y="437">caller</text>
+      <rect x="562" y="390" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="630" y="418">rank all</text><text x="630" y="437">6 chunks</text>
+      <rect x="714" y="390" width="136" height="64" rx="8" fill="#2a2119" stroke="#f0a35e"/><text x="782" y="418" font-weight="700">top 3 includes</text><text x="782" y="437" font-weight="700">KYC case 1182</text>
+      <rect x="866" y="390" width="136" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="934" y="418">drop the</text><text x="934" y="437">restricted chunk</text>
+      <rect x="1018" y="390" width="124" height="64" rx="8" fill="#0f1d2f" stroke="#2a3f58"/><text x="1080" y="418">2 results</text><text x="1080" y="437">shown</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M546 422 H560"/><path d="M698 422 H712"/><path d="M850 422 H864"/><path d="M1002 422 H1016"/></g>
+    <text x="410" y="492" fill="#f6f9fc" font-size="15" font-weight="700">The text is removed. The fact that it exists is not.</text>
+    <g font-size="14">
+      <text x="410" y="526" fill="#f0a35e" font-weight="700">Title</text><text x="480" y="526" fill="#a9bdd0">“KYC case 1182: evidence” left in the citation list</text>
+      <text x="410" y="554" fill="#f0a35e" font-weight="700">Count</text><text x="480" y="554" fill="#a9bdd0">“3 found, 2 shown”</text>
+      <text x="410" y="582" fill="#f0a35e" font-weight="700">Timing</text><text x="480" y="582" fill="#a9bdd0">slower when a restricted match exists</text>
+      <text x="410" y="610" fill="#f0a35e" font-weight="700">Preview</text><text x="480" y="610" fill="#a9bdd0">a snippet rendered before the filter ran</text>
+    </g>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Illustrative corpus and counts. Enforce permissions as close to candidate selection as the index and architecture allow.</text>
+  </g>
+</svg>

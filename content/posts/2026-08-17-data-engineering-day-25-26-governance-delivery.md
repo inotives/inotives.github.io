@@ -67,6 +67,8 @@ That graph answers a broad “where did it come from?” question. A real invest
 
 For an important metric, record enough metadata to move from a row in the mart back to the raw event without an archaeological expedition through logs. dbt lineage, orchestration metadata, run records, source IDs, and warehouse query history can work together; no single tool automatically captures every link.
 
+![Six layers flow down: sources (KYC provider response and transaction event stream); raw.kyc_payloads and raw.transaction_events; stg_kyc__customers and stg_transactions__events, one row per received source transaction event; int_customer_activity_window, one row per customer and trailing 30-day window; mart_customer_activity_risk, one row per customer evaluation with policy version; and the compliance dashboard. Beside each hop is the evidence it records: source identifier and raw payload location, ingestion run ID and receipt time, transformation model and code revision, model run ID with data interval and test result, input and output row counts, and consumer model version and refresh time. An investigation walks this evidence back up from the dashboard.](/assets/images/gov-lineage-evidence.svg)
+
 ### Lineage must include meaning changes
 
 Lineage is more than table names. If a model changes `transaction_amount` from source currency to a USD-normalised amount, that conversion is part of the number's lineage. If a source fixes an old KYC status, the revision policy is part of its lineage.
@@ -172,6 +174,8 @@ raw payload → staging table → identity dimension → mart → exports → ba
 
 Not every copy can or should be deleted identically. Backups may have a separate expiry process. An aggregate may be safe to retain if it no longer identifies a person. A legal hold may suspend an ordinary deletion schedule. The engineering responsibility is to know where copies exist, make the policy executable, and record what action was taken.
 
+![Seven copies of a customer's record and what happens to each when retention ends: raw payload, delete or archive after the documented evidence window; staging table, delete; identity dimension, delete; aggregate mart, may be retained if it no longer identifies a person; exports, trace and delete; backups, separate expiry on the backup schedule; search indexes, purge and reindex. A legal hold spans all seven and suspends the ordinary schedule. Every action goes to a deletion log recording what was removed, where, when and under which policy version.](/assets/images/gov-deletion-trace.svg)
+
 Use deletion jobs that are scoped, logged, and idempotent. A broad `DELETE` without a verified target is not a retention policy.
 
 ## 6. Version control turns a data change into a reviewable change
@@ -231,6 +235,8 @@ Production:  monitored release + consumer-facing freshness and quality checks
 ```
 
 That path makes a change routine. It is still possible to fail, but failure happens earlier, with a known code revision, a small data interval, and a clear way forward.
+
+![Four delivery stages. Local: unit tests, parse and compile, fixture data with no real PII, development credentials only. CI: format, lint and type checks, unit tests, config and workflow parse, dbt parse and compile, targeted dbt build, migration check and policy check, in a clean environment with no production credentials. Staging: bounded real integration proving integrity, completeness, permissions, schedules and quality gates, on bounded, de-identified or approved data, using the same revision as CI. Production: the same revision promoted, with consumer-facing freshness and quality checks. Below: reverting code fixes future runs, but a table already rebuilt with the wrong logic needs a repair or backfill plan written in the PR.](/assets/images/gov-delivery-path.svg)
 
 ## 8. Concrete delivery example: add a risk-country field safely
 

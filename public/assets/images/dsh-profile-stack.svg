@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">How a DeepSeek Harness profile is composed from plugin bundles</title>
+  <desc id="desc">Left: a DeepSeek Harness profile boots bottom up. Cordis, the plugin framework, mounts, replaces and unloads services. On it sits the base bundle: model adapters, tools, persistence, sandbox and approval policy, credentials, settings and telemetry. Next is either the web bundle, which adds the browser application, or the headless bundle, which adds a one-shot runner. Then the profile's own configuration patch, then a home-level patch or command-line overlay. dsh --dump-config shows the plugin tree that actually booted. Right: two profiles with the same shape and different plugins. Local development uses the local filesystem and shell, a permissive policy, SQLite session storage and a cheap model. Production uses a remote sandbox, an approval policy, telemetry and a different model adapter. Both expose the same agent-facing tool contract.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The plugin tree is the application</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A profile stacks bundles and patches. Swap a plugin instead of forking the runtime.</text>
+
+    <!-- stack -->
+    <text x="76" y="124" fill="#6f8aa3" font-size="12" font-weight="700">ONE PROFILE · LATER LAYERS PATCH EARLIER ONES</text>
+    <path d="M52 536 V146" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <text transform="translate(44 400) rotate(-90)" fill="#6f8aa3" font-size="12" text-anchor="middle">boots bottom up</text>
+
+    <rect x="76" y="136" width="484" height="50" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="94" y="167" fill="#f6f9fc" font-size="15">Home-level patch or command-line overlay</text>
+
+    <rect x="76" y="194" width="484" height="50" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="94" y="225" fill="#f6f9fc" font-size="15">Profile configuration patch</text>
+
+    <rect x="76" y="252" width="236" height="66" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="94" y="278" fill="#c9a2ff" font-size="12" font-weight="700">WEB BUNDLE</text>
+    <text x="94" y="302" fill="#f6f9fc" font-size="14">browser application</text>
+    <rect x="324" y="252" width="236" height="66" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="342" y="278" fill="#c9a2ff" font-size="12" font-weight="700">OR HEADLESS BUNDLE</text>
+    <text x="342" y="302" fill="#f6f9fc" font-size="14">one-shot runner</text>
+
+    <rect x="76" y="326" width="484" height="148" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="94" y="354" fill="#6cb6ff" font-size="12" font-weight="700">BASE BUNDLE</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="94" y="382">• model adapters</text><text x="324" y="382">• credentials</text>
+      <text x="94" y="406">• tools</text><text x="324" y="406">• settings</text>
+      <text x="94" y="430">• persistence</text><text x="324" y="430">• telemetry</text>
+      <text x="94" y="454">• sandbox and approval policy</text>
+    </g>
+
+    <rect x="76" y="482" width="484" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="94" y="506" fill="#f6f9fc" font-size="15" font-weight="700">Cordis plugin framework</text>
+    <text x="94" y="526" fill="#a9bdd0" font-size="13">services and effects are mounted, replaced and unloaded</text>
+
+    <rect x="76" y="556" width="484" height="50" rx="10" fill="#0f1d2f"/>
+    <text x="94" y="587" fill="#a9bdd0" font-size="14"><tspan fill="#f6f9fc" font-family="ui-monospace,monospace">dsh --dump-config</tspan> shows the tree that booted</text>
+
+    <!-- profiles -->
+    <rect x="600" y="110" width="560" height="496" rx="14" fill="#1a2c44"/>
+    <text x="620" y="142" fill="#6f8aa3" font-size="12" font-weight="700">SAME SHAPE, DIFFERENT PLUGINS</text>
+    <text x="760" y="176" fill="#6cb6ff" font-size="13" font-weight="700">LOCAL DEVELOPMENT</text>
+    <text x="970" y="176" fill="#f0a35e" font-size="13" font-weight="700">PRODUCTION</text>
+    <line x1="620" y1="188" x2="1140" y2="188" stroke="#2a3f58"/>
+    <g font-size="14">
+      <text x="620" y="222" fill="#6f8aa3">execution</text>
+      <text x="760" y="222" fill="#f6f9fc">local filesystem, shell</text>
+      <text x="970" y="222" fill="#f6f9fc">remote sandbox</text>
+      <line x1="620" y1="244" x2="1140" y2="244" stroke="#2a3f58"/>
+      <text x="620" y="278" fill="#6f8aa3">policy</text>
+      <text x="760" y="278" fill="#f6f9fc">permissive</text>
+      <text x="970" y="278" fill="#f6f9fc">approval policy</text>
+      <line x1="620" y1="300" x2="1140" y2="300" stroke="#2a3f58"/>
+      <text x="620" y="334" fill="#6f8aa3">sessions</text>
+      <text x="760" y="334" fill="#f6f9fc">SQLite storage</text>
+      <text x="970" y="334" fill="#6f8aa3">not stated</text>
+      <line x1="620" y1="356" x2="1140" y2="356" stroke="#2a3f58"/>
+      <text x="620" y="390" fill="#6f8aa3">model</text>
+      <text x="760" y="390" fill="#f6f9fc">a cheap model</text>
+      <text x="970" y="390" fill="#f6f9fc">a different adapter</text>
+      <line x1="620" y1="412" x2="1140" y2="412" stroke="#2a3f58"/>
+      <text x="620" y="446" fill="#6f8aa3">telemetry</text>
+      <text x="760" y="446" fill="#6f8aa3">not stated</text>
+      <text x="970" y="446" fill="#f6f9fc">on</text>
+    </g>
+    <rect x="620" y="480" width="520" height="104" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="512" fill="#6cb6ff" font-size="12" font-weight="700">IN BOTH</text>
+    <text x="640" y="540" fill="#f6f9fc" font-size="16" font-weight="700">The same agent-facing tool contract</text>
+    <text x="640" y="566" fill="#a9bdd0" font-size="13">Profiles swap backends and policy; the model's tools stay the same.</text>
+
+    <text x="40" y="660" fill="#6f8aa3" font-size="12">Bundle contents and the two example profiles as described in the post. "Not stated" marks what the post's example leaves out.</text>
+  </g>
+</svg>

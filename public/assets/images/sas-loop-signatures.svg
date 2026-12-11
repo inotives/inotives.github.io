@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" role="img" aria-labelledby="title desc">
+  <title id="title">Seven agent loop types, what each looks like, and how to detect it</title>
+  <desc id="desc">Seven rows. 1 Retry: the same tool with the same arguments after an error, repeated up to 15 times; detect with at most 3 retries with backoff, then escalate or circuit-break. 2 Reflection: near-equal answers alternating without progress; detect with cosine similarity around 0.92 on successive outputs, stopping on convergence or returning the best so far on oscillation. 3 Tool use: the same indexer tool called with block ranges 1000–2000, 1501–2000 and 1801–2000; detect with a SHA-256 hash of the tool name and sorted arguments and escalate after N repeats in a window. 4 Planning: plans v1 to v4 with zero tool calls; after M replans without a tool call, force the current plan or escalate. 5 Semantic: three differently worded searches for crypto tax rules; detect with cosine similarity around 0.92 or locality-sensitive hashing around 0.85 on query text, since hashing sees three new calls. 6 Oscillation: A, B, A, B, A, B; hash each call with the previous one, and 3 repeated pairs in 6 steps means the agent is stuck. 7 Delegation: agents A, B and C each retrying 3 times multiply to 27 times the tokens; stop after 3 or more cascading failures, propagate shrinking deadlines and signal backpressure.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="810" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Seven ways an agent gets stuck, seven ways to notice</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A step cap catches all of them eventually. A detector matched to the loop's shape catches it early.</text>
+    <text x="60" y="124" fill="#6f8aa3" font-size="12" font-weight="700">LOOP TYPE</text>
+    <text x="330" y="124" fill="#6f8aa3" font-size="12" font-weight="700">WHAT THE CALL SEQUENCE LOOKS LIKE</text>
+    <text x="870" y="124" fill="#6f8aa3" font-size="12" font-weight="700">DETECT IT WITH</text>
+    <rect x="40" y="140" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="172" fill="#f6f9fc" font-size="17" font-weight="700">1 · Retry</text>
+    <text x="60" y="196" fill="#a9bdd0" font-size="13">same tool, same args, after an error</text>
+    <rect x="330" y="162" width="81" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="370" y="183" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">fetch(x)</text>
+    <rect x="421" y="162" width="81" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="462" y="183" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">fetch(x)</text>
+    <rect x="512" y="162" width="81" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="552" y="183" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">fetch(x)</text>
+    <rect x="603" y="162" width="81" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="644" y="183" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">fetch(x)</text>
+    <text x="724" y="183" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">… ×15</text>
+    <text x="870" y="172" fill="#f6f9fc" font-size="13">Max 3 retries with backoff,</text>
+    <text x="870" y="194" fill="#f6f9fc" font-size="13">then escalate or circuit-break</text>
+    <line x1="852" y1="154" x2="852" y2="202" stroke="#2a3f58"/>
+    <rect x="40" y="228" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="260" fill="#f6f9fc" font-size="17" font-weight="700">2 · Reflection</text>
+    <text x="60" y="284" fill="#a9bdd0" font-size="13">near-equal answers, no progress</text>
+    <rect x="330" y="250" width="81" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="370" y="271" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">answer A</text>
+    <rect x="421" y="250" width="81" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="462" y="271" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">answer B</text>
+    <rect x="512" y="250" width="88" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="556" y="271" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">answer A′</text>
+    <rect x="610" y="250" width="88" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="654" y="271" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">answer B′</text>
+    <text x="722" y="271" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">…</text>
+    <text x="870" y="260" fill="#f6f9fc" font-size="13">Cosine similarity ~0.92 on outputs:</text>
+    <text x="870" y="282" fill="#f6f9fc" font-size="13">stop, or return the best so far</text>
+    <line x1="852" y1="242" x2="852" y2="290" stroke="#2a3f58"/>
+    <rect x="40" y="316" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="348" fill="#f6f9fc" font-size="17" font-weight="700">3 · Tool use</text>
+    <text x="60" y="372" fill="#a9bdd0" font-size="13">same tool, slightly different inputs</text>
+    <rect x="330" y="338" width="133" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="396" y="359" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">index 1000–2000</text>
+    <rect x="473" y="338" width="133" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="540" y="359" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">index 1501–2000</text>
+    <rect x="616" y="338" width="133" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="682" y="359" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">index 1801–2000</text>
+    <text x="870" y="348" fill="#f6f9fc" font-size="13">SHA-256 of (name, sorted args);</text>
+    <text x="870" y="370" fill="#f6f9fc" font-size="13">escalate after N repeats in a window</text>
+    <line x1="852" y1="330" x2="852" y2="378" stroke="#2a3f58"/>
+    <rect x="40" y="404" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="436" fill="#f6f9fc" font-size="17" font-weight="700">4 · Planning</text>
+    <text x="60" y="460" fill="#a9bdd0" font-size="13">replans, never executes</text>
+    <rect x="330" y="426" width="73" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="366" y="447" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">plan v1</text>
+    <rect x="413" y="426" width="73" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="450" y="447" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">plan v2</text>
+    <rect x="496" y="426" width="73" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="532" y="447" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">plan v3</text>
+    <rect x="579" y="426" width="73" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="616" y="447" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">plan v4</text>
+    <text x="717" y="447" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">0 tool calls</text>
+    <text x="870" y="436" fill="#f6f9fc" font-size="13">M replans without a tool call:</text>
+    <text x="870" y="458" fill="#f6f9fc" font-size="13">force the current plan or escalate</text>
+    <line x1="852" y1="418" x2="852" y2="466" stroke="#2a3f58"/>
+    <rect x="40" y="492" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="524" fill="#f6f9fc" font-size="17" font-weight="700">5 · Semantic</text>
+    <text x="60" y="548" fill="#a9bdd0" font-size="13">different wording, same dead end</text>
+    <rect x="330" y="514" width="110" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="385" y="534" fill="#f0a35e" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">crypto tax rules</text>
+    <rect x="448" y="514" width="200" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="548" y="534" fill="#f0a35e" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">what are crypto tax regulations</text>
+    <rect x="656" y="514" width="182" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="747" y="534" fill="#f0a35e" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">crypto taxation requirements</text>
+    <text x="870" y="524" fill="#f6f9fc" font-size="13">Cosine ~0.92 or LSH ~0.85 on queries;</text>
+    <text x="870" y="546" fill="#f6f9fc" font-size="13">hashing alone sees three new calls</text>
+    <line x1="852" y1="506" x2="852" y2="554" stroke="#2a3f58"/>
+    <rect x="40" y="580" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="612" fill="#f6f9fc" font-size="17" font-weight="700">6 · Oscillation</text>
+    <text x="60" y="636" fill="#a9bdd0" font-size="13">no call repeats; the pair does</text>
+    <rect x="330" y="602" width="29" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="344" y="623" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">A</text>
+    <rect x="369" y="602" width="29" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="384" y="623" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">B</text>
+    <rect x="408" y="602" width="29" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="422" y="623" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">A</text>
+    <rect x="447" y="602" width="29" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="462" y="623" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">B</text>
+    <rect x="486" y="602" width="29" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="500" y="623" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">A</text>
+    <rect x="525" y="602" width="29" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="540" y="623" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">B</text>
+    <text x="870" y="612" fill="#f6f9fc" font-size="13">Hash each call with the one before;</text>
+    <text x="870" y="634" fill="#f6f9fc" font-size="13">3 repeated pairs in 6 steps = stuck</text>
+    <line x1="852" y1="594" x2="852" y2="642" stroke="#2a3f58"/>
+    <rect x="40" y="668" width="1120" height="76" rx="12" fill="#1a2c44"/>
+    <text x="60" y="700" fill="#f6f9fc" font-size="17" font-weight="700">7 · Delegation</text>
+    <text x="60" y="724" fill="#a9bdd0" font-size="13">retries at every layer multiply</text>
+    <rect x="330" y="690" width="96" height="32" rx="7" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="378" y="711" fill="#6cb6ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">agent A ×3</text>
+    <rect x="436" y="690" width="96" height="32" rx="7" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="484" y="711" fill="#c9a2ff" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">agent B ×3</text>
+    <rect x="542" y="690" width="96" height="32" rx="7" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="590" y="711" fill="#f0a35e" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">agent C ×3</text>
+    <text x="703" y="711" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">= 27× tokens</text>
+    <text x="870" y="700" fill="#f6f9fc" font-size="13">Stop after 3+ cascading failures,</text>
+    <text x="870" y="722" fill="#f6f9fc" font-size="13">shrinking deadlines, backpressure</text>
+    <line x1="852" y1="682" x2="852" y2="730" stroke="#2a3f58"/>
+    <text x="40" y="784" fill="#6f8aa3" font-size="12">Thresholds as given in the post (0.92 cosine, 0.85 LSH, 3 retries, 3 pairs in 6 steps). Call sequences are simplified examples.</text>
+  </g>
+</svg>

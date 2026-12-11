@@ -6,8 +6,6 @@ summary: "MCP 2026-07-28 removes protocol sessions and the initialize handshake.
 series: building-ai-systems
 ---
 
-# MCP Goes Stateless: Load Balancers, Auth, Caching, and Multi-Round Trips
-
 The July 2026 MCP release makes the protocol stateless at its core. The old `initialize` handshake and protocol-level session are gone. Each request now carries the information a server needs to handle that request.
 
 That is more than transport cleanup. It changes how an MCP server behaves behind a load balancer, how a gateway can apply policy, where authorization belongs, and how an agent should handle a tool call that needs another piece of input.
@@ -74,6 +72,8 @@ request 3 -> load balancer -> server C
 
 No sticky routing is required. No protocol session needs replication. This is ordinary HTTP infrastructure again.
 
+![Before MCP 2026-07-28: after an initialize handshake every call carried Mcp-Session-Id 9c1; server A held the session and server B did not know it, so teams used sticky sessions (uneven load, sessions lost with an instance) or a shared session store (another dependency, expiry rules, a place for stale authority). After: each request carries Authorization, Mcp-Protocol-Version 2026-07-28, Mcp-Method tools/call, Mcp-Name get_market_snapshot and _meta with protocolVersion, clientCapabilities and clientInfo, so requests 1, 2 and 3 go to servers A, B and C. Application state moves out of the transport: the MCP request carries one scoped call, a task checkpoint holds workflow state, the API gateway handles auth and policy, and the mart response carries freshness and provenance.](/assets/images/msl-sticky-vs-stateless.svg)
+
 Do not confuse this with an instruction to erase workflow state. The agent's task record should still say why it queried Bitcoin, whether the answer became evidence, and what happens next. The MCP request should carry only the parameters and identity required for that one tool call.
 
 ## `Mcp-Method` and `Mcp-Name` move intent to the edge
@@ -121,12 +121,12 @@ The gateway can route and meter the call early. The tool implementation still ch
 
 ## Cache metadata is useful, but it is not access control
 
-List and resource-read results can now include `ttlMs` and `cacheScope`. The design resembles HTTP `Cache-Control`:
+Results from `server/discover`, the list methods and `resources/read` now carry required `ttlMs` and `cacheScope` fields. The design resembles HTTP `Cache-Control`. Here is a `tools/list` result, with each tool shortened to its name:
 
 ```json
 {
   "resultType": "complete",
-  "tools": ["get_market_snapshot", "list_mart_metrics"],
+  "tools": [{ "name": "get_market_snapshot" }, { "name": "list_mart_metrics" }],
   "ttlMs": 3600000,
   "cacheScope": "public"
 }
@@ -155,6 +155,8 @@ private:
 Do not cache a response generated through a Multi Round-Trip Request. It depends on additional inputs outside a normal cache key.
 
 For financial data, cache metadata and data freshness are separate. A tool description can be cached for an hour. A BTC price response still needs `observed_at`, `ingested_at`, `fresh_until`, and a source run ID. A cache hint does not make an old price safe for a trading alert.
+
+![Public: tools/list and crypto-mart-schema, with ttlMs 3,600,000 (one hour), sit in one shared gateway cache and are served to callers with tokens A, B and C, because the answer is the same for every permitted caller; the server still checks access first. Private: available-portfolios, with ttlMs 30,000 (30 seconds), is cached per authorization context, so Alice's cache holds P1 and P2 and Bob's holds P7. Don't cache Multi Round-Trip results, which depend on inputResponses outside a normal cache key. A cache hint isn't data freshness: a BTC price still needs observed_at, ingested_at, fresh_until and a source run ID. Portfolio IDs are illustrative.](/assets/images/msl-cache-scope.svg)
 
 ## Authorization becomes ordinary per-request API security
 
@@ -209,29 +211,47 @@ The server should not guess.
 ```json
 {
   "resultType": "input_required",
-  "requestState": "reconcile-6f2a",
-  "inputRequests": [
-    {
-      "id": "asset-choice",
-      "message": "Choose the canonical asset mapping for provider_b:USDC",
-      "options": ["ethereum-usdc", "bridged-usdc"]
+  "inputRequests": {
+    "asset_choice": {
+      "method": "elicitation/create",
+      "params": {
+        "mode": "form",
+        "message": "Choose the canonical asset mapping for provider_b:USDC",
+        "requestedSchema": {
+          "type": "object",
+          "properties": {
+            "mapping": { "type": "string", "enum": ["ethereum-usdc", "bridged-usdc"] }
+          },
+          "required": ["mapping"]
+        }
+      }
     }
-  ]
+  },
+  "requestState": "<integrity-protected blob>"
 }
 ```
 
-The client presents the choice to the appropriate human or policy-controlled component. It then retries the same tool call with the response and the returned state:
+The client presents the choice to the appropriate human or policy-controlled component. It then retries the same tool call as a new request, with a new JSON-RPC `id`, the response keyed by the same name, and the returned state unchanged (`_meta` omitted here):
 
 ```json
 {
-  "inputResponses": {
-    "asset-choice": "ethereum-usdc"
-  },
-  "requestState": "reconcile-6f2a"
+  "jsonrpc": "2.0",
+  "id": 43,
+  "method": "tools/call",
+  "params": {
+    "name": "preview_provider_reconciliation",
+    "arguments": { "providers": ["provider_a", "provider_b"], "date": "2026-08-05" },
+    "inputResponses": {
+      "asset_choice": { "action": "accept", "content": { "mapping": "ethereum-usdc" } }
+    },
+    "requestState": "<integrity-protected blob>"
+  }
 }
 ```
 
-Any healthy server instance can process the retry. If the server needs durable correlation data, it stores that data under `reconcile-6f2a` in its application store, not in an MCP transport session.
+Any healthy server instance can process the retry, because the context it needs travels in `requestState`. That value passes through the client, so the specification treats it as attacker-controlled: protect it with an HMAC or AEAD, and bind it to the caller, the originating request and a short expiry. A server that would rather keep the context in its own store can put a handle in `requestState` instead, and must still check that handle against the caller.
+
+![A sequence across a human or policy component, the client, server A and server B. 1: tools/call id 42 for preview_provider_reconciliation reaches server A. 2: server A returns resultType input_required with inputRequests.asset_choice as an elicitation/create form and a sealed requestState, keeping nothing itself. 3: the client asks which mapping provider_b:USDC should use, ethereum-usdc or bridged-usdc. 4: the human picks ethereum-usdc. 5: the client retries as tools/call id 43 with the same name and arguments, inputResponses.asset_choice with action accept, and the same requestState; the load balancer picks server B. 6: server B verifies the state's integrity, caller, original request and expiry. 7: server B returns resultType complete. requestState is attacker-controlled input, protected with an HMAC or AEAD; durable work such as an export or backfill preview belongs in the Tasks extension.](/assets/images/msl-mrtr-flow.svg)
 
 MRTR is useful for user consent, a missing parameter, an account selector, or a local capability that must be invoked before a tool can finish. It is not a replacement for a long-running job. Use the formal Tasks extension when work has a durable lifecycle such as an export or a backfill preview; use the agent workflow's checkpoint when the result requires review or approval.
 
@@ -275,7 +295,7 @@ For agent systems, that is a healthy trade. Keep the protocol stateless. Keep th
 
 ## References
 
-- [MCP 2026-07-28 specification release](https://blog.modelcontextprotocol.io/notes/2026-07-28/)
+- [MCP 2026-07-28 specification release](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
 - [MCP 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
 - [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 - [MCP Multi Round-Trip Requests](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr)

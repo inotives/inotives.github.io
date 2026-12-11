@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">The daily exception-report agent as a workflow with routes and a run record</title>
+  <desc id="desc">The daily report runs as a seven-step workflow: scheduler, validate input snapshot, run checks, classify exceptions, create reviews where needed, render report, notify operations. From classify exceptions, four routes: clean input goes straight to the report; a missing asset mapping returns REVIEW_REQUIRED to a human review queue rather than guessing from a symbol; a failed provider call retries with bounded backoff and then produces an incomplete report, never a fabricated one; a complex on-chain anomaly goes as a case schema to a forensics specialist, which returns an artifact with evidence and status. Each run ID has a run record with the input snapshot, model and prompt version, tool calls, output, error and final status, so the team can answer why a report said the ETH feed was late.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Orchestrate a workflow, not a swarm</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Every transition is observable, and each kind of exception has a route with an owner.</text>
+    <rect x="40" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="114.0" y="157" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">scheduler</text>
+    <path d="M188 152 H198" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="202" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="276.0" y="148" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">validate</text>
+    <text x="276.0" y="166" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">input snapshot</text>
+    <path d="M350 152 H360" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="364" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="438.0" y="157" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">run checks</text>
+    <path d="M512 152 H522" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="526" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="600.0" y="148" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">classify</text>
+    <text x="600.0" y="166" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">exceptions</text>
+    <path d="M674 152 H684" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="688" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="762.0" y="148" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">create reviews</text>
+    <text x="762.0" y="166" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">where needed</text>
+    <path d="M836 152 H846" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="850" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="924.0" y="157" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">render report</text>
+    <path d="M998 152 H1008" stroke="#6f8aa3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <rect x="1012" y="120" width="148" height="64" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="1086.0" y="148" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">notify</text>
+    <text x="1086.0" y="166" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">operations</text>
+    <text x="40" y="224" fill="#6f8aa3" font-size="12" font-weight="700">ROUTES FROM CLASSIFY</text>
+    <rect x="40" y="238" width="1120" height="54" rx="10" fill="#1a2c44"/>
+    <rect x="40" y="238" width="6" height="54" rx="3" fill="#6cb6ff"/>
+    <text x="64" y="271" fill="#6cb6ff" font-size="15" font-weight="700">Clean input</text>
+    <text x="330" y="271" fill="#f6f9fc" font-size="14">straight to the report</text>
+    <path d="M760 265 H806" stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <text x="820" y="271" fill="#a9bdd0" font-size="14">report published</text>
+    <rect x="40" y="302" width="1120" height="54" rx="10" fill="#1a2c44"/>
+    <rect x="40" y="302" width="6" height="54" rx="3" fill="#c9a2ff"/>
+    <text x="64" y="335" fill="#c9a2ff" font-size="15" font-weight="700">Missing asset mapping</text>
+    <text x="330" y="335" fill="#f6f9fc" font-size="14">REVIEW_REQUIRED; no guessing from a symbol</text>
+    <path d="M760 329 H806" stroke="#c9a2ff" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <text x="820" y="335" fill="#a9bdd0" font-size="14">human review queue</text>
+    <rect x="40" y="366" width="1120" height="54" rx="10" fill="#1a2c44"/>
+    <rect x="40" y="366" width="6" height="54" rx="3" fill="#f0a35e"/>
+    <text x="64" y="399" fill="#f0a35e" font-size="15" font-weight="700">Provider call fails</text>
+    <text x="330" y="399" fill="#f6f9fc" font-size="14">retry with bounded backoff, then stop</text>
+    <path d="M760 393 H806" stroke="#f0a35e" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <text x="820" y="399" fill="#a9bdd0" font-size="14">incomplete report, never a fabricated one</text>
+    <rect x="40" y="430" width="1120" height="54" rx="10" fill="#1a2c44"/>
+    <rect x="40" y="430" width="6" height="54" rx="3" fill="#a9bdd0"/>
+    <text x="64" y="463" fill="#a9bdd0" font-size="15" font-weight="700">Complex on-chain anomaly</text>
+    <text x="330" y="463" fill="#f6f9fc" font-size="14">case schema to a forensics specialist</text>
+    <path d="M760 457 H806" stroke="#a9bdd0" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+    <text x="820" y="463" fill="#a9bdd0" font-size="14">artifact with evidence and status</text>
+    <path d="M600.0 184 V230" stroke="#f0a35e" stroke-width="1.5" fill="none" marker-end="url(#arO)"/>
+    <rect x="40" y="504" width="1120" height="118" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="60" y="534" fill="#6cb6ff" font-size="13" font-weight="700">RUN RECORD · ONE PER RUN ID</text>
+    <rect x="60" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="143" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">input snapshot</text>
+    <rect x="240" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="323" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">model + prompt version</text>
+    <rect x="420" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="503" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">tool calls</text>
+    <rect x="600" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="683" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">output</text>
+    <rect x="780" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="863" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">error</text>
+    <rect x="960" y="548" width="166" height="28" rx="14" fill="#1a2c44"/>
+    <text x="1043" y="567" fill="#f6f9fc" font-size="12" text-anchor="middle">final status</text>
+    <text x="60" y="606" fill="#a9bdd0" font-size="14">Lets the team answer: “Why did this report say the ETH feed was late?”</text>
+    <text x="40" y="656" fill="#6f8aa3" font-size="12">Workflow, routes and run fields as described in the post&#x27;s daily exception-report example.</text>
+  </g>
+</svg>

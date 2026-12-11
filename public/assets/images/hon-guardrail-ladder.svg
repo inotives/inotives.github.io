@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Five levels of guardrails, from prompt instructions to physical human approval</title>
+  <desc id="desc">Five guardrail levels, softest first. Level 1, prompt instructions such as "don't do X": the model can ignore them. Level 2, structured outputs with confidence fields: the model can still be wrong, but low confidence becomes visible. Level 3, verification loops with a maker and a checker: they catch errors, but two models can share a blind spot. Level 4, system-level constraints such as a read-only filesystem, no network and dropped capabilities: the model cannot perform the action. Level 5, physical human in the loop such as hardware keys and signed transactions: the model can request an action but not execute it. Levels 1 to 3 live in the model's context and are soft; levels 4 and 5 live in the execution layer and are hard. In the PocketOS incident the agent's prompt said never to run destructive commands, a level 1 rule, and it deleted the production volume and its backups anyway, so the failure sat at level 1 with nothing at levels 4 or 5.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A rule the model can read is a rule it can ignore</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Soft guardrails live in the model's context. Hard ones live in the layer that executes the action.</text>
+
+    <!-- soft band -->
+    <rect x="40" y="114" width="30" height="300" rx="8" fill="#3a2a1c"/>
+    <text transform="translate(60 264) rotate(-90)" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">SOFT · IN THE CONTEXT</text>
+    <rect x="40" y="424" width="30" height="196" rx="8" fill="#1b3350"/>
+    <text transform="translate(60 522) rotate(-90)" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">HARD · EXECUTION LAYER</text>
+
+    <g font-size="15">
+      <rect x="90" y="114" width="1070" height="92" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="110" y="146" fill="#f0a35e" font-size="13" font-weight="700">LEVEL 1</text>
+      <text x="110" y="172" fill="#f6f9fc" font-weight="700">Prompt instructions</text>
+      <text x="110" y="194" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">"NEVER run destructive commands"</text>
+      <text x="560" y="164" fill="#f6f9fc">The model can ignore it.</text>
+      <text x="560" y="188" fill="#f0a35e" font-size="14">PocketOS: the rule was here, and the agent deleted the database anyway.</text>
+
+      <rect x="90" y="214" width="1070" height="92" rx="12" fill="#1a2c44"/>
+      <text x="110" y="246" fill="#a9bdd0" font-size="13" font-weight="700">LEVEL 2</text>
+      <text x="110" y="272" fill="#f6f9fc" font-weight="700">Structured outputs</text>
+      <text x="110" y="294" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">confidence: high | medium | low</text>
+      <text x="560" y="272" fill="#f6f9fc">The model can still be wrong, but low confidence becomes visible.</text>
+
+      <rect x="90" y="314" width="1070" height="92" rx="12" fill="#1a2c44"/>
+      <text x="110" y="346" fill="#a9bdd0" font-size="13" font-weight="700">LEVEL 3</text>
+      <text x="110" y="372" fill="#f6f9fc" font-weight="700">Verification loops</text>
+      <text x="110" y="394" fill="#a9bdd0" font-size="13">maker answers, checker reviews</text>
+      <text x="560" y="372" fill="#f6f9fc">Catches errors. Two models can share a blind spot.</text>
+
+      <rect x="90" y="424" width="1070" height="92" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="110" y="456" fill="#6cb6ff" font-size="13" font-weight="700">LEVEL 4</text>
+      <text x="110" y="482" fill="#f6f9fc" font-weight="700">System-level constraints</text>
+      <text x="110" y="504" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">--read-only  --network=none  --cap-drop=ALL</text>
+      <text x="560" y="482" fill="#f6f9fc">The model cannot perform the action at all.</text>
+
+      <rect x="90" y="524" width="1070" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="110" y="556" fill="#6cb6ff" font-size="13" font-weight="700">LEVEL 5</text>
+      <text x="110" y="582" fill="#f6f9fc" font-weight="700">Physical human in the loop</text>
+      <text x="110" y="604" fill="#a9bdd0" font-size="13">hardware key, signed transaction, review queue</text>
+      <text x="560" y="582" fill="#f6f9fc">The model can request an action but not execute it.</text>
+    </g>
+
+    <text x="40" y="656" fill="#f6f9fc" font-size="15">Most setups stop at levels 1–2. Anything with real consequences needs level 4 or 5.</text>
+    <text x="40" y="682" fill="#6f8aa3" font-size="12">Levels as described in the post's "Hierarchy of Guardrails". PocketOS incident as reported by Euronews and TechRepublic, April 2026.</text>
+  </g>
+</svg>

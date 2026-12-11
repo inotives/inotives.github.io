@@ -6,8 +6,6 @@ summary: "Stateless MCP moves authentication and authorization onto every reques
 series: building-ai-systems
 ---
 
-# Designing MCP Authentication for Stateless Servers
-
 When MCP removes protocol sessions, authentication stops being something a server remembers from an earlier handshake. Every request has to establish who is calling, which resource the token is for, and what the caller may do.
 
 That is a good change. It matches how ordinary HTTP APIs scale. It also exposes a common mistake in agent systems: treating a connection, a client name, or a remembered conversation as proof of authority.
@@ -34,7 +32,7 @@ The server or its protected edge validates the token on every call. The authoriz
 who:        authenticated subject or workload
 resource:   the MCP server the token was issued for
 scope:      permitted operation
-tool:        requested MCP method and name
+tool:       requested MCP method and name
 arguments:   requested account, asset, date range, or other sensitive scope
 tenant:      organizational or account boundary when relevant
 ```
@@ -78,14 +76,14 @@ The next step is a private HTTP MCP server used by a known service or agent runt
 agent runtime -> bearer token -> internal gateway -> MCP mart server
 ```
 
-For a crypto analytics worker, the token could carry a narrow scope:
+For a crypto analytics worker, the token could carry a narrow scope (`exp` is a Unix timestamp, here 11:15 UTC on 9 August 2026):
 
 ```json
 {
   "sub": "agent-runner:market-data-reader",
   "aud": "https://mcp.example.internal/crypto-data",
   "scope": "market-data.read",
-  "exp": "2026-08-09T11:15:00Z"
+  "exp": 1786274100
 }
 ```
 
@@ -135,9 +133,11 @@ reconciliation.preview create a read-only discrepancy preview
 report.publish         publish a report after a separate approval check
 ```
 
-The client does not need every scope at sign-in. If it calls `report.publish` with only `portfolio.read`, the server can reply with a `WWW-Authenticate` challenge that says `error="insufficient_scope"` and names the scope needed for that operation. The client asks for the additional scope only when the user requests the capability.
+The client does not need every scope at sign-in. If it calls `report.publish` with only `portfolio.read`, the server can reply with `403 Forbidden` and a `WWW-Authenticate` challenge that says `error="insufficient_scope"` and names the scope needed for that operation. The client asks for that scope, alongside the ones it already holds, only when the user requests the capability.
 
 That is better than giving every chat client production access up front.
+
+![Three lanes: MCP client, MCP server as the protected resource, and authorization server. 1: tools/call with no token. 2: 401 with WWW-Authenticate resource_metadata. 3: the client fetches Protected Resource Metadata, which lists authorization_servers (RFC 9728). 4: it fetches authorization server metadata and records the issuer. 5: the user authorizes with PKCE and resource=https://mcp.example.internal/crypto-data. 6: the code returns with iss, which must equal the recorded issuer. 7: the token request repeats the same resource and returns an access token whose audience is the crypto-data server. 8: every request carries the bearer token, and the server validates signature, issuer, expiry and audience each time. Below: the crypto-data token is accepted by the crypto-data server and rejected by the portfolio server; and calling report.publish with only portfolio.read returns 403 insufficient_scope with scope report.publish, so the client asks for that scope alongside those it holds.](/assets/images/mau-oauth-flow.svg)
 
 ## OAuth details worth getting right
 
@@ -215,6 +215,8 @@ Approval edge:         require a separate workflow approval before any write, pu
 
 For example, `portfolio.read` may permit a caller to read only portfolios in `tenant_42`. The JWT claim is not enough on its own. The MCP tool must add that tenant predicate to every query or use a database role with row-level controls. Never let an agent supply a tenant ID and trust that it belongs to the token holder.
 
+![Three layers: an identity-aware gateway checking signature, issuer, expiry, resource and coarse scope, rate limiting by subject, tenant, Mcp-Method and Mcp-Name, and auditing; the MCP server checking that headers match the body, applying tool and argument policy and adding the tenant predicate from the token; and the database with a read-only mart role and row-level controls. Four illustrative requests: a token issued for the portfolio server and replayed at crypto-data is stopped at the gateway because the resource doesn't match; a request with Mcp-Name get_market_snapshot whose body calls execute_sql passes the gateway and is stopped at the server; a portfolio.read caller for tenant_42 asking for tenant_17 passes the gateway, gets the tenant_42 filter at the server, with row-level controls as the backstop; and a valid market-data.read call for get_market_snapshot within 31 days passes all three and reads mart rows only.](/assets/images/mau-layered-checks.svg)
+
 ## Auth designs compared
 
 | Design | Best for | Identity source | Main strength | Ceiling |
@@ -226,6 +228,8 @@ For example, `portfolio.read` may permit a caller to read only portfolios in `te
 
 Choose the least complex design that matches the server's exposure and authority. A local search server does not need an enterprise identity plane. A production portfolio server should not rely on a local API key.
 
+![Four designs as rising steps. 1, local process trust: OS user and process over stdio or loopback, fits one developer with local tools, no multi-user or remote story. Move up when another process, device or user can reach the server. 2, internal workload token: a short-lived token validated on every request, such as market-data.read, fits private service-to-service MCP, with little user delegation and no central policy. Move up when a client acts on behalf of a person. 3, OAuth resource server: authorization code with PKCE and a token bound to the MCP server, adding metadata discovery, resource binding, an issuer check and step-up scopes; it needs an identity provider and a token lifecycle. Move up for tenants, regulated data or many systems. 4, enterprise policy plane: OAuth at the edge plus a gateway and workload identity, adding tenant isolation, tool-level ABAC, separate database roles, short token lifetimes, an audit trail and an approval edge before writes, at the cost of more infrastructure and policy.](/assets/images/mau-design-ladder.svg)
+
 ## Stateless concerns beyond the token
 
 Bearer-token validation is per request, but other state still needs a home.
@@ -233,12 +237,12 @@ Bearer-token validation is per request, but other state still needs a home.
 ```text
 Agent task state:          task file or workflow store
 Long-running export:       MCP Tasks extension or job store
-MRTR requestState:         short-lived server record bound to subject and tenant
+MRTR requestState:         integrity-protected value (or a handle) bound to subject and expiry
 Approval decision:         durable workflow record with scope and expiry
 Refresh token:             secure client-side storage, never MCP tool state
 ```
 
-Bind `requestState` to the authenticated subject, requested tool, and a short expiry. A value returned during one user's MRTR flow must not be accepted as an input continuation for another user. The same rule applies to task IDs and job polling: reauthorize every read and status request.
+`requestState` passes through the client, so treat it as attacker-controlled: protect it with an HMAC or AEAD, and bind it to the authenticated subject, the originating request, and a short expiry. A value returned during one user's MRTR flow must not be accepted as an input continuation for another user. The same rule applies to task IDs and job polling: reauthorize every read and status request.
 
 ## A practical crypto-server policy
 

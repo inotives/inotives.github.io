@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">SQL written order versus logical evaluation order</title>
+  <desc id="desc">Left column, the order a query is written in: SELECT, FROM, JOIN … ON, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Right column, the logical evaluation order: 1 FROM, 2 JOIN and ON, 3 WHERE, 4 GROUP BY, 5 aggregate functions, 6 HAVING, 7 window functions, 8 SELECT, 9 DISTINCT, 10 ORDER BY, 11 LIMIT and OFFSET. Lines connect each written clause to its logical step. SELECT is written first but evaluated eighth, and the aggregates, window functions and DISTINCT written inside the SELECT list are evaluated at steps 5, 7 and 9. Because WHERE runs at step 3 and SELECT at step 8, a column alias defined in SELECT does not exist yet when WHERE filters. This is a logical model; PostgreSQL may reorder physical work when the result stays the same.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">SQL is written in one order and evaluated in another</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">SELECT comes first on the page and eighth in the logical order. Most alias and HAVING surprises come from that gap.</text>
+
+    <text x="60" y="132" fill="#6f8aa3" font-size="13" font-weight="700">WRITTEN ORDER</text>
+    <text x="740" y="132" fill="#6f8aa3" font-size="13" font-weight="700">LOGICAL ORDER</text>
+
+    <!-- connectors -->
+    <g fill="none" stroke-width="2">
+      <path d="M380 172 C560 172 560 461 740 461" stroke="#f0a35e" stroke-width="3"/>
+      <path d="M380 172 C560 172 560 332 740 332" stroke="#c9a2ff" stroke-dasharray="6 5"/>
+      <path d="M380 172 C560 172 560 418 740 418" stroke="#c9a2ff" stroke-dasharray="6 5"/>
+      <path d="M380 172 C560 172 560 504 740 504" stroke="#c9a2ff" stroke-dasharray="6 5"/>
+      <path d="M380 232 C560 232 560 160 740 160" stroke="#6cb6ff"/>
+      <path d="M380 292 C560 292 560 203 740 203" stroke="#6cb6ff"/>
+      <path d="M380 352 C560 352 560 246 740 246" stroke="#6cb6ff"/>
+      <path d="M380 412 C560 412 560 289 740 289" stroke="#6cb6ff"/>
+      <path d="M380 472 C560 472 560 375 740 375" stroke="#6cb6ff"/>
+      <path d="M380 532 C560 532 560 547 740 547" stroke="#6cb6ff"/>
+      <path d="M380 592 C560 592 560 590 740 590" stroke="#6cb6ff"/>
+    </g>
+
+    <!-- written column -->
+    <g font-family="ui-monospace,monospace" font-size="18" font-weight="700">
+      <rect x="60" y="150" width="320" height="44" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="80" y="178" fill="#f0a35e">SELECT …</text>
+      <rect x="60" y="210" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="238" fill="#f6f9fc">FROM …</text>
+      <rect x="60" y="270" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="298" fill="#f6f9fc">JOIN … ON …</text>
+      <rect x="60" y="330" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="358" fill="#f6f9fc">WHERE …</text>
+      <rect x="60" y="390" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="418" fill="#f6f9fc">GROUP BY …</text>
+      <rect x="60" y="450" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="478" fill="#f6f9fc">HAVING …</text>
+      <rect x="60" y="510" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="538" fill="#f6f9fc">ORDER BY …</text>
+      <rect x="60" y="570" width="320" height="44" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="80" y="598" fill="#f6f9fc">LIMIT …</text>
+    </g>
+
+    <!-- logical column -->
+    <g font-size="15">
+      <rect x="740" y="143" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="166" fill="#6cb6ff" font-weight="700">1</text>
+      <text x="786" y="166" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">FROM</text>
+      <text x="1144" y="166" fill="#a9bdd0" font-size="13" text-anchor="end">starting rows</text>
+
+      <rect x="740" y="186" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="209" fill="#6cb6ff" font-weight="700">2</text>
+      <text x="786" y="209" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">JOIN … ON</text>
+      <text x="1144" y="209" fill="#a9bdd0" font-size="13" text-anchor="end">match related rows</text>
+
+      <rect x="740" y="229" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="252" fill="#6cb6ff" font-weight="700">3</text>
+      <text x="786" y="252" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">WHERE</text>
+      <text x="1144" y="252" fill="#a9bdd0" font-size="13" text-anchor="end">drop individual rows</text>
+
+      <rect x="740" y="272" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="295" fill="#6cb6ff" font-weight="700">4</text>
+      <text x="786" y="295" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">GROUP BY</text>
+      <text x="1144" y="295" fill="#a9bdd0" font-size="13" text-anchor="end">form groups</text>
+
+      <rect x="740" y="315" width="420" height="34" rx="8" fill="#1a2c44" stroke="#c9a2ff" stroke-dasharray="4 4"/>
+      <text x="756" y="338" fill="#c9a2ff" font-weight="700">5</text>
+      <text x="786" y="338" fill="#f6f9fc" font-weight="700">Aggregates</text>
+      <text x="1144" y="338" fill="#a9bdd0" font-size="13" text-anchor="end">count, sum, avg per group</text>
+
+      <rect x="740" y="358" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="381" fill="#6cb6ff" font-weight="700">6</text>
+      <text x="786" y="381" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">HAVING</text>
+      <text x="1144" y="381" fill="#a9bdd0" font-size="13" text-anchor="end">drop whole groups</text>
+
+      <rect x="740" y="401" width="420" height="34" rx="8" fill="#1a2c44" stroke="#c9a2ff" stroke-dasharray="4 4"/>
+      <text x="756" y="424" fill="#c9a2ff" font-weight="700">7</text>
+      <text x="786" y="424" fill="#f6f9fc" font-weight="700">Window functions</text>
+      <text x="1144" y="424" fill="#a9bdd0" font-size="13" text-anchor="end">add context, keep rows</text>
+
+      <rect x="740" y="444" width="420" height="34" rx="8" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="756" y="467" fill="#f0a35e" font-weight="700">8</text>
+      <text x="786" y="467" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">SELECT</text>
+      <text x="1144" y="467" fill="#a9bdd0" font-size="13" text-anchor="end">name output columns</text>
+
+      <rect x="740" y="487" width="420" height="34" rx="8" fill="#1a2c44" stroke="#c9a2ff" stroke-dasharray="4 4"/>
+      <text x="756" y="510" fill="#c9a2ff" font-weight="700">9</text>
+      <text x="786" y="510" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">DISTINCT</text>
+      <text x="1144" y="510" fill="#a9bdd0" font-size="13" text-anchor="end">drop duplicate rows</text>
+
+      <rect x="740" y="530" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="553" fill="#6cb6ff" font-weight="700">10</text>
+      <text x="786" y="553" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">ORDER BY</text>
+      <text x="1144" y="553" fill="#a9bdd0" font-size="13" text-anchor="end">sort the result</text>
+
+      <rect x="740" y="573" width="420" height="34" rx="8" fill="#1a2c44"/>
+      <text x="756" y="596" fill="#6cb6ff" font-weight="700">11</text>
+      <text x="786" y="596" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">LIMIT / OFFSET</text>
+      <text x="1144" y="596" fill="#a9bdd0" font-size="13" text-anchor="end">return a slice</text>
+    </g>
+
+    <!-- legend -->
+    <line x1="60" y1="640" x2="96" y2="640" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="106" y="645" fill="#a9bdd0" font-size="14">Written inside the SELECT list, evaluated at their own step</text>
+
+    <rect x="60" y="660" width="1100" height="1" fill="#2a3f58"/>
+    <text x="60" y="688" fill="#f6f9fc" font-size="15"><tspan fill="#f0a35e" font-weight="700">Why an alias fails in WHERE:</tspan> WHERE filters at step 3, but a SELECT alias such as adjusted_price is only named at step 8.</text>
+    <text x="60" y="708" fill="#6f8aa3" font-size="12">Logical model, not the physical plan: PostgreSQL may reorder work internally when it can prove the result is unchanged.</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Public and private cache scope for MCP results</title>
+  <desc id="desc">Public: a tools/list result and the crypto-mart-schema resource, with ttlMs 3,600,000 (one hour), sit in a shared gateway cache and are served to three callers with different tokens, because the answer is the same for every permitted caller; the server still checks access before returning it. Private: available-portfolios, with ttlMs 30,000 (30 seconds), is cached separately per authorization context, so Alice's cache holds portfolios P1 and P2 and Bob's holds P7, and neither is served to the other token. Two rules below: don't cache a response produced through a Multi Round-Trip Request, because it depends on inputs outside a normal cache key; and a cache hint is not data freshness, because a BTC price still needs observed_at, ingested_at, fresh_until and a source run ID. Portfolio IDs are illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Public means shareable across tokens</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">ttlMs says how long a result stays fresh. cacheScope says who may reuse it.</text>
+
+    <!-- public -->
+    <rect x="40" y="110" width="1120" height="200" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <rect x="60" y="134" width="170" height="36" rx="18" fill="#0f1d2f" stroke="#2a3f58"/><text x="145" y="157" fill="#f6f9fc" text-anchor="middle">alice · token A</text>
+      <rect x="60" y="192" width="170" height="36" rx="18" fill="#0f1d2f" stroke="#2a3f58"/><text x="145" y="215" fill="#f6f9fc" text-anchor="middle">bob · token B</text>
+      <rect x="60" y="250" width="170" height="36" rx="18" fill="#0f1d2f" stroke="#2a3f58"/><text x="145" y="273" fill="#f6f9fc" text-anchor="middle">agent · token C</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arB)">
+      <path d="M346 182 L234 152"/><path d="M346 210 H234"/><path d="M346 238 L234 268"/>
+    </g>
+    <rect x="350" y="150" width="300" height="120" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="366" y="176" fill="#6cb6ff" font-size="12" font-weight="700">ONE SHARED GATEWAY CACHE</text>
+    <text x="366" y="202" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">tools/list</text>
+    <text x="366" y="222" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">crypto-mart-schema</text>
+    <text x="366" y="252" fill="#a9bdd0" font-size="13">ttlMs 3,600,000 · one hour</text>
+    <text x="690" y="150" fill="#6cb6ff" font-size="16" font-weight="700" font-family="ui-monospace,monospace">cacheScope: "public"</text>
+    <text x="690" y="180" fill="#f6f9fc" font-size="14">Same answer for every permitted caller, so any</text>
+    <text x="690" y="200" fill="#f6f9fc" font-size="14">client or shared proxy may serve it across tokens.</text>
+    <text x="690" y="234" fill="#a9bdd0" font-size="13">Fewer repeated tools/list calls, steadier prompt caches.</text>
+    <text x="690" y="262" fill="#a9bdd0" font-size="13">The server still checks access before it returns it.</text>
+
+    <!-- private -->
+    <rect x="40" y="326" width="1120" height="200" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <g font-size="13" font-family="ui-monospace,monospace">
+      <rect x="60" y="370" width="170" height="36" rx="18" fill="#0f1d2f" stroke="#2a3f58"/><text x="145" y="393" fill="#f6f9fc" text-anchor="middle">alice · token A</text>
+      <rect x="60" y="446" width="170" height="36" rx="18" fill="#0f1d2f" stroke="#2a3f58"/><text x="145" y="469" fill="#f6f9fc" text-anchor="middle">bob · token B</text>
+    </g>
+    <g stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#arP)">
+      <path d="M346 388 H234"/><path d="M346 464 H234"/>
+    </g>
+    <rect x="350" y="356" width="300" height="64" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="366" y="380" fill="#c9a2ff" font-size="12" font-weight="700">ALICE'S CACHE ONLY</text>
+    <text x="366" y="404" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">available-portfolios → P1, P2</text>
+    <rect x="350" y="432" width="300" height="64" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="366" y="456" fill="#c9a2ff" font-size="12" font-weight="700">BOB'S CACHE ONLY</text>
+    <text x="366" y="480" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">available-portfolios → P7</text>
+    <text x="690" y="366" fill="#c9a2ff" font-size="16" font-weight="700" font-family="ui-monospace,monospace">cacheScope: "private"</text>
+    <text x="690" y="394" fill="#f6f9fc" font-size="14">ttlMs 30,000 · thirty seconds</text>
+    <text x="690" y="424" fill="#f6f9fc" font-size="14">Reused only in the same authorization context.</text>
+    <text x="690" y="444" fill="#f6f9fc" font-size="14">A different token needs a different cache.</text>
+    <text x="690" y="478" fill="#a9bdd0" font-size="13">Use it for anything that varies by account, role or scope:</text>
+    <text x="690" y="498" fill="#a9bdd0" font-size="13">portfolios, entitlements, an account-specific tool list.</text>
+
+    <!-- rules -->
+    <rect x="40" y="542" width="552" height="120" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="60" y="570" fill="#f0a35e" font-size="13" font-weight="700">DON'T CACHE: MULTI ROUND-TRIP RESULTS</text>
+    <text x="60" y="598" fill="#f6f9fc" font-size="14">A result produced after an input_required round</text>
+    <text x="60" y="620" fill="#f6f9fc" font-size="14">depends on inputResponses that a normal cache key</text>
+    <text x="60" y="642" fill="#f6f9fc" font-size="14">doesn't include.</text>
+    <rect x="608" y="542" width="552" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="628" y="570" fill="#a9bdd0" font-size="13" font-weight="700">A CACHE HINT ISN'T DATA FRESHNESS</text>
+    <text x="628" y="598" fill="#f6f9fc" font-size="14">A tool description can be cached for an hour.</text>
+    <text x="628" y="620" fill="#f6f9fc" font-size="14">A BTC price still needs observed_at, ingested_at,</text>
+    <text x="628" y="642" fill="#f6f9fc" font-size="14">fresh_until and a source run ID.</text>
+
+    <text x="40" y="696" fill="#6f8aa3" font-size="12">ttlMs values from the post. In MCP 2026-07-28 both fields are required on server/discover, list and resources/read results. Portfolio IDs are illustrative.</text>
+  </g>
+</svg>
