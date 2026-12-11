@@ -41,7 +41,7 @@ Issue filed → GitHub Actions starts agent → Agent analyzes and generates cha
 Agent → MCP server → GitHub API → Actions runs → Agent polls → Agent merges or fixes
 ```
 
-The third pattern is the most powerful and the most common in mid-2026 setups. The Model Context Protocol (MCP) acts as the bridge between the agent and GitHub, giving the agent programmatic control over the pipeline.
+The third pattern is the most powerful, and still the least common: most teams in mid-2026 sit at Level 2 or 3 of the maturity model below. The Model Context Protocol (MCP) acts as the bridge between the agent and GitHub, giving the agent programmatic control over the pipeline.
 
 ![Four trigger chains, coloured by who acts. Traditional: a human pushes, CI runs lint, test and build, CD deploys. Agent-generated PR: human prompt, the agent writes code and opens a PR, CI plus AI review, human review, merge, deploy. Agent as a CI step: an issue is filed, GitHub Actions starts the agent, the agent generates changes and commits, CI validates, then auto-merge or human approval. MCP-orchestrated: agent, MCP server, GitHub API, Actions runs, the agent polls and either merges or reads the failure, fixes and re-pushes until green. In the MCP chain no human acts inside the loop; the human sets branch protection, environment approvals and runner pools.](/assets/images/cia-trigger-chains.svg)
 
@@ -49,7 +49,7 @@ The third pattern is the most powerful and the most common in mid-2026 setups. T
 
 The old pipeline assumed a human in the loop at every stage. That assumption breaks when:
 
-- Agents generate 10-50 PRs per hour (a human team handles 1-5 per day)
+- Agents can open 30-100+ PRs a day once they scale (a human team handles 1-5)
 - Agents need to respond to CI failures by fixing code and re-pushing
 - The quality of agent-generated code varies by model, prompt, and session context
 - You need to know which changes came from an agent and which from a human
@@ -128,7 +128,7 @@ These checks are not academic. Every team using agentic workflows at scale repor
 
 ## Concrete Workflow Implementations
 
-Here are real GitHub Actions workflow patterns using tools that fit the AI review layer — supply-chain scanning (Bumblebee) and structural code validation (CodeGraph).
+Here are GitHub Actions workflow patterns using tools that fit the AI review layer — supply-chain scanning (Bumblebee) and change-aware testing (CodeGraph).
 
 ### Supply-Chain Scan (Bumblebee)
 
@@ -153,19 +153,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
       - run: npm ci
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
       - name: Install Bumblebee
-        run: |
-          curl -sSfL https://github.com/perplexityai/bumblebee/releases/latest/download/bumblebee-linux-amd64.tar.gz \
-            | tar xz -C /usr/local/bin bumblebee
+        run: go install github.com/perplexityai/bumblebee/cmd/bumblebee@latest
       - name: Scan for known supply-chain compromises
+        continue-on-error: true
         run: |
-          bumblebee scan --profile project --root . --findings-only
           bumblebee scan --profile project --root . \
             --exposure-catalog .github/bumblebee-threat-intel \
             --findings-only
 ```
 
-This runs as a non-blocking advisory — findings surface as a warning annotation on the PR, not a hard fail. The threat-intel database is checked into `.github/bumblebee-threat-intel/` so every run has a consistent baseline.
+This runs as a non-blocking advisory: `continue-on-error` keeps a finding from failing the PR, and the finding records (NDJSON) show in the job log. The threat-intel database is checked into `.github/bumblebee-threat-intel/` so every run has a consistent baseline.
 
 For scheduled weekly sweeps, a cron workflow files an issue automatically on any finding:
 
@@ -181,17 +182,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
       - name: Install and scan
+        id: scan
         run: |
-          curl -sSfL ... | tar xz -C /usr/local/bin bumblebee
-          bumblebee scan --profile deep --root . --findings-only \
-            > /tmp/findings.json
+          go install github.com/perplexityai/bumblebee/cmd/bumblebee@latest
+          bumblebee scan --profile deep --root . \
+            --exposure-catalog .github/bumblebee-threat-intel \
+            --findings-only > findings.ndjson
+          if [ -s findings.ndjson ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
       - name: File issue on finding
-        if: ${{ hashFiles('/tmp/findings.json') != '' }}
+        if: steps.scan.outputs.found == 'true'
         uses: actions/github-script@v7
         with:
           script: |
-            const f = require('fs').readFileSync('/tmp/findings.json','utf8');
+            const f = require('fs').readFileSync('findings.ndjson','utf8');
             github.rest.issues.create({
               owner: context.repo.owner, repo: context.repo.repo,
               title: 'Supply-chain alert: compromised dependencies found',
@@ -201,44 +208,44 @@ jobs:
 
 This closes the gap between "the agent ran `npm install`" and "someone verified none of the fetched packages are compromised." Most teams only check this at the CVE level (via `npm audit`), which misses supply-chain compromises that are not yet CVEs.
 
-### Structural Code Validation (CodeGraph)
+### Change-Aware Testing (CodeGraph)
 
-CodeGraph runs as a post-checkout step that validates the agent's changes against the actual codebase structure. This catches hallucinations — references to symbols, imports, or file paths that do not exist:
+The most common agent hallucination is code that references a module or function that looks plausible but does not exist. The type checker and an unresolved-import lint rule catch that, and they already run in standard CI. CodeGraph covers the structural side: it indexes the repo's symbols and dependencies, then lists the test files that depend on the files the agent changed, so the PR runs the tests that exercise its change:
 
 ```yaml
-# .github/workflows/codegraph-validate.yml
-name: CodeGraph Structural Validation
+# .github/workflows/codegraph-affected-tests.yml
+name: CodeGraph Affected Tests
 on:
   pull_request:
     types: [opened, synchronize]
 
 jobs:
-  codegraph-check:
+  affected-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
       - run: npm ci
-      - name: Build CodeGraph index
-        run: npx codegraph build
-      - name: Validate changed files against symbol graph
+      - name: Install CodeGraph and build the index
         run: |
-          CHANGED=$(git diff --name-only origin/main...HEAD -- '*.{js,jsx,ts,tsx}' | xargs)
-          if [ -n "$CHANGED" ]; then
-            npx codegraph validate --files $CHANGED --check-imports --check-paths
+          npm i -g @colbymchenry/codegraph
+          codegraph init --yes
+      - name: Run tests affected by the change
+        run: |
+          AFFECTED=$(git diff --name-only origin/main...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx' \
+            | codegraph affected --stdin --quiet)
+          if [ -n "$AFFECTED" ]; then
+            npm test -- $AFFECTED
           fi
 ```
 
-The `validate` command checks:
-- Every import in the changed files resolves to an actual file in the repo
-- Every symbol referenced (function call, class usage, type reference) exists in the symbol graph
-- No new files were created at paths that contradict the project's structural conventions
-
-This catches the most common agent hallucination pattern: generating code that references a module or function that looks plausible but does not exist. The check runs in seconds because CodeGraph works against a pre-built local symbol graph, not a network call.
+`codegraph affected` follows imports from each changed file up to its tests (five levels deep by default). The index is local, so the lookup needs no network call.
 
 ### Combined Agent PR Pipeline
 
-For agent-triggered PRs, the full pipeline combines standard CI, supply-chain scanning, and structural validation into one workflow:
+For agent-triggered PRs, the full pipeline combines standard CI, supply-chain scanning, and affected tests into one workflow:
 
 ```yaml
 # .github/workflows/agent-pr-pipeline.yml
@@ -267,13 +274,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
       - run: npm ci
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
       - name: Scan dependencies
+        continue-on-error: true
         run: |
+          go install github.com/perplexityai/bumblebee/cmd/bumblebee@latest
           bumblebee scan --profile project --root . \
             --exposure-catalog .github/bumblebee-threat-intel \
             --findings-only
 
-  structural-validate:
+  affected-tests:
     needs: [lint-test-build]
     runs-on: ubuntu-latest
     steps:
@@ -282,16 +294,18 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
       - run: npm ci
-      - name: Validate against symbol graph
+      - name: Run tests affected by the change
         run: |
-          npx codegraph build
-          CHANGED=$(git diff --name-only origin/main...HEAD -- '*.{js,jsx,ts,tsx}')
-          if [ -n "$CHANGED" ]; then
-            npx codegraph validate --files $CHANGED --check-imports --check-paths
+          npm i -g @colbymchenry/codegraph
+          codegraph init --yes
+          AFFECTED=$(git diff --name-only origin/main...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx' \
+            | codegraph affected --stdin --quiet)
+          if [ -n "$AFFECTED" ]; then
+            npm test -- $AFFECTED
           fi
 
   label-ai-generated:
-    needs: [structural-validate, supply-chain]
+    needs: [affected-tests, supply-chain]
     runs-on: ubuntu-latest
     if: ${{ github.actor == 'agent-bot' || github.actor == 'claude-code[bot]' }}
     steps:
@@ -306,7 +320,7 @@ jobs:
             });
 ```
 
-The jobs in this pipeline run in parallel where possible. If the supply-chain scan or structural validation fails, the PR gets a failing check and the agent (or human) must fix before merge.
+The jobs in this pipeline run in parallel where possible. If lint, type checks or the affected tests fail, the PR gets a failing check and the agent (or human) must fix before merge. The supply-chain scan stays advisory, as above.
 
 ## MCP-Orchestrated Pipelines
 
@@ -327,7 +341,7 @@ This is the strongest coupling of AI and CI — the agent is the pipeline operat
 
 ## Scaling from 1 to 100 Agent PRs Per Day
 
-The scaling challenge is the primary operational concern. A single agent can generate PRs at 10-50x the rate of a human team. Without controls, CI queue times balloon.
+The scaling challenge is the primary operational concern. At scale, agents open 30-100+ PRs a day, against 1-5 for a human team. Without controls, CI queue times balloon.
 
 **Phase 1 — Pilot (1-5 PRs/day):** Single monolithic pipeline. AI review runs on all PRs. Human review required for everything. Works for small teams.
 
@@ -381,7 +395,7 @@ For this site, the setup is at Level 1-2 with room to grow:
 - **Standard CI** — lint, type-check, build run on every PR regardless of source
 - **Label awareness** — agent-generated PRs tagged automatically, AI review runs conditionally
 - **Bumblebee in CI** — supply-chain scan runs on every PR that touches lockfiles, as a non-blocking advisory step
-- **CodeGraph validation** — structural check on changed files to catch hallucinated imports and paths before human review
+- **CodeGraph affected tests** — runs the tests that depend on the changed files; the type checker and import lint catch hallucinated imports and paths before human review
 - **MCP-based agent integration** — agents interact with GitHub through MCP tools for PR creation and CI monitoring
 - **Merge queue** — batching small changes to keep the main branch stable
 
