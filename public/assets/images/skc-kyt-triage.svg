@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The kyt-alert-triage skill: three risk scales into one, then routing</title>
+  <desc id="desc">Three providers score the same transaction on different scales: Chainalysis KYT on 0 to 10, TRM Labs as low, medium or high, and Elliptic as five strings from very_low to very_high. The skill normalises all three to a unified 1 to 5 scale using risk-scale-mapping.md, compares them, and routes each case through escalation-matrix.md to auto-clear, flag for review, or escalate to compliance. Two gotchas: TRM returns no score for unhosted wallets with volume under 10,000 dollars, so mark those no data rather than zero risk; and if Chainalysis says high while TRM says low, they may be scoring different attributes, counterparty versus transaction, so flag for human review regardless of the matrix. Outcome: review time per alert batch dropped 60 percent, and the senior analyst handles only the 8 percent of cases that need their judgment.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three risk scales, one triage decision</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The knowledge in kyt-alert-triage used to live in one senior analyst's head.</text>
+
+    <!-- providers -->
+    <text x="40" y="128" fill="#6f8aa3" font-size="13" font-weight="700">SAME TRANSACTION, THREE SCALES</text>
+    <rect x="40" y="142" width="300" height="84" rx="12" fill="#1a2c44"/>
+    <text x="60" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Chainalysis KYT</text>
+    <text x="60" y="198" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace">0 … 10</text>
+    <text x="60" y="216" fill="#6f8aa3" font-size="12">scores the counterparty</text>
+    <rect x="40" y="240" width="300" height="84" rx="12" fill="#1a2c44"/>
+    <text x="60" y="270" fill="#f6f9fc" font-size="16" font-weight="700">TRM Labs</text>
+    <text x="60" y="296" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace">low · medium · high</text>
+    <text x="60" y="314" fill="#6f8aa3" font-size="12">scores the transaction itself</text>
+    <rect x="40" y="338" width="300" height="84" rx="12" fill="#1a2c44"/>
+    <text x="60" y="368" fill="#f6f9fc" font-size="16" font-weight="700">Elliptic</text>
+    <text x="60" y="394" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace">very_low … very_high</text>
+    <text x="60" y="412" fill="#6f8aa3" font-size="12">five strings, not numbers</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M340 184 C380 184 380 270 412 270"/><path d="M340 282 H412"/><path d="M340 380 C380 380 380 294 412 294"/>
+    </g>
+
+    <!-- normalise -->
+    <rect x="420" y="200" width="250" height="164" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="440" y="230" fill="#6cb6ff" font-size="13" font-weight="700">NORMALISE</text>
+    <text x="440" y="254" fill="#f6f9fc" font-size="15">Unified 1–5 scale</text>
+    <g font-size="13" font-weight="700" text-anchor="middle">
+      <rect x="440" y="270" width="38" height="30" rx="5" fill="#1b3350"/><text x="459" y="290" fill="#f6f9fc">1</text>
+      <rect x="482" y="270" width="38" height="30" rx="5" fill="#1b3350"/><text x="501" y="290" fill="#f6f9fc">2</text>
+      <rect x="524" y="270" width="38" height="30" rx="5" fill="#2c2445"/><text x="543" y="290" fill="#f6f9fc">3</text>
+      <rect x="566" y="270" width="38" height="30" rx="5" fill="#3a2a1c"/><text x="585" y="290" fill="#f6f9fc">4</text>
+      <rect x="608" y="270" width="38" height="30" rx="5" fill="#3a2a1c"/><text x="627" y="290" fill="#f6f9fc">5</text>
+    </g>
+    <text x="440" y="326" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">references/</text>
+    <text x="440" y="344" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">risk-scale-mapping.md</text>
+
+    <path d="M670 282 H712" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- route -->
+    <rect x="720" y="200" width="180" height="164" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="740" y="230" fill="#6cb6ff" font-size="13" font-weight="700">COMPARE + ROUTE</text>
+    <text x="740" y="256" fill="#f6f9fc" font-size="14">Do the three</text>
+    <text x="740" y="276" fill="#f6f9fc" font-size="14">agree?</text>
+    <text x="740" y="326" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">escalation-</text>
+    <text x="740" y="344" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">matrix.md</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M900 240 C925 240 925 176 940 176"/><path d="M900 282 H940"/><path d="M900 324 C925 324 925 388 940 388"/>
+    </g>
+    <rect x="946" y="150" width="210" height="52" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="962" y="182" fill="#6cb6ff" font-size="15" font-weight="700">Auto-clear</text>
+    <rect x="946" y="256" width="210" height="52" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="962" y="288" fill="#c9a2ff" font-size="15" font-weight="700">Flag for review</text>
+    <rect x="946" y="362" width="210" height="52" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="962" y="394" fill="#f0a35e" font-size="15" font-weight="700">Escalate to compliance</text>
+
+    <!-- gotchas -->
+    <rect x="40" y="448" width="740" height="176" rx="14" fill="#1a2c44"/>
+    <text x="60" y="478" fill="#f6f9fc" font-size="15" font-weight="700">Gotchas the matrix alone would get wrong</text>
+    <text x="60" y="510" fill="#f0a35e" font-size="14" font-weight="700">TRM, unhosted wallet under $10k</text>
+    <text x="60" y="530" fill="#a9bdd0" font-size="13">No score returned. Mark it "no data", not zero risk.</text>
+    <text x="60" y="568" fill="#f0a35e" font-size="14" font-weight="700">Chainalysis high, TRM low</text>
+    <text x="60" y="588" fill="#a9bdd0" font-size="13">They may score different things: counterparty vs transaction.</text>
+    <text x="60" y="606" fill="#a9bdd0" font-size="13">Flag for human review whatever the matrix says.</text>
+
+    <!-- outcome -->
+    <rect x="820" y="448" width="340" height="176" rx="14" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="840" y="478" fill="#f6f9fc" font-size="15" font-weight="700">Outcome</text>
+    <text x="840" y="520" fill="#6cb6ff" font-size="28" font-weight="700">−60%</text>
+    <text x="950" y="514" fill="#a9bdd0" font-size="13">review time per</text>
+    <text x="950" y="530" fill="#a9bdd0" font-size="13">alert batch</text>
+    <text x="840" y="584" fill="#6cb6ff" font-size="28" font-weight="700">8%</text>
+    <text x="900" y="578" fill="#a9bdd0" font-size="13">of cases still need the</text>
+    <text x="900" y="594" fill="#a9bdd0" font-size="13">senior analyst's judgment</text>
+
+    <text x="40" y="664" fill="#6f8aa3" font-size="12">Scales, gotchas and outcome as described in the post. The exact value-by-value mapping lives in the skill's reference file and isn't shown.</text>
+  </g>
+</svg>
