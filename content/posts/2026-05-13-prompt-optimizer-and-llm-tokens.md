@@ -9,7 +9,7 @@ summary: "How LLMs translate prompts into tokens and use them to predict respons
 
 LLMs do not read text. They read **token IDs** — integers that map to subword units. The pipeline:
 
-**1. Tokenization.** The input string is split into tokens by a tokenizer (BPE for GPT models, SentencePiece for LLaMA, etc.). Each token is 1-4 bytes. Example with GPT-4 tokenizer:
+**1. Tokenization.** The input string is split into tokens by a tokenizer (BPE for GPT models, SentencePiece for LLaMA 1 and 2, a tiktoken-style BPE for LLaMA 3, etc.). Each token is 1-4 bytes. Example with the GPT-2 tokenizer (GPT-4's cl100k tokenizer splits this the same way but uses different IDs):
 
 ```
 "Hello, world!" → [15496, 11, 995, 0]
@@ -47,10 +47,10 @@ Attention score = Q_bank · K_each  (dot product, higher = more relevant)
   score(the) = 0.1     score(bank) = 0.8     score(overflowed) = 0.5
 
 Softmax turns scores into probabilities:
-  P(the) = 0.12        P(bank) = 0.55        P(overflowed) = 0.33
+  P(the) = 0.22        P(bank) = 0.45        P(overflowed) = 0.33
 
 Final representation = weighted sum of Value vectors:
-  bank_updated = 0.12·V(the) + 0.55·V(bank) + 0.33·V(overflowed)
+  bank_updated = 0.22·V(the) + 0.45·V(bank) + 0.33·V(overflowed)
 ```
 
 Every token does this simultaneously. The result is a new matrix where each token's row now carries context-dependent meaning.
@@ -95,7 +95,7 @@ P(next_token | "Hello, world") = [0.02, 0.001, ..., 0.15, ...]
 
 This is why LLMs are called **autoregressive**: each token is generated conditioned on *all previous tokens*, one at a time. The model uses **causal (left-to-right) attention** — token at position i can only attend to tokens at positions ≤ i. No information flows from future tokens backward.
 
-Concrete trace for the prompt "The cat sat":
+Concrete trace for a generation that starts from "The":
 
 ```
 Step  Input tokens (left → right)    Prediction (next token)
@@ -123,8 +123,8 @@ Every API call charges by tokens. More important: the **context window** is fini
 |---|---|---|
 | GPT-4o | 128K | 126K |
 | Claude 3.5 Sonnet | 200K | 198K |
-| DeepSeek-V3 | 64K | 62K |
-| LLaMA 3.1 8B | 8K | 6K |
+| DeepSeek-V3 | 128K (64K on DeepSeek's own API) | 126K (62K on the API) |
+| LLaMA 3.1 8B | 128K | 126K |
 
 For agentic workflows, the context window fills fast — system prompt (2-5K), conversation history (5-50K), tool outputs (1-20K per turn). Every turn eats context. Token efficiency is not a nice-to-have; it determines whether a session survives 5 turns or 50.
 
@@ -236,7 +236,7 @@ It also does not run server-side inference. All LLM calls go directly from the b
 
 - No prompt data ever touches a third-party server
 - You bring your own API keys
-- Works fully offline in the desktop app
+- The desktop app runs locally, but every optimization still calls your configured LLM API, so it needs a network connection to that provider
 
 ## Integrating prompt-optimizer into Data Workflows
 
@@ -296,7 +296,7 @@ A concrete workflow for a daily data extraction pipeline:
 - **Tokens**: The optimizer uses ~500-2000 tokens per optimization call
 - **API cost**: At GPT-4o pricing, ~$0.01-0.10 per optimization
 
-For a pipeline running 50 extraction jobs daily, optimizing all prompts once a week costs ~$2-5/month in API calls. The alternative — debugging a broken prompt at 3 AM — costs far more in engineering time.
+For a pipeline running 50 extraction jobs daily, optimizing all prompts once a week is about 215 calls a month, or ~$2-21/month in API calls at the per-call cost above. The alternative — debugging a broken prompt at 3 AM — costs far more in engineering time.
 
 ## Comparison to Other Approaches
 
