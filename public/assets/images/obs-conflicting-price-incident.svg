@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to handle a payload with conflicting price fields</title>
+  <desc id="desc">The post's example payload after an API upgrade: symbol BTCUSDT, eventTime 2026-08-17 10:00:00 UTC, lastPrice 118450.25, price 11845.025 and priceScale 2. The ingestion service returns 200 and the JSON parses. Path A, a naive loader, picks the new price field because it sounds canonical, publishes 11,845.025, and the dashboard shows BTC down 90%. Path B keeps evidence in four steps. Step 1 retains the raw payload with provider, received_at 10:00:02, endpoint_version v2 and request_id. Step 2, the staging model, keeps both lastPrice and price and marks the row quality_status conflicting_values. Step 3, the quality gate, quarantines the rows and fails, so the prior certified mart stays visible with a freshness warning. Step 4 confirms the provider contract, adds a documented versioned conversion, backfills only the affected interval with a run record, and keeps a drift monitor.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same payload, two pipelines, two outcomes</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">HTTP 200, valid JSON, and two price fields that disagree by a factor of ten.</text>
+
+    <!-- payload -->
+    <rect x="40" y="110" width="400" height="200" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="138" fill="#6f8aa3" font-size="12" font-weight="700">PROVIDER PAYLOAD AFTER API UPGRADE</text>
+    <g font-family="ui-monospace,monospace" font-size="14" fill="#a9bdd0">
+      <text x="60" y="168">{</text>
+      <text x="76" y="190">"symbol": "BTCUSDT",</text>
+      <text x="76" y="212">"eventTime": "2026-08-17T10:00:00Z",</text>
+      <text x="76" y="234" fill="#6cb6ff">"lastPrice": "118450.25",</text>
+      <text x="76" y="256" fill="#f0a35e">"price": "11845.025",</text>
+      <text x="76" y="278">"priceScale": 2</text>
+      <text x="60" y="298">}</text>
+    </g>
+
+    <!-- path A -->
+    <rect x="480" y="110" width="680" height="200" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="500" y="140" fill="#f0a35e" font-size="13" font-weight="700">A · NAIVE LOADER</text>
+    <rect x="500" y="160" width="190" height="90" rx="10" fill="#0f1d2f"/>
+    <text x="514" y="186" fill="#f6f9fc" font-size="14" font-weight="700">Picks "price"</text>
+    <text x="514" y="208" fill="#a9bdd0" font-size="13">because it sounds</text>
+    <text x="514" y="226" fill="#a9bdd0" font-size="13">canonical</text>
+    <path d="M690 205 H712" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="718" y="160" width="190" height="90" rx="10" fill="#0f1d2f"/>
+    <text x="732" y="186" fill="#f6f9fc" font-size="14" font-weight="700">Mart publishes</text>
+    <text x="732" y="212" fill="#f0a35e" font-size="18" font-weight="700" font-family="ui-monospace,monospace">11,845.025</text>
+    <path d="M908 205 H930" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="936" y="160" width="204" height="90" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="952" y="186" fill="#f6f9fc" font-size="14" font-weight="700">Dashboard</text>
+    <text x="952" y="214" fill="#f0a35e" font-size="20" font-weight="700">BTC −90%</text>
+    <text x="952" y="236" fill="#a9bdd0" font-size="12">fast, and wrong</text>
+    <text x="500" y="288" fill="#a9bdd0" font-size="13">Every software signal stays green. Nothing records that a choice was made.</text>
+
+    <!-- path B -->
+    <rect x="40" y="330" width="1120" height="330" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="360" fill="#6cb6ff" font-size="13" font-weight="700">B · KEEP THE EVIDENCE, THEN DECIDE</text>
+
+    <g>
+      <rect x="60" y="378" width="250" height="262" rx="12" fill="#0f1d2f"/>
+      <text x="76" y="404" fill="#6cb6ff" font-size="12" font-weight="700">1 · RETAIN RAW</text>
+      <text x="76" y="430" fill="#f6f9fc" font-size="15" font-weight="700">Store the payload as sent</text>
+      <g font-family="ui-monospace,monospace" font-size="12" fill="#a9bdd0">
+        <text x="76" y="462">provider: example_provider</text>
+        <text x="76" y="482">received_at: 10:00:02Z</text>
+        <text x="76" y="502">endpoint_version: v2</text>
+        <text x="76" y="522">request_id: 7b4d…</text>
+        <text x="76" y="542">payload: original bytes</text>
+      </g>
+      <text x="76" y="586" fill="#a9bdd0" font-size="13">Separates a provider response</text>
+      <text x="76" y="604" fill="#a9bdd0" font-size="13">from a transform error later.</text>
+    </g>
+    <path d="M310 509 H328" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="334" y="378" width="250" height="262" rx="12" fill="#0f1d2f"/>
+      <text x="350" y="404" fill="#6cb6ff" font-size="12" font-weight="700">2 · STAGE BOTH VALUES</text>
+      <text x="350" y="430" fill="#f6f9fc" font-size="15" font-weight="700">Don't erase the conflict</text>
+      <g font-family="ui-monospace,monospace" font-size="12">
+        <text x="350" y="462" fill="#6cb6ff">last_price   118450.25</text>
+        <text x="350" y="482" fill="#f0a35e">price        11845.025</text>
+        <text x="350" y="502" fill="#a9bdd0">price_scale  2</text>
+      </g>
+      <rect x="346" y="516" width="226" height="28" rx="6" fill="#3a2a1c"/>
+      <text x="358" y="535" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace" font-weight="700">conflicting_values</text>
+      <text x="350" y="586" fill="#a9bdd0" font-size="13">quality_status turns a silent</text>
+      <text x="350" y="604" fill="#a9bdd0" font-size="13">choice into a reviewable signal.</text>
+    </g>
+    <path d="M584 509 H602" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="608" y="378" width="250" height="262" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="624" y="404" fill="#f0a35e" font-size="12" font-weight="700">3 · QUARANTINE, BLOCK</text>
+      <text x="624" y="430" fill="#f6f9fc" font-size="15" font-weight="700">Gate fails on purpose</text>
+      <g fill="#a9bdd0" font-size="13">
+        <text x="624" y="462">Conflicting rows stay in</text>
+        <text x="624" y="480">raw and staging.</text>
+        <text x="624" y="508">The daily mart doesn't advance.</text>
+        <text x="624" y="536">The prior certified mart stays</text>
+        <text x="624" y="554">visible, with a freshness</text>
+        <text x="624" y="572">warning.</text>
+      </g>
+      <text x="624" y="608" fill="#f6f9fc" font-size="13" font-weight="700">Consumers see stale, not wrong.</text>
+    </g>
+    <path d="M858 509 H876" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="882" y="378" width="258" height="262" rx="12" fill="#0f1d2f"/>
+      <text x="898" y="404" fill="#6cb6ff" font-size="12" font-weight="700">4 · REPAIR, PREVENT</text>
+      <text x="898" y="430" fill="#f6f9fc" font-size="14" font-weight="700">After the contract is confirmed</text>
+      <g fill="#a9bdd0" font-size="13">
+        <text x="898" y="462">• Document field meaning</text>
+        <text x="898" y="484">• Versioned conversion in staging</text>
+        <text x="898" y="506">• Test payloads from before</text>
+        <text x="910" y="524">and after the change</text>
+        <text x="898" y="546">• Backfill only the affected</text>
+        <text x="910" y="564">interval, with a run record</text>
+        <text x="898" y="586">• Keep a drift monitor</text>
+      </g>
+    </g>
+
+    <text x="40" y="700" fill="#f6f9fc" font-size="15">The pipeline doesn't have to guess right. It has to fail in a way that keeps the evidence and leaves a safe decision point.</text>
+    <text x="40" y="734" fill="#6f8aa3" font-size="12">Payload and steps from the post's incident. Like the post, the figure doesn't assume which field is correct.</text>
+  </g>
+</svg>
