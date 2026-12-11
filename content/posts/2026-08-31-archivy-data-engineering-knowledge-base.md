@@ -26,7 +26,11 @@ Archivy is a Python and Flask application that can run locally or be self-hosted
 
 The project calls stored notes and bookmarks "DataObjs." They are ordinary files in a configurable directory, organised in subdirectories you choose. Archivy's own metadata gives each item an ID, type, title, tags, and date. The project uses TinyDB for plugin-specific persistent data, while the knowledge content itself remains on the filesystem.
 
+Check its maintenance status before you adopt it: the latest release is v1.7.4 from January 2023, and the repository's last push was in July 2023. Because the notes are plain Markdown files, moving off Archivy later is cheap, which lowers the risk.
+
 That separation is the main architectural point. Elasticsearch is an index. It improves retrieval but does not become the only copy of a decision. If the index needs rebuilding, `archivy index` can recreate it from the files. If a team decides to leave Archivy, it still has Markdown and front matter rather than an opaque export project.
+
+![The data directory of Markdown notes and saved bookmarks with YAML front matter (contracts, lineage, runbooks, incidents, decisions, bookmarks) sits at the centre as the source of truth. Around it: the web editor, CLI and authenticated HTTP API; bidirectional links and embedded tags; plugins that add CLI commands and can appear as web forms, with TinyDB holding plugin data only; and search through Elasticsearch or ripgrep, an index rebuildable from the files with archivy index. Git can version the directory, and leaving Archivy keeps the Markdown.](/assets/images/arc-files-and-layers.svg)
 
 ## The core architecture
 
@@ -180,6 +184,8 @@ incident: Coinbase price was 18 minutes stale
 
 Bidirectional links are valuable here. A runbook can point to the incidents that proved it necessary. An incident can point to the runbook that should have prevented or shortened it. The result is a knowledge graph built from ordinary files, not an undocumented collection of similar pages.
 
+![An incident note, Coinbase price was 18 minutes stale, links both ways to a decision, do not publish stale observations. The decision links to a runbook, provider freshness alert; a contract, market-price ingestion schema; and a lineage note tracing raw_price_response to stg_market_price to fct_price_disagreement to mart_daily_btc_usdt_price. The runbook and contract link to each other, and the contract links to a saved bookmark of the provider's API rate-limit policy with a dated note.](/assets/images/arc-incident-graph.svg)
+
 ## Search is a workflow, not a homepage feature
 
 Archivy supports Elasticsearch and ripgrep, but a team still needs search habits. Search names, identifiers, tags, and failures differently.
@@ -221,6 +227,8 @@ Archivy is not a data catalogue, an orchestrator, a warehouse, or an observabili
 | Agent harness | Run model-tool loops and permissions | Supply approved, curated knowledge to bounded retrieval tools |
 
 This distinction prevents documentation from becoming a shadow production system. The source of truth for a current row count is the warehouse or observability service. The source of truth for how the team interprets and responds to that row count can be a reviewed Archivy note.
+
+![An agent asked why the BTC/USDT daily price changed uses two read-only tools: search_knowledge returns approved, scoped Archivy notes with source path and revision (lineage note, decision record, runbook), and a documented mart tool returns current warehouse rows. Beside it, Archivy's part next to dbt, a data catalogue, an orchestrator, an observability tool and an agent harness: intent and decisions, readable contracts and evidence links, runbooks and post-incident learning, thresholds and response steps, and curated knowledge for bounded retrieval.](/assets/images/arc-knowledge-vs-data.svg)
 
 ## A sensible adoption path
 

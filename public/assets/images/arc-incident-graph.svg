@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">One incident linked to the decision, runbook, contract, lineage and evidence it touched</title>
+  <desc id="desc">An incident note, "Coinbase price was 18 minutes stale", holds the source facts and timeline. It links both ways to a decision note, "do not publish stale observations". The decision links both ways to a runbook, "provider freshness alert", to a contract, "market-price ingestion schema", and to a lineage note that traces raw_price_response to stg_market_price to fct_price_disagreement to mart_daily_btc_usdt_price. The runbook and contract link to each other, and the contract links to a saved bookmark of the provider's API rate-limit policy with a dated note on how the team applied it. Each link works in both directions, so a runbook shows the incidents that proved it necessary and an incident shows the runbook that should have shortened it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">An incident is where the links start</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">After the fix, pull the reusable parts out of the incident note and link them back. Every link works both ways.</text>
+
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-start="url(#a1)" marker-end="url(#a1)">
+      <path d="M430 300 H520"/>
+      <path d="M680 270 C720 230 740 200 790 190"/>
+      <path d="M680 330 C720 370 740 400 790 410"/>
+      <path d="M600 360 V420"/>
+      <path d="M950 230 V370"/>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-start="url(#a1)" marker-end="url(#a1)">
+      <path d="M1040 450 V500"/>
+    </g>
+
+    <!-- incident -->
+    <rect x="40" y="230" width="390" height="140" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="262" fill="#f0a35e" font-size="13" font-weight="700">INCIDENT · incidents/</text>
+    <text x="60" y="290" fill="#f6f9fc" font-size="16" font-weight="700">Coinbase price was 18 minutes stale</text>
+    <text x="60" y="316" fill="#a9bdd0" font-size="14">timestamps, affected datasets, failed</text>
+    <text x="60" y="336" fill="#a9bdd0" font-size="14">checks, queries used, resolution</text>
+    <text x="60" y="358" fill="#6f8aa3" font-size="12">raw facts first, written during the incident</text>
+
+    <!-- decision -->
+    <rect x="520" y="240" width="160" height="120" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="536" y="270" fill="#c9a2ff" font-size="12" font-weight="700">DECISION</text>
+    <text x="536" y="296" fill="#f6f9fc" font-size="14" font-weight="700">Don't publish</text>
+    <text x="536" y="316" fill="#f6f9fc" font-size="14" font-weight="700">stale observations</text>
+    <text x="536" y="342" fill="#a9bdd0" font-size="12">who, when, why</text>
+
+    <!-- runbook -->
+    <rect x="790" y="130" width="330" height="100" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="810" y="160" fill="#6cb6ff" font-size="13" font-weight="700">RUNBOOK · runbooks/</text>
+    <text x="810" y="186" fill="#f6f9fc" font-size="15" font-weight="700">Provider freshness alert</text>
+    <text x="810" y="210" fill="#a9bdd0" font-size="13">the reusable procedure</text>
+
+    <!-- contract -->
+    <rect x="790" y="370" width="330" height="80" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="810" y="400" fill="#6cb6ff" font-size="13" font-weight="700">CONTRACT · contracts/</text>
+    <text x="810" y="426" fill="#f6f9fc" font-size="15" font-weight="700">Market-price ingestion schema</text>
+
+    <!-- lineage -->
+    <rect x="420" y="420" width="360" height="120" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="440" y="450" fill="#a9bdd0" font-size="13" font-weight="700">LINEAGE · lineage/</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="440" y="476">raw_price_response</text>
+      <text x="440" y="494">  → stg_market_price</text>
+      <text x="440" y="512">  → fct_price_disagreement</text>
+      <text x="440" y="530">  → mart_daily_btc_usdt_price</text>
+    </g>
+
+    <!-- bookmark -->
+    <rect x="790" y="500" width="370" height="80" rx="14" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="6 4"/>
+    <text x="810" y="530" fill="#a9bdd0" font-size="13" font-weight="700">BOOKMARK · saved page + dated note</text>
+    <text x="810" y="556" fill="#f6f9fc" font-size="14">Provider API rate-limit policy</text>
+
+    <text x="40" y="420" fill="#f6f9fc" font-size="15" font-weight="700">Both directions pay off</text>
+    <text x="40" y="446" fill="#a9bdd0" font-size="14">A runbook lists the incidents that</text>
+    <text x="40" y="466" fill="#a9bdd0" font-size="14">proved it necessary. An incident</text>
+    <text x="40" y="486" fill="#a9bdd0" font-size="14">points at the runbook that should</text>
+    <text x="40" y="506" fill="#a9bdd0" font-size="14">have shortened it.</text>
+
+    <text x="40" y="616" fill="#f6f9fc" font-size="14">A saved page shows what the provider said then. Review it on a schedule; it can't show what changed since.</text>
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Notes and model names from the post's example incident chain and lineage note.</text>
+  </g>
+</svg>
