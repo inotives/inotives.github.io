@@ -84,7 +84,7 @@ Why no consensus score? Each KYT tool has its own API, its own response schema, 
 | Before | After |
 |---|---|
 | "Speed up Travel Rules" | "Cut per-case screening time from 12 min to 3 min with no false negatives on sanctions matches" |
-| "Better compliance reporting" | "Reduce MiCA weekly report prep from 4 hours to 1 hour with under 2% error rate on customer counts" |
+| "Better compliance reporting" | "Reduce MiCA weekly report prep from 4 hours to 1 hour with under 5% error rate on customer counts" |
 | "Improve PnL reconciliation" | "Detect 95% of exchange PnL discrepancies within 15 min of EOD data load" |
 | "Help asset management" | "Deliver portfolio NAV by 8 AM with under 0.5% variance across CoinMarketCap and CoinGecko" |
 
@@ -253,7 +253,7 @@ Goal from Review: "Cut MiCA weekly compliance report from 4 hours to 1 hour with
 | Review | 3 Whys: data lives in one system, KYT in another, report template changes quarterly | Goal: 1-hour report prep with 0 missed alerts |
 | Analyse | Accuracy is regulatory — must be correct. Speed is secondary | Decision: dbt model to join and normalise, Dagster to automate |
 | Model | dbt model pulling Travel Rules + Chainalysis into BigQuery, unified schema, Dagster runs Monday 6 AM | MVP in one day; I review output before it goes to compliance |
-| Evaluate | Prep time dropped from 4 hours to 1 hour. Error rate from 12% to 2%. No regulator findings | Expanded to MiCA and VARA reporting next quarter |
+| Evaluate | MAS Travel Rules report prep dropped from 4 hours to 1 hour, on the goal. Error rate from 12% to 2%. No regulator findings | Expanded to MiCA and VARA reporting next quarter |
 
 **Workflow B: Exchange PnL Reconciliation**
 
