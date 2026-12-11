@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Measuring the gap between two provider prices and what the policy does with it</title>
+  <desc id="desc">The gap in basis points is the absolute difference between the Binance and Coinbase prices, divided by their mean, times 10,000; 50 bps is 0.50%. Two illustrative minutes on a 0 to 150 bps scale with the threshold at 50 bps. Minute A: Binance 118,400.00 and Coinbase 118,618.00, a difference of 218.00 on a mean of 118,509.00, gives 18.4 bps, within the threshold, the largest gap in the sample quality report. Minute B: Binance 117,800.00 and Coinbase 119,222.00, a difference of 1,422.00 on a mean of 118,511.00, gives 120.0 bps, over the threshold, as in the disagreement test fixture. Outcomes: at or under 50 bps the row is within_threshold and the mart publishes the median of valid prices. Over 50 bps the disagreement row is stored either way; a dashboard gets a warning and a flagged row, and a liquidation engine gets blocked, the value is held back and the consumer fails closed.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One threshold, two prices, a recorded decision</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The gap is stored for every paired minute. The threshold decides what the mart publishes.</text>
+
+    <!-- formula -->
+    <rect x="40" y="108" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="140" fill="#f6f9fc" font-size="16" font-family="ui-monospace,monospace">gap_bps = |binance − coinbase| ÷ mean(binance, coinbase) × 10,000</text>
+    <text x="1140" y="140" fill="#a9bdd0" font-size="14" text-anchor="end">50 bps = 0.50%</text>
+
+    <!-- callouts -->
+    <rect x="110" y="180" width="300" height="104" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="126" y="204" fill="#6cb6ff" font-size="13" font-weight="700">MINUTE A · 18.4 bps</text>
+    <text x="126" y="228" fill="#a9bdd0" font-size="13">Binance 118,400.00</text>
+    <text x="126" y="248" fill="#a9bdd0" font-size="13">Coinbase 118,618.00</text>
+    <text x="126" y="270" fill="#f6f9fc" font-size="13">218.00 ÷ 118,509.00 × 10,000</text>
+
+    <rect x="760" y="180" width="300" height="104" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="776" y="204" fill="#f0a35e" font-size="13" font-weight="700">MINUTE B · 120.0 bps</text>
+    <text x="776" y="228" fill="#a9bdd0" font-size="13">Binance 117,800.00</text>
+    <text x="776" y="248" fill="#a9bdd0" font-size="13">Coinbase 119,222.00</text>
+    <text x="776" y="270" fill="#f6f9fc" font-size="13">1,422.00 ÷ 118,511.00 × 10,000</text>
+
+    <!-- axis: 0..150 bps over x 80..1120 -->
+    <rect x="80" y="318" width="346.7" height="28" fill="#6cb6ff" opacity="0.18"/>
+    <rect x="426.7" y="318" width="693.3" height="28" fill="#f0a35e" opacity="0.14"/>
+    <line x1="80" y1="346" x2="1120" y2="346" stroke="#4f6780" stroke-width="2"/>
+    <g stroke="#2a3f58">
+      <line x1="80" y1="346" x2="80" y2="354"/><line x1="253.3" y1="346" x2="253.3" y2="354"/>
+      <line x1="600" y1="346" x2="600" y2="354"/><line x1="773.3" y1="346" x2="773.3" y2="354"/>
+      <line x1="946.7" y1="346" x2="946.7" y2="354"/><line x1="1120" y1="346" x2="1120" y2="354"/>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="80" y="370">0</text><text x="253.3" y="370">25</text>
+      <text x="600" y="370">75</text><text x="773.3" y="370">100</text>
+      <text x="946.7" y="370">125</text><text x="1120" y="370">150 bps</text>
+    </g>
+    <line x1="426.7" y1="306" x2="426.7" y2="356" stroke="#f6f9fc" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="426.7" y="370" fill="#f6f9fc" font-size="12" font-weight="700" text-anchor="middle">50 threshold</text>
+
+    <path d="M207.6 284 V332" stroke="#6cb6ff" stroke-width="1.5"/>
+    <circle cx="207.6" cy="332" r="7" fill="#6cb6ff"/>
+    <path d="M912 284 V332" stroke="#f0a35e" stroke-width="1.5"/>
+    <circle cx="912" cy="332" r="7" fill="#f0a35e"/>
+
+    <!-- outcomes -->
+    <rect x="40" y="398" width="360" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="426" fill="#6cb6ff" font-size="13" font-weight="700">≤ 50 bps · ANY CONSUMER</text>
+    <text x="58" y="454" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">within_threshold</text>
+    <text x="58" y="482" fill="#a9bdd0" font-size="13.5">The mart publishes the median</text>
+    <text x="58" y="502" fill="#a9bdd0" font-size="13.5">of valid provider prices.</text>
+
+    <rect x="420" y="398" width="360" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="438" y="426" fill="#f0a35e" font-size="13" font-weight="700">&gt; 50 bps · DASHBOARD</text>
+    <text x="438" y="454" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">warning</text>
+    <text x="438" y="482" fill="#a9bdd0" font-size="13.5">Publish a flagged row; the chart</text>
+    <text x="438" y="502" fill="#a9bdd0" font-size="13.5">shows the warning beside the price.</text>
+
+    <rect x="800" y="398" width="360" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="818" y="426" fill="#c9a2ff" font-size="13" font-weight="700">&gt; 50 bps · LIQUIDATION ENGINE</text>
+    <text x="818" y="454" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">blocked</text>
+    <text x="818" y="482" fill="#a9bdd0" font-size="13.5">Hold the value back.</text>
+    <text x="818" y="502" fill="#a9bdd0" font-size="13.5">The consumer fails closed.</text>
+
+    <text x="40" y="574" fill="#f6f9fc" font-size="14">In every case the row stays in <tspan font-family="ui-monospace,monospace">fct_price_disagreement</tspan>. Nothing picks the first non-null price.</text>
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Illustrative prices. 18.4 bps is the largest gap in the post's sample report; 120 bps is its disagreement fixture; 50 bps is the contract threshold.</text>
+  </g>
+</svg>

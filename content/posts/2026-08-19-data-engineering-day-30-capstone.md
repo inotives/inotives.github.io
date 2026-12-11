@@ -35,6 +35,8 @@ The capstone is successful when a reader can answer five ordinary questions with
 - Did the job run with fresh, complete input?
 - Which code and rule produced the final number?
 
+![Six stages left to right: provider APIs (Binance and Coinbase, BTC/USDT once a minute); raw_price_response (payload as received, HTTP status, run_id, error bodies too); stg_market_price (UTC time, decimal price, both symbols, parse_status); fct_price_disagreement (gap_bps per minute, within_threshold, warning or blocked); mart_daily_btc_usdt_price (one row per UTC day, the only table consumers query); and a per-run quality report (freshness, completeness, validity, consistency, schema). Q1, what did each provider actually return, is answered by the raw table; Q2, did the providers disagree and by how much, by the disagreement table; Q3, what price was published for a given day, by the mart; Q4, did the job run with fresh, complete input, by the quality report. Q5, which code and rule produced the final number, is answered across every layer by the run_id on each row and the code, dbt models and config in version control: the 50 bps gap threshold and the 10-minute freshness target.](/assets/images/cap-five-questions.svg)
+
 That is a better finish line than "the script called an API successfully."
 
 ## 1. Choose the smallest useful contract
@@ -125,6 +127,8 @@ select
 from paired;
 ```
 
+![The gap formula: absolute difference between the Binance and Coinbase prices, divided by their mean, times 10,000; 50 bps is 0.50%. On a 0 to 150 bps scale with the threshold at 50, illustrative minute A has Binance 118,400.00 and Coinbase 118,618.00: 218.00 divided by 118,509.00 times 10,000 is 18.4 bps. Minute B has Binance 117,800.00 and Coinbase 119,222.00: 1,422.00 divided by 118,511.00 times 10,000 is 120.0 bps. At or under 50 bps, for any consumer, the row is within_threshold and the mart publishes the median of valid provider prices. Over 50 bps, a dashboard gets warning and a flagged row; a liquidation engine gets blocked, the value is held back and it fails closed. In every case the row stays in fct_price_disagreement.](/assets/images/cap-gap-policy.svg)
+
 Store that result in a `fct_price_disagreement` table. Add a policy column such as `within_threshold`, `warning`, or `blocked`. The published mart can use a documented rule, for example the median of valid provider prices when the gap is within the threshold. When it is not, publish a flagged row or hold the value back. The right response depends on the consumer. A dashboard can show a warning; a liquidation engine should fail closed.
 
 ## 5. Publish a narrow daily mart
@@ -162,13 +166,15 @@ Symbol: BTC/USDT
 Providers requested: 2
 Providers with valid prices: 2
 Newest observation: 2026-08-19T00:59:12Z
-Observations this UTC day: 1,438 / expected 1,440
+Observations for 2026-08-18 (UTC): 1,438 / expected 1,440
 Largest provider gap: 18.4 bps
 Rows with parse errors: 0
 Result: pass with 2 missing observations
 ```
 
 The expected count needs an explicit rule. With one observation per minute from two providers, a full UTC day expects 2,880 raw observations, though maintenance windows and an initial partial day will change that. Say which figure the report uses and why. A count without a denominator is decorative.
+
+![Illustrative: 1,438 observations against an expected 1,440 (one per minute for 1,440 minutes) is 99.9% complete, 2 missing minutes, a pass with the gap noted. The same 1,438 against an expected 2,880 (2 providers times 1,440 minutes, 1,440 each) is 49.9% complete with 1,442 missing, about one provider's whole day, and should fail. A provider maintenance window or the first, partial day of a new pipeline lowers the expected figure, so record which rule produced it.](/assets/images/cap-denominator.svg)
 
 Useful checks for this capstone are simple:
 

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">The capstone's layers and the question each one answers</title>
+  <desc id="desc">Six stages left to right. Provider APIs: Binance and Coinbase, BTC/USDT once a minute. Raw layer, raw_price_response: the payload as received with HTTP status and run_id, error bodies included. Standardised layer, stg_market_price: UTC timestamp, decimal price, canonical and provider symbol, parse_status. Disagreement, fct_price_disagreement: gap_bps per minute with a policy of within_threshold, warning or blocked. Daily mart, mart_daily_btc_usdt_price: one row per UTC day for consumers. Quality report: freshness, completeness, validity, consistency and schema. Under them, the reader's questions: what did each provider actually return is answered by the raw layer; did the providers disagree and by how much by the disagreement table; what price was published for a given day by the mart; did the job run with fresh, complete input by the quality report. Which code and rule produced the final number is answered across every layer by the run_id on each row and the code, dbt models and config (50 bps gap threshold, 10 minute freshness target) in version control.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five questions, answered without opening a log</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each layer is a table someone can query. Each question has one place to look.</text>
+
+    <!-- stage boxes: x = 40 + i*190, width 170 -->
+    <g font-size="12.5">
+      <rect x="40" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="142" fill="#a9bdd0" font-size="12" font-weight="700">SOURCE</text>
+      <text x="56" y="168" fill="#f6f9fc" font-weight="700" font-size="15">Provider APIs</text>
+      <text x="56" y="196" fill="#a9bdd0">Binance, Coinbase</text>
+      <text x="56" y="216" fill="#a9bdd0">BTC/USDT,</text>
+      <text x="56" y="236" fill="#a9bdd0">once a minute</text>
+
+      <rect x="230" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="246" y="142" fill="#6cb6ff" font-size="12" font-weight="700">RAW</text>
+      <text x="246" y="166" fill="#6cb6ff" font-size="11.5" font-family="ui-monospace,monospace">raw_price_</text>
+      <text x="246" y="182" fill="#6cb6ff" font-size="11.5" font-family="ui-monospace,monospace">response</text>
+      <text x="246" y="208" fill="#a9bdd0">payload as received,</text>
+      <text x="246" y="228" fill="#a9bdd0">HTTP status, run_id;</text>
+      <text x="246" y="248" fill="#a9bdd0">error bodies too</text>
+
+      <rect x="420" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="436" y="142" fill="#6cb6ff" font-size="12" font-weight="700">STANDARDISED</text>
+      <text x="436" y="166" fill="#6cb6ff" font-size="11.5" font-family="ui-monospace,monospace">stg_market_price</text>
+      <text x="436" y="208" fill="#a9bdd0">UTC time, decimal</text>
+      <text x="436" y="228" fill="#a9bdd0">price, both symbols,</text>
+      <text x="436" y="248" fill="#a9bdd0">parse_status</text>
+
+      <rect x="610" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="626" y="142" fill="#f0a35e" font-size="12" font-weight="700">DISAGREEMENT</text>
+      <text x="626" y="166" fill="#f0a35e" font-size="11.5" font-family="ui-monospace,monospace">fct_price_</text>
+      <text x="626" y="182" fill="#f0a35e" font-size="11.5" font-family="ui-monospace,monospace">disagreement</text>
+      <text x="626" y="208" fill="#a9bdd0">gap_bps per minute,</text>
+      <text x="626" y="228" fill="#a9bdd0">within_threshold,</text>
+      <text x="626" y="248" fill="#a9bdd0">warning or blocked</text>
+
+      <rect x="800" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="816" y="142" fill="#c9a2ff" font-size="12" font-weight="700">DAILY MART</text>
+      <text x="816" y="166" fill="#c9a2ff" font-size="11.5" font-family="ui-monospace,monospace">mart_daily_</text>
+      <text x="816" y="182" fill="#c9a2ff" font-size="11.5" font-family="ui-monospace,monospace">btc_usdt_price</text>
+      <text x="816" y="208" fill="#a9bdd0">one row per UTC day,</text>
+      <text x="816" y="228" fill="#a9bdd0">the only table</text>
+      <text x="816" y="248" fill="#a9bdd0">consumers query</text>
+
+      <rect x="990" y="116" width="170" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="1006" y="142" fill="#c9a2ff" font-size="12" font-weight="700">QUALITY REPORT</text>
+      <text x="1006" y="168" fill="#f6f9fc" font-weight="700" font-size="15">Per run</text>
+      <text x="1006" y="196" fill="#a9bdd0">freshness,</text>
+      <text x="1006" y="216" fill="#a9bdd0">completeness,</text>
+      <text x="1006" y="236" fill="#a9bdd0">validity, consistency,</text>
+      <text x="1006" y="256" fill="#a9bdd0">schema</text>
+    </g>
+
+    <path d="M210 196 H226" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M400 196 H416" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M590 196 H606" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M780 196 H796" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M970 196 H986" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- question connectors -->
+    <g stroke="#4f6780" stroke-width="2" stroke-dasharray="4 4">
+      <path d="M315 276 V306"/>
+      <path d="M695 276 V306"/>
+      <path d="M885 276 V306"/>
+      <path d="M1075 276 V306"/>
+    </g>
+
+    <!-- questions -->
+    <g font-size="13.5">
+      <rect x="230" y="306" width="170" height="92" rx="10" fill="#0f1d2f"/>
+      <text x="246" y="332" fill="#6cb6ff" font-size="12" font-weight="700">Q1</text>
+      <text x="246" y="354" fill="#f6f9fc">What did each</text>
+      <text x="246" y="374" fill="#f6f9fc">provider actually</text>
+      <text x="246" y="394" fill="#f6f9fc">return?</text>
+
+      <rect x="610" y="306" width="170" height="92" rx="10" fill="#0f1d2f"/>
+      <text x="626" y="332" fill="#f0a35e" font-size="12" font-weight="700">Q2</text>
+      <text x="626" y="354" fill="#f6f9fc">Did the providers</text>
+      <text x="626" y="374" fill="#f6f9fc">disagree, and by</text>
+      <text x="626" y="394" fill="#f6f9fc">how much?</text>
+
+      <rect x="800" y="306" width="170" height="92" rx="10" fill="#0f1d2f"/>
+      <text x="816" y="332" fill="#c9a2ff" font-size="12" font-weight="700">Q3</text>
+      <text x="816" y="354" fill="#f6f9fc">What price was</text>
+      <text x="816" y="374" fill="#f6f9fc">published for a</text>
+      <text x="816" y="394" fill="#f6f9fc">given day?</text>
+
+      <rect x="990" y="306" width="170" height="92" rx="10" fill="#0f1d2f"/>
+      <text x="1006" y="332" fill="#c9a2ff" font-size="12" font-weight="700">Q4</text>
+      <text x="1006" y="354" fill="#f6f9fc">Did the job run</text>
+      <text x="1006" y="374" fill="#f6f9fc">with fresh, complete</text>
+      <text x="1006" y="394" fill="#f6f9fc">input?</text>
+    </g>
+
+    <!-- Q5 band -->
+    <rect x="40" y="422" width="1120" height="86" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="450" fill="#a9bdd0" font-size="12" font-weight="700">Q5 · ACROSS EVERY LAYER</text>
+    <text x="60" y="474" fill="#f6f9fc" font-size="15" font-weight="700">Which code and rule produced the final number?</text>
+    <text x="60" y="496" fill="#a9bdd0" font-size="13">The run_id on each row, plus code, dbt models and config in version control: the 50 bps gap threshold, the 10-minute freshness target.</text>
+
+    <text x="40" y="538" fill="#6f8aa3" font-size="12">Layers, table names, questions and contract values from the post's capstone design.</text>
+  </g>
+</svg>

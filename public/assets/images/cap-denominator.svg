@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">The same observation count against two expected totals</title>
+  <desc id="desc">Illustrative. The sample quality report counts 1,438 observations for a UTC day. Against 1,440 expected, one observation per minute for a day, that is 99.9% complete: 2 minutes missing, a pass with a note. Against 2,880 expected raw observations, two providers times 1,440 minutes, the same 1,438 is 49.9% complete: 1,442 missing, roughly one provider's whole day, which should fail. Maintenance windows and a first partial day lower the expected figure, so the report should state which denominator it uses and why.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="470" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">1,438 observations: pass or fail?</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">It depends on what the report expected. Write the denominator down next to the count.</text>
+
+    <!-- bar A -->
+    <text x="40" y="146" fill="#f6f9fc" font-size="15" font-weight="700">Expected 1,440</text>
+    <text x="40" y="168" fill="#a9bdd0" font-size="13">1 per minute × 1,440 min</text>
+    <rect x="300" y="128" width="800" height="44" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <rect x="300" y="128" width="798.9" height="44" rx="6" fill="#6cb6ff" opacity="0.85"/>
+    <text x="316" y="156" fill="#0b1522" font-size="15" font-weight="700">1,438 · 99.9%</text>
+    <text x="300" y="196" fill="#6cb6ff" font-size="13.5">2 missing minutes. Pass, with the gap noted in the report.</text>
+
+    <!-- bar B -->
+    <text x="40" y="256" fill="#f6f9fc" font-size="15" font-weight="700">Expected 2,880</text>
+    <text x="40" y="278" fill="#a9bdd0" font-size="13">2 providers × 1,440 min</text>
+    <rect x="300" y="238" width="800" height="44" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <line x1="700" y1="232" x2="700" y2="288" stroke="#4f6780" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="300" y="238" width="399.4" height="44" rx="6" fill="#f0a35e" opacity="0.85"/>
+    <text x="316" y="266" fill="#0b1522" font-size="15" font-weight="700">1,438 · 49.9%</text>
+    <text x="716" y="266" fill="#f0a35e" font-size="14">1,442 missing</text>
+    <text x="500" y="304" fill="#a9bdd0" font-size="12" text-anchor="middle">provider 1: 1,440</text>
+    <text x="900" y="304" fill="#a9bdd0" font-size="12" text-anchor="middle">provider 2: 1,440</text>
+    <text x="300" y="328" fill="#f0a35e" font-size="13.5">About one provider's whole day is absent. This should fail.</text>
+
+    <!-- note -->
+    <rect x="40" y="356" width="1120" height="62" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="60" y="382" fill="#f6f9fc" font-size="14" font-weight="700">The expected figure moves too.</text>
+    <text x="60" y="404" fill="#a9bdd0" font-size="13.5">A provider maintenance window or the first, partial day of a new pipeline lowers it. Record which rule produced the number the report divides by.</text>
+
+    <text x="40" y="448" fill="#6f8aa3" font-size="12">Illustrative. 1,438, 1,440 and 2,880 are the figures in the post's sample quality report and the paragraph after it.</text>
+  </g>
+</svg>
