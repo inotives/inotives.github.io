@@ -122,18 +122,20 @@ def gold_daily_revenue():
 
 `expect_or_drop` is intentionally a strong action. It is suitable only when an invalid row should not reach Silver. If the business needs to investigate every bad order, use an expectation that records metrics while keeping the row, or write rejected records to a separate quarantine dataset.
 
+![Illustrative batch of 6 Bronze orders at the Silver boundary: o-101 at 120.00, o-102 at 45.50, an order with a NULL order_id at 60.00, o-104 at minus 15.00, o-105 at 300.00 and o-106 at 80.25; 2 of the 6 fail the valid_order expectation. Warn (EXPECT, dp.expect) writes all 6 rows and counts 2 failures in the event log. Drop (ON VIOLATION DROP ROW, expect_or_drop) writes 4 rows and counts 2 dropped. Fail (ON VIOLATION FAIL UPDATE, expect_or_fail) stops the update so the batch does not reach Silver. Quarantine, a pattern built from a second dataset with the inverted condition, sends 4 rows to Silver and keeps the 2 failing rows for investigation.](/assets/images/dlf-expectation-actions.svg)
+
 The materialized view is declarative. The pipeline can use an incremental refresh strategy when it is valid, then fall back to a full recomputation when source changes require it. That is an operational advantage for this kind of model, but it means the team must watch refresh duration and cost rather than assuming every update is incremental.
 
 ## The same LDP model in SQL
 
-The SQL version expresses the same boundary. SQL is often the better LDP authoring choice when the transformation is filters, projections, joins, and aggregates.
+The SQL version expresses the same boundary. As in the Python version, the expectation checks the output columns, so it tests `net_amount` rather than the raw `amount`. SQL is often the better LDP authoring choice when the transformation is filters, projections, joins, and aggregates.
 
 ```sql
 CREATE OR REFRESH STREAMING TABLE main.commerce.silver_orders
 (
   CONSTRAINT valid_order EXPECT (
     order_id IS NOT NULL
-    AND CAST(amount AS DECIMAL(18,2)) >= 0
+    AND net_amount >= 0
     AND order_ts IS NOT NULL
   ) ON VIOLATION DROP ROW
 )
@@ -231,11 +233,15 @@ dbt project:  silver_orders -> fct_daily_revenue -> finance dashboard
 
 The two systems need an explicit handoff contract. Define the Silver table's owner, primary key, update semantics, timezone, late-arrival policy, schema-change policy, and freshness expectation. Without that, the dbt model will quietly inherit unknown streaming behaviour.
 
+![Three columns. Lakeflow Declarative Pipelines owns the moving data: S3 files and CDC events flow into main.bronze.orders, raw replayable evidence, then into main.commerce.silver_orders, typed, deduplicated and CDC-aware behind an expectations gate, with streaming checkpoints, AUTO CDC, expectations and an event log. The handoff contract for silver_orders lists owner, primary key, update semantics, timezone, late-arrival policy, schema-change policy and freshness expectation. dbt owns the meaning: it reads silver_orders as a source, builds fct_daily_revenue as an incremental merge on daily_revenue_key with a 3-day late-arrival window, and feeds the finance dashboard, with ref() graph, data tests, docs and pull-request review. Rule: one dataset, one owner.](/assets/images/dlf-hybrid-boundary.svg)
+
 ## The costs of hybrid
 
 Hybrid is not free. It creates two deployment mechanisms, two sets of run metadata, and two places where a failure can happen. The team must decide how a dbt run waits for the LDP pipeline, how it detects a stale Silver source, and where the combined alert appears.
 
 Avoid hybrid when the workflow does not need it. A small batch-only warehouse with a few transformations can use dbt plus Databricks Jobs. A streaming platform whose Gold tables are operational projections rather than analyst-owned marts can stay inside LDP. Splitting responsibility before a real difference in workflow exists only increases coordination.
+
+![Decision path. Question 1: does data arrive continuously, change after landing, or come as CDC? If no, a small batch-only warehouse uses dbt plus Databricks Jobs. If yes, LDP owns Bronze and Silver. Question 2: are the Gold tables analyst-owned marts where dbt conventions already live? If yes, hybrid: LDP for Bronze and Silver, dbt for Gold, with a written handoff contract on the Silver table. If no, the Gold tables are operational projections and everything stays in LDP. The post's example, a 10 TB Databricks lakehouse with file-based CDC, starts as a hybrid with each tool deployed through its own reviewed CI job.](/assets/images/dlf-choose-path.svg)
 
 For a 10 TB Databricks lakehouse with file-based CDC, a sensible first version is LDP for Bronze and Silver, then dbt for stable Gold marts. Keep the code in the `lakehouse-data-products` repository, deploy each tool through its own reviewed CI job, and make the table boundary visible in Unity Catalog and dbt documentation.
 

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Four ways to handle rows that fail an LDP expectation</title>
+  <desc id="desc">Illustrative batch of 6 Bronze orders arriving at the Silver boundary: o-101 at 120.00, o-102 at 45.50, an order with a NULL order_id at 60.00, o-104 at minus 15.00, o-105 at 300.00 and o-106 at 80.25. Two rows fail the valid_order expectation: the NULL order_id and the negative amount. Warn, a plain EXPECT or dp.expect, writes all 6 rows and records 2 failures in the event log. Drop, ON VIOLATION DROP ROW or dp.expect_or_drop, writes 4 rows and records 2 dropped. Fail, ON VIOLATION FAIL UPDATE or dp.expect_or_fail, stops the update so the batch does not reach Silver. Quarantine is a pattern rather than a built-in action: a second dataset with the inverted condition keeps the 2 failing rows for investigation while Silver gets the 4 valid ones.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The expectation action decides what Silver sees</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same 6 orders, same valid_order rule. Drop is the strong choice: use it only when a bad row should never reach Silver.</text>
+
+    <!-- input -->
+    <rect x="40" y="114" width="330" height="530" rx="14" fill="#1a2c44"/>
+    <text x="60" y="146" fill="#6f8aa3" font-size="13" font-weight="700">BRONZE BATCH · 6 ORDERS</text>
+    <text x="60" y="168" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">order_id IS NOT NULL AND</text>
+    <text x="60" y="186" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">net_amount &gt;= 0 AND</text>
+    <text x="60" y="204" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">order_ts IS NOT NULL</text>
+    <g font-family="ui-monospace,monospace" font-size="14">
+      <rect x="60" y="224" width="290" height="40" rx="8" fill="#0f1d2f"/><text x="76" y="249" fill="#f6f9fc">o-101</text><text x="334" y="249" fill="#f6f9fc" text-anchor="end">120.00</text>
+      <rect x="60" y="272" width="290" height="40" rx="8" fill="#0f1d2f"/><text x="76" y="297" fill="#f6f9fc">o-102</text><text x="334" y="297" fill="#f6f9fc" text-anchor="end">45.50</text>
+      <rect x="60" y="320" width="290" height="40" rx="8" fill="#3a2a1c" stroke="#f0a35e"/><text x="76" y="345" fill="#f0a35e">NULL</text><text x="334" y="345" fill="#f0a35e" text-anchor="end">60.00</text>
+      <rect x="60" y="368" width="290" height="40" rx="8" fill="#3a2a1c" stroke="#f0a35e"/><text x="76" y="393" fill="#f0a35e">o-104</text><text x="334" y="393" fill="#f0a35e" text-anchor="end">-15.00</text>
+      <rect x="60" y="416" width="290" height="40" rx="8" fill="#0f1d2f"/><text x="76" y="441" fill="#f6f9fc">o-105</text><text x="334" y="441" fill="#f6f9fc" text-anchor="end">300.00</text>
+      <rect x="60" y="464" width="290" height="40" rx="8" fill="#0f1d2f"/><text x="76" y="489" fill="#f6f9fc">o-106</text><text x="334" y="489" fill="#f6f9fc" text-anchor="end">80.25</text>
+    </g>
+    <text x="60" y="540" fill="#f0a35e" font-size="15" font-weight="700">2 of 6 fail</text>
+    <text x="60" y="564" fill="#a9bdd0" font-size="13">a missing order_id and a</text>
+    <text x="60" y="582" fill="#a9bdd0" font-size="13">negative amount</text>
+
+    <!-- warn -->
+    <rect x="400" y="114" width="370" height="256" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="420" y="146" fill="#6cb6ff" font-size="13" font-weight="700">WARN</text>
+    <text x="420" y="168" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">EXPECT (…)  ·  @dp.expect</text>
+    <text x="420" y="214" fill="#f6f9fc" font-size="28" font-weight="700">6 rows</text>
+    <text x="530" y="214" fill="#a9bdd0" font-size="14">written to Silver</text>
+    <text x="420" y="246" fill="#a9bdd0" font-size="14">2 failures counted in the event log</text>
+    <line x1="420" y1="274" x2="750" y2="274" stroke="#2a3f58"/>
+    <text x="420" y="300" fill="#a9bdd0" font-size="13">Use when every order must stay</text>
+    <text x="420" y="318" fill="#a9bdd0" font-size="13">visible and the failure rate is</text>
+    <text x="420" y="336" fill="#a9bdd0" font-size="13">what you monitor.</text>
+
+    <!-- drop -->
+    <rect x="790" y="114" width="370" height="256" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="810" y="146" fill="#f0a35e" font-size="13" font-weight="700">DROP</text>
+    <text x="810" y="168" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">ON VIOLATION DROP ROW · expect_or_drop</text>
+    <text x="810" y="214" fill="#f6f9fc" font-size="28" font-weight="700">4 rows</text>
+    <text x="920" y="214" fill="#a9bdd0" font-size="14">written to Silver</text>
+    <text x="810" y="246" fill="#a9bdd0" font-size="14">2 dropped, counted in the event log</text>
+    <line x1="810" y1="274" x2="1140" y2="274" stroke="#2a3f58"/>
+    <text x="810" y="300" fill="#a9bdd0" font-size="13">The post's example. The two bad orders</text>
+    <text x="810" y="318" fill="#a9bdd0" font-size="13">are gone from Silver; only the counts</text>
+    <text x="810" y="336" fill="#a9bdd0" font-size="13">say they existed.</text>
+
+    <!-- fail -->
+    <rect x="400" y="388" width="370" height="256" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="420" y="420" fill="#c9a2ff" font-size="13" font-weight="700">FAIL</text>
+    <text x="420" y="442" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">ON VIOLATION FAIL UPDATE · expect_or_fail</text>
+    <text x="420" y="488" fill="#f6f9fc" font-size="28" font-weight="700">update stops</text>
+    <text x="420" y="520" fill="#a9bdd0" font-size="14">this batch does not reach Silver</text>
+    <line x1="420" y1="548" x2="750" y2="548" stroke="#2a3f58"/>
+    <text x="420" y="574" fill="#a9bdd0" font-size="13">Use when a single bad row means the</text>
+    <text x="420" y="592" fill="#a9bdd0" font-size="13">source is broken and a person must</text>
+    <text x="420" y="610" fill="#a9bdd0" font-size="13">look before anything is published.</text>
+
+    <!-- quarantine -->
+    <rect x="790" y="388" width="370" height="256" rx="14" fill="#1a2c44" stroke="#2a3f58" stroke-dasharray="7 5"/>
+    <text x="810" y="420" fill="#f6f9fc" font-size="13" font-weight="700">QUARANTINE · A PATTERN</text>
+    <text x="810" y="442" fill="#a9bdd0" font-size="12">a second dataset with the inverted condition</text>
+    <text x="810" y="488" fill="#f6f9fc" font-size="28" font-weight="700">4 + 2</text>
+    <text x="900" y="488" fill="#a9bdd0" font-size="14">Silver + quarantine</text>
+    <text x="810" y="520" fill="#a9bdd0" font-size="14">failing rows kept with their evidence</text>
+    <line x1="810" y1="548" x2="1140" y2="548" stroke="#2a3f58"/>
+    <text x="810" y="574" fill="#a9bdd0" font-size="13">Use when the business must investigate</text>
+    <text x="810" y="592" fill="#a9bdd0" font-size="13">every bad order, not just count it.</text>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Illustrative orders. Actions as in the Databricks expectations docs; quarantine is built from two datasets, not a fourth ON VIOLATION option.</text>
+  </g>
+</svg>
