@@ -5,11 +5,11 @@ tags: [skills, ai-agents, workflow, data-engineering, data-analysis, developer-t
 summary: "A practical evaluation of the mattpocock/skills ecosystem — how its composable agent skills apply to data engineering and analysis workflows, what works, what doesn't, and where it fits."
 ---
 
-## Evaluating mattpocock/skills for Data Engineering and Analysis Workflows
-
 Matt Pocock's `/skills` repository has grown to 105k stars by packaging real engineering practices into composable agent skills. The pitch: small, adaptable skill files that fix common failure modes in AI-assisted development — misalignment, verbosity, broken code, and architectural decay.
 
 The skills live as `SKILL.md` files under `skills/engineering/`, `skills/productivity/`, and `skills/misc/`. You install them with `npx skills@latest add mattpocock/skills`, pick what you want, and your agent loads them from `~/.agents/skills/<name>/SKILL.md`.
+
+This evaluation reflects the repo as of 20 May 2026. The catalog has changed since: it now lists `diagnosing-bugs`, `to-tickets` and `to-spec` where this post discusses `diagnose`, `to-issues` and `to-prd`, and `caveman`, `zoom-out` and `write-a-skill` are no longer in it.
 
 This evaluation looks at them from the perspective of a data engineer or analyst — a workflow that involves pipelines, SQL, notebooks, dashboards, infrastructure-as-code, and a lot of context-switching between tools.
 
@@ -72,6 +72,8 @@ Data engineering involves a lot of "why is this broken?" — failed dbt runs, un
 6. Cleanup + ask "what would have prevented this"
 
 The emphasis on building a fast feedback loop first is the key insight. For data work, that often means a minimal SQL query against a test dataset, a dbt test case, or a small PySpark script — not the full pipeline. The skill's guidance on non-deterministic bugs ("raise the reproduction rate until it is debuggable") is directly applicable to flaky tests in data test suites.
+
+![The diagnose skill's six phases with an illustrative reading for a failing dbt not_null test. 1, build a feedback loop: a minimal query against a small test table that fails the same way in seconds. A gate follows: no hypotheses until the loop exists. 2, reproduce: capture the exact failing test, row and message. 3, rank 3 to 5 hypotheses, such as a renamed source field, a join that drops rows, or a late batch. 4, instrument: one probe per hypothesis, one variable at a time. 5, fix plus a dbt test that fails without the fix. 6, clean up and write down what would have caught it earlier. Flaky failures: raise the reproduction rate first.](/assets/images/mps-diagnose-loop.svg)
 
 ### /grill-with-docs — aligning on data model terminology
 
@@ -153,6 +155,8 @@ For a data engineer, a typical day might look like:
 5. **Handoff.** `/handoff` at end of day so a second session (or a colleague) can pick up without re-reading the full conversation.
 
 This is not theoretical — this is the actual pattern I have been running. The skills replace ad-hoc prompting with structured process, and the file-based format means they survive model upgrades and platform changes.
+
+![Five skills across one working day, each leaving a file: /triage on the backlog leaves labelled issues; /diagnose on a dbt test failure leaves a fix and a regression test; /grill-with-docs for a new model leaves a CONTEXT.md entry and an ADR; /prototype with a throwaway dbt model leaves validated logic; /handoff at the end of the day leaves a handoff document. Where the fit is thinner: no built-in data knowledge, software vocabulary that SQL-only teams must translate, and /caveman suits engineers rather than business analysts.](/assets/images/mps-data-day.svg)
 
 ## Verdict
 
