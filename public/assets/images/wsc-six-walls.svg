@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Six walls a plain webfetch hits, and which tools in the post get past each</title>
+  <desc id="desc">Six cards. 1, rate limits: search APIs run out of quota (Google's free tier is 100 queries a day) and direct fetches get the IP blocked; Firecrawl and Browser Use Cloud rotate proxies. 2, JavaScript rendering: a plain fetch of a single-page app returns the Loading skeleton; Firecrawl, Crawl4AI and Browser Use render the page in a browser. 3, anti-bot systems such as Cloudflare, Akamai and DataDome flag the request; Firecrawl, Scrapling, Crawl4AI stealth mode and Browser Use Cloud handle it. 4, CAPTCHAs such as reCAPTCHA, hCaptcha and Turnstile return a challenge page; Scrapling handles Cloudflare Turnstile and Browser Use Cloud handles CAPTCHAs. 5, paywalls and login walls: the agent has no credentials; Crawl4AI can reuse saved browser profiles and Browser Use can fill login forms, but none of the tools buys a subscription. 6, extraction noise: the page arrives with navigation, ads and cookie banners mixed in; Jina Reader, Firecrawl and Crawl4AI return clean markdown and ScrapeGraphAI extracts fields from a prompt.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Six walls between webfetch and the content</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">What a plain HTTP fetch gets back at each wall, and which tools from this post get through.</text>
+
+    <g font-size="13">
+      <!-- row 1 -->
+      <rect x="40" y="112" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="146" fill="#f0a35e" font-size="24" font-weight="700">1</text>
+      <text x="86" y="145" fill="#f6f9fc" font-size="16" font-weight="700">Rate limits</text>
+      <text x="58" y="178" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="58" y="198" fill="#a9bdd0">Quota exhausted (Google: 100/day),</text>
+      <text x="58" y="217" fill="#a9bdd0">then a blocked IP</text>
+      <line x1="58" y1="238" x2="382" y2="238" stroke="#2a3f58"/>
+      <text x="58" y="262" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">GETS THROUGH</text>
+      <text x="58" y="284" fill="#6cb6ff" font-weight="700">Firecrawl</text><text x="136" y="284" fill="#a9bdd0">proxy rotation, throttling</text>
+      <text x="58" y="306" fill="#6cb6ff" font-weight="700">Browser Use Cloud</text><text x="196" y="306" fill="#a9bdd0">proxy rotation</text>
+
+      <rect x="420" y="112" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="438" y="146" fill="#f0a35e" font-size="24" font-weight="700">2</text>
+      <text x="466" y="145" fill="#f6f9fc" font-size="16" font-weight="700">JavaScript rendering</text>
+      <text x="438" y="178" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="438" y="198" fill="#a9bdd0">An empty &lt;div&gt; and "Loading..."</text>
+      <text x="438" y="217" fill="#a9bdd0">from a React or Vue app</text>
+      <line x1="438" y1="238" x2="762" y2="238" stroke="#2a3f58"/>
+      <text x="438" y="262" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">GETS THROUGH</text>
+      <text x="438" y="284" fill="#6cb6ff" font-weight="700">Firecrawl, Crawl4AI</text><text x="584" y="284" fill="#a9bdd0">render, then extract</text>
+      <text x="438" y="306" fill="#6cb6ff" font-weight="700">Browser Use</text><text x="532" y="306" fill="#a9bdd0">drives a real browser</text>
+
+      <rect x="800" y="112" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="818" y="146" fill="#f0a35e" font-size="24" font-weight="700">3</text>
+      <text x="846" y="145" fill="#f6f9fc" font-size="16" font-weight="700">Anti-bot systems</text>
+      <text x="818" y="178" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="818" y="198" fill="#a9bdd0">Flagged by Cloudflare, Akamai,</text>
+      <text x="818" y="217" fill="#a9bdd0">DataDome on the first request</text>
+      <line x1="818" y1="238" x2="1142" y2="238" stroke="#2a3f58"/>
+      <text x="818" y="262" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">GETS THROUGH</text>
+      <text x="818" y="284" fill="#6cb6ff" font-weight="700">Firecrawl, Scrapling</text><text x="970" y="284" fill="#a9bdd0">built in</text>
+      <text x="818" y="306" fill="#6cb6ff" font-weight="700">Crawl4AI, Browser Use Cloud</text>
+      <text x="818" y="326" fill="#a9bdd0">stealth modes</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="364" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="398" fill="#f0a35e" font-size="24" font-weight="700">4</text>
+      <text x="86" y="397" fill="#f6f9fc" font-size="16" font-weight="700">CAPTCHAs</text>
+      <text x="58" y="430" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="58" y="450" fill="#a9bdd0">A reCAPTCHA, hCaptcha or</text>
+      <text x="58" y="469" fill="#a9bdd0">Turnstile challenge page</text>
+      <line x1="58" y1="490" x2="382" y2="490" stroke="#2a3f58"/>
+      <text x="58" y="514" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">GETS THROUGH</text>
+      <text x="58" y="536" fill="#6cb6ff" font-weight="700">Scrapling</text><text x="136" y="536" fill="#a9bdd0">Cloudflare Turnstile</text>
+      <text x="58" y="558" fill="#6cb6ff" font-weight="700">Browser Use Cloud</text><text x="196" y="558" fill="#a9bdd0">CAPTCHA handling</text>
+
+      <rect x="420" y="364" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="438" y="398" fill="#f0a35e" font-size="24" font-weight="700">5</text>
+      <text x="466" y="397" fill="#f6f9fc" font-size="16" font-weight="700">Paywalls and logins</text>
+      <text x="438" y="430" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="438" y="450" fill="#a9bdd0">The teaser paragraph; the agent</text>
+      <text x="438" y="469" fill="#a9bdd0">has no credentials</text>
+      <line x1="438" y1="490" x2="762" y2="490" stroke="#2a3f58"/>
+      <text x="438" y="514" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">PARTLY</text>
+      <text x="438" y="536" fill="#6cb6ff" font-weight="700">Crawl4AI</text><text x="508" y="536" fill="#a9bdd0">reuses saved login profiles</text>
+      <text x="438" y="558" fill="#6cb6ff" font-weight="700">Browser Use</text><text x="532" y="558" fill="#a9bdd0">fills login forms</text>
+      <text x="438" y="580" fill="#6f8aa3" font-size="12">You still need your own account.</text>
+
+      <rect x="800" y="364" width="360" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="818" y="398" fill="#f0a35e" font-size="24" font-weight="700">6</text>
+      <text x="846" y="397" fill="#f6f9fc" font-size="16" font-weight="700">Extraction noise</text>
+      <text x="818" y="430" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">WEBFETCH GETS</text>
+      <text x="818" y="450" fill="#a9bdd0">The article buried in nav, ads,</text>
+      <text x="818" y="469" fill="#a9bdd0">sidebars and cookie banners</text>
+      <line x1="818" y1="490" x2="1142" y2="490" stroke="#2a3f58"/>
+      <text x="818" y="514" fill="#6f8aa3" font-size="11" font-weight="700" letter-spacing="1">GETS THROUGH</text>
+      <text x="818" y="536" fill="#6cb6ff" font-weight="700">Jina, Firecrawl, Crawl4AI</text><text x="1004" y="536" fill="#a9bdd0">clean markdown</text>
+      <text x="818" y="558" fill="#6cb6ff" font-weight="700">ScrapeGraphAI</text><text x="928" y="558" fill="#a9bdd0">fields from a prompt</text>
+    </g>
+
+    <text x="40" y="628" fill="#6f8aa3" font-size="12">Tool capabilities as described in this post, June 2026. Google figure: Custom Search JSON API free tier.</text>
+  </g>
+</svg>
