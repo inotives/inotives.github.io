@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">A paginated API response is one page, not the whole answer</title>
+  <desc id="desc">Illustrative request for 09:00 to 09:15. The API returns three pages: page 1 with 100 records and a next cursor, page 2 with 100 records and a next cursor, and page 3 with 64 records and no next cursor, 264 records in total. A loader that stops after page 1 gets HTTP 200, loads 100 of 264 records, and if it advances its high-water mark to the latest time on page 1, the 164 records on pages 2 and 3 can be skipped for good. A loader that follows the cursor until the source says there is no next page loads all 264 records, records 3 pages in its run record, and only then commits the run and advances the checkpoint.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A 200 response is one page, not the whole answer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The same request for 09:00–09:15, read two ways. Only the source's "no next page" ends the loop.</text>
+
+    <!-- pages -->
+    <rect x="40" y="110" width="340" height="490" rx="14" fill="#1a2c44"/>
+    <text x="60" y="142" fill="#6f8aa3" font-size="13" font-weight="700">WHAT THE API HAS</text>
+    <g font-size="14">
+      <rect x="60" y="160" width="300" height="84" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="76" y="188" fill="#f6f9fc" font-weight="700">Page 1 · 100 records</text>
+      <text x="76" y="212" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">HTTP 200</text>
+      <text x="76" y="232" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">next_cursor: "c2"</text>
+      <path d="M210 244 V266" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="60" y="272" width="300" height="84" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="76" y="300" fill="#f6f9fc" font-weight="700">Page 2 · 100 records</text>
+      <text x="76" y="324" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">HTTP 200</text>
+      <text x="76" y="344" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">next_cursor: "c3"</text>
+      <path d="M210 356 V378" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="60" y="384" width="300" height="84" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="76" y="412" fill="#f6f9fc" font-weight="700">Page 3 · 64 records</text>
+      <text x="76" y="436" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">HTTP 200</text>
+      <text x="76" y="456" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">next_cursor: null</text>
+    </g>
+    <text x="60" y="510" fill="#f6f9fc" font-size="20" font-weight="700">264 <tspan fill="#a9bdd0" font-size="14" font-weight="400">records in total</tspan></text>
+    <text x="60" y="540" fill="#a9bdd0" font-size="13">Every page returns 200. The status code</text>
+    <text x="60" y="558" fill="#a9bdd0" font-size="13">says nothing about how many pages remain.</text>
+
+    <!-- stop after page 1 -->
+    <rect x="420" y="110" width="740" height="230" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="440" y="142" fill="#f0a35e" font-size="13" font-weight="700">A · STOPS AFTER THE FIRST 200</text>
+    <rect x="440" y="160" width="700" height="26" rx="5" fill="#0f1d2f"/>
+    <rect x="440" y="160" width="265" height="26" rx="5" fill="#f0a35e"/>
+    <text x="452" y="178" fill="#142337" font-size="13" font-weight="700">100 loaded</text>
+    <text x="718" y="178" fill="#f0a35e" font-size="13">164 never requested (pages 2 and 3)</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="440" y="222">The job logs success: one request, no exception.</text>
+      <text x="440" y="246">If it advances the high-water mark to the latest time on page 1,</text>
+      <text x="440" y="270">later pages that hold the same or earlier times fall behind it.</text>
+    </g>
+    <text x="440" y="310" fill="#f6f9fc" font-size="15" font-weight="700">Status should be <tspan fill="#f0a35e">partial</tspan> or <tspan fill="#f0a35e">failed</tspan>, not succeeded.</text>
+
+    <!-- follow cursor -->
+    <rect x="420" y="360" width="740" height="240" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="440" y="392" fill="#6cb6ff" font-size="13" font-weight="700">B · FOLLOWS THE CURSOR UNTIL IT IS NULL</text>
+    <rect x="440" y="410" width="700" height="26" rx="5" fill="#6cb6ff"/>
+    <text x="452" y="428" fill="#142337" font-size="13" font-weight="700">264 loaded</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="440" y="470">Each page is retained raw and loaded idempotently before the next request.</text>
+      <text x="440" y="494">The loop ends only when the source says there is no next page.</text>
+    </g>
+    <rect x="440" y="512" width="700" height="66" rx="8" fill="#0f1d2f"/>
+    <text x="456" y="538" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">pages_requested=3  records_received=264  status=succeeded</text>
+    <text x="456" y="562" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">then: commit the run, advance the checkpoint</text>
+
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Illustrative page sizes and cursors. Steps follow the post's pagination loop in section 6.</text>
+  </g>
+</svg>
