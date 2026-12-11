@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Fine-tuning and harnessing as five layers, and what happens when a new model arrives</title>
+  <desc id="desc">Five layers from the post, top to bottom. Layer 1, fine-tuned model weights: durable knowledge of how the author writes code; it removes "the model doesn't know my style" errors; when a new base model arrives it must be re-trained, though the dataset is reusable. Layers 2 to 5 are context supplied per session and carry over to a new model by changing a config. Layer 2, system prompt: removes "the model doesn't know the project rules" errors. Layer 3, RAG context: removes "the model doesn't have the right documentation" errors. Layer 4, tool access: removes "the model can't actually do anything" errors. Layer 5, dynamic few-shot examples: the most similar past queries. Together they produce a specialised, context-aware response.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Weights hold your style. Context holds today's work.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each layer removes one class of error. Only the first is locked to the model you trained.</text>
+
+    <text x="60" y="128" fill="#6f8aa3" font-size="12" font-weight="700">LAYER</text>
+    <text x="420" y="128" fill="#6f8aa3" font-size="12" font-weight="700">REMOVES THE ERROR</text>
+    <text x="900" y="128" fill="#6f8aa3" font-size="12" font-weight="700">WHEN A NEW BASE MODEL DROPS</text>
+
+    <!-- layer 1 -->
+    <rect x="40" y="140" width="1120" height="84" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="172" fill="#f0a35e" font-size="13" font-weight="700">1 · FINE-TUNED WEIGHTS</text>
+    <text x="60" y="198" fill="#f6f9fc" font-size="15">How I write code</text>
+    <text x="60" y="216" fill="#a9bdd0" font-size="12">durable · baked in once</text>
+    <text x="420" y="190" fill="#f6f9fc" font-size="15">"The model doesn't know my style"</text>
+    <rect x="900" y="160" width="240" height="44" rx="10" fill="#3a2a1c"/>
+    <text x="916" y="179" fill="#f0a35e" font-size="13" font-weight="700">Re-train</text>
+    <text x="916" y="197" fill="#a9bdd0" font-size="12">the dataset is reusable</text>
+
+    <!-- bracket label -->
+    <text x="60" y="256" fill="#6cb6ff" font-size="12" font-weight="700">PER SESSION · IN THE CONTEXT WINDOW</text>
+
+    <!-- layers 2-5 -->
+    <rect x="40" y="266" width="840" height="72" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="296" fill="#6cb6ff" font-size="13" font-weight="700">2 · SYSTEM PROMPT</text>
+    <text x="60" y="320" fill="#a9bdd0" font-size="13">project conventions</text>
+    <text x="420" y="308" fill="#f6f9fc" font-size="15">"The model doesn't know the project rules"</text>
+
+    <rect x="40" y="350" width="840" height="72" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="380" fill="#6cb6ff" font-size="13" font-weight="700">3 · RAG CONTEXT</text>
+    <text x="60" y="404" fill="#a9bdd0" font-size="13">docs, API references, similar code</text>
+    <text x="420" y="392" fill="#f6f9fc" font-size="15">"The model doesn't have the right documentation"</text>
+
+    <rect x="40" y="434" width="840" height="72" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="464" fill="#6cb6ff" font-size="13" font-weight="700">4 · TOOL ACCESS</text>
+    <text x="60" y="488" fill="#a9bdd0" font-size="13">files, shell, databases, search</text>
+    <text x="420" y="476" fill="#f6f9fc" font-size="15">"The model can't actually do anything"</text>
+
+    <rect x="40" y="518" width="840" height="72" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="548" fill="#6cb6ff" font-size="13" font-weight="700">5 · DYNAMIC FEW-SHOT</text>
+    <text x="60" y="572" fill="#a9bdd0" font-size="13">most similar past queries</text>
+    <text x="420" y="560" fill="#a9bdd0" font-size="15">shows the pattern for this exact kind of task</text>
+
+    <rect x="900" y="282" width="240" height="292" rx="12" fill="#1b3350"/>
+    <text x="1020" y="410" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="middle">Carries over</text>
+    <text x="1020" y="434" fill="#a9bdd0" font-size="13" text-anchor="middle">same prompt, tools and</text>
+    <text x="1020" y="452" fill="#a9bdd0" font-size="13" text-anchor="middle">retrieval; change a config</text>
+
+    <path d="M600 594 V616" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="40" y="622" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+    <text x="600" y="650" fill="#f6f9fc" font-size="15" text-anchor="middle">Output: a specialised, context-aware response. A tuned model starts from a better baseline for the same context.</text>
+
+    <text x="40" y="700" fill="#6f8aa3" font-size="12">Layers and error classes as listed in the post's "How They Work Together" section. Start with layers 2–5; fine-tune when they hit their ceiling.</text>
+  </g>
+</svg>

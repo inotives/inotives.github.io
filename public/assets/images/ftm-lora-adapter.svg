@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">LoRA trains two small matrices beside a frozen base weight</title>
+  <desc id="desc">Illustrative dimensions. A base weight matrix W of 4096 by 4096 holds 16,777,216 values and stays frozen during LoRA training. Beside it sit two small trainable matrices: B, 4096 by 8, and A, 8 by 4096, at rank 8. Together they hold 2 times 4096 times 8, which is 65,536 trainable values, about 0.39% of W. The layer's output becomes W times x plus B times A times x. In the post's mlx-lm command, --num-layers 16 adds adapters to 16 layers and leaves the rest untouched. The base knowledge stays in W, and a low learning rate of 1e-5 or lower with few iterations steers the model gently, which is the post's mitigation for catastrophic forgetting.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#2a3f58" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">LoRA leaves the base model alone</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Full fine-tuning moves every weight. LoRA freezes them and trains two thin matrices beside each one it adapts.</text>
+
+    <!-- W -->
+    <text x="60" y="140" fill="#f6f9fc" font-size="16" font-weight="700">W · base weight</text>
+    <text x="210" y="140" fill="#a9bdd0" font-size="14">frozen</text>
+    <rect x="60" y="156" width="300" height="300" rx="6" fill="#1a2c44"/>
+    <rect x="60" y="156" width="300" height="300" rx="6" fill="url(#grid)" stroke="#6f8aa3" stroke-width="2"/>
+    <rect x="150" y="286" width="120" height="40" rx="8" fill="#0f1d2f" stroke="#6f8aa3"/>
+    <text x="210" y="312" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">FROZEN</text>
+    <text x="60" y="484" fill="#f6f9fc" font-size="15" font-family="ui-monospace,monospace">4096 × 4096</text>
+    <text x="60" y="506" fill="#a9bdd0" font-size="14">16,777,216 values, never updated</text>
+
+    <text x="400" y="318" fill="#6f8aa3" font-size="40" text-anchor="middle">+</text>
+
+    <!-- B -->
+    <text x="440" y="140" fill="#6cb6ff" font-size="16" font-weight="700">B</text>
+    <rect x="440" y="156" width="26" height="300" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="440" y="484" fill="#6cb6ff" font-size="15" font-family="ui-monospace,monospace">4096 × 8</text>
+
+    <text x="508" y="314" fill="#6f8aa3" font-size="28" text-anchor="middle">×</text>
+
+    <!-- A -->
+    <text x="540" y="282" fill="#6cb6ff" font-size="16" font-weight="700">A</text>
+    <rect x="540" y="293" width="300" height="26" rx="4" fill="#23405e" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="540" y="346" fill="#6cb6ff" font-size="15" font-family="ui-monospace,monospace">8 × 4096</text>
+    <text x="540" y="484" fill="#a9bdd0" font-size="14">B and A drawn wider than scale.</text>
+    <text x="540" y="506" fill="#a9bdd0" font-size="14">Rank 8 is the "8" in both shapes.</text>
+
+    <!-- tally -->
+    <rect x="880" y="156" width="280" height="300" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="900" y="188" fill="#6cb6ff" font-size="13" font-weight="700">TRAINABLE PER ADAPTED MATRIX</text>
+    <text x="900" y="226" fill="#a9bdd0" font-size="15" font-family="ui-monospace,monospace">2 × 4096 × 8</text>
+    <text x="900" y="272" fill="#f6f9fc" font-size="32" font-weight="700">65,536</text>
+    <text x="900" y="296" fill="#a9bdd0" font-size="14">values</text>
+    <line x1="900" y1="320" x2="1140" y2="320" stroke="#2a3f58"/>
+    <text x="900" y="362" fill="#f6f9fc" font-size="32" font-weight="700">0.39%</text>
+    <text x="900" y="386" fill="#a9bdd0" font-size="14">of the 16,777,216 in W</text>
+    <text x="900" y="428" fill="#a9bdd0" font-size="13">The adapter can be removed or</text>
+    <text x="900" y="446" fill="#a9bdd0" font-size="13">swapped; W is the same file.</text>
+
+    <!-- formula -->
+    <rect x="60" y="530" width="1100" height="48" rx="10" fill="#0f1d2f"/>
+    <text x="80" y="561" fill="#f6f9fc" font-size="17" font-family="ui-monospace,monospace">output = W·x <tspan fill="#6cb6ff">+ B·A·x</tspan></text>
+    <text x="460" y="561" fill="#a9bdd0" font-size="14">the base answer, plus a small learned correction toward your patterns</text>
+
+    <!-- mitigations -->
+    <text x="60" y="612" fill="#f6f9fc" font-size="15" font-weight="700">Against catastrophic forgetting</text>
+    <text x="60" y="636" fill="#a9bdd0" font-size="14"><tspan fill="#6cb6ff" font-family="ui-monospace,monospace">--num-layers 16</tspan> adapts 16 layers only · learning rate 1e-5 or lower · few iterations, e.g. <tspan fill="#6cb6ff" font-family="ui-monospace,monospace">--iters 600</tspan></text>
+
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Illustrative: a 4096-wide matrix and rank 8. Real layer sizes and default rank depend on the model and the mlx-lm configuration.</text>
+  </g>
+</svg>

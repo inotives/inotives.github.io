@@ -111,6 +111,8 @@ Output: Specialized, context-aware, accurate response
 
 Each layer narrows the problem. Fine-tuning eliminates an entire class of "the model doesn't know my style" errors. System prompts eliminate "the model doesn't know the project rules" errors. RAG eliminates "the model doesn't have the right documentation" errors. Tool access eliminates "the model can't actually do anything" errors.
 
+![Five layers. Layer 1, fine-tuned weights, holds how the author writes code and removes "the model doesn't know my style" errors; when a new base model arrives it must be re-trained, though the dataset is reusable. Layers 2 to 5 live in the context window per session and carry over to a new model by changing a config: the system prompt removes "the model doesn't know the project rules", RAG context removes "the model doesn't have the right documentation", tool access removes "the model can't actually do anything", and dynamic few-shot examples show the most similar past queries. Together they produce a specialised, context-aware response.](/assets/images/ftm-layer-stack.svg)
+
 The accuracy gains compound. A fine-tuned model with good RAG context will outperform a generic model with great RAG context, because the fine-tuned model starts from a better baseline. It already knows your patterns — the RAG context just gives it the specific details it needs for this task.
 
 ### The Practical Recommendation
@@ -140,6 +142,8 @@ The model forgets what it learned during pretraining. You fine-tune it on your R
 This happens because fine-tuning adjusts weights that hold *all* the model's knowledge, not just the knowledge you want to change. A model that was trained on the entire internet has general capabilities baked into those weights. When you nudge them toward your specific patterns, you risk nudging away from everything else.
 
 The mitigation: use LoRA/QLoRA instead of full fine-tuning. LoRA adds small adapter matrices on top of frozen base weights, so the original knowledge stays intact. You're layering your patterns on top, not replacing the foundation. Also, keep the learning rate low (1e-5 or lower) and train for fewer iterations — you want to gently steer the model, not rewire it.
+
+![Illustrative dimensions: a frozen 4096 × 4096 base weight W holds 16,777,216 values. LoRA trains two small matrices beside it, B (4096 × 8) and A (8 × 4096) at rank 8, which hold 2 × 4096 × 8 = 65,536 values, about 0.39% of W. The output becomes W·x + B·A·x. With --num-layers 16, adapters go on 16 layers only; a learning rate of 1e-5 or lower and few iterations, such as --iters 600, keep the change gentle.](/assets/images/ftm-lora-adapter.svg)
 
 #### The Context-Length Memory Trap
 
@@ -172,6 +176,8 @@ This is still exploration, not production. My current plan:
 3. **Evaluate** — Test against a held-out set of coding tasks. Does the fine-tuned model produce better code for *my* projects than the base model?
 4. **Export to GGUF** — Fuse the adapter, export, load into Ollama as a local coding assistant.
 5. **Layer harnessing on top** — System prompts for project context, MCP tools for file access, RAG for documentation.
+
+![The planned pipeline in five steps: curate 500–1,000 versioned JSONL examples from git commits, code reviews and project patterns; train Gemma 4 12B with QLoRA at 4-bit on a 32 GB M2 Max; evaluate on held-out tasks against the base model, going back to the dataset if it isn't better; fuse the adapter and export to GGUF; serve in Ollama with system prompts, MCP tools and RAG on top. The whole loop reruns every month or two as conventions change. Notes: 500 excellent examples beat 5,000 mediocre ones, and only stable patterns are worth fine-tuning.](/assets/images/ftm-retrain-loop.svg)
 
 The open questions I'm still working through:
 
