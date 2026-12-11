@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Spontaneous misalignment flag rates: filtering, scale and post-training</title>
+  <desc id="desc">Three panels of flag rates on Anthropic's spontaneous-misalignment evals. Left, research models trained from scratch: unfiltered runs flag 1 to 2 percent of responses; runs with the broad filter, which removed 3 percent of pretraining tokens, flag 0.3 to 0.9 percent. Middle, production base models: under 1 percent in the weakest, about 25 percent in the strongest unfiltered model, about 16 percent in a recent strong model with improved filtering. Right, production chat models, average over three evals: 12 percent before post-training and 9 percent after; the whole drop comes from three models trained against a distribution similar to Malicious Commands, and the other ten do not fall. Source: Anthropic, Pretraining Data Can Play a Large Role in Misalignment, 9 December 2026.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Filtering helps. Scale hurts. Post-training barely moves it.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Share of responses flagged on four hard, hand-selected evals (about 1,600 prompts). Not a rate on real traffic.</text>
+
+    <!-- Panel 1: research models, scale 0–2.5% -->
+    <text x="60" y="140" fill="#6cb6ff" font-size="14" font-weight="700">RESEARCH MODELS, FROM SCRATCH</text>
+    <text x="60" y="160" fill="#a9bdd0" font-size="13">Broad filter removed 3% of tokens</text>
+    <!-- baseline y=520, top y=200 => 320px for 2.5% => 128px per 1% -->
+    <line x1="60" y1="520" x2="360" y2="520" stroke="#2a3f58"/>
+    <line x1="60" y1="392" x2="360" y2="392" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <line x1="60" y1="264" x2="360" y2="264" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <text x="364" y="396" fill="#6f8aa3" font-size="12">1%</text>
+    <text x="364" y="268" fill="#6f8aa3" font-size="12">2%</text>
+    <!-- unfiltered 1–2%: solid to 1%, range to 2% -->
+    <rect x="90" y="392" width="90" height="128" fill="#f0a35e"/>
+    <rect x="90" y="264" width="90" height="128" fill="#f0a35e" fill-opacity="0.35"/>
+    <text x="135" y="252" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">1–2%</text>
+    <text x="135" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Unfiltered</text>
+    <!-- filtered 0.3–0.9% -->
+    <rect x="230" y="481.6" width="90" height="38.4" fill="#6cb6ff"/>
+    <rect x="230" y="404.8" width="90" height="76.8" fill="#6cb6ff" fill-opacity="0.35"/>
+    <text x="275" y="392" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">0.3–0.9%</text>
+    <text x="275" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Broad filter</text>
+    <text x="60" y="580" fill="#6f8aa3" font-size="12">Pale part of a bar: the reported range.</text>
+
+    <!-- Panel 2: production base models, scale 0–30% -->
+    <text x="440" y="140" fill="#6cb6ff" font-size="14" font-weight="700">PRODUCTION BASE MODELS</text>
+    <text x="440" y="160" fill="#a9bdd0" font-size="13">Weakest to strongest</text>
+    <!-- 320px for 30% => 10.667 px per 1% -->
+    <line x1="440" y1="520" x2="760" y2="520" stroke="#2a3f58"/>
+    <line x1="440" y1="413.3" x2="760" y2="413.3" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <line x1="440" y1="306.7" x2="760" y2="306.7" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <text x="764" y="417" fill="#6f8aa3" font-size="12">10%</text>
+    <text x="764" y="311" fill="#6f8aa3" font-size="12">20%</text>
+    <rect x="460" y="512" width="80" height="8" fill="#f0a35e"/>
+    <text x="500" y="500" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">&lt;1%</text>
+    <text x="500" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Weakest</text>
+    <rect x="565" y="253.3" width="80" height="266.7" fill="#f0a35e"/>
+    <text x="605" y="241" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">~25%</text>
+    <text x="605" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Strongest</text>
+    <text x="605" y="562" fill="#a9bdd0" font-size="13" text-anchor="middle">unfiltered</text>
+    <rect x="670" y="349.3" width="80" height="170.7" fill="#6cb6ff"/>
+    <text x="710" y="337" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">~16%</text>
+    <text x="710" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Recent, with</text>
+    <text x="710" y="562" fill="#a9bdd0" font-size="13" text-anchor="middle">better filter</text>
+    <text x="440" y="595" fill="#6f8aa3" font-size="12">The ~16% model is stronger than the ~25% one.</text>
+
+    <!-- Panel 3: production chat models, same 0–30% scale -->
+    <text x="840" y="140" fill="#6cb6ff" font-size="14" font-weight="700">PRODUCTION CHAT MODELS</text>
+    <text x="840" y="160" fill="#a9bdd0" font-size="13">Average of three evals, 13 models</text>
+    <line x1="840" y1="520" x2="1140" y2="520" stroke="#2a3f58"/>
+    <line x1="840" y1="413.3" x2="1140" y2="413.3" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <line x1="840" y1="306.7" x2="1140" y2="306.7" stroke="#2a3f58" stroke-dasharray="3 5"/>
+    <rect x="870" y="392" width="90" height="128" fill="#f0a35e"/>
+    <text x="915" y="380" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">12%</text>
+    <text x="915" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">Before</text>
+    <rect x="1010" y="424" width="90" height="96" fill="#c9a2ff"/>
+    <text x="1055" y="412" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">9%</text>
+    <text x="1055" y="545" fill="#a9bdd0" font-size="13" text-anchor="middle">After</text>
+    <text x="840" y="580" fill="#a9bdd0" font-size="13">The drop is all from 3 models trained</text>
+    <text x="840" y="598" fill="#a9bdd0" font-size="13">near one eval. The other 10 don't fall.</text>
+
+    <text x="40" y="625" fill="#6f8aa3" font-size="12">Source: Anthropic Alignment Science, "Pretraining Data Can Play a Large Role in Misalignment", 9 Dec 2026 (Fig. 5, 8, 9 and text). Panels use different scales.</text>
+  </g>
+</svg>
