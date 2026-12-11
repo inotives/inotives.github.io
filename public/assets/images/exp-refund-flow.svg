@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How a support agent's refund proposal becomes a one-time grant</title>
+  <desc id="desc">Step 1: the agent reads the case, order, delivery evidence, previous refunds and refund policy, with no access to the payment provider. Step 2: it returns a proposal, for example a partial refund of 24.00 US dollars for invoice 4502 with reason code service_outage. Step 3: a policy check asks whether the amount is below 25 dollars and the reason is allowed for automatic refunds. If yes, the workflow mints a one-time grant automatically. If the amount is 25 dollars or more, or the case falls outside policy, the support lead reviews the proposal; rejecting it ends the flow with no refund, approving it issues an equally narrow grant. Either grant allows one refund on invoice 4502, at most the approved amount, expiring at 10:15 UTC. Step 4: the payment call carries an idempotency key, so a retry does not refund twice, and expiry stops a stale run from calling later. Step 5: the audit event records agent version, policy version, evidence IDs, approver, amount, provider transaction ID and status.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A refund without a standing refund bot</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent can read and propose. Authority to pay arrives only for one invoice, one amount, one short window.</text>
+
+    <g font-size="13">
+      <!-- 1 read -->
+      <rect x="40" y="120" width="230" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="154" fill="#6cb6ff" font-size="24" font-weight="700">1</text>
+      <text x="58" y="182" fill="#f6f9fc" font-weight="700" font-size="15">Read the case</text>
+      <text x="58" y="208" fill="#a9bdd0">case, order, delivery</text>
+      <text x="58" y="228" fill="#a9bdd0">evidence, past refunds,</text>
+      <text x="58" y="248" fill="#a9bdd0">refund policy</text>
+      <text x="58" y="290" fill="#f0a35e" font-size="12.5">✗ cannot call the payment</text>
+      <text x="58" y="308" fill="#f0a35e" font-size="12.5">provider</text>
+      <line x1="270" y1="220" x2="306" y2="220" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 2 propose -->
+      <rect x="310" y="120" width="250" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="328" y="154" fill="#6cb6ff" font-size="24" font-weight="700">2</text>
+      <text x="328" y="182" fill="#f6f9fc" font-weight="700" font-size="15">Propose</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#a9bdd0">
+        <text x="328" y="210">partial_refund</text>
+        <text x="328" y="232">USD 24.00</text>
+        <text x="328" y="254">invoice_4502</text>
+        <text x="328" y="276">service_outage</text>
+        <text x="328" y="298">incident_2026_08_31</text>
+      </g>
+      <line x1="560" y1="220" x2="596" y2="220" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 3 policy check -->
+      <path d="M720 130 L840 220 L720 310 L600 220 Z" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="720" y="200" fill="#c9a2ff" font-weight="700" text-anchor="middle">3  Policy check</text>
+      <text x="720" y="224" fill="#f6f9fc" text-anchor="middle">under $25 and</text>
+      <text x="720" y="244" fill="#f6f9fc" text-anchor="middle">reason allowed?</text>
+
+      <!-- yes -->
+      <line x1="840" y1="220" x2="896" y2="220" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+      <text x="868" y="208" fill="#6cb6ff" font-weight="700" text-anchor="middle">yes</text>
+      <rect x="900" y="170" width="260" height="100" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="918" y="204" fill="#f6f9fc" font-weight="700" font-size="15">Auto-mint grant</text>
+      <text x="918" y="230" fill="#a9bdd0">no human needed for</text>
+      <text x="918" y="250" fill="#a9bdd0">this amount and reason</text>
+
+      <!-- no -->
+      <line x1="720" y1="310" x2="720" y2="356" stroke="#f0a35e" stroke-width="2" marker-end="url(#a)"/>
+      <text x="732" y="340" fill="#f0a35e" font-weight="700">no: $25+ or outside policy</text>
+      <rect x="600" y="360" width="240" height="100" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="618" y="394" fill="#f6f9fc" font-weight="700" font-size="15">Support lead reviews</text>
+      <text x="618" y="420" fill="#a9bdd0">sees the same proposal</text>
+      <text x="618" y="440" fill="#a9bdd0">and evidence</text>
+      <line x1="600" y1="410" x2="526" y2="410" stroke="#f0a35e" stroke-width="2" marker-end="url(#a)"/>
+      <text x="563" y="398" fill="#f0a35e" text-anchor="middle">reject</text>
+      <rect x="380" y="385" width="142" height="50" rx="25" fill="#0f1d2f" stroke="#4f6780"/>
+      <text x="451" y="415" fill="#a9bdd0" text-anchor="middle">no refund</text>
+      <line x1="720" y1="460" x2="720" y2="486" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+      <text x="732" y="480" fill="#6cb6ff" font-weight="700">approve</text>
+      <line x1="1030" y1="270" x2="1030" y2="486" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- grant result -->
+      <rect x="40" y="490" width="1120" height="76" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="58" y="518" fill="#c9a2ff" font-weight="700">4  ONE-TIME GRANT</text>
+      <text x="58" y="546" fill="#f6f9fc">refund invoice 4502, at most the approved amount, expires 10:15 UTC</text>
+      <text x="660" y="518" fill="#6cb6ff" font-weight="700">IDEMPOTENCY KEY</text>
+      <text x="660" y="546" fill="#a9bdd0">retry returns the first result, never a second refund</text>
+    </g>
+
+    <text x="40" y="598" fill="#6f8aa3" font-size="12">Illustrative flow from the post. The audit event records agent and policy version, evidence IDs, approver, amount, provider transaction ID and status.</text>
+  </g>
+</svg>
