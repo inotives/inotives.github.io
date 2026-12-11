@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">The same BTC exposure question against an ambiguous mart and a classified one</title>
+  <desc id="desc">The question is "What is our BTC exposure across wallets and exchanges?". Against a mart with only symbol, network and balance, the agent groups by symbol = 'BTC' and answers "Total BTC exposure: 12.4 BTC, worth $1.47M". That one number may blend native Bitcoin, wrapped BTC on Ethereum, a bridged token with the same display symbol, and centralised-exchange with on-chain balances. Against a mart that carries canonical_asset_id, asset_type, is_native_asset, is_wrapped_asset and economic_exposure_group_id, the agent answers with native BTC exposure of 8.1 BTC and wrapped BTC exposure of 4.3 BTC across Ethereum and Arbitrum, shown separately because the mart marks them as different asset forms. 8.1 plus 4.3 is the same 12.4 BTC.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same 12.4 BTC, two very different answers</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">"What is our BTC exposure across wallets and exchanges?" The mart decides whether the agent can tell asset forms apart.</text>
+
+    <!-- left -->
+    <rect x="40" y="114" width="540" height="470" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">AMBIGUOUS MART</text>
+    <rect x="60" y="160" width="500" height="44" rx="8" fill="#0f1d2f"/>
+    <text x="76" y="188" fill="#a9bdd0" font-size="14" font-family="ui-monospace,monospace">symbol · network · balance</text>
+    <text x="60" y="236" fill="#a9bdd0" font-size="13">the agent writes the obvious query</text>
+    <rect x="60" y="248" width="500" height="40" rx="8" fill="#0f1d2f"/>
+    <text x="76" y="274" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">... WHERE symbol = 'BTC'</text>
+
+    <rect x="60" y="310" width="500" height="34" rx="6" fill="#f0a35e"/>
+    <text x="310" y="333" fill="#142337" font-size="15" font-weight="700" text-anchor="middle">12.4 BTC · one number, unknown mix</text>
+
+    <text x="60" y="380" fill="#f6f9fc" font-size="15" font-weight="700">"Total BTC exposure: 12.4 BTC, worth $1.47M."</text>
+    <text x="60" y="412" fill="#a9bdd0" font-size="13">It reads neatly, but may blend:</text>
+    <g fill="#a9bdd0" font-size="14">
+      <text x="60" y="440">• native Bitcoin</text>
+      <text x="60" y="464">• wrapped BTC on Ethereum</text>
+      <text x="60" y="488">• a bridged token with the same display symbol</text>
+      <text x="60" y="512">• centralised-exchange and on-chain balances</text>
+    </g>
+    <text x="60" y="556" fill="#f0a35e" font-size="14" font-weight="700">The agent never says it combined them.</text>
+
+    <!-- right -->
+    <rect x="620" y="114" width="540" height="470" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="146" fill="#6cb6ff" font-size="13" font-weight="700">AGENT-SAFE MART</text>
+    <rect x="640" y="160" width="500" height="64" rx="8" fill="#0f1d2f"/>
+    <text x="656" y="186" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">canonical_asset_id · asset_type · is_native_asset</text>
+    <text x="656" y="208" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">is_wrapped_asset · economic_exposure_group_id</text>
+    <text x="640" y="256" fill="#a9bdd0" font-size="13">the classification is already in the rows</text>
+
+    <rect x="640" y="310" width="327" height="34" rx="6" fill="#6cb6ff"/>
+    <text x="803" y="333" fill="#142337" font-size="15" font-weight="700" text-anchor="middle">native · 8.1 BTC</text>
+    <rect x="971" y="310" width="169" height="34" rx="6" fill="#c9a2ff"/>
+    <text x="1055" y="333" fill="#142337" font-size="15" font-weight="700" text-anchor="middle">wrapped · 4.3</text>
+
+    <text x="640" y="380" fill="#f6f9fc" font-size="15" font-weight="700">"Native BTC exposure is 8.1 BTC.</text>
+    <text x="640" y="404" fill="#f6f9fc" font-size="15" font-weight="700">Wrapped BTC exposure is 4.3 BTC</text>
+    <text x="640" y="428" fill="#f6f9fc" font-size="15" font-weight="700">across Ethereum and Arbitrum."</text>
+    <text x="640" y="468" fill="#a9bdd0" font-size="14">Shown separately because the mart marks</text>
+    <text x="640" y="490" fill="#a9bdd0" font-size="14">them as different asset forms.</text>
+    <text x="640" y="556" fill="#6cb6ff" font-size="14" font-weight="700">The mart carried the distinction, not the model.</text>
+
+    <text x="40" y="622" fill="#f6f9fc" font-size="15">The same problem shows up with stablecoins: native USDC, bridged USDC and a migrated token can share one symbol.</text>
+    <text x="40" y="654" fill="#6f8aa3" font-size="12">Figures from the post's example; bar widths to scale (8.1 + 4.3 = 12.4 BTC). The post does not split the 4.3 BTC between Ethereum and Arbitrum.</text>
+  </g>
+</svg>

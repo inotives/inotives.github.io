@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Joining May 10 balances to today's mapping versus the mapping valid on May 10</title>
+  <desc id="desc">Illustrative mapping history for two tokens, with the question "Why did portfolio value drop on May 10?" asked on 24 July 2026. Token XYZ maps to contract v1 from 1 January to 1 June 2026, then to contract v2 after a migration. Token ABC has an active mapping until it is delisted on 20 May 2026, and none after that. Joining May 10 balances to today's mapping table maps XYZ to the v2 contract, applying the migration backwards, and finds no active mapping for ABC, so ABC's balance silently disappears. Joining on effective_from and effective_to uses the mappings valid on May 10: XYZ to contract v1 and ABC to its active mapping. A historical answer must use historical truth.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A historical answer needs the mapping that was true then</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">"Why did portfolio value drop on May 10?" asked on 24 July. Same balances, two joins.</text>
+
+    <!-- timeline -->
+    <rect x="40" y="110" width="1120" height="250" rx="14" fill="#1a2c44"/>
+    <text x="60" y="140" fill="#6f8aa3" font-size="13" font-weight="700">asset_provider_mappings · effective_from → effective_to</text>
+    <g font-size="12" fill="#6f8aa3" text-anchor="middle">
+      <text x="240" y="176">Apr</text><text x="440" y="176">May</text><text x="640" y="176">Jun</text><text x="840" y="176">Jul</text><text x="1040" y="176">Aug</text>
+    </g>
+    <g stroke="#2a3f58"><line x1="240" y1="184" x2="240" y2="320"/><line x1="440" y1="184" x2="440" y2="320"/><line x1="640" y1="184" x2="640" y2="320"/><line x1="840" y1="184" x2="840" y2="320"/><line x1="1040" y1="184" x2="1040" y2="320"/></g>
+
+    <text x="60" y="226" fill="#f6f9fc" font-size="15" font-weight="700">token XYZ</text>
+    <rect x="200" y="208" width="440" height="28" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="216" y="227" fill="#6cb6ff" font-size="13" font-family="ui-monospace,monospace">→ contract v1 · to 1 Jun</text>
+    <rect x="640" y="208" width="480" height="28" rx="6" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="656" y="227" fill="#c9a2ff" font-size="13" font-family="ui-monospace,monospace">→ contract v2 · migrated 1 Jun</text>
+
+    <text x="60" y="286" fill="#f6f9fc" font-size="15" font-weight="700">token ABC</text>
+    <rect x="200" y="268" width="363" height="28" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="216" y="287" fill="#6cb6ff" font-size="13" font-family="ui-monospace,monospace">→ active · to 20 May (delisted)</text>
+    <text x="580" y="287" fill="#6f8aa3" font-size="13">no active mapping after delisting</text>
+
+    <line x1="498" y1="190" x2="498" y2="330" stroke="#f0a35e" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="498" y="348" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">10 May · report time</text>
+    <line x1="988" y1="190" x2="988" y2="330" stroke="#f6f9fc" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="988" y="348" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">24 Jul · today</text>
+
+    <!-- results -->
+    <rect x="40" y="380" width="540" height="220" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="410" fill="#f0a35e" font-size="13" font-weight="700">JOIN TO TODAY'S MAPPING</text>
+    <g font-size="14" font-family="ui-monospace,monospace">
+      <text x="60" y="446" fill="#f6f9fc">XYZ → contract v2</text><text x="300" y="446" fill="#f0a35e" font-family="system-ui,sans-serif">migration applied backwards</text>
+      <text x="60" y="478" fill="#6f8aa3" text-decoration="line-through">ABC → (no row)</text><text x="300" y="478" fill="#f0a35e" font-family="system-ui,sans-serif">balance silently disappears</text>
+    </g>
+    <text x="60" y="524" fill="#a9bdd0" font-size="14">The agent explains a drop that didn't happen,</text>
+    <text x="60" y="546" fill="#a9bdd0" font-size="14">or misses the real cause. In confident prose.</text>
+
+    <rect x="620" y="380" width="540" height="220" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="410" fill="#6cb6ff" font-size="13" font-weight="700">EFFECTIVE-DATED JOIN</text>
+    <g font-size="14" font-family="ui-monospace,monospace">
+      <text x="640" y="446" fill="#f6f9fc">XYZ → contract v1</text><text x="880" y="446" fill="#6cb6ff" font-family="system-ui,sans-serif">valid on 10 May</text>
+      <text x="640" y="478" fill="#f6f9fc">ABC → active</text><text x="880" y="478" fill="#6cb6ff" font-family="system-ui,sans-serif">still listed on 10 May</text>
+    </g>
+    <rect x="640" y="502" width="500" height="80" rx="8" fill="#0f1d2f"/>
+    <g font-size="12" font-family="ui-monospace,monospace" fill="#a9bdd0">
+      <text x="656" y="524">on prices.provider_asset_id = m.provider_asset_id</text>
+      <text x="656" y="544">and prices.observed_at &gt;= m.effective_from</text>
+      <text x="656" y="564">and prices.observed_at &lt; coalesce(m.effective_to, 'infinity')</text>
+    </g>
+
+    <text x="40" y="642" fill="#f6f9fc" font-size="15">If a mart isn't marked <tspan font-family="ui-monospace,monospace" fill="#6cb6ff">point_in_time_safe</tspan>, the agent shouldn't answer historical questions from it.</text>
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Illustrative tokens and dates. Join condition from the post.</text>
+  </g>
+</svg>
