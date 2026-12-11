@@ -43,6 +43,8 @@ Agent → MCP server → GitHub API → Actions runs → Agent polls → Agent m
 
 The third pattern is the most powerful and the most common in mid-2026 setups. The Model Context Protocol (MCP) acts as the bridge between the agent and GitHub, giving the agent programmatic control over the pipeline.
 
+![Four trigger chains, coloured by who acts. Traditional: a human pushes, CI runs lint, test and build, CD deploys. Agent-generated PR: human prompt, the agent writes code and opens a PR, CI plus AI review, human review, merge, deploy. Agent as a CI step: an issue is filed, GitHub Actions starts the agent, the agent generates changes and commits, CI validates, then auto-merge or human approval. MCP-orchestrated: agent, MCP server, GitHub API, Actions runs, the agent polls and either merges or reads the failure, fixes and re-pushes until green. In the MCP chain no human acts inside the loop; the human sets branch protection, environment approvals and runner pools.](/assets/images/cia-trigger-chains.svg)
+
 ## Why This Change Is Needed
 
 The old pipeline assumed a human in the loop at every stage. That assumption breaks when:
@@ -108,6 +110,8 @@ The labels used in most enterprise setups are:
 - `safe-to-deploy` — set by the AI review bot after validation
 
 This split prevents agent volume from bottlenecking human work and prevents agent-generated code from skipping rigor.
+
+![A PR is routed by the ai-generated label. Agent PRs get standard CI (lint, type-check, unit tests, build, with longer timeouts and a broader test matrix), a mandatory AI review (hallucination check, convention compliance, security scan, architecture consistency) that sets safe-to-deploy, a human gate that is mandatory for risky changes and forced by needs-human-review, then deploy: automatic to staging, approval-gated to production. Human PRs get standard CI, a lighter review and a faster deploy. Standard CI catches programming errors; the AI review catches generation errors: hallucinated imports, paths and functions, convention violations, injection artifacts and missing ai-generated provenance markers.](/assets/images/cia-label-routing.svg)
 
 ## What the AI Review Layer Checks
 
@@ -330,6 +334,8 @@ The scaling challenge is the primary operational concern. A single agent can gen
 **Phase 2 — Production (5-30 PRs/day):** Split pipelines by `ai-generated` label. Dedicated runner pools for agent PRs. Automated AI review with auto-approve for low-risk changes (docs, comments, formatting). Human review only for risk categories: new files, dependency changes, API surface changes.
 
 **Phase 3 — Scale (30-100+ PRs/day):** Per-agent runner pools. Merge queues to batch agent changes. Risk-based pipeline routing — classify each PR and route to the appropriate validation depth. Automated rollback for changes that fail post-deploy checks. Caching at every layer.
+
+![Three phases on a log scale of agent PRs per day. Phase 1, pilot, 1–5 a day: one monolithic pipeline, AI review on all PRs, human review for everything. Phase 2, production, 5–30 a day: pipelines split by the ai-generated label, dedicated agent runner pools, auto-approval for docs, comments and formatting, and human review only for new files, dependency and API changes. Phase 3, scale, 30–100+ a day: per-agent runner pools, merge queues, risk-based routing, automated rollback and caching at every layer. A human team handles 1–5 PRs a day; the post puts the point where a full split pipeline pays off at roughly 10–15 agent PRs a day.](/assets/images/cia-scaling-phases.svg)
 
 Key scaling strategies:
 

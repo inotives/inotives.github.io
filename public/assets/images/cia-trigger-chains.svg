@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">How the CI/CD trigger chain changes when agents write code</title>
+  <desc id="desc">Four trigger chains. Traditional: a human pushes, CI runs lint, test and build, then CD deploys. Agent-generated PR: a human prompt, the agent writes code and opens a PR, CI plus AI review, a human reviews, merge, deploy. Agent as a CI step: an issue is filed, GitHub Actions starts the agent, the agent generates changes and commits, CI validates, then auto-merge or human approval. MCP-orchestrated: the agent calls an MCP server, which calls the GitHub API; Actions runs; the agent polls the run and either merges or reads the failure, fixes the code and re-pushes, looping until CI is green. Steps are coloured by who acts: human, agent, or CI and GitHub. In the last pattern the human sets the boundaries — branch protection, environment approvals and runner pools — instead of acting inside the chain.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From one trigger chain to three</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Read each row left to right. The colour says who acts at that step.</text>
+    <text x="40" y="132" fill="#f6f9fc" font-size="14" font-weight="700">TRADITIONAL</text>
+    <text x="166" y="132" fill="#a9bdd0" font-size="13">linear, human-triggered</text>
+    <rect x="40" y="146" width="140" height="54" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="110" y="178" fill="#f6f9fc" font-size="13" text-anchor="middle">Human pushes</text>
+    <path d="M182 173 H200" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="202" y="146" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="272" y="170" fill="#f6f9fc" font-size="13" text-anchor="middle">CI: lint,</text>
+    <text x="272" y="187" fill="#f6f9fc" font-size="13" text-anchor="middle">test, build</text>
+    <path d="M344 173 H362" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="364" y="146" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="434" y="178" fill="#f6f9fc" font-size="13" text-anchor="middle">CD: deploy</text>
+    <text x="40" y="244" fill="#f6f9fc" font-size="14" font-weight="700">AGENT-GENERATED PR</text>
+    <text x="236" y="244" fill="#a9bdd0" font-size="13">a human prompts, the agent authors</text>
+    <rect x="40" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="110" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">Human prompt</text>
+    <path d="M182 285 H200" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="202" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="272" y="282" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent writes</text>
+    <text x="272" y="299" fill="#f6f9fc" font-size="13" text-anchor="middle">code</text>
+    <path d="M344 285 H362" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="364" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="434" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent opens PR</text>
+    <path d="M506 285 H524" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="526" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="596" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">CI + AI review</text>
+    <path d="M668 285 H686" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="688" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="758" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">Human reviews</text>
+    <path d="M830 285 H848" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="850" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="920" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">Merge</text>
+    <path d="M992 285 H1010" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="1012" y="258" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="1082" y="290" fill="#f6f9fc" font-size="13" text-anchor="middle">Deploy</text>
+    <text x="40" y="356" fill="#f6f9fc" font-size="14" font-weight="700">AGENT AS A CI STEP</text>
+    <text x="236" y="356" fill="#a9bdd0" font-size="13">triggered by an issue or a schedule</text>
+    <rect x="40" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="110" y="402" fill="#f6f9fc" font-size="13" text-anchor="middle">Issue filed</text>
+    <path d="M182 397 H200" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="202" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="272" y="394" fill="#f6f9fc" font-size="13" text-anchor="middle">Actions starts</text>
+    <text x="272" y="411" fill="#f6f9fc" font-size="13" text-anchor="middle">the agent</text>
+    <path d="M344 397 H362" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="364" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="434" y="394" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent generates</text>
+    <text x="434" y="411" fill="#f6f9fc" font-size="13" text-anchor="middle">changes</text>
+    <path d="M506 397 H524" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="526" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="596" y="402" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent commits</text>
+    <path d="M668 397 H686" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="688" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="758" y="402" fill="#f6f9fc" font-size="13" text-anchor="middle">CI validates</text>
+    <path d="M830 397 H848" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="850" y="370" width="140" height="54" rx="10" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="920" y="394" fill="#f6f9fc" font-size="13" text-anchor="middle">Auto-merge or</text>
+    <text x="920" y="411" fill="#f6f9fc" font-size="13" text-anchor="middle">human approve</text>
+    <text x="40" y="468" fill="#f6f9fc" font-size="14" font-weight="700">MCP-ORCHESTRATED</text>
+    <text x="216" y="468" fill="#a9bdd0" font-size="13">the agent operates the pipeline</text>
+    <rect x="40" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="110" y="514" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent</text>
+    <path d="M182 509 H200" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="202" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="272" y="514" fill="#f6f9fc" font-size="13" text-anchor="middle">MCP server</text>
+    <path d="M344 509 H362" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="364" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="434" y="514" fill="#f6f9fc" font-size="13" text-anchor="middle">GitHub API</text>
+    <path d="M506 509 H524" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="526" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="596" y="514" fill="#f6f9fc" font-size="13" text-anchor="middle">Actions runs</text>
+    <path d="M668 509 H686" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="688" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="758" y="514" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent polls</text>
+    <path d="M830 509 H848" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="850" y="482" width="140" height="54" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="920" y="506" fill="#f6f9fc" font-size="13" text-anchor="middle">Agent merges</text>
+    <text x="920" y="523" fill="#f6f9fc" font-size="13" text-anchor="middle">or fixes</text>
+    <path d="M920 536 V560 H596 V542" stroke="#c9a2ff" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arP)"/>
+    <text x="758" y="578" fill="#c9a2ff" font-size="13" text-anchor="middle">CI fails: read the failure, fix, re-push, loop until green</text>
+    <g font-size="13">
+      <rect x="40" y="626" width="16" height="16" rx="4" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/><text x="64" y="639" fill="#a9bdd0">human</text>
+      <rect x="140" y="626" width="16" height="16" rx="4" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/><text x="164" y="639" fill="#a9bdd0">agent</text>
+      <rect x="236" y="626" width="16" height="16" rx="4" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/><text x="260" y="639" fill="#a9bdd0">CI and GitHub</text>
+    </g>
+    <text x="40" y="682" fill="#f6f9fc" font-size="15">In the MCP row no human acts inside the chain. The human sets its boundaries: branch protection, environment approvals, runner pools.</text>
+    <text x="40" y="704" fill="#6f8aa3" font-size="12">Trigger chains as described in the post.</text>
+  </g>
+</svg>
