@@ -335,11 +335,11 @@ Looking back at the four skills:
 
 4. **Gotchas beat instructions** — in every case, the value of the skill grew most when real usage exposed edge cases. The initial SKILL.md was always too optimistic about data quality. The gotchas section became the most-read part of each skill.
 
-5. **Encoded preference first, capability uplift later** — three of four skills are pure SKILL.md with no executable code. The MiCA report uses MCP servers for data access (which already existed) but the skill itself is instructions. This kept build time under 30 minutes per skill and made iteration fast.
+5. **Encoded preference first, capability uplift later** — none of the four skills ships executable code. Two of them, the reconcile skill and the MiCA report, call MCP servers for data access (servers that already existed), but each skill itself is instructions. That kept first drafts quick and iteration fast; the weeks went into refining gotchas against real runs.
 
-The build order I followed: reconcile skill (2 weeks of gotcha refinement) → KYT triage (1 week) → MiCA report (3 weeks, because regulator deadlines concentrate the mind) → onboarding QA (ongoing). Each skill informed the structure of the next. The first one took the longest because the patterns weren't familiar. The third one took about 20 minutes to draft.
+The build order I followed: reconcile skill (2 weeks of gotcha refinement) → KYT triage (1 week) → MiCA report (3 weeks, because regulator deadlines concentrate the mind) → onboarding QA (ongoing). Each skill informed the structure of the next. The first draft took the longest because the patterns weren't familiar. By the third skill, the first draft took about 20 minutes; its 3 weeks went into refinement.
 
-There are no best skills, only skills that fits.
+There are no best skills, only skills that fit.
 
 ---
 
