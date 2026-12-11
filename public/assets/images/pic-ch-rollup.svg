@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How a ClickHouse materialized view feeds a SummingMergeTree rollup</title>
+  <desc id="desc">Illustrative numbers. Three inserts of BTC trades land in trades_tick on 28 July 2026: batch 1 worth 1,200,000 USD, batch 2 worth 800,000 USD and batch 3 worth 2,000,000 USD. The materialized view mv_daily_asset_volume runs its SELECT on each inserted block only, never on the whole table, and writes one partial row per batch into daily_asset_volume, a SummingMergeTree ordered by canonical_asset_id and report_date. Before a merge the table holds three rows for btc on 2026-07-28: 1,200,000, 800,000 and 2,000,000. A background merge, at no fixed time, sums rows with the same sorting key into one row of 4,000,000. A query that reads volume_usd directly returns one to three rows depending on whether merges have run. A query with sum(volume_usd) and group by returns 4,000,000 either way.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">An ingest-time rollup sums twice</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Once per insert in the materialized view, then again when background merges combine rows. Queries must finish the job.</text>
+
+    <!-- inserts -->
+    <text x="40" y="132" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">INSERTS INTO trades_tick</text>
+    <g font-size="13">
+      <rect x="40" y="146" width="270" height="62" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="172" fill="#f6f9fc" font-weight="700">Batch 1</text>
+      <text x="58" y="194" fill="#a9bdd0">btc trades worth $1,200,000</text>
+      <rect x="40" y="226" width="270" height="62" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="252" fill="#f6f9fc" font-weight="700">Batch 2</text>
+      <text x="58" y="274" fill="#a9bdd0">btc trades worth $800,000</text>
+      <rect x="40" y="306" width="270" height="62" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="332" fill="#f6f9fc" font-weight="700">Batch 3</text>
+      <text x="58" y="354" fill="#a9bdd0">btc trades worth $2,000,000</text>
+    </g>
+    <path d="M310 177 H360" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <path d="M310 257 H360" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <path d="M310 337 H360" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+
+    <!-- MV -->
+    <rect x="364" y="146" width="236" height="222" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="382" y="174" fill="#c9a2ff" font-size="13" font-weight="700" font-family="ui-monospace,Menlo,monospace">mv_daily_asset_volume</text>
+    <g fill="#f6f9fc" font-size="13">
+      <text x="382" y="206">Runs its SELECT on each</text>
+      <text x="382" y="226">inserted block only, not on</text>
+      <text x="382" y="246">the whole table.</text>
+      <text x="382" y="282" fill="#a9bdd0">One insert, one partial sum:</text>
+      <text x="382" y="302" fill="#a9bdd0">sum(volume_usd) grouped by</text>
+      <text x="382" y="322" fill="#a9bdd0">report_date, asset</text>
+    </g>
+    <path d="M600 257 H646" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+
+    <!-- target table -->
+    <text x="650" y="132" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">daily_asset_volume (SummingMergeTree)</text>
+    <rect x="650" y="146" width="510" height="132" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="668" y="170" fill="#f0a35e" font-size="13" font-weight="700">Before merge: 3 rows</text>
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace">
+      <text y="198" fill="#6f8aa3"><tspan x="668">report_date</tspan><tspan x="800">asset</tspan><tspan x="1000" text-anchor="end">volume_usd</tspan></text>
+      <text y="220" fill="#f6f9fc"><tspan x="668">2026-07-28</tspan><tspan x="800">btc</tspan><tspan x="1000" text-anchor="end">1,200,000</tspan></text>
+      <text y="242" fill="#f6f9fc"><tspan x="668">2026-07-28</tspan><tspan x="800">btc</tspan><tspan x="1000" text-anchor="end">800,000</tspan></text>
+      <text y="264" fill="#f6f9fc"><tspan x="668">2026-07-28</tspan><tspan x="800">btc</tspan><tspan x="1000" text-anchor="end">2,000,000</tspan></text>
+    </g>
+    <path d="M905 280 V322" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="918" y="306" fill="#a9bdd0" font-size="12.5">background merge, no fixed time</text>
+    <rect x="650" y="326" width="510" height="64" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="668" y="350" fill="#f0a35e" font-size="13" font-weight="700">After merge: 1 row</text>
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace"><text y="376" fill="#f6f9fc"><tspan x="668">2026-07-28</tspan><tspan x="800">btc</tspan><tspan x="1000" text-anchor="end">4,000,000</tspan></text></g>
+
+    <!-- queries -->
+    <text x="40" y="432" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">DASHBOARD QUERY</text>
+    <rect x="40" y="446" width="550" height="118" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace" fill="#a9bdd0">
+      <text x="60" y="476">select volume_usd</text>
+      <text x="60" y="496">from daily_asset_volume</text>
+      <text x="60" y="516">where canonical_asset_id = 'btc'</text>
+    </g>
+    <text x="60" y="548" fill="#f0a35e" font-size="14" font-weight="700">✗ 1 to 3 rows, depending on merges</text>
+
+    <rect x="610" y="446" width="550" height="118" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace" fill="#a9bdd0">
+      <text x="630" y="476">select report_date, sum(volume_usd)</text>
+      <text x="630" y="496">from daily_asset_volume</text>
+      <text x="630" y="516">where canonical_asset_id = 'btc' group by report_date</text>
+    </g>
+    <text x="630" y="548" fill="#6cb6ff" font-size="14" font-weight="700">✓ 4,000,000 whether merged or not</text>
+
+    <text x="40" y="604" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The rollup is still cheap:</tspan> the dashboard sums a handful of rows per day instead of every trade.</text>
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Illustrative volumes. Table and view from the post. Merge behaviour from ClickHouse's SummingMergeTree docs, which advise sum() and GROUP BY in queries.</text>
+  </g>
+</svg>

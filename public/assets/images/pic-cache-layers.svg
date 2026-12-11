@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Which caching layer fits which crypto workload</title>
+  <desc id="desc">Five workloads, each with its caching layer and whether a pipeline or report can depend on it. Ad hoc analyst query: BigQuery result cache, which needs the same query text and unchanged tables and is best-effort, typically about 24 hours; a pipeline cannot depend on it. Dashboard aggregation: materialized view or serving table, a stored aggregate refreshed automatically or on a schedule; yes. Latest asset price lookup: ClickHouse hot table, a small table refreshed every minute; yes. Report output: versioned mart table with explicit refresh by report_date and run_id and audit columns; yes. Agent query endpoint: curated cached view that exposes freshness metadata so the agent can judge staleness; yes. Every cached table or view should expose five fields: data_cutoff_at, refreshed_at, run_id, source_count and freshness_status.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Match the cache to the job</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The anonymous result cache is fine for exploring. Anything a report or agent relies on should be a named, refreshed object.</text>
+    <g fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">
+      <text x="60" y="132">WORKLOAD</text>
+      <text x="300" y="132">LAYER</text>
+      <text x="628" y="132">HOW IT BEHAVES</text>
+      <text x="1070" y="132" text-anchor="middle">SAFE TO DEPEND ON?</text>
+    </g>
+    <rect x="40" y="146" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Ad hoc analyst query</text>
+    <rect x="300" y="160" width="300" height="36" rx="18" fill="#22344b" stroke="#a9bdd0"/>
+    <text x="450" y="183" fill="#a9bdd0" font-size="14" font-weight="700" text-anchor="middle">BigQuery result cache</text>
+    <text x="628" y="174" fill="#a9bdd0" font-size="13">Same query text, unchanged tables.</text>
+    <text x="628" y="193" fill="#a9bdd0" font-size="13">Best-effort, typically about 24 hours.</text>
+    <text x="1070" y="184" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">✗ no</text>
+    <rect x="40" y="220" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="258" fill="#f6f9fc" font-size="15" font-weight="700">Dashboard aggregation</text>
+    <rect x="300" y="234" width="300" height="36" rx="18" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="450" y="257" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">Materialized view or serving table</text>
+    <text x="628" y="248" fill="#a9bdd0" font-size="13">Stored aggregate, refreshed</text>
+    <text x="628" y="267" fill="#a9bdd0" font-size="13">automatically or on a schedule.</text>
+    <text x="1070" y="258" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">✓ yes</text>
+    <rect x="40" y="294" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="332" fill="#f6f9fc" font-size="15" font-weight="700">Latest asset price lookup</text>
+    <rect x="300" y="308" width="300" height="36" rx="18" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="450" y="331" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">ClickHouse hot table</text>
+    <text x="628" y="322" fill="#a9bdd0" font-size="13">Small table refreshed</text>
+    <text x="628" y="341" fill="#a9bdd0" font-size="13">every minute.</text>
+    <text x="1070" y="332" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">✓ yes</text>
+    <rect x="40" y="368" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="406" fill="#f6f9fc" font-size="15" font-weight="700">Report output</text>
+    <rect x="300" y="382" width="300" height="36" rx="18" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="450" y="405" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">Versioned mart table</text>
+    <text x="628" y="396" fill="#a9bdd0" font-size="13">Explicit refresh by report_date,</text>
+    <text x="628" y="415" fill="#a9bdd0" font-size="13">with run_id and audit columns.</text>
+    <text x="1070" y="406" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">✓ yes</text>
+    <rect x="40" y="442" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="480" fill="#f6f9fc" font-size="15" font-weight="700">Agent query endpoint</text>
+    <rect x="300" y="456" width="300" height="36" rx="18" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="450" y="479" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">Curated cached view</text>
+    <text x="628" y="470" fill="#a9bdd0" font-size="13">Exposes freshness metadata</text>
+    <text x="628" y="489" fill="#a9bdd0" font-size="13">so the agent can judge staleness.</text>
+    <text x="1070" y="480" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">✓ yes</text>
+    <text x="40" y="546" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Caching should not hide staleness.</tspan> Every cached table or view exposes:</text>
+    <rect x="60" y="562" width="148" height="32" rx="8" fill="#1a2c44" stroke="#2a3f58"/><text x="134" y="583" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">data_cutoff_at</text>
+    <rect x="220" y="562" width="131" height="32" rx="8" fill="#1a2c44" stroke="#2a3f58"/><text x="286" y="583" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">refreshed_at</text>
+    <rect x="364" y="562" width="80" height="32" rx="8" fill="#1a2c44" stroke="#2a3f58"/><text x="403" y="583" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">run_id</text>
+    <rect x="455" y="562" width="131" height="32" rx="8" fill="#1a2c44" stroke="#2a3f58"/><text x="521" y="583" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">source_count</text>
+    <rect x="598" y="562" width="166" height="32" rx="8" fill="#1a2c44" stroke="#2a3f58"/><text x="681" y="583" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">freshness_status</text>
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Workloads, layers and metadata fields from the post's caching strategy. BigQuery cache rules from the cached query results docs.</text>
+  </g>
+</svg>
