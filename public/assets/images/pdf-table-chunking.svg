@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to chunk a table</title>
+  <desc id="desc">Three ways a table ends up in chunks. Under about 1,500 tokens: one chunk holding the header and all rows, so every number keeps its column name. Over about 1,500 tokens: split by row ranges with the header repeated, chunk 1 holds the header and rows 1 to 40, chunk 2 the header and rows 41 to 80; each piece is a valid table on its own. What to avoid: cutting at an arbitrary newline, so chunk 1 has the header and rows 1 to 40 and chunk 2 has rows 41 to 80 with no header, a grid of bare numbers with no column names. Columns are Quarter, Revenue, Profit, Margin. Row counts are illustrative; the 1,500-token threshold is the post's rule of thumb.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every table chunk carries its header row</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Serialize to GitHub-Flavored Markdown first, then count tokens to decide whether to split.</text>
+    <rect x="40" y="116" width="360" height="420" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="60" y="148" fill="#6cb6ff" font-size="13" font-weight="700">UNDER ~1,500 TOKENS</text>
+<text x="60" y="172" fill="#f6f9fc" font-size="16" font-weight="700">One chunk, whole table</text>
+<rect x="420" y="116" width="360" height="420" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="440" y="148" fill="#f0a35e" font-size="13" font-weight="700">OVER ~1,500 TOKENS</text>
+<text x="440" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Split by row ranges, header repeated</text>
+<rect x="800" y="116" width="360" height="420" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+<text x="820" y="148" fill="#c9a2ff" font-size="13" font-weight="700">CUT AT AN ARBITRARY NEWLINE</text>
+<text x="820" y="172" fill="#f6f9fc" font-size="16" font-weight="700">What to avoid</text>
+<rect x="70" y="200" width="300" height="154" rx="6" fill="#0f1d2f" stroke="#6cb6ff"/>
+<rect x="70" y="200" width="300" height="22" rx="6" fill="#6cb6ff" fill-opacity="0.25"/>
+<text x="80" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Quarter</text>
+<text x="150" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Revenue</text>
+<text x="220" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Profit</text>
+<text x="290" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Margin</text>
+<line x1="78" y1="244" x2="362" y2="244" stroke="#2a3f58"/>
+<rect x="80" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="78" y1="266" x2="362" y2="266" stroke="#2a3f58"/>
+<rect x="80" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="78" y1="288" x2="362" y2="288" stroke="#2a3f58"/>
+<rect x="80" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="78" y1="310" x2="362" y2="310" stroke="#2a3f58"/>
+<rect x="80" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="78" y1="332" x2="362" y2="332" stroke="#2a3f58"/>
+<rect x="80" y="319" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="319" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="319" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="319" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="78" y1="354" x2="362" y2="354" stroke="#2a3f58"/>
+<rect x="80" y="341" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="150" y="341" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="220" y="341" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="290" y="341" width="52" height="5" rx="2" fill="#2a3f58"/>
+<text x="220" y="372" fill="#a9bdd0" font-size="12" text-anchor="middle">chunk 1: header + all rows</text>
+<text x="60" y="420" fill="#a9bdd0" font-size="13.5"><tspan x="60">Every number keeps its column name.</tspan><tspan x="60" dy="22">A query for Q2 margin hits one chunk</tspan><tspan x="60" dy="22">that holds the answer and its label.</tspan></text>
+<rect x="450" y="200" width="300" height="110" rx="6" fill="#0f1d2f" stroke="#f0a35e"/>
+<rect x="450" y="200" width="300" height="22" rx="6" fill="#f0a35e" fill-opacity="0.25"/>
+<text x="460" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Quarter</text>
+<text x="530" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Revenue</text>
+<text x="600" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Profit</text>
+<text x="670" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Margin</text>
+<line x1="458" y1="244" x2="742" y2="244" stroke="#2a3f58"/>
+<rect x="460" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="266" x2="742" y2="266" stroke="#2a3f58"/>
+<rect x="460" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="288" x2="742" y2="288" stroke="#2a3f58"/>
+<rect x="460" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="310" x2="742" y2="310" stroke="#2a3f58"/>
+<rect x="460" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<text x="600" y="328" fill="#a9bdd0" font-size="12" text-anchor="middle">chunk 1: header + rows 1–40</text>
+<rect x="450" y="340" width="300" height="110" rx="6" fill="#0f1d2f" stroke="#f0a35e"/>
+<rect x="450" y="340" width="300" height="22" rx="6" fill="#f0a35e" fill-opacity="0.25"/>
+<text x="460" y="355" fill="#f6f9fc" font-size="11.5" font-weight="700">Quarter</text>
+<text x="530" y="355" fill="#f6f9fc" font-size="11.5" font-weight="700">Revenue</text>
+<text x="600" y="355" fill="#f6f9fc" font-size="11.5" font-weight="700">Profit</text>
+<text x="670" y="355" fill="#f6f9fc" font-size="11.5" font-weight="700">Margin</text>
+<line x1="458" y1="384" x2="742" y2="384" stroke="#2a3f58"/>
+<rect x="460" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="406" x2="742" y2="406" stroke="#2a3f58"/>
+<rect x="460" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="428" x2="742" y2="428" stroke="#2a3f58"/>
+<rect x="460" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="458" y1="450" x2="742" y2="450" stroke="#2a3f58"/>
+<rect x="460" y="437" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="530" y="437" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="600" y="437" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="670" y="437" width="52" height="5" rx="2" fill="#2a3f58"/>
+<text x="600" y="468" fill="#a9bdd0" font-size="12" text-anchor="middle">chunk 2: header + rows 41–80</text>
+<text x="440" y="500" fill="#a9bdd0" font-size="13.5"><tspan x="440">Each piece is a valid table on its own.</tspan><tspan x="440" dy="22">The repeated header costs a few tokens.</tspan></text>
+<rect x="830" y="200" width="300" height="110" rx="6" fill="#0f1d2f" stroke="#c9a2ff"/>
+<rect x="830" y="200" width="300" height="22" rx="6" fill="#c9a2ff" fill-opacity="0.25"/>
+<text x="840" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Quarter</text>
+<text x="910" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Revenue</text>
+<text x="980" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Profit</text>
+<text x="1050" y="215" fill="#f6f9fc" font-size="11.5" font-weight="700">Margin</text>
+<line x1="838" y1="244" x2="1122" y2="244" stroke="#2a3f58"/>
+<rect x="840" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="231" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="266" x2="1122" y2="266" stroke="#2a3f58"/>
+<rect x="840" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="253" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="288" x2="1122" y2="288" stroke="#2a3f58"/>
+<rect x="840" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="275" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="310" x2="1122" y2="310" stroke="#2a3f58"/>
+<rect x="840" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="297" width="52" height="5" rx="2" fill="#2a3f58"/>
+<text x="980" y="328" fill="#a9bdd0" font-size="12" text-anchor="middle">chunk 1: header + rows 1–40</text>
+<rect x="830" y="340" width="300" height="88" rx="6" fill="#0f1d2f" stroke="#c9a2ff"/>
+<line x1="838" y1="362" x2="1122" y2="362" stroke="#2a3f58"/>
+<rect x="840" y="349" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="349" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="349" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="349" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="384" x2="1122" y2="384" stroke="#2a3f58"/>
+<rect x="840" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="371" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="406" x2="1122" y2="406" stroke="#2a3f58"/>
+<rect x="840" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="393" width="52" height="5" rx="2" fill="#2a3f58"/>
+<line x1="838" y1="428" x2="1122" y2="428" stroke="#2a3f58"/>
+<rect x="840" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="910" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="980" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<rect x="1050" y="415" width="52" height="5" rx="2" fill="#2a3f58"/>
+<text x="980" y="452" fill="#f0a35e" font-size="12.5" font-weight="700" text-anchor="middle">chunk 2: rows 41–80, no header</text>
+<text x="820" y="500" fill="#a9bdd0" font-size="13.5"><tspan x="820">Chunk 2 is a grid of bare numbers.</tspan><tspan x="820" dy="22">Nothing says which column is revenue.</tspan></text>
+    <text x="40" y="572" fill="#6f8aa3" font-size="12">Illustrative row counts. The ~1,500-token threshold is the post's rule of thumb, not a benchmark result.</text>
+  </g>
+</svg>
