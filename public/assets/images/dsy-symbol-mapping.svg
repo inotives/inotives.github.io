@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 656" role="img" aria-labelledby="title desc">
+  <title id="title">Mapping provider symbols to internal market IDs</title>
+  <desc id="desc">Three providers send three symbols: Coinbase BTC-USD and Kraken XBT/USD both map to market_id 101, BTC/USD, quoted in US dollars; Binance BTCUSDT maps to market_id 102, BTC/USDT, quoted in Tether. Grouping by the raw symbol gives 3 apparent assets and splits one market across two names. Grouping by market_id gives 2 markets: BTC/USD from 2 providers and BTC/USDT from 1. USDT is not USD, so the mapping is a written decision, not string matching.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="656" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three source symbols, two markets</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A stable internal market_id joins names that mean the same thing and keeps apart the ones that don't.</text>
+    <text x="60" y="130" fill="#6f8aa3" font-size="13" font-weight="700">WHAT EACH PROVIDER SENDS</text>
+    <text x="470" y="130" fill="#6f8aa3" font-size="13" font-weight="700">provider_market_symbol</text>
+    <text x="860" y="130" fill="#6f8aa3" font-size="13" font-weight="700">market</text>
+    <rect x="60" y="150" width="300" height="56" rx="10" fill="#1a2c44"/>
+    <text x="76" y="174" fill="#a9bdd0" font-size="13">Coinbase</text>
+    <text x="76" y="194" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">BTC-USD</text>
+    <path d="M360 178 H462" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="470" y="150" width="330" height="56" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="486" y="184" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">Coinbase  BTC-USD  → 101</text>
+    <rect x="60" y="230" width="300" height="56" rx="10" fill="#1a2c44"/>
+    <text x="76" y="254" fill="#a9bdd0" font-size="13">Kraken</text>
+    <text x="76" y="274" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">XBT/USD</text>
+    <path d="M360 258 H462" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="470" y="230" width="330" height="56" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="486" y="264" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">Kraken    XBT/USD  → 101</text>
+    <rect x="60" y="310" width="300" height="56" rx="10" fill="#1a2c44"/>
+    <text x="76" y="334" fill="#a9bdd0" font-size="13">Binance</text>
+    <text x="76" y="354" fill="#f6f9fc" font-size="16" font-weight="700" font-family="ui-monospace,monospace">BTCUSDT</text>
+    <path d="M360 338 H462" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="470" y="310" width="330" height="56" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="486" y="344" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">Binance   BTCUSDT  → 102</text>
+    <rect x="860" y="170" width="300" height="76" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="880" y="198" fill="#6cb6ff" font-size="13" font-weight="700" font-family="ui-monospace,monospace">market_id 101</text>
+    <text x="880" y="224" fill="#f6f9fc" font-size="18" font-weight="700">BTC/USD</text>
+    <text x="1010" y="224" fill="#a9bdd0" font-size="12">quote: US dollar</text>
+    <rect x="860" y="290" width="300" height="76" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="880" y="318" fill="#c9a2ff" font-size="13" font-weight="700" font-family="ui-monospace,monospace">market_id 102</text>
+    <text x="880" y="344" fill="#f6f9fc" font-size="18" font-weight="700">BTC/USDT</text>
+    <text x="1010" y="344" fill="#a9bdd0" font-size="12">quote: Tether (USDT)</text>
+    <path d="M800 178 C830 178 830 210 852 210" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M800 258 C830 258 830 210 852 210" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M800 338 C830 338 830 330 852 330" stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <rect x="40" y="400" width="540" height="190" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="432" fill="#f0a35e" font-size="13" font-weight="700">GROUP BY THE RAW SYMBOL</text>
+    <text x="60" y="462" fill="#f6f9fc" font-size="15">3 "assets": BTC-USD, XBT/USD, BTCUSDT</text>
+    <text x="60" y="492" fill="#a9bdd0" font-size="14">The same Bitcoin-dollar market is split across</text>
+    <text x="60" y="512" fill="#a9bdd0" font-size="14">two names, and a rename at one exchange breaks</text>
+    <text x="60" y="532" fill="#a9bdd0" font-size="14">its history.</text>
+    <rect x="620" y="400" width="540" height="190" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="432" fill="#6cb6ff" font-size="13" font-weight="700">GROUP BY market_id</text>
+    <text x="640" y="462" fill="#f6f9fc" font-size="15">2 markets: BTC/USD from 2 providers, BTC/USDT from 1</text>
+    <text x="640" y="492" fill="#a9bdd0" font-size="14">USDT is not USD. Folding BTCUSDT into BTC/USD</text>
+    <text x="640" y="512" fill="#a9bdd0" font-size="14">would hide a real price difference; the mapping is</text>
+    <text x="640" y="532" fill="#a9bdd0" font-size="14">a decision someone has to make and write down.</text>
+    <text x="40" y="626" fill="#6f8aa3" font-size="12">Symbols in each exchange's own format. market_id values follow the post's example (101).</text>
+  </g>
+</svg>

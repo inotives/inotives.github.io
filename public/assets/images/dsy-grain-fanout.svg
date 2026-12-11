@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 756" role="img" aria-labelledby="title desc">
+  <title id="title">Joining a minute-grain price table to a trade-grain table on market alone multiplies rows</title>
+  <desc id="desc">Illustrative. minute_price has one row per market per minute: BTC/USD at 10:04 with price 118,300 and at 10:05 with price 118,450. The trade table has one row per trade: four trades at 10:05 with quantities 0.10, 0.25, 0.05 and 0.60, which sum to 1.00. Joined on market alone, every price row pairs with every trade, giving 2 times 4 equals 8 rows; sum of quantity becomes 2.00 and average price 118,375, mixing in the 10:04 minute. Joined on market and minute, each trade finds its own minute, giving 4 rows, sum of quantity 1.00 and average price 118,450.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="756" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Join two grains on too little and the numbers grow</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One table has one row per market per minute. The other has one row per trade. Join them on market alone.</text>
+    <rect x="40" y="110" width="540" height="150" rx="14" fill="#1a2c44"/>
+    <text x="60" y="140" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">minute_price</text>
+    <text x="200" y="140" fill="#a9bdd0" font-size="13">grain: one market, one minute</text>
+    <rect x="60" y="158" width="500" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="179" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">BTC/USD  10:04  price 118,300</text>
+    <rect x="60" y="198" width="500" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="219" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">BTC/USD  10:05  price 118,450</text>
+    <rect x="620" y="110" width="540" height="150" rx="14" fill="#1a2c44"/>
+    <text x="640" y="140" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,monospace">trade</text>
+    <text x="710" y="140" fill="#a9bdd0" font-size="13">grain: one trade · all four at 10:05</text>
+    <rect x="640" y="158" width="245" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="654" y="179" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">t1  10:05  qty 0.10</text>
+    <rect x="895" y="158" width="245" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="909" y="179" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">t2  10:05  qty 0.25</text>
+    <rect x="640" y="198" width="245" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="654" y="219" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">t3  10:05  qty 0.05</text>
+    <rect x="895" y="198" width="245" height="32" rx="6" fill="#0f1d2f"/>
+    <text x="909" y="219" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">t4  10:05  qty 0.60</text>
+    <rect x="40" y="280" width="540" height="380" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="312" fill="#f0a35e" font-size="13" font-weight="700">A · JOIN ON market</text>
+    <text x="60" y="334" fill="#a9bdd0" font-size="13">every price row pairs with every trade: 2 × 4 = 8 rows</text>
+    <text x="60" y="364" fill="#f0a35e" font-size="13" font-family="ui-monospace,monospace">10:04  118,300  ×  t1 qty 0.10</text>
+    <text x="60" y="390" fill="#f0a35e" font-size="13" font-family="ui-monospace,monospace">10:04  118,300  ×  t2 qty 0.25</text>
+    <text x="60" y="416" fill="#f0a35e" font-size="13" font-family="ui-monospace,monospace">10:04  118,300  ×  t3 qty 0.05</text>
+    <text x="60" y="442" fill="#f0a35e" font-size="13" font-family="ui-monospace,monospace">10:04  118,300  ×  t4 qty 0.60</text>
+    <text x="60" y="468" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t1 qty 0.10</text>
+    <text x="60" y="494" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t2 qty 0.25</text>
+    <text x="60" y="520" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t3 qty 0.05</text>
+    <text x="60" y="546" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t4 qty 0.60</text>
+    <text x="380" y="378" fill="#f0a35e" font-size="12">10:04 rows pair</text>
+    <text x="380" y="394" fill="#f0a35e" font-size="12">with 10:05 trades</text>
+    <line x1="60" y1="568" x2="560" y2="568" stroke="#2a3f58"/>
+    <text x="60" y="596" fill="#f6f9fc" font-size="15">sum(qty) = <tspan fill="#f0a35e" font-weight="700">2.00</tspan></text>
+    <text x="300" y="596" fill="#f6f9fc" font-size="15">avg(price) = <tspan fill="#f0a35e" font-weight="700">118,375</tspan></text>
+    <text x="60" y="626" fill="#a9bdd0" font-size="13">Volume doubled, and the price mixes in a minute</text>
+    <text x="60" y="644" fill="#a9bdd0" font-size="13">when none of these trades happened.</text>
+    <rect x="620" y="280" width="540" height="380" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="312" fill="#6cb6ff" font-size="13" font-weight="700">B · JOIN ON market AND minute</text>
+    <text x="640" y="334" fill="#a9bdd0" font-size="13">each trade finds the one price for its minute: 4 rows</text>
+    <text x="640" y="364" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t1 qty 0.10</text>
+    <text x="640" y="390" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t2 qty 0.25</text>
+    <text x="640" y="416" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t3 qty 0.05</text>
+    <text x="640" y="442" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">10:05  118,450  ×  t4 qty 0.60</text>
+    <line x1="640" y1="568" x2="1140" y2="568" stroke="#2a3f58"/>
+    <text x="640" y="596" fill="#f6f9fc" font-size="15">sum(qty) = <tspan fill="#6cb6ff" font-weight="700">1.00</tspan></text>
+    <text x="880" y="596" fill="#f6f9fc" font-size="15">avg(price) = <tspan fill="#6cb6ff" font-weight="700">118,450</tspan></text>
+    <text x="640" y="626" fill="#a9bdd0" font-size="13">Output grain: one row per trade, each carrying</text>
+    <text x="640" y="644" fill="#a9bdd0" font-size="13">its own minute's price.</text>
+    <text x="40" y="696" fill="#f6f9fc" font-size="15">Write the grain of both tables first. Then the join key has to cover everything the coarser grain is unique on.</text>
+    <text x="40" y="726" fill="#6f8aa3" font-size="12">Illustrative prices and quantities.</text>
+  </g>
+</svg>

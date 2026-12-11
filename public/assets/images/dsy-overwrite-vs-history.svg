@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">An operational latest-price table versus an analytical observation history</title>
+  <desc id="desc">Illustrative: five BTC/USD prices from one provider at 10:00 (118,300), 10:05 (118,450), 10:10 (118,620), 10:15 (118,510) and 10:20 (118,480). The operational latest_price table updates in place, so only 118,480 remains and it cannot answer what the morning high was. The analytical price_observation table inserts a row per arrival, keeps all five, and answers 118,620 at 10:10; it can also give the latest value, 118,480. Quick test: if the old value can disappear, the data is operational; if it must stay to compare, audit or aggregate, it belongs in an analytical history.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One keeps the latest value. The other keeps what happened.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Five BTC/USD prices from one provider arrive over 20 minutes. Each table handles them differently.</text>
+    <rect x="40" y="110" width="540" height="420" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="142" fill="#f0a35e" font-size="13" font-weight="700">OPERATIONAL · latest_price</text>
+    <text x="60" y="164" fill="#a9bdd0" font-size="13">the product page needs the current price · each arrival: <tspan font-family="ui-monospace,monospace">UPDATE in place</tspan></text>
+    <rect x="620" y="110" width="540" height="420" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="142" fill="#6cb6ff" font-size="13" font-weight="700">ANALYTICAL · price_observation</text>
+    <text x="640" y="164" fill="#a9bdd0" font-size="13">analysis needs every observation · each arrival: <tspan font-family="ui-monospace,monospace">INSERT a new row</tspan></text>
+    <rect x="60" y="188" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="210" fill="#4f6780" font-size="14" font-family="ui-monospace,monospace">10:00  BTC/USD  118,300</text>
+    <line x1="72" y1="205" x2="290" y2="205" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="540" y="210" fill="#6f8aa3" font-size="12" text-anchor="end">overwritten</text>
+    <rect x="60" y="232" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="254" fill="#4f6780" font-size="14" font-family="ui-monospace,monospace">10:05  BTC/USD  118,450</text>
+    <line x1="72" y1="249" x2="290" y2="249" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="540" y="254" fill="#6f8aa3" font-size="12" text-anchor="end">overwritten</text>
+    <rect x="60" y="276" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="298" fill="#4f6780" font-size="14" font-family="ui-monospace,monospace">10:10  BTC/USD  118,620</text>
+    <line x1="72" y1="293" x2="290" y2="293" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="540" y="298" fill="#6f8aa3" font-size="12" text-anchor="end">overwritten</text>
+    <rect x="60" y="320" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="76" y="342" fill="#4f6780" font-size="14" font-family="ui-monospace,monospace">10:15  BTC/USD  118,510</text>
+    <line x1="72" y1="337" x2="290" y2="337" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="540" y="342" fill="#6f8aa3" font-size="12" text-anchor="end">overwritten</text>
+    <rect x="60" y="364" width="500" height="34" rx="6" fill="#23405e"/>
+    <text x="76" y="386" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">10:20  BTC/USD  118,480</text>
+    <text x="540" y="386" fill="#6cb6ff" font-size="12" text-anchor="end" font-weight="700">the only row left</text>
+    <rect x="640" y="188" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="656" y="210" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">2026-08-10 10:00  BTC/USD  118,300</text>
+    <rect x="640" y="232" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="656" y="254" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">2026-08-10 10:05  BTC/USD  118,450</text>
+    <rect x="640" y="276" width="500" height="34" rx="6" fill="#23405e"/>
+    <text x="656" y="298" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace" font-weight="700">2026-08-10 10:10  BTC/USD  118,620</text>
+    <text x="1120" y="298" fill="#6cb6ff" font-size="12" text-anchor="end" font-weight="700">highest</text>
+    <rect x="640" y="320" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="656" y="342" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">2026-08-10 10:15  BTC/USD  118,510</text>
+    <rect x="640" y="364" width="500" height="34" rx="6" fill="#0f1d2f"/>
+    <text x="656" y="386" fill="#f6f9fc" font-size="14" font-family="ui-monospace,monospace">2026-08-10 10:20  BTC/USD  118,480</text>
+    <text x="60" y="440" fill="#f6f9fc" font-size="15" font-weight="700">"What was the highest price this morning?"</text>
+    <text x="60" y="466" fill="#f0a35e" font-size="14">Can't say. Only 118,480 survives; the 10:10 high</text>
+    <text x="60" y="486" fill="#f0a35e" font-size="14">of 118,620 was overwritten at 10:15.</text>
+    <text x="640" y="440" fill="#f6f9fc" font-size="15" font-weight="700">"What was the highest price this morning?"</text>
+    <text x="640" y="466" fill="#6cb6ff" font-size="14">118,620 at 10:10, read straight from the history.</text>
+    <text x="640" y="486" fill="#a9bdd0" font-size="14">The same table also gives the latest: 118,480.</text>
+    <text x="40" y="568" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Quick test:</tspan> when a value changes, can the old one disappear? Then it is operational. Must it stay</text>
+    <text x="40" y="590" fill="#f6f9fc" font-size="15">so someone can compare, audit or aggregate it later? Then it belongs in an analytical history.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Illustrative prices. The 10:00 and 10:05 values match the post's example tables.</text>
+  </g>
+</svg>
