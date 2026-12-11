@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Structured run events turn a source run into data an agent can query</title>
+  <desc id="desc">One CoinGecko coins_markets run, run_20260725_0900, emits four structured events: started; records_extracted with count 250; raw_write_completed with count 250; and completed. Because the extracted and written counts are fields rather than log text, an agent can check them with code: 250 extracted equals 250 written. The same events answer four questions: find the latest failed run, compare extracted count with written count, list entities with repeated zero-row runs, and trace a mart row back to its source_run_id. The chain behind that last question: the source module emits the facts, the transform layer carries the run ID, and the mart exposes enough lineage to explain a number.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Events, not decorative logs</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each step of a run writes a structured event. Then debugging is a query, not a scroll through terminal output.</text>
+
+    <text x="40" y="128" fill="#6f8aa3" font-size="13" font-weight="700">ONE RUN · run_20260725_0900 · coingecko · coins_markets</text>
+    <line x1="80" y1="190" x2="1120" y2="190" stroke="#2a3f58" stroke-width="2"/>
+    <g font-size="13">
+      <circle cx="140" cy="190" r="9" fill="#6cb6ff"/>
+      <text x="140" y="166" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,monospace">started</text>
+
+      <circle cx="420" cy="190" r="9" fill="#6cb6ff"/>
+      <text x="420" y="166" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,monospace">records_extracted</text>
+      <rect x="370" y="208" width="100" height="30" rx="15" fill="#1b3350"/>
+      <text x="420" y="228" fill="#6cb6ff" text-anchor="middle" font-weight="700">count 250</text>
+
+      <circle cx="740" cy="190" r="9" fill="#6cb6ff"/>
+      <text x="740" y="166" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,monospace">raw_write_completed</text>
+      <rect x="690" y="208" width="100" height="30" rx="15" fill="#1b3350"/>
+      <text x="740" y="228" fill="#6cb6ff" text-anchor="middle" font-weight="700">count 250</text>
+
+      <circle cx="1060" cy="190" r="9" fill="#6cb6ff"/>
+      <text x="1060" y="166" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,monospace">completed</text>
+    </g>
+    <path d="M470 252 C540 276 620 276 690 252" stroke="#6cb6ff" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+    <text x="580" y="292" fill="#a9bdd0" font-size="13" text-anchor="middle">extracted = written: a check, not a guess</text>
+
+    <!-- questions -->
+    <rect x="40" y="320" width="660" height="250" rx="14" fill="#1a2c44"/>
+    <text x="60" y="352" fill="#6cb6ff" font-size="13" font-weight="700">QUESTIONS AN AGENT CAN ANSWER WITH CODE</text>
+    <g font-size="15" fill="#f6f9fc">
+      <text x="60" y="394">Find the latest failed run.</text>
+      <text x="60" y="436">Compare extracted count with written count.</text>
+      <text x="60" y="478">List entities with repeated zero-row runs.</text>
+      <text x="60" y="520">Trace a mart row back to its <tspan font-family="ui-monospace,monospace" fill="#c9a2ff">source_run_id</tspan>.</text>
+    </g>
+    <text x="60" y="552" fill="#a9bdd0" font-size="13">Without them, the agent reads raw payloads and guesses where a number changed.</text>
+
+    <rect x="740" y="320" width="420" height="250" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="760" y="352" fill="#c9a2ff" font-size="13" font-weight="700">WHO CARRIES WHAT</text>
+    <g font-size="14">
+      <rect x="760" y="372" width="380" height="44" rx="8" fill="#0f1d2f"/>
+      <text x="776" y="399" fill="#f6f9fc"><tspan font-weight="700">Source module</tspan><tspan fill="#a9bdd0"> emits the facts</tspan></text>
+      <rect x="760" y="436" width="380" height="44" rx="8" fill="#0f1d2f"/>
+      <text x="776" y="463" fill="#f6f9fc"><tspan font-weight="700">Transform layer</tspan><tspan fill="#a9bdd0"> carries the run ID</tspan></text>
+      <rect x="760" y="500" width="380" height="44" rx="8" fill="#0f1d2f"/>
+      <text x="776" y="527" fill="#f6f9fc"><tspan font-weight="700">Mart</tspan><tspan fill="#a9bdd0"> exposes enough lineage to explain a number</tspan></text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#ar)"><path d="M950 416 V432"/><path d="M950 480 V496"/></g>
+
+    <text x="40" y="616" fill="#f6f9fc" font-size="15">Source modules, run logs and lineage meet at the run ID.</text>
+    <text x="40" y="672" fill="#6f8aa3" font-size="12">Run ID, event names and counts from the post's example event stream.</text>
+  </g>
+</svg>

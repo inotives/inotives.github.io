@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Agents extend data pipelines better when each source is a small module with predictable files, explicit contracts, tests, logs, and dbt boundaries. The goal is not clever automation. It is a repo shape that gives the agent fewer chances to guess."
 ---
 
-# How to Structure Data Pipelines So Agents Can Extend Them
-
 Agents are much better at extending a data pipeline when the pipeline is already split into pieces they can understand.
 
 That sounds obvious until you look at real projects.
@@ -150,6 +148,8 @@ common/run_ids.py
 ```
 
 Shared code should exist for real repetition. Provider behavior belongs at the edge.
+
+![Adding a CoinGecko entity in two repo shapes. Layer-based: the change touches 10 files in 10 folders (extractors, schemas, runners, flows, events, deployments, cli, and tests for extractors, runners and events), each beside the matching Alpha Vantage file. Source-module: one folder, sources/coingecko/, with 8 files (constants, extractor, schemas, runner, flow, events, deployments, cli), plus unit tests, integration tests, the dbt source declaration and the staging models: 5 paths, all named coingecko. Shared helpers stay small: common/http.py, common/events.py, common/raw_writer.py and common/run_ids.py.](/assets/images/pae-layer-vs-source.svg)
 
 ## What goes inside a source module
 
@@ -371,6 +371,8 @@ This is where source modules, run logs, and lineage connect. The source module e
 
 Without those checkpoints, the agent has to inspect raw payloads and guess where the number changed.
 
+![One run, run_20260725_0900, for coingecko coins_markets emits four events: started, records_extracted with count 250, raw_write_completed with count 250, and completed. Extracted equals written, checked as data rather than read from logs. The events answer four questions: the latest failed run, extracted versus written counts, entities with repeated zero-row runs, and tracing a mart row to its source_run_id. The source module emits the facts, the transform layer carries the run ID, and the mart exposes the lineage.](/assets/images/pae-run-events.svg)
+
 ## Tests should match the module shape
 
 Agent-friendly tests are small and local.
@@ -431,6 +433,8 @@ secrets and settings
 This does not mean agents can never change shared code. It means the task should make that explicit. Most provider additions should not need a framework change.
 
 That is the test of the structure. If every new source requires editing the core runner, the source boundary is too weak.
+
+![The CoinGecko coins_markets slice in six steps: extract in the source module, land raw_coingecko__coins_markets, emit coingecko.coins_markets.completed, stage stg_coingecko__coins_markets in dbt, run the row_count_above_minimum check, and test extraction and staging. mart__asset_prices comes later, and scheduling stays manual until live validation passes. Below, the change boundary: an agent can touch the source folder, its unit and integration tests, its dbt source declaration and staging models, and its source notes; it needs an explicit task for the shared ingestion framework, the production scheduler, canonical asset mapping tables, report marts, MCP allowlists, and secrets and settings.](/assets/images/pae-vertical-slice.svg)
 
 ## The practical rule
 
