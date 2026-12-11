@@ -46,6 +46,8 @@ Fix: hash call signature plus previous call's signature. Look for repeated pairs
 
 Fix: cascade detection (3+ failures to stop), deadline propagation (sub-agents inherit shrinking deadline), backpressure signaling between agents.
 
+![Seven loop types with their call patterns and detectors. 1 Retry: the same call with the same arguments after an error, up to 15 times; cap at 3 retries with backoff, then escalate or circuit-break. 2 Reflection: near-equal answers alternating; cosine similarity around 0.92 on successive outputs, then stop or return the best so far. 3 Tool use: an indexer called for blocks 1000–2000, 1501–2000 and 1801–2000; SHA-256 of the tool name and sorted arguments, escalating after N repeats. 4 Planning: plans v1 to v4 with 0 tool calls; after M replans, force execution or escalate. 5 Semantic: three differently worded crypto tax searches; cosine around 0.92 or LSH around 0.85 on the query text. 6 Oscillation: A, B, A, B, A, B; hash each call with the previous one, and 3 repeated pairs in 6 steps means stuck. 7 Delegation: agents A, B and C each retrying 3 times gives 27 times the tokens; stop after 3 or more cascading failures, with shrinking deadlines and backpressure.](/assets/images/sas-loop-signatures.svg)
+
 ## Layered guardrails
 
 No single mechanism catches everything. The best systems stack three layers.
@@ -143,6 +145,8 @@ The question is not whether to involve humans, but when.
 
 Each phase earns the right to the next. Skipping to full automation without monitoring underneath is how agents run all night producing nothing useful.
 
+![A risk matrix of reversibility against impact: reversible and low impact gets full autonomy; reversible and high impact, autonomy with audit; irreversible and low impact, autonomy with notification; irreversible and high impact, human approval, for example a trade over $10,000. The four control points are approval, review, escalation and interrupt. Progressive autonomy runs in 4 phases: the agent suggests and a human executes; the agent executes and a human reviews afterwards; routine cases run alone with edge cases reviewed; full autonomy with periodic audits. Bad placement fails as approval theater, unbounded friction or timeout blindness.](/assets/images/sas-autonomy-placement.svg)
+
 ### Failure modes of bad HITL
 
 - **Approval theater.** The human approval step exists on paper but the interface doesn't support real judgment. Reviewer gets a button, not the substance.
@@ -184,6 +188,8 @@ Data ingestion pipelines are high-loop-risk: repeated external API calls, variab
 A blockchain indexer API returning partial results due to rate limiting. Agent queries block range [1000, 2000], gets 1000-1500. Detects gap, retries [1501, 2000], gets 1501-1800. Detects gap, retries [1801, 2000], gets 429 (rate limited). Retries [1801, 2000], gets 429 again. Infinite loop burning tokens.
 
 Fix: Layer 1 (hard limit): max 5 retries per range. Layer 2 (progress tracking): 3 consecutive 429s, pause 30s then resume. Layer 3 (circuit breaker): total retries > 10, escalate to human with partial data report.
+
+![The indexer run call by call: blocks 1000–2000 returns 1000–1500; 1501–2000 returns 1501–1800; 1801–2000 then returns 429 rate limited three times and keeps going without guardrails. Layer 1 caps retries at 5 per range. Layer 2 pauses 30 seconds after 3 consecutive 429s. Layer 3 escalates once total retries pass 10, with a partial data report showing blocks 1000–1800 loaded and 1801–2000 missing.](/assets/images/sas-indexer-guardrails.svg)
 
 Prevention strategies: per-source circuit breakers (skip Exchange A after 3 failures, proceed with B and C), idempotent processing (each data point gets unique ID, re-processing is a no-op), batch + checkpoint (process N records, checkpoint after each batch), timeout per source (move on if no response within X seconds).
 
