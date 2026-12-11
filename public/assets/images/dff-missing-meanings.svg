@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Five kinds of missing volume, and what coalescing to zero does to them</title>
+  <desc id="desc">Five ways a trading-volume value can be missing, from the post's table: null, where the source knows the value is absent; an empty string, where the source sent a blank; a missing field, where the source did not send the field; a missing row, where no record arrived; and zero, which may be a genuine quiet market or a placeholder for unknown. A naive pipeline that applies coalesce(volume, 0) turns the first three into 0, and a missing row adds nothing to a sum, so all five read as zero volume and the report claims the market had no activity. The safe response keeps them apart: preserve null and document whether it is allowed; standardise an empty string explicitly; record a missing field as a schema-change signal; measure a missing row through freshness and expected volume; and check the source contract before treating zero as a fact.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five different absences, one misleading zero</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A quiet market and a failed volume endpoint look identical once the pipeline fills every gap with 0.</text>
+
+    <text x="60" y="128" fill="#6f8aa3" font-size="13" font-weight="700">WHAT ARRIVES FOR volume</text>
+    <text x="470" y="128" fill="#f0a35e" font-size="13" font-weight="700">AFTER coalesce(volume, 0)</text>
+    <text x="760" y="128" fill="#6cb6ff" font-size="13" font-weight="700">SAFE RESPONSE</text>
+
+    <g font-size="14">
+      <rect x="40" y="144" width="1120" height="70" rx="10" fill="#1a2c44"/>
+      <text x="60" y="174" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">null</text>
+      <text x="60" y="198" fill="#a9bdd0" font-size="13">the source knows it is absent</text>
+      <path d="M380 180 H450" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="186" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">0</text>
+      <text x="760" y="174" fill="#f6f9fc">Preserve it</text>
+      <text x="760" y="198" fill="#a9bdd0" font-size="13">and document whether it is allowed</text>
+
+      <rect x="40" y="224" width="1120" height="70" rx="10" fill="#1a2c44"/>
+      <text x="60" y="254" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">""</text>
+      <text x="60" y="278" fill="#a9bdd0" font-size="13">the source sent a blank</text>
+      <path d="M380 260 H450" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="266" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">0</text>
+      <text x="530" y="266" fill="#a9bdd0" font-size="12">or a parse error</text>
+      <text x="760" y="254" fill="#f6f9fc">Standardise it explicitly</text>
+      <text x="760" y="278" fill="#a9bdd0" font-size="13">don't assume it equals null</text>
+
+      <rect x="40" y="304" width="1120" height="70" rx="10" fill="#1a2c44"/>
+      <text x="60" y="334" fill="#f6f9fc" font-weight="700">field missing</text>
+      <text x="60" y="358" fill="#a9bdd0" font-size="13">the source did not send it at all</text>
+      <path d="M380 340 H450" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="346" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">0</text>
+      <text x="760" y="334" fill="#f6f9fc">Record a schema-change signal</text>
+      <text x="760" y="358" fill="#a9bdd0" font-size="13">a renamed field looks exactly like this</text>
+
+      <rect x="40" y="384" width="1120" height="70" rx="10" fill="#1a2c44"/>
+      <text x="60" y="414" fill="#f6f9fc" font-weight="700">row missing</text>
+      <text x="60" y="438" fill="#a9bdd0" font-size="13">no record arrived</text>
+      <path d="M380 420 H450" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="426" fill="#f0a35e" font-weight="700">adds 0 to the sum</text>
+      <text x="760" y="414" fill="#f6f9fc">Measure freshness and volume</text>
+      <text x="760" y="438" fill="#a9bdd0" font-size="13">nothing in the table shows the gap</text>
+
+      <rect x="40" y="464" width="1120" height="70" rx="10" fill="#1a2c44"/>
+      <text x="60" y="494" fill="#f6f9fc" font-family="ui-monospace,monospace" font-weight="700">0</text>
+      <text x="60" y="518" fill="#a9bdd0" font-size="13">a quiet market, or a placeholder</text>
+      <path d="M380 500 H450" stroke="#f0a35e" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="506" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">0</text>
+      <text x="760" y="494" fill="#f6f9fc">Check the source contract</text>
+      <text x="760" y="518" fill="#a9bdd0" font-size="13">before treating it as a fact</text>
+    </g>
+
+    <rect x="440" y="144" width="290" height="390" rx="10" fill="none" stroke="#f0a35e" stroke-dasharray="6 5"/>
+
+    <rect x="40" y="554" width="1120" height="74" rx="12" fill="#2a1f17" stroke="#f0a35e"/>
+    <text x="60" y="584" fill="#f0a35e" font-size="15" font-weight="700">The report: "this market had no activity today."</text>
+    <text x="60" y="610" fill="#a9bdd0" font-size="14">True in one of the five cases. In the others the system simply didn't know, and the zero erased that.</text>
+
+    <text x="40" y="668" fill="#6f8aa3" font-size="12">Cases and safe responses from the post's missing-data table.</text>
+  </g>
+</svg>

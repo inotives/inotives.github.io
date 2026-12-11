@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">One price observation in CSV, JSON and Parquet, and where each belongs</title>
+  <desc id="desc">The same observation, Binance BTC/USDT at 118450.25 on 2026-08-10 09:00 UTC, in three formats. CSV: one line of text, every field a string until a reader decides otherwise; good for a small handoff. JSON: the exchange response, where serverTime 1786352400000 is milliseconds since 1970 and equals 2026-08-10 09:00:00 UTC, lastPrice is the string "118450.25", and the price list stays grouped under one response; good as the raw record of what the API said. Parquet: a typed, columnar file whose schema travels with it, for example a timestamp with time zone and a decimal price; good for analytical reads over long history. Below, the pipeline from the post: the API response as JSON, then a raw JSON archive with provider binance, received_at 09:00:02Z, request_url /api/v3/ticker/price, status code 200 and the original payload bytes, then a cleaned typed table, then Parquet partitions by date.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One price, three containers</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The format decides what survives about a value: its type, its structure, and how cheaply it can be read later.</text>
+
+    <!-- CSV -->
+    <rect x="40" y="110" width="360" height="370" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="142" fill="#f0a35e" font-size="13" font-weight="700">CSV · TEXT</text>
+    <rect x="60" y="158" width="320" height="76" rx="8" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="74" y="184">Binance,BTC/USDT,</text>
+      <text x="74" y="204">118450.25,</text>
+      <text x="74" y="224">2026-08-10T09:00:00Z</text>
+    </g>
+    <text x="60" y="266" fill="#f6f9fc" font-size="14" font-weight="700">What the bytes say about type</text>
+    <text x="60" y="290" fill="#a9bdd0" font-size="13">Nothing. Price and time are</text>
+    <text x="60" y="308" fill="#a9bdd0" font-size="13">strings until a reader parses them,</text>
+    <text x="60" y="326" fill="#a9bdd0" font-size="13">with its own defaults.</text>
+    <line x1="60" y1="350" x2="380" y2="350" stroke="#2a3f58"/>
+    <text x="60" y="376" fill="#6f8aa3" font-size="12" font-weight="700">USE FOR</text>
+    <text x="60" y="398" fill="#f6f9fc" font-size="13">A small export or handoff a</text>
+    <text x="60" y="416" fill="#f6f9fc" font-size="13">person can open anywhere.</text>
+    <text x="60" y="450" fill="#6f8aa3" font-size="12" font-weight="700">WEAK AT</text>
+    <text x="60" y="470" fill="#a9bdd0" font-size="13">types, nesting, escaping, big scans</text>
+
+    <!-- JSON -->
+    <rect x="420" y="110" width="360" height="370" rx="14" fill="#1a2c44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="440" y="142" fill="#c9a2ff" font-size="13" font-weight="700">JSON · STRUCTURE</text>
+    <rect x="440" y="158" width="320" height="76" rx="8" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="454" y="184">"serverTime": 1786352400000,</text>
+      <text x="454" y="204">"prices": [{"symbol": "BTCUSDT",</text>
+      <text x="454" y="224">  "lastPrice": "118450.25"}, …]</text>
+    </g>
+    <text x="440" y="266" fill="#f6f9fc" font-size="14" font-weight="700">What the bytes say about type</text>
+    <text x="440" y="290" fill="#a9bdd0" font-size="13">Structure, yes: the price list</text>
+    <text x="440" y="308" fill="#a9bdd0" font-size="13">belongs to one response. Price is a</text>
+    <text x="440" y="326" fill="#a9bdd0" font-size="13">string; time is epoch ms = 09:00 UTC.</text>
+    <line x1="440" y1="350" x2="760" y2="350" stroke="#2a3f58"/>
+    <text x="440" y="376" fill="#6f8aa3" font-size="12" font-weight="700">USE FOR</text>
+    <text x="440" y="398" fill="#f6f9fc" font-size="13">The raw record of what the API</text>
+    <text x="440" y="416" fill="#f6f9fc" font-size="13">actually sent.</text>
+    <text x="440" y="450" fill="#6f8aa3" font-size="12" font-weight="700">WEAK AT</text>
+    <text x="440" y="470" fill="#a9bdd0" font-size="13">stable schemas, column-wise analysis</text>
+
+    <!-- Parquet -->
+    <rect x="800" y="110" width="360" height="370" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="820" y="142" fill="#6cb6ff" font-size="13" font-weight="700">PARQUET · TYPED COLUMNS</text>
+    <rect x="820" y="158" width="320" height="76" rx="8" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="12">
+      <text x="834" y="184" fill="#6f8aa3">symbol</text><text x="944" y="184" fill="#f6f9fc">string</text>
+      <text x="834" y="204" fill="#6f8aa3">observed_at</text><text x="944" y="204" fill="#f6f9fc">timestamp, UTC</text>
+      <text x="834" y="224" fill="#6f8aa3">price</text><text x="944" y="224" fill="#f6f9fc">decimal</text>
+    </g>
+    <text x="820" y="266" fill="#f6f9fc" font-size="14" font-weight="700">What the bytes say about type</text>
+    <text x="820" y="290" fill="#a9bdd0" font-size="13">The schema travels with the file,</text>
+    <text x="820" y="308" fill="#a9bdd0" font-size="13">and values are stored by column, so</text>
+    <text x="820" y="326" fill="#a9bdd0" font-size="13">a query reads only what it needs.</text>
+    <line x1="820" y1="350" x2="1140" y2="350" stroke="#2a3f58"/>
+    <text x="820" y="376" fill="#6f8aa3" font-size="12" font-weight="700">USE FOR</text>
+    <text x="820" y="398" fill="#f6f9fc" font-size="13">Cleaned history that many</text>
+    <text x="820" y="416" fill="#f6f9fc" font-size="13">analytical questions will read.</text>
+    <text x="820" y="450" fill="#6f8aa3" font-size="12" font-weight="700">WEAK AT</text>
+    <text x="820" y="470" fill="#a9bdd0" font-size="13">human inspection, manual edits</text>
+
+    <!-- pipeline -->
+    <text x="40" y="526" fill="#f6f9fc" font-size="16" font-weight="700">A small pipeline uses each where it fits</text>
+    <g font-size="13">
+      <rect x="40" y="544" width="230" height="96" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="58" y="572" fill="#c9a2ff" font-weight="700">1 · API response</text>
+      <text x="58" y="596" fill="#a9bdd0">JSON, as received</text>
+      <rect x="310" y="544" width="300" height="96" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="328" y="572" fill="#c9a2ff" font-weight="700">2 · Raw JSON archive</text>
+      <text x="328" y="594" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">provider · received_at 09:00:02Z</text>
+      <text x="328" y="612" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">request_url · status_code 200</text>
+      <text x="328" y="630" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">payload: original bytes</text>
+      <rect x="650" y="544" width="230" height="96" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="668" y="572" fill="#f6f9fc" font-weight="700">3 · Cleaned typed table</text>
+      <text x="668" y="596" fill="#a9bdd0">parsed, validated,</text>
+      <text x="668" y="614" fill="#a9bdd0">one row per observation</text>
+      <rect x="920" y="544" width="240" height="96" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="938" y="572" fill="#6cb6ff" font-weight="700">4 · Parquet by date</text>
+      <text x="938" y="596" fill="#a9bdd0">a week of history without</text>
+      <text x="938" y="614" fill="#a9bdd0">scanning all of it</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"><path d="M270 592 H304"/><path d="M610 592 H644"/><path d="M880 592 H914"/></g>
+
+    <text x="40" y="676" fill="#f6f9fc" font-size="14">The format does not define the data contract. A column called price is still ambiguous until you know its currency, precision and time.</text>
+    <text x="40" y="702" fill="#6f8aa3" font-size="12">Values and pipeline from the post. The Parquet column types are an example; choose them when you design the cleaned table.</text>
+  </g>
+</svg>
