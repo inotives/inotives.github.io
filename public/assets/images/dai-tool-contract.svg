@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">A run_sql tool versus a documented get_daily_market_price contract</title>
+  <desc id="desc">Left, a run_sql tool that takes any SQL string and returns arbitrary production rows. It leaves the agent to find the right table and price column, gives it read access to every schema the role can see, allows queries with no row or time bound, opens a path to raw KYC tables and PII, and offers no stable contract to evaluate against. Right, a get_daily_market_price contract with input market BTC/USD and date 2026-08-18, returning close_price 118450.25, data_status certified, source_mart mart_daily_market_price and mart_version 2026-08-18.1, with open, high and low prices omitted here for space. Its grain is one market per UTC day, its input is bounded to one market and one date, its status, source and version let the agent tell certified from provisional values, and permissions are checked inside the tool. The model may choose whether to call a tool; the tool decides what is allowed to happen.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Give the agent a contract, not a database</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two ways to let a market-risk assistant answer “what was BTC/USD's daily price?”</text>
+
+    <!-- left -->
+    <rect x="40" y="110" width="520" height="480" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="142" fill="#f0a35e" font-size="13" font-weight="700">AVOID</text>
+    <rect x="60" y="158" width="480" height="100" rx="10" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="15" fill="#f6f9fc">
+      <text x="78" y="188"><tspan fill="#c9a2ff">tool:</tspan>   run_sql</text>
+      <text x="78" y="214"><tspan fill="#c9a2ff">input:</tspan>  any SQL string</text>
+      <text x="78" y="240"><tspan fill="#c9a2ff">output:</tspan> arbitrary production rows</text>
+    </g>
+    <text x="60" y="296" fill="#f6f9fc" font-size="15" font-weight="700">What the agent now has to handle</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="60" y="330"><tspan fill="#f0a35e">✗</tspan>  find the right table and price column itself</text>
+      <text x="60" y="360"><tspan fill="#f0a35e">✗</tspan>  read access to every schema the role can see</text>
+      <text x="60" y="390"><tspan fill="#f0a35e">✗</tspan>  queries with no row or time bound</text>
+      <text x="60" y="420"><tspan fill="#f0a35e">✗</tspan>  a path to raw KYC tables and PII</text>
+      <text x="60" y="450"><tspan fill="#f0a35e">✗</tspan>  no stable contract to evaluate against</text>
+    </g>
+    <text x="60" y="510" fill="#a9bdd0" font-size="14">Every answer depends on what the model</text>
+    <text x="60" y="532" fill="#a9bdd0" font-size="14">guessed about an undocumented schema.</text>
+
+    <!-- right -->
+    <rect x="600" y="110" width="560" height="480" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="620" y="142" fill="#6cb6ff" font-size="13" font-weight="700">PREFER</text>
+    <rect x="620" y="158" width="520" height="236" rx="10" fill="#0f1d2f"/>
+    <g font-family="ui-monospace,monospace" font-size="13" fill="#a9bdd0">
+      <text x="636" y="184">{</text>
+      <text x="652" y="206">"tool": <tspan fill="#f6f9fc">"get_daily_market_price"</tspan>,</text>
+      <text x="652" y="228">"input": { "market": <tspan fill="#f6f9fc">"BTC/USD"</tspan>, "date": <tspan fill="#f6f9fc">"2026-08-18"</tspan> },</text>
+      <text x="652" y="250">"output": {</text>
+      <text x="668" y="272">"close_price": <tspan fill="#f6f9fc">"118450.25"</tspan>,</text>
+      <text x="668" y="294">"data_status": <tspan fill="#6cb6ff" font-weight="700">"certified"</tspan>,</text>
+      <text x="668" y="316">"source_mart": <tspan fill="#f6f9fc">"mart_daily_market_price"</tspan>,</text>
+      <text x="668" y="338">"mart_version": <tspan fill="#f6f9fc">"2026-08-18.1"</tspan></text>
+      <text x="652" y="360">}</text>
+      <text x="636" y="382">}</text>
+    </g>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="620" y="430"><tspan fill="#6cb6ff">✓</tspan>  Grain: one market per UTC day</text>
+      <text x="620" y="460"><tspan fill="#6cb6ff">✓</tspan>  Bounded input: one market, one date</text>
+      <text x="620" y="490"><tspan fill="#6cb6ff">✓</tspan>  Status, source and version: certified vs provisional</text>
+      <text x="620" y="520"><tspan fill="#6cb6ff">✓</tspan>  Permissions checked inside the tool</text>
+      <text x="620" y="550"><tspan fill="#6cb6ff">✓</tspan>  A fixed schema that evaluations can compare</text>
+    </g>
+
+    <rect x="40" y="610" width="1120" height="48" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="640" fill="#f6f9fc" font-size="15">The model may choose whether to call a tool. <tspan font-weight="700">The tool decides what is allowed to happen.</tspan></text>
+    <text x="40" y="684" fill="#6f8aa3" font-size="12">Output shortened from the post's example: open, high and low prices omitted for space.</text>
+  </g>
+</svg>

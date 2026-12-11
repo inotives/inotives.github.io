@@ -74,6 +74,8 @@ Small chunks can improve precise retrieval but split a rule from its exception. 
 
 Do not make chunks by cutting every 500 tokens without preserving headings, document IDs, version, page or section, and permission labels. That creates an index full of text fragments with no trustworthy provenance.
 
+![Illustrative policy text: section 4.2 says escalate when a certified daily price moves more than 8% from the prior close, except while the mart's data_status is provisional. Asked whether a 9% BTC/USD move should be escalated: cut every 500 tokens, the rule lands in chunk 17 and the exception in chunk 18 with only a chunk index as metadata, so retrieval returns chunk 17 alone and the answer is to escalate. Chunked by section, risk-policy-v3:section-4.2 keeps rule and exception together with section 4.2, version v3, effective_from 2026-07-15 and allowed roles risk_analyst and operations, so the answer is to check data_status first and cite §4.2.](/assets/images/dai-chunking.svg)
+
 ## 3. Metadata makes retrieval useful and safe
 
 The text of a chunk is only part of the retrieval record. Metadata lets the system filter, rank, cite, and secure it.
@@ -124,6 +126,8 @@ authenticate caller
 
 Filtering after retrieval can still leak information through titles, ranking, count, timing, or an accidental chunk preview. Enforce permissions as close to candidate selection as the index and architecture allow.
 
+![Illustrative index of 6 chunks: 4 allowed for operations and risk_analyst (alert runbook §1 and §2, price mart documentation, risk policy §4.2) and 2 restricted to the compliance investigator assigned to KYC case 1182. An operations user asks why the BTC/USD alert triggered. Filtering first narrows candidates to 4 of 6 before ranking, so the case chunks never enter ranking. Ranking all 6 first puts KYC case 1182 in the top 3; dropping it shows 2 results, but its existence still leaks through the citation title, a count of 3 found and 2 shown, response timing, and a snippet preview rendered before the filter.](/assets/images/dai-permission-path.svg)
+
 For the risk assistant, an operations user can retrieve approved alert runbooks and aggregate market data. A compliance investigator with an assigned case can retrieve case-scoped identity and transaction evidence. An AI agent given a read-only market-analysis role should not receive raw KYC documents simply because the raw schema is convenient.
 
 ### PII and embeddings need the same discipline as tables
@@ -170,6 +174,8 @@ Prefer a documented mart or tool contract:
 ```
 
 This contract has a clear grain: one market per UTC day. It returns a status, source, and version so the agent can avoid presenting a provisional number as a certified value. The implementation can query the warehouse, call an internal API, or read a cached service. Consumers depend on the contract, not the storage detail.
+
+![A run_sql tool takes any SQL string and returns arbitrary production rows, leaving the agent to find the right table itself, with read access to every schema the role can see, unbounded queries, a path to raw KYC tables and PII, and nothing stable to evaluate. A get_daily_market_price contract takes market BTC/USD and date 2026-08-18 and returns close_price 118450.25, data_status certified, source_mart mart_daily_market_price and mart_version 2026-08-18.1: one market per UTC day, bounded input, status and version metadata, and permissions checked inside the tool.](/assets/images/dai-tool-contract.svg)
 
 ### Tool design guidelines
 
