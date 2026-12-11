@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "Agentic systems iterate, and iteration consumes tokens. Without guardrails, a stuck agent burns through budget while producing nothing. This covers the seven loop types that show up in production, the layered defense that actually works, and the R.A.I.L. framework for deciding when to involve humans. First in a series on building ai-systems that don't eat your wallet."
 ---
 
-# Scalable Agentic Systems: Seven Loop Types, Layered Guardrails, and When Humans Should Pull the Plug
-
 This is the first post in a series on building ai-systems that scale. The starting point is the problem that kills most agentic deployments: loops.
 
 Agentic workflows are loops by design. The ReAct pattern, Andrew Ng's four design patterns, multi-agent orchestration — they all repeat. Iteration is the entire point. But every iteration costs tokens, and every stuck loop costs tokens without progress. The $47K LangChain incident (Analyzer produces analysis, Verifier requests more analysis, mutual recursion runs for 11 days) is the worst-case scenario, but the everyday version is subtler: agents burning through budgets on marginal improvements, retrying failed tools with identical arguments, or oscillating between two equivalent approaches.
@@ -22,7 +20,7 @@ Production agentic systems produce seven distinct loop failure modes. Each needs
 
 Fix: exponential backoff with max retry count (3), then escalate or circuit-break.
 
-**Reasoning/reflection loops.** The agent re-examines its reasoning without making progress. Reflection works — Andrew Ng's data shows GPT-3.5 jumping from 48.1% to 95.1% on HumanEval with the reflection pattern. But without convergence detection, the agent oscillates between two near-equivalent solutions. An agent reconciling conflicting on-chain data oscillates between two interpretations, re-reading the same blocks each time.
+**Reasoning/reflection loops.** The agent re-examines its reasoning without making progress. Iteration works: in Andrew Ng's roundup of HumanEval results, GPT-3.5 goes from 48.1% zero-shot to up to 95.1% when wrapped in an agent loop. That figure covers agentic workflows in general, not reflection alone. But without convergence detection, the agent oscillates between two near-equivalent solutions. An agent reconciling conflicting on-chain data oscillates between two interpretations, re-reading the same blocks each time.
 
 Fix: cosine similarity check (threshold ~0.92) on successive outputs. If they converge, stop. If they oscillate, halt and return best-so-far.
 
