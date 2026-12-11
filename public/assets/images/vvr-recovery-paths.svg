@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Recovery path by what went wrong</title>
+  <desc id="desc">Four things that go wrong and how each is recovered. A bad code release: revert the commit, deploy, rerun the affected models. Bad raw data: mark, quarantine or supersede the rows; never delete them quietly. A revised provider price, recovered by rolling forward: store the revised payload, create a correction row, rerun the affected staging and mart models, publish report v2 linked to the correction reason. A wrong published report: publish a new version such as daily_nav_2026_07_28_v2 and keep v1 as superseded. Only the code release is a true rollback; the data paths move forward and keep the evidence.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each failure has its own recovery path</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Code can go back to an older commit. Data and reports move forward to a new version and keep the old one.</text>
+
+    <g font-size="13">
+      <!-- row template: label box 40-300, steps from 320 -->
+      <text x="40" y="138" fill="#6cb6ff" font-size="14" font-weight="700">Bad code release</text>
+      <text x="40" y="158" fill="#a9bdd0" font-size="12">roll back</text>
+      <g fill="#f6f9fc">
+        <rect x="320" y="116" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="420" y="145" text-anchor="middle" fill="#f6f9fc">revert commit</text>
+        <rect x="550" y="116" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="650" y="145" text-anchor="middle" fill="#f6f9fc">deploy</text>
+        <rect x="780" y="116" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/><text x="880" y="145" text-anchor="middle" fill="#f6f9fc">rerun affected models</text>
+      </g>
+      <line x1="40" y1="188" x2="1160" y2="188" stroke="#2a3f58"/>
+
+      <text x="40" y="230" fill="#c9a2ff" font-size="14" font-weight="700">Bad raw data</text>
+      <text x="40" y="250" fill="#a9bdd0" font-size="12">supersede, don't delete</text>
+      <rect x="320" y="208" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/><text x="420" y="237" text-anchor="middle" fill="#f6f9fc">mark</text>
+      <rect x="550" y="208" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/><text x="650" y="237" text-anchor="middle" fill="#f6f9fc">quarantine</text>
+      <rect x="780" y="208" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/><text x="880" y="237" text-anchor="middle" fill="#f6f9fc">supersede</text>
+      <text x="1000" y="237" fill="#a9bdd0" font-size="12">any one of the three</text>
+      <line x1="40" y1="280" x2="1160" y2="280" stroke="#2a3f58"/>
+
+      <text x="40" y="314" fill="#f0a35e" font-size="14" font-weight="700">Revised provider price</text>
+      <text x="40" y="334" fill="#a9bdd0" font-size="12">roll forward</text>
+      <rect x="320" y="300" width="154" height="56" rx="8" fill="#1a2c44" stroke="#f0a35e"/><text x="397" y="324" text-anchor="middle" fill="#f6f9fc">store revised</text><text x="397" y="342" text-anchor="middle" fill="#f6f9fc">payload</text>
+      <rect x="486" y="300" width="154" height="56" rx="8" fill="#1a2c44" stroke="#f0a35e"/><text x="563" y="324" text-anchor="middle" fill="#f6f9fc">create</text><text x="563" y="342" text-anchor="middle" fill="#f6f9fc">correction row</text>
+      <rect x="652" y="300" width="154" height="56" rx="8" fill="#1a2c44" stroke="#f0a35e"/><text x="729" y="324" text-anchor="middle" fill="#f6f9fc">rerun staging</text><text x="729" y="342" text-anchor="middle" fill="#f6f9fc">and mart</text>
+      <rect x="818" y="300" width="154" height="56" rx="8" fill="#1a2c44" stroke="#f0a35e"/><text x="895" y="324" text-anchor="middle" fill="#f6f9fc">publish</text><text x="895" y="342" text-anchor="middle" fill="#f6f9fc">report v2</text>
+      <rect x="984" y="300" width="176" height="56" rx="8" fill="#1a2c44" stroke="#f0a35e"/><text x="1072" y="324" text-anchor="middle" fill="#f6f9fc">link v2 to the</text><text x="1072" y="342" text-anchor="middle" fill="#f6f9fc">correction reason</text>
+      <line x1="40" y1="380" x2="1160" y2="380" stroke="#2a3f58"/>
+
+      <text x="40" y="414" fill="#f0a35e" font-size="14" font-weight="700">Wrong published report</text>
+      <text x="40" y="434" fill="#a9bdd0" font-size="12">new version</text>
+      <rect x="320" y="400" width="330" height="48" rx="8" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="336" y="429" fill="#a9bdd0" font-family="ui-monospace,Menlo,monospace" font-size="12.5">daily_nav_2026_07_28_v1  superseded</text>
+      <rect x="680" y="400" width="300" height="48" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="696" y="429" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12.5">daily_nav_2026_07_28_v2  current</text>
+    </g>
+    <g fill="#a9bdd0" font-size="16">
+      <text x="535" y="146" text-anchor="middle">›</text><text x="765" y="146" text-anchor="middle">›</text>
+      <text x="480" y="334" text-anchor="middle">›</text><text x="646" y="334" text-anchor="middle">›</text><text x="812" y="334" text-anchor="middle">›</text><text x="978" y="334" text-anchor="middle">›</text>
+      <text x="665" y="430" text-anchor="middle">›</text>
+    </g>
+
+    <text x="40" y="490" fill="#6f8aa3" font-size="12">Paths from the post's rollback and roll-forward sections. Report names are the post's example.</text>
+  </g>
+</svg>

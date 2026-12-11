@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Reliable data pipelines need more than successful jobs. Validation catches bad data, version control explains what changed, and rollback mechanisms give the team a controlled way to recover without hiding the evidence."
 ---
 
-# Validation, Version Control, and Rollback in Data Engineering
-
 A data pipeline is not reliable because it ran.
 
 It is reliable when the team can answer boring questions under pressure:
@@ -81,6 +79,8 @@ no quarantined rows enter the mart
 ```
 
 The point is to validate at the boundary where the rule becomes true. A raw table should not enforce the same rules as a reporting mart. Raw data preserves provider truth. Marts preserve business truth.
+
+![Five validation layers, left to right, each stricter than the last. Raw ingestion checks the envelope: valid JSON, provider name, request URL, ingested_at, payload_hash and run_id, and never renames assets, rounds prices or drops fields. Staging checks types and required values: symbol not null, price_usd numeric and greater than 0, provider_asset_id exists, observed_at not in the future. Mapping checks that every provider asset maps to a canonical asset id. Mart checks canonical_asset_id not null, one row per account, asset and report timestamp, exposure equals quantity times price within tolerance, point-in-time mappings, and no quarantined rows. Report checks that the report total reconciles to source balances. A row that fails is flagged or quarantined and kept out of the mart, and the raw row stays as evidence.](/assets/images/vvr-validation-layers.svg)
 
 ## dbt validation belongs close to the model
 
@@ -315,6 +315,8 @@ That keeps the evidence.
 
 A destructive rollback can remove the exact trail needed to explain the incident. For financial data, "we deleted the bad rows" is rarely a satisfying answer.
 
+![Recovery paths for four failures. Bad code release, rolled back: revert commit, deploy, rerun affected models. Bad raw data: mark, quarantine or supersede, never delete. Revised provider price, rolled forward: store revised payload, create correction row, rerun staging and mart, publish report v2, link v2 to the correction reason. Wrong published report: daily_nav_2026_07_28_v1 becomes superseded and daily_nav_2026_07_28_v2 is current.](/assets/images/vvr-recovery-paths.svg)
+
 ## Example: wrong ETH mapping
 
 Say the pipeline maps an exchange asset symbol `ETH` to the wrong canonical asset because the provider mapping table reused a stale provider ID.
@@ -354,6 +356,8 @@ which report version is current
 ```
 
 That is traceability.
+
+![The wrong ETH mapping fixed two ways. Update in place: update the mapping row, rerun the report, delete the old report, tell everyone it is fixed; what is left is ETH mapped to the correct id and a single daily_nav_2026_07_28, with no record of the old mapping, the bad run or the first report. Supersede and republish: asset_provider_mappings row 1, ETH to the stale provider id, gets valid_to and superseded_by 2, and row 2 maps ETH to the correct provider id with valid_from and a reason. Row 1 was used by daily_nav_2026_07_28_v1, now superseded and kept. A data_corrections row records bad_run_id run_2026_07_28_090000, correction_run_id, reason, proposed_by, approved_by and approved_at, and leads to daily_nav_2026_07_28_v2, the current report built by the correction run. Each run logs its git_sha, so both versions point to the commit that built them. The second path can still answer which mapping was wrong, which reports used it, which commit built them, which correction replaced them, who approved the correction and which report version is current. Row values are illustrative.](/assets/images/vvr-eth-correction.svg)
 
 ## Example: duplicate exchange balance
 

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 584" role="img" aria-labelledby="title desc">
+  <title id="title">Validation gets stricter at each layer of a crypto ELT pipeline</title>
+  <desc id="desc">Five layers from left to right, each with stricter rules than the one before. Raw ingestion validates the envelope: valid JSON, provider name, request URL, ingested_at, payload_hash and run_id present; it keeps provider truth and does not rename, round or drop. Staging checks types and required values: symbol not null, price_usd numeric and greater than zero, provider_asset_id exists, observed_at not in the future. Mapping checks that every provider asset maps to a canonical asset id. Mart checks internal consistency: canonical_asset_id not null, one balance row per account, asset and report timestamp, exposure equals quantity times price within tolerance, point-in-time mappings, no quarantined rows. Report checks that totals reconcile to source balances. Rows that fail are flagged or quarantined, and the raw rows are kept.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <linearGradient id="st"><stop stop-color="#6cb6ff" stop-opacity="0.5"/><stop offset="0.5" stop-color="#c9a2ff" stop-opacity="0.7"/><stop offset="1" stop-color="#f0a35e"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="584" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Check each rule where it becomes true</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Raw data keeps provider truth. Each later layer adds rules, and the mart enforces business truth.</text>
+
+    <!-- strictness bar -->
+    <text x="40" y="128" fill="#a9bdd0" font-size="12">STRICTNESS</text>
+    <rect x="140" y="118" width="1020" height="12" rx="6" fill="url(#st)"/>
+    <text x="1160" y="110" fill="#a9bdd0" font-size="12" text-anchor="end">stricter →</text>
+
+    <!-- columns: x 40, 270, 500, 730, 960 width 200 -->
+    <g font-size="13">
+      <rect x="40" y="158" width="200" height="280" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="186" fill="#6cb6ff" font-weight="700">RAW INGESTION</text>
+      <text x="56" y="206" fill="#a9bdd0" font-size="12">the envelope</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="56" y="238">valid JSON</text>
+        <text x="56" y="260">provider name</text>
+        <text x="56" y="282">request URL</text>
+        <text x="56" y="304">ingested_at</text>
+        <text x="56" y="326">payload_hash</text>
+        <text x="56" y="348">run_id</text>
+      </g>
+      <text x="56" y="390" fill="#a9bdd0" font-size="12">Never rename assets,</text>
+      <text x="56" y="408" fill="#a9bdd0" font-size="12">round prices or drop</text>
+      <text x="56" y="426" fill="#a9bdd0" font-size="12">fields here.</text>
+
+      <rect x="270" y="158" width="200" height="280" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="286" y="186" fill="#6cb6ff" font-weight="700">STAGING</text>
+      <text x="286" y="206" fill="#a9bdd0" font-size="12">types and required values</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="286" y="238">symbol not null</text>
+        <text x="286" y="260">price_usd numeric</text>
+        <text x="286" y="282">price_usd &gt; 0</text>
+        <text x="286" y="304">provider_asset_id exists</text>
+        <text x="286" y="326">observed_at not in</text>
+        <text x="286" y="344">the future</text>
+      </g>
+
+      <rect x="500" y="158" width="200" height="280" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="516" y="186" fill="#c9a2ff" font-weight="700">MAPPING</text>
+      <text x="516" y="206" fill="#a9bdd0" font-size="12">provider to canonical</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="516" y="238">every provider asset</text>
+        <text x="516" y="256">maps to a canonical</text>
+        <text x="516" y="274">asset id</text>
+      </g>
+
+      <rect x="730" y="158" width="200" height="280" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="746" y="186" fill="#f0a35e" font-weight="700">MART</text>
+      <text x="746" y="206" fill="#a9bdd0" font-size="12">internally consistent</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="746" y="238">canonical_asset_id</text>
+        <text x="746" y="256">not null</text>
+        <text x="746" y="282">one row per account,</text>
+        <text x="746" y="300">asset, report timestamp</text>
+        <text x="746" y="326">exposure = quantity</text>
+        <text x="746" y="344">× price, within tolerance</text>
+        <text x="746" y="370">point-in-time mappings</text>
+        <text x="746" y="396">no quarantined rows</text>
+      </g>
+
+      <rect x="960" y="158" width="200" height="280" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="976" y="186" fill="#f0a35e" font-weight="700">REPORT</text>
+      <text x="976" y="206" fill="#a9bdd0" font-size="12">reconciliation rules</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="976" y="238">report total</text>
+        <text x="976" y="256">reconciles to source</text>
+        <text x="976" y="274">balances</text>
+      </g>
+    </g>
+
+    <!-- arrows between columns -->
+    <g stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ar)">
+      <line x1="242" y1="298" x2="266" y2="298"/>
+      <line x1="472" y1="298" x2="496" y2="298"/>
+      <line x1="702" y1="298" x2="726" y2="298"/>
+      <line x1="932" y1="298" x2="956" y2="298"/>
+    </g>
+
+    <!-- quarantine lane -->
+    <rect x="270" y="462" width="890" height="44" rx="10" fill="#f0a35e" opacity="0.12" stroke="#f0a35e" stroke-dasharray="5 4"/>
+    <text x="290" y="489" fill="#f6f9fc" font-size="13.5"><tspan fill="#f0a35e" font-weight="700">Fails a check:</tspan> flag or quarantine the row and stop it reaching the mart. The raw row stays as evidence.</text>
+
+    <text x="40" y="548" fill="#6f8aa3" font-size="12">Checks are the post's crypto price and balance examples. Rules shown per layer are examples, not a complete list.</text>
+  </g>
+</svg>
