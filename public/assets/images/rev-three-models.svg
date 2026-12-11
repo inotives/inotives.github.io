@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to revoke an agent identity, and where each one breaks</title>
+  <desc id="desc">A comparison of three revocation models. Sponsor revocation, today's default in Microsoft Entra Agent ID and Solana Attestation Service: the human sponsor or owning organisation decides, by rotating the key, updating the identity record or deleting the agent; peers learn through the sponsor's own identity system; it breaks if the sponsor's key is compromised, the sponsor is unreachable, or the agent sits outside a known organisational boundary. On-chain revocation transaction: whoever holds the revoke authority, an owner key, multi-sig or governance contract, calls a function that marks the key revoked; peers learn with a single chain query; it breaks if the owner key is the compromised key, and only works if peers check the chain before trusting. Automated or heuristic revocation: a smart contract or off-chain oracle decides from anomalous behaviour such as unusual volumes, failed authentications or deviation from stated purpose; revocation is triggered automatically; it breaks on false positives, since a legitimate agent doing something new gets revoked. Status: the first is shipping, the second is partly built, the third is speculative with nobody shipping it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three revocation models, three ways to fail</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each one answers "who can say this key is dead?" differently, and each has a case it can't handle.</text>
+
+    <!-- column headers -->
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="300" y="130">WHO DECIDES</text>
+      <text x="580" y="130">HOW PEERS FIND OUT</text>
+      <text x="860" y="130">WHERE IT BREAKS</text>
+    </g>
+    <line x1="40" y1="142" x2="1160" y2="142" stroke="#2a3f58"/>
+
+    <g font-size="13.5">
+      <!-- row 1 -->
+      <rect x="40" y="156" width="1120" height="130" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="58" y="188" fill="#6cb6ff" font-size="12" font-weight="700">1 · SHIPPING TODAY</text>
+      <text x="58" y="214" fill="#f6f9fc" font-size="17" font-weight="700">Sponsor revocation</text>
+      <text x="58" y="240" fill="#a9bdd0" font-size="12.5">Entra Agent ID, SAS</text>
+      <text x="300" y="194" fill="#f6f9fc">The human sponsor or</text>
+      <text x="300" y="214" fill="#f6f9fc">owning organisation</text>
+      <text x="300" y="244" fill="#a9bdd0" font-size="12.5">rotate key, update record,</text>
+      <text x="300" y="262" fill="#a9bdd0" font-size="12.5">or delete the agent</text>
+      <text x="580" y="194" fill="#f6f9fc">Through the sponsor's</text>
+      <text x="580" y="214" fill="#f6f9fc">identity system</text>
+      <text x="860" y="194" fill="#f0a35e">Sponsor key compromised</text>
+      <text x="860" y="216" fill="#f0a35e">Sponsor unreachable</text>
+      <text x="860" y="238" fill="#f0a35e">Agent outside a known</text>
+      <text x="860" y="256" fill="#f0a35e">organisational boundary</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="298" width="1120" height="130" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="58" y="330" fill="#c9a2ff" font-size="12" font-weight="700">2 · PARTLY BUILT</text>
+      <text x="58" y="356" fill="#f6f9fc" font-size="17" font-weight="700">On-chain transaction</text>
+      <text x="58" y="382" fill="#a9bdd0" font-size="12.5">DID on Solana or Ethereum</text>
+      <text x="300" y="336" fill="#f6f9fc">Whoever holds revoke</text>
+      <text x="300" y="356" fill="#f6f9fc">authority</text>
+      <text x="300" y="386" fill="#a9bdd0" font-size="12.5">owner key, multi-sig,</text>
+      <text x="300" y="404" fill="#a9bdd0" font-size="12.5">or governance contract</text>
+      <text x="580" y="336" fill="#f6f9fc">One chain query</text>
+      <text x="580" y="356" fill="#f6f9fc">shows the status</text>
+      <text x="580" y="386" fill="#a9bdd0" font-size="12.5">if they check before</text>
+      <text x="580" y="404" fill="#a9bdd0" font-size="12.5">trusting</text>
+      <text x="860" y="336" fill="#f0a35e">Owner key is the stolen key</text>
+      <text x="860" y="358" fill="#f0a35e">Multi-sig adds latency</text>
+      <text x="860" y="380" fill="#f0a35e">Peers skip the live check</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="440" width="1120" height="110" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="6 5"/>
+      <text x="58" y="472" fill="#6f8aa3" font-size="12" font-weight="700">3 · SPECULATIVE</text>
+      <text x="58" y="498" fill="#f6f9fc" font-size="17" font-weight="700">Heuristic revocation</text>
+      <text x="58" y="524" fill="#a9bdd0" font-size="12.5">nobody ships this</text>
+      <text x="300" y="478" fill="#f6f9fc">A contract or oracle</text>
+      <text x="300" y="498" fill="#f6f9fc">watching behaviour</text>
+      <text x="300" y="526" fill="#a9bdd0" font-size="12.5">volumes, failed auth, drift</text>
+      <text x="580" y="478" fill="#f6f9fc">Triggered automatically,</text>
+      <text x="580" y="498" fill="#f6f9fc">no human in the loop</text>
+      <text x="860" y="478" fill="#f0a35e">False positives: a legit agent</text>
+      <text x="860" y="498" fill="#f0a35e">doing something new is killed</text>
+    </g>
+
+    <text x="40" y="580" fill="#6f8aa3" font-size="12">Summary of the three models described in this post. Status labels reflect June 2026.</text>
+  </g>
+</svg>

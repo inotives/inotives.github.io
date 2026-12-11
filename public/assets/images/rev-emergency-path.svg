@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Emergency revocation: detection, authority, propagation</title>
+  <desc id="desc">Three stages of emergency revocation of a compromised agent key. Stage 1, detection: an agent with a stolen key looks identical to the legitimate one until it does something visibly wrong. Stage 2, authority: prove you are the owner, using a tiered ladder. First the owner key revokes by default. If the owner key is compromised, a pre-registered hardware-backed recovery key such as a TPM 2.0 chip or a PIV smart card like a YubiKey overrides it. If both are compromised, social recovery by M-of-N trusted contacts intervenes. Stage 3, propagation: the revocation is written on-chain as the source of truth, a revocation attestation is pushed to subscribed peers, and high-value actions require a freshness proof signed within the last N minutes. A peer holding a cached trust relationship that never re-verifies does not see the revocation. Pieces exist today, hardware keys, on-chain registries and multi-sig, but no one has assembled them into one protocol.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The key is stolen. Now what?</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Emergency revocation needs three stages to work. Each one exists in pieces; no protocol joins them.</text>
+
+    <g font-size="13.5">
+      <!-- 1 detection -->
+      <rect x="40" y="116" width="300" height="400" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="60" y="152" fill="#f0a35e" font-size="26" font-weight="700">1</text>
+      <text x="60" y="184" fill="#f6f9fc" font-size="17" font-weight="700">Detection</text>
+      <text x="60" y="212" fill="#a9bdd0">Know the key is compromised.</text>
+      <text x="60" y="250" fill="#a9bdd0">A stolen key signs exactly</text>
+      <text x="60" y="270" fill="#a9bdd0">like the real one.</text>
+      <text x="60" y="308" fill="#a9bdd0">You find out when the agent</text>
+      <text x="60" y="328" fill="#a9bdd0">does something visibly wrong,</text>
+      <text x="60" y="348" fill="#a9bdd0">often after the damage.</text>
+      <text x="60" y="490" fill="#f0a35e" font-size="12.5" font-weight="700">Possibly the hardest part</text>
+
+      <line x1="344" y1="316" x2="372" y2="316" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 2 authority ladder -->
+      <rect x="380" y="116" width="400" height="400" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="400" y="152" fill="#c9a2ff" font-size="26" font-weight="700">2</text>
+      <text x="400" y="184" fill="#f6f9fc" font-size="17" font-weight="700">Authority</text>
+      <text x="400" y="212" fill="#a9bdd0">Prove you may revoke. Tiered:</text>
+
+      <rect x="400" y="230" width="360" height="72" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="416" y="258" fill="#f6f9fc" font-weight="700">Owner key</text>
+      <text x="416" y="282" fill="#a9bdd0" font-size="12.5">revokes by default</text>
+      <text x="580" y="318" fill="#6f8aa3" font-size="12" text-anchor="middle">if the owner key is compromised ↓</text>
+      <rect x="400" y="328" width="360" height="72" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="416" y="356" fill="#f6f9fc" font-weight="700">Hardware recovery key</text>
+      <text x="416" y="380" fill="#a9bdd0" font-size="12.5">pre-registered: TPM 2.0, PIV card (YubiKey)</text>
+      <text x="580" y="416" fill="#6f8aa3" font-size="12" text-anchor="middle">if both are compromised ↓</text>
+      <rect x="400" y="426" width="360" height="72" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="416" y="454" fill="#f6f9fc" font-weight="700">Social recovery</text>
+      <text x="416" y="478" fill="#a9bdd0" font-size="12.5">M-of-N trusted contacts</text>
+
+      <line x1="784" y1="316" x2="812" y2="316" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 3 propagation -->
+      <rect x="820" y="116" width="340" height="400" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="840" y="152" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+      <text x="840" y="184" fill="#f6f9fc" font-size="17" font-weight="700">Propagation</text>
+      <text x="840" y="212" fill="#a9bdd0">Every trusting peer must stop.</text>
+      <text x="840" y="252" fill="#f6f9fc" font-weight="700">On-chain status</text>
+      <text x="840" y="272" fill="#a9bdd0" font-size="12.5">the source of truth</text>
+      <text x="840" y="308" fill="#f6f9fc" font-weight="700">Revocation attestation</text>
+      <text x="840" y="328" fill="#a9bdd0" font-size="12.5">pushed to subscribed peers</text>
+      <text x="840" y="364" fill="#f6f9fc" font-weight="700">Freshness proof</text>
+      <text x="840" y="384" fill="#a9bdd0" font-size="12.5">for high-value actions, signed</text>
+      <text x="840" y="402" fill="#a9bdd0" font-size="12.5">within the last N minutes</text>
+      <text x="840" y="470" fill="#f0a35e" font-size="12.5" font-weight="700">Gap: a peer with cached trust</text>
+      <text x="840" y="490" fill="#f0a35e" font-size="12.5" font-weight="700">that never re-checks won't see it</text>
+    </g>
+
+    <text x="40" y="550" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Missing piece:</tspan> the protocol that links all three. Hardware keys, on-chain registries and multi-sig each exist on their own.</text>
+    <text x="40" y="576" fill="#6f8aa3" font-size="12">Design sketch from this post. Hardware tiers from IETF draft-drake-agent-identity-registry-03; N is a policy choice, not a standard value.</text>
+  </g>
+</svg>

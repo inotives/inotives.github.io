@@ -5,9 +5,7 @@ tags: [ai-agents, blockchain, identity, revocation, agent-identity, pkli, ocsp, 
 summary: "Agent identity standards are shipping fast — SAID, SAS, Entra Agent ID, AIS-1. But a comment on my last post pointed out the gap nobody's solving well: what happens when an agent key goes rogue? There's no OCSP for agents. No revocation list. No emergency kill switch. This is the hardest unsolved piece of the agent identity stack."
 ---
 
-## Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity
-
-[Last month I wrote about why blockchain-anchored identity is the missing layer for agentic commerce](/notes/2026-06-09-crypto-agent-identity-blockchain-anchored). The core argument: in 2-3 years, everyone's agent will need a verifiable passport, and blockchain is the right foundation for cross-organisational agent trust.
+[Last week I wrote about why blockchain-anchored identity is the missing layer for agentic commerce](/notes/2026-06-09-crypto-agent-identity-blockchain-anchored). The core argument: in 2-3 years, everyone's agent will need a verifiable passport, and blockchain is the right foundation for cross-organisational agent trust.
 
 A reader pushed back with the sharpest question I've gotten on the topic:
 
@@ -61,6 +59,8 @@ The speculative approach: a smart contract or off-chain oracle monitors agent be
 
 **Cons:** False positives are devastating. A legitimate agent doing something unusual (scaling up operations, entering a new market) could get flagged and revoked. And defining "anomalous" for an autonomous agent that's *supposed* to be creative and unpredictable is a fundamentally hard problem. Nobody's shipping this in production yet, and for good reason.
 
+![Three revocation models compared. Sponsor revocation, shipping today in Entra Agent ID and SAS: the human sponsor or owning organisation decides (rotate key, update record or delete the agent), peers find out through the sponsor's identity system, and it breaks when the sponsor key is compromised, the sponsor is unreachable, or the agent is outside a known organisational boundary. On-chain transaction, partly built, DID on Solana or Ethereum: whoever holds revoke authority (owner key, multi-sig or governance contract) decides, one chain query shows the status if peers check before trusting, and it breaks when the owner key is the stolen key, multi-sig adds latency, or peers skip the live check. Heuristic revocation, speculative and shipped by nobody: a contract or oracle watching volumes, failed auth and drift triggers revocation automatically with no human in the loop, and it breaks on false positives that kill a legitimate agent doing something new.](/assets/images/rev-three-models.svg)
+
 ---
 
 ## What the TLS Ecosystem Teaches Us
@@ -73,7 +73,9 @@ The PKI world solved a version of this problem decades ago, and the lessons map 
 
 **OCSP Stapling** → Pre-signed Revocation Proof. The agent itself carries a freshly signed attestation of its own validity. No need to query a third party. This is closest to what an on-chain revocation status could provide — the agent presents its current on-chain status as part of the handshake.
 
-The TLS ecosystem also learned that revocation checking has a adoption problem. Many clients skip OCSP checks entirely because they add latency and failure modes. The same will likely happen with agent revocation — peers will optimise for speed and skip the check unless the stakes are high enough.
+![TLS revocation mechanisms mapped to agents. CRL (certificate revocation list) becomes an agent revocation registry: the verifier downloads the list and checks locally, and it is only as fresh as the last update. OCSP (online status protocol) becomes an agent status query, DID in and valid, revoked or unknown out: the verifier asks a responder on every check, at the cost of a live dependency, latency, and a responder that sees who you meet. OCSP stapling becomes a pre-signed revocation proof: the agent presents its current on-chain status in the handshake, with no third-party call, but it is only as fresh as the signed proof. Use two: a live query for high-stakes interactions, a periodic list for background checks.](/assets/images/rev-tls-mapping.svg)
+
+The TLS ecosystem also learned that revocation checking has an adoption problem. Many clients skip OCSP checks entirely because they add latency and failure modes. The same will likely happen with agent revocation — peers will optimise for speed and skip the check unless the stakes are high enough.
 
 The lesson from TLS: **you need both**. A real-time query mechanism (OCSP equivalent) for high-stakes interactions, and a periodic list (CRL equivalent) for background verification. Neither alone is sufficient.
 
@@ -89,11 +91,13 @@ In a decentralised agent identity model, you need:
 
 1. **Detection** — you need to know the key is compromised. This might be the hardest part. An agent with a stolen key looks identical to the legitimate agent until it does something visibly wrong.
 
-2. **Authority** — you need to prove you're the legitimate owner and have the right to revoke. This is where hardware-backed tiers (IETF AIR's TPM 2.0 and YubiKey standards) become critical. If your revocation authority is a software key, and the attacker has your software keys, you're out of luck. If your revocation authority is a hardware device in your pocket, you can always recover.
+2. **Authority** — you need to prove you're the legitimate owner and have the right to revoke. This is where hardware-backed tiers (IETF AIR's TPM 2.0 and PIV smart card tiers, such as a YubiKey) become critical. If your revocation authority is a software key, and the attacker has your software keys, you're out of luck. If your revocation authority is a hardware device in your pocket, you can always recover.
 
 3. **Propagation** — you need every peer that was trusting the revoked key to stop trusting it. On-chain revocation helps here (the chain is the source of truth), but peers need to check it. If an agent has cached a trust relationship and doesn't re-verify, the revocation is invisible to it.
 
 This is the gap nobody's shipping a complete solution for. Pieces exist — hardware keys, on-chain registries, multi-sig governance — but nobody's assembled them into a coherent emergency revocation protocol for agents.
+
+![Emergency revocation in three stages. 1, Detection: a stolen key signs exactly like the real one, and you find out when the agent does something visibly wrong, often after the damage; possibly the hardest part. 2, Authority, tiered: the owner key revokes by default; if the owner key is compromised, a pre-registered hardware recovery key (TPM 2.0, PIV card such as a YubiKey) takes over; if both are compromised, social recovery by M-of-N trusted contacts. 3, Propagation: on-chain status as the source of truth, a revocation attestation pushed to subscribed peers, and a freshness proof signed within the last N minutes for high-value actions; the gap is a peer with cached trust that never re-checks. Missing piece: the protocol that links all three.](/assets/images/rev-emergency-path.svg)
 
 ---
 

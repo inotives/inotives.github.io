@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">TLS revocation mechanisms mapped to agent equivalents</title>
+  <desc id="desc">Three TLS mechanisms and their agent equivalents. CRL, a certificate revocation list, becomes an agent revocation registry: the verifier downloads a list and checks locally; it is only as fresh as the last update, and a stale list is a security hole. OCSP, the online certificate status protocol, becomes an agent status query: the verifier sends the agent's DID to a responder and gets back valid, revoked or unknown; it is real-time but adds a live dependency and tells the responder who you are talking to. OCSP stapling becomes a pre-signed revocation proof: the agent presents a freshly signed status, such as its current on-chain status, in the handshake, so the verifier calls no third party; it is only as fresh as the proof. The post's conclusion: use the real-time query for high-stakes interactions and the periodic list for background checks.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What TLS already tried, carried over to agents</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same three options, same trade: freshness against latency and a live dependency.</text>
+
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="40" y="128">TLS TODAY</text>
+      <text x="320" y="128">AGENT EQUIVALENT</text>
+      <text x="610" y="128">WHO TALKS TO WHOM</text>
+      <text x="900" y="128">COST</text>
+    </g>
+    <line x1="40" y1="140" x2="1160" y2="140" stroke="#2a3f58"/>
+
+    <g font-size="13.5">
+      <!-- CRL -->
+      <rect x="40" y="154" width="240" height="100" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="190" fill="#6cb6ff" font-size="20" font-weight="700">CRL</text>
+      <text x="58" y="214" fill="#a9bdd0" font-size="12.5">certificate revocation list</text>
+      <line x1="284" y1="204" x2="314" y2="204" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="320" y="196" fill="#f6f9fc" font-weight="700">Agent revocation</text>
+      <text x="320" y="216" fill="#f6f9fc" font-weight="700">registry</text>
+      <text x="610" y="196" fill="#f6f9fc">Verifier downloads the list,</text>
+      <text x="610" y="216" fill="#f6f9fc">checks locally</text>
+      <text x="900" y="196" fill="#f0a35e">Only as fresh as the</text>
+      <text x="900" y="216" fill="#f0a35e">last update</text>
+
+      <!-- OCSP -->
+      <rect x="40" y="268" width="240" height="100" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="58" y="304" fill="#c9a2ff" font-size="20" font-weight="700">OCSP</text>
+      <text x="58" y="328" fill="#a9bdd0" font-size="12.5">online status protocol</text>
+      <line x1="284" y1="318" x2="314" y2="318" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="320" y="310" fill="#f6f9fc" font-weight="700">Agent status query</text>
+      <text x="320" y="330" fill="#a9bdd0" font-size="12.5">DID in → valid / revoked / unknown</text>
+      <text x="610" y="310" fill="#f6f9fc">Verifier asks a responder</text>
+      <text x="610" y="330" fill="#f6f9fc">on every check</text>
+      <text x="900" y="310" fill="#f0a35e">Live dependency, latency,</text>
+      <text x="900" y="330" fill="#f0a35e">responder sees who you meet</text>
+
+      <!-- Stapling -->
+      <rect x="40" y="382" width="240" height="100" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="418" fill="#f0a35e" font-size="20" font-weight="700">OCSP stapling</text>
+      <text x="58" y="442" fill="#a9bdd0" font-size="12.5">status sent with the cert</text>
+      <line x1="284" y1="432" x2="314" y2="432" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="320" y="424" fill="#f6f9fc" font-weight="700">Pre-signed</text>
+      <text x="320" y="444" fill="#f6f9fc" font-weight="700">revocation proof</text>
+      <text x="610" y="424" fill="#f6f9fc">Agent presents its current</text>
+      <text x="610" y="444" fill="#f6f9fc">on-chain status in the handshake</text>
+      <text x="900" y="424" fill="#f0a35e">No third-party call; only as</text>
+      <text x="900" y="444" fill="#f0a35e">fresh as the signed proof</text>
+    </g>
+
+    <text x="40" y="518" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Use two.</tspan> A live query for high-stakes interactions, a periodic list for background checks.</text>
+    <text x="40" y="542" fill="#6f8aa3" font-size="12">Mapping from this post. CRL and OCSP as defined in RFC 5280 and RFC 6960; stapling via the TLS status_request extension (RFC 6066).</text>
+  </g>
+</svg>
