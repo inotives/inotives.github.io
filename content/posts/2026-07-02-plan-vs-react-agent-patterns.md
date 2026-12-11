@@ -63,6 +63,8 @@ Key characteristics:
 - The planner can revise remaining steps based on intermediate results
 - Steps without dependencies can run in parallel
 
+![Left, ReAct: one model loops through thought, action and observation, choosing each next step from the latest observation with no global plan, and its context grows with every step; it fails by drifting, looping or running out of context. Right, plan-and-execute: a planner on a strong model writes the full plan before any tool call, an executor on a cheap model runs one step at a time, and a replanner checks after each step whether the plan is still valid, moving on if yes and sending the planner back to revise the remaining steps if no; it fails by following a stale plan. Production systems use both.](/assets/images/pvr-two-loops.svg)
+
 ## The cost mathematics
 
 This is where the comparison gets concrete. The cost difference comes from a structural asymmetry: ReAct runs the full reasoning model on every step, while plan-and-execute runs the planner once and uses a cheap executor for the rest.
@@ -89,6 +91,8 @@ At scale the difference compounds:
 The break-even point is around 4-5 steps. Below that, ReAct is simpler and cheaper because the planner call is a significant fraction of total cost. Above that, plan-and-execute wins on cost, predictability, and parallelism.
 
 **Context window pressure** is the other cost axis. ReAct's context grows with every step. A 10-step ReAct task with 10K tokens per step accumulates roughly 100K tokens of context. Plan-and-execute keeps each executor step at roughly 5K tokens. This matters for models with context limits and for latency — longer context means slower inference.
+
+![Illustrative bar chart for a 10-step task using the post's round numbers. ReAct's context grows by about 10K tokens per step: 10K, 20K, 30K, 40K, 50K, 60K, 70K, 80K, 90K and 100K at step 10. A plan-and-execute executor step stays at about 5K tokens at every step.](/assets/images/pvr-context-growth.svg)
 
 ## Failure modes: how they break differently
 
@@ -206,6 +210,8 @@ Most production agentic systems do not pick one pattern. They route between them
 - Falls back gracefully within the sub-task scope
 
 This is exactly how Claude Code and Codex work. The outer planner decomposes "build feature X" into: write tests, implement code, run tests, fix failures, update docs. Each step runs a ReAct loop — read code, write code, run tests, observe output, iterate. The outer loop re-plans if a step fails repeatedly.
+
+![A planner turns "build feature X" into five sub-goals: write tests, implement code, run tests, fix failures, update docs. Each sub-goal runs its own ReAct loop of read, act and observe until done. After each sub-goal a reflector asks whether the agent is on track, done or stuck, and continues to the next sub-goal, replans, or escalates to a human. The outer loop enforces three budgets: max steps (10–20 for routine tasks), max tokens across the loop, and max wall-clock time including tool calls.](/assets/images/pvr-hybrid.svg)
 
 The hybrid pattern gives you the cost predictability of planning with the adaptability of reactive execution. The planner sets the budget and structure. The executor adapts within that structure. The reflector catches problems before they cascade.
 
