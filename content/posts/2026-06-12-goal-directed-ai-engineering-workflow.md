@@ -2,10 +2,8 @@
 title: "The Engineer's Job Isn't Writing Code Anymore — It's Maintaining Intent"
 date: 2026-06-12
 tags: [ai-engineering, intent-debt, cognitive-surrender, comprehension-debt, agentic-workflows, human-in-the-loop, goal-directed]
-summary: "Andrej Karpathy killed vibe coding in May 2026. The replacement — agentic engineering — moves the leverage point from writing code to maintaining intent. Here's the workflow discipline that keeps you on the right side of cognitive offloading, how I apply it in my own agentic pipelines, and why intent debt is the one debt agents cannot pay down."
+summary: "Andrej Karpathy killed vibe coding at Sequoia AI Ascent 2026. The replacement — agentic engineering — moves the leverage point from writing code to maintaining intent. Here's the workflow discipline that keeps you on the right side of cognitive offloading, how I apply it in my own agentic pipelines, and why intent debt is the one debt agents cannot pay down."
 ---
-
-## The Engineer's Job Isn't Writing Code Anymore — It's Maintaining Intent
 
 I spend most of my coding time these days directing agents, not writing code myself. Claude Code handles implementation. Codex reviews diffs. Skills chain into pipelines that run autonomously against market data. Sub-agents explore codebases while I plan the next move.
 
@@ -19,10 +17,10 @@ Andrej Karpathy made it official at Sequoia AI Ascent 2026 — vibe coding is ov
 
 The data on vibe coding failure is damning:
 
-- **66%** of developers who vibe-coded seriously reported spending more time fixing AI-generated code than writing it themselves
-- Security vulnerabilities in vibe-coded codebases run **2.74x higher** than structured workflows
+- **66%** of developers in Stack Overflow's 2025 Developer Survey said AI tools give solutions that are "almost right, but not quite"; 45% said debugging AI-generated code is more time-consuming
+- Veracode's 2025 GenAI Code Security Report found security flaws in **45%** of the coding tasks it tested across more than 100 models
 - On SWE-bench Pro, even the best models score under 60% with only a vague prompt
-- An Anthropic RCT (52 engineers, 2026) found AI-assisted participants scored **17% lower** on comprehension quizzes than the control group — but only when using AI for *generation*. Those using AI for *conceptual inquiry* held their ground
+- An Anthropic RCT (52 engineers, 2026) found AI-assisted participants scored **17% lower** on comprehension quizzes than those who coded by hand. How they used AI mattered: those who used it for *conceptual inquiry* held their ground
 
 The failure wasn't model quality. It was ambiguity. Ambiguity compounds with every iteration. What starts as a small gap in intent becomes an unrecoverable divergence in behavior. You think you're building toward something; the agent is building toward something adjacent. By the time you notice, you're 300 lines deep into the wrong architecture.
 
@@ -57,7 +55,7 @@ The Wharton School paper by Shaw and Nave (2026) draws the critical line:
 - **Cognitive offloading:** You hand off the *how* and keep the *what*. You still judge whether the result is sensible and intervene when it's not. (The calculator. The search engine.)
 - **Cognitive surrender:** You stop constructing the answer at all. The AI's output becomes your output. You never formed an independent view to compare it against.
 
-The data: across 1,372 participants, **73% accepted the wrong answer** when AI was available. Confidence *increased* even though half the answers were deliberately incorrect. People borrowed the model's confidence and treated it as their own.
+The data: across more than 1,300 participants and nearly 10,000 trials, accuracy rose **25 percentage points** when the AI was right and fell **15 points** when it was wrong. Confidence *increased* even though the AI was wrong about half the time. People borrowed the model's confidence and treated it as their own.
 
 For me, surrender doesn't happen on the obvious stuff. I don't blindly accept fabricated APIs or invented imports. It happens further down the stack — the 600-line PR I scan and approve, the error I paste and accept the fix for without understanding the root cause, the design decision I adopt from a confident-sounding paragraph of justification.
 
@@ -77,7 +75,7 @@ The dynamic that scares me: AI generates code far faster than humans can evaluat
 
 Surface correctness is not systemic correctness. AI output compiles, passes linters, runs, and looks plausible — the exact signals that historically triggered merge confidence. But the gap between "looks right" and "is right" is exactly where surrender hides.
 
-Anthropic's skill-formation study confirms the mechanism: engineers who used AI for **code generation delegation** scored below 40% on comprehension tests; those who used AI for **conceptual inquiry** scored above 65%. The tool doesn't destroy understanding. How you use it does.
+Anthropic's skill-formation study confirms the mechanism: engineers who used AI for **code generation delegation** averaged 39% on comprehension tests; those who used AI for **conceptual inquiry** averaged 65%. The tool doesn't destroy understanding. How you use it does.
 
 This is why I insist on writing [skill chains](/notes/2026-06-04-skill-chaining-stock-trading-pipeline) with explicit interface contracts and prerequisite enforcement. Not because the agent can't figure it out — it can — but because *I* need to understand the chain well enough to intervene when it breaks. The skill authoring process forces comprehension that passive consumption would erode.
 
@@ -89,10 +87,10 @@ The synthesis of these frameworks produces a repeatable workflow. I've been runn
 
 ```
 1. Human sets goal              →  Why this work exists, what "done" looks like
-2. Human + AI decompose task    →  Collaborative planning, verifiable steps
-3. AI-agent implements          →  Maker (e.g. Claude) executes against the plan
-4. Different AI-agent reviews   →  Checker (e.g. Codex) verifies against criteria
-5. Agents align on success      →  Auto-pass or auto-reject
+2. Human + AI diagnose          →  Which problems are worth solving
+3. Human + AI decompose task    →  Collaborative planning, verifiable steps
+4. Human sets criteria          →  What evidence proves each step is done
+5. Maker-checker split          →  Maker (e.g. Claude) builds, checker (e.g. Codex) passes or rejects
 6. Human final review → Merge   →  System-level judgment
 ```
 
@@ -196,8 +194,6 @@ The economic argument: keeping intent in your head cost you a little, occasional
 
 The AI engineer's job has not been eliminated — it has relocated. The leverage point has moved from writing code to maintaining intent. The engineer who understands the ultimate goals, can decompose them into verifiable steps, set evaluation criteria, and serves as the merge gate becomes more valuable, not less.
 
-Boris Cherny (creator of Claude Code) at Sequoia AI Ascent 2026: *"Build for the user, then build for the model. The model can write the code. What it cannot do is know what you actually want to build, and why, and what tradeoffs matter."*
-
 The risk is real. Cognitive surrender is comfortable. Comprehension debt is invisible. Intent debt compounds silently. But the practices that resist them are simple: write down your intent before the agent acts, decompose into reviewable units, split maker and checker across different model families, and always — always — form your own judgment before clicking merge.
 
 The loop runs itself now. Your job is to make sure it's running toward something you actually want.
@@ -209,10 +205,12 @@ The loop runs itself now. Your job is to make sure it's running toward something
 1. Addy Osmani — "The Intent Debt" (June 5, 2026): https://addyosmani.com/blog/intent-debt/
 2. Addy Osmani — "Cognitive Surrender" (May 5, 2026): https://addyosmani.com/blog/cognitive-surrender/
 3. Addy Osmani — "Comprehension Debt" (March 14, 2026): https://addyosmani.com/blog/comprehension-debt/
-4. Shaw & Nave — "Thinking Fast, Slow, and Artificial" (Wharton, 2026)
-5. Karpathy — Sequoia AI Ascent 2026: https://pureai.com/articles/2026/05/15/the-human-in-the-loop-clear-path-to-vibe-coding.aspx
-6. Anthropic — "How AI Impacts Skill Formation" (2026)
+4. Shaw & Nave — "Thinking — Fast, Slow, and Artificial" (Wharton, 2026): https://papers.ssrn.com/abstract=6097646
+5. Karpathy — "From Vibe Coding to Agentic Engineering", Sequoia AI Ascent 2026: https://sequoiacap.com/article/ai-ascent-2026 (news coverage: https://pureai.com/articles/2026/05/15/the-human-in-the-loop-clear-path-to-vibe-coding.aspx)
+6. Anthropic — "How AI Impacts Skill Formation" (Shen & Tamkin, 2026): https://www.anthropic.com/research/AI-assistance-coding-skills
 7. Storey — "Triple Debt Model" (2026)
+8. Stack Overflow 2025 Developer Survey: https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/
+9. Veracode — 2025 GenAI Code Security Report, as covered by SD Times: https://sdtimes.com/security/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/
 
 **Related posts on this site:**
 
