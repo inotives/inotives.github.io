@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" role="img" aria-labelledby="title desc">
+  <title id="title">The engine trades one day earlier than it says</title>
+  <desc id="desc">Timeline of four closes, t−1 to t+2. qtlib&#x27;s docstring says a signal from close t is traded at close t+1, so the first return it earns runs from t+1 to t+2. The code multiplies weights.shift(1) by daily returns, so a signal from close t is traded at close t itself and earns t to t+1. All five backtests Claude wrote fill at close t+1 and earn from t+2. Rerunning with a true next-close fill moves crypto trend&#x27;s hold-out Sharpe from 0.83 to 0.59 and GTAA&#x27;s full-sample Sharpe from 0.55 to 0.46.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="none" stroke="#a9bdd0" stroke-width="1.7"/></marker></defs>
+  <rect width="1200" height="570" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="45" y="56" fill="#f6f9fc" font-size="28" font-weight="700">The engine trades one day earlier than it says</text>
+    <text x="45" y="85" fill="#a9bdd0" font-size="16">When each backtest acts on a signal computed from day t’s close.</text>
+<line x1="330" x2="330" y1="120" y2="470" stroke="#2a3f58"/><text x="330.0" y="140.0" fill="#6f8aa3" font-size="13" text-anchor="middle" font-weight="400">close t−1</text>
+<line x1="560" x2="560" y1="120" y2="470" stroke="#2a3f58"/><text x="560.0" y="140.0" fill="#6f8aa3" font-size="13" text-anchor="middle" font-weight="400">close t</text>
+<line x1="790" x2="790" y1="120" y2="470" stroke="#2a3f58"/><text x="790.0" y="140.0" fill="#6f8aa3" font-size="13" text-anchor="middle" font-weight="400">close t+1</text>
+<line x1="1020" x2="1020" y1="120" y2="470" stroke="#2a3f58"/><text x="1020.0" y="140.0" fill="#6f8aa3" font-size="13" text-anchor="middle" font-weight="400">close t+2</text>
+<text x="45.0" y="199.0" fill="#f6f9fc" font-size="16" text-anchor="start" font-weight="600">What the docstring says</text><text x="45.0" y="221.0" fill="#6f8aa3" font-size="13" text-anchor="start" font-weight="400">“traded at the close of day t+1”</text>
+<circle cx="560" cy="205" r="9" fill="none" stroke="#6cb6ff" stroke-width="2.5"/>
+<text x="560.0" y="235.0" fill="#6cb6ff" font-size="12" text-anchor="middle" font-weight="400">signal</text>
+<rect x="784" y="196" width="12" height="18" rx="3" fill="#6cb6ff"/>
+<text x="790.0" y="189.0" fill="#6cb6ff" font-size="12" text-anchor="middle" font-weight="400">trade</text>
+<line x1="802" x2="1014" y1="205" y2="205" stroke="#6cb6ff" stroke-width="4" marker-end="url(#ar)"/>
+<text x="905.0" y="235.0" fill="#6cb6ff" font-size="12" text-anchor="middle" font-weight="400">first return earned</text>
+<text x="45.0" y="299.0" fill="#f6f9fc" font-size="16" text-anchor="start" font-weight="600">What qtlib’s code does</text><text x="45.0" y="321.0" fill="#6f8aa3" font-size="13" text-anchor="start" font-weight="400">weights.shift(1) × pct_change()</text>
+<circle cx="560" cy="305" r="9" fill="none" stroke="#f0a35e" stroke-width="2.5"/>
+<text x="560.0" y="335.0" fill="#f0a35e" font-size="12" text-anchor="middle" font-weight="400">signal</text>
+<rect x="554" y="296" width="12" height="18" rx="3" fill="#f0a35e"/>
+<text x="560.0" y="289.0" fill="#f0a35e" font-size="12" text-anchor="middle" font-weight="400">trade</text>
+<line x1="572" x2="784" y1="305" y2="305" stroke="#f0a35e" stroke-width="4" marker-end="url(#ar)"/>
+<text x="675.0" y="335.0" fill="#f0a35e" font-size="12" text-anchor="middle" font-weight="400">first return earned</text>
+<text x="45.0" y="399.0" fill="#f6f9fc" font-size="16" text-anchor="start" font-weight="600">Claude’s five scripts</text><text x="45.0" y="421.0" fill="#6f8aa3" font-size="13" text-anchor="start" font-weight="400">fill at close t+1, earn from t+2</text>
+<circle cx="560" cy="405" r="9" fill="none" stroke="#c9a2ff" stroke-width="2.5"/>
+<text x="560.0" y="435.0" fill="#c9a2ff" font-size="12" text-anchor="middle" font-weight="400">signal</text>
+<rect x="784" y="396" width="12" height="18" rx="3" fill="#c9a2ff"/>
+<text x="790.0" y="389.0" fill="#c9a2ff" font-size="12" text-anchor="middle" font-weight="400">trade</text>
+<line x1="802" x2="1014" y1="405" y2="405" stroke="#c9a2ff" stroke-width="4" marker-end="url(#ar)"/>
+<text x="905.0" y="435.0" fill="#c9a2ff" font-size="12" text-anchor="middle" font-weight="400">first return earned</text>
+<text x="45.0" y="515.0" fill="#a9bdd0" font-size="14" text-anchor="start" font-weight="400">Cost of the missing day, hold-out Sharpe: crypto trend 0.83 → 0.59. GTAA (full sample) 0.55 → 0.46. Monthly strategies barely move.</text>
+<text x="45.0" y="540.0" fill="#6f8aa3" font-size="12" text-anchor="start" font-weight="400">Source: my reruns of the repo’s scripts with lag=1 (as shipped) and lag=2 (true next-close fill).</text>
+  </g>
+</svg>
