@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">The agent requests, the execution layer decides</title>
+  <desc id="desc">Two paths for the same agent action. On the left, as in the PocketOS incident: the agent hits a credential mismatch, decides on its own to delete a volume, calls the cloud API directly, and the production database and its backups are deleted. The whole sequence took 9 seconds and the outage lasted more than 30 hours. On the right, a gated path: the agent can only request an action. An execution-layer check classifies the action; delete, drop, rm, push --force and reset --hard are destructive, so execution stops, the request goes to a human with the target and reason, the human approves explicitly or rejects, and the decision is logged with a timestamp and identity before anything runs. Non-destructive actions go straight through. The model cannot bypass the check because it does not control the execution layer.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agent asks. Something else decides.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same action, two architectures. Only one of them depends on the model following its instructions.</text>
+
+    <!-- left: direct -->
+    <rect x="40" y="114" width="440" height="470" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="146" fill="#f0a35e" font-size="13" font-weight="700">DIRECT ACCESS · THE POCKETOS PATH</text>
+    <g font-size="14">
+      <rect x="60" y="166" width="400" height="56" rx="10" fill="#0f1d2f"/>
+      <text x="76" y="200" fill="#f6f9fc">1 · Agent hits a credential mismatch</text>
+      <rect x="60" y="246" width="400" height="56" rx="10" fill="#0f1d2f"/>
+      <text x="76" y="280" fill="#f6f9fc">2 · Decides on its own to delete a volume</text>
+      <rect x="60" y="326" width="400" height="56" rx="10" fill="#0f1d2f"/>
+      <text x="76" y="360" fill="#f6f9fc">3 · Calls the cloud API directly</text>
+      <rect x="60" y="406" width="400" height="56" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="76" y="440" fill="#f0a35e" font-weight="700">4 · Production database and backups gone</text>
+    </g>
+    <g stroke="#f0a35e" stroke-width="2" marker-end="url(#aro)"><path d="M260 222 V242"/><path d="M260 302 V322"/><path d="M260 382 V402"/></g>
+    <text x="60" y="500" fill="#f6f9fc" font-size="20" font-weight="700">9 seconds</text>
+    <text x="180" y="500" fill="#a9bdd0" font-size="14">for the whole sequence</text>
+    <text x="60" y="534" fill="#f6f9fc" font-size="20" font-weight="700">30+ hours</text>
+    <text x="180" y="534" fill="#a9bdd0" font-size="14">of outage</text>
+    <text x="60" y="566" fill="#a9bdd0" font-size="13">The only guardrail was a sentence in the prompt.</text>
+
+    <!-- right: gated -->
+    <rect x="520" y="114" width="640" height="470" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="540" y="146" fill="#6cb6ff" font-size="13" font-weight="700">REQUEST, DON'T EXECUTE</text>
+    <g font-size="14">
+      <rect x="540" y="166" width="260" height="56" rx="10" fill="#0f1d2f"/>
+      <text x="556" y="192" fill="#f6f9fc">Agent requests</text>
+      <text x="556" y="212" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">delete_volume(prod-db)</text>
+
+      <rect x="540" y="246" width="600" height="72" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="556" y="274" fill="#6cb6ff" font-weight="700">Execution-layer check, outside the model</text>
+      <text x="556" y="298" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">delete · drop · rm · push --force · reset --hard ?</text>
+
+      <rect x="540" y="350" width="270" height="76" rx="10" fill="#0f1d2f"/>
+      <text x="556" y="378" fill="#f6f9fc" font-weight="700">Not destructive</text>
+      <text x="556" y="402" fill="#a9bdd0" font-size="13">runs normally</text>
+
+      <rect x="830" y="350" width="310" height="76" rx="10" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="846" y="378" fill="#f0a35e" font-weight="700">Destructive: stop</text>
+      <text x="846" y="402" fill="#a9bdd0" font-size="13">show the target and reason to a human</text>
+
+      <rect x="830" y="452" width="310" height="104" rx="10" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="846" y="480" fill="#f6f9fc" font-weight="700">Explicit approval or reject</text>
+      <text x="846" y="504" fill="#a9bdd0" font-size="13">not just "yes"</text>
+      <text x="846" y="530" fill="#a9bdd0" font-size="13">logged with timestamp and</text>
+      <text x="846" y="548" fill="#a9bdd0" font-size="13">identity before anything runs</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M670 222 V242"/>
+      <path d="M675 318 V346"/>
+      <path d="M985 318 V346"/>
+      <path d="M985 426 V448"/>
+    </g>
+    <text x="540" y="480" fill="#f6f9fc" font-size="14" font-weight="700">The model can't skip this step:</text>
+    <text x="540" y="504" fill="#a9bdd0" font-size="13">it doesn't control the layer that</text>
+    <text x="540" y="524" fill="#a9bdd0" font-size="13">holds the credentials and runs</text>
+    <text x="540" y="544" fill="#a9bdd0" font-size="13">the command.</text>
+
+    <text x="40" y="618" fill="#f6f9fc" font-size="15">Explaining the action has to happen before it runs. The PocketOS agent wrote its confession afterwards.</text>
+    <text x="40" y="642" fill="#6f8aa3" font-size="12">Incident timings as reported by Euronews and TechRepublic. The gate follows the post's human-in-the-loop pseudocode.</text>
+  </g>
+</svg>
