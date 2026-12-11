@@ -1,0 +1,47 @@
+==============================================================================
+Industry / sector momentum backtest
+==============================================================================
+Universe          : XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY, XLRE, XLC
+Cash sleeve       : SHY   Benchmark: SPY
+Rule              : top 3 by 12-month return (skip 0), equal weight, monthly
+Execution         : signal at month-end close, fill at close +1 bar, cost 10 bps per unit traded
+Evaluation window : 2000-01-03 -> 2026-12-09
+Hold-out (last 30%) : 2018-11-06 -> 2026-12-09
+Sharpe uses rf = 0. Turnover = one-way, annualised (1.0x = whole book replaced once a year).
+
+FULL SAMPLE: 2000-01-03 -> 2026-12-09
+-------------------------------------
+                             Years   CAGR     Vol Sharpe    MaxDD Turnover/yr Cost/yr
+SectorMom top3                26.9  7.98%  18.44%   0.51  -46.13%       2.85x  0.570%
+SectorMom top3 + cash filter  26.9  7.43%  16.82%   0.51  -32.12%       2.93x  0.585%
+EW all sectors (monthly)      26.9  8.75%  18.00%   0.56  -53.30%       0.18x  0.036%
+SPY buy & hold                26.9  8.02%  19.27%   0.50  -55.19%       0.02x  0.004%
+
+IN-SAMPLE (first 70%): 2000-01-03 -> 2018-11-05
+-----------------------------------------------
+                             Years   CAGR     Vol Sharpe    MaxDD Turnover/yr Cost/yr
+SectorMom top3                18.8  4.73%  18.08%   0.35  -46.13%       2.91x  0.583%
+SectorMom top3 + cash filter  18.8  4.47%  15.82%   0.36  -32.12%       2.94x  0.587%
+EW all sectors (monthly)      18.8  7.05%  17.98%   0.47  -53.30%       0.18x  0.037%
+SPY buy & hold                18.8  5.35%  19.19%   0.37  -55.19%       0.03x  0.005%
+
+HOLD-OUT (last 30%, untouched): 2018-11-06 -> 2026-12-09
+--------------------------------------------------------
+                             Years    CAGR     Vol Sharpe    MaxDD Turnover/yr Cost/yr
+SectorMom top3                 8.1  15.95%  19.27%   0.86  -31.26%       2.70x  0.541%
+SectorMom top3 + cash filter   8.1  14.64%  18.95%   0.82  -31.26%       2.91x  0.581%
+EW all sectors (monthly)       8.1  12.82%  18.05%   0.76  -36.18%       0.18x  0.035%
+SPY buy & hold                 8.1  14.53%  19.44%   0.80  -33.72%       0.00x  0.000%
+
+Latest completed month-end signal (2026-11-30):
+   1. XLE   +41.50%  <- hold
+   2. XLV   +18.21%  <- hold
+   3. XLP   +18.07%  <- hold
+   4. XLB   +18.07%
+   5. XLK   +13.67%
+   6. XLI   +9.87%
+   7. XLRE  +8.55%
+   8. XLF   +8.32%
+   9. XLY   +2.58%
+  10. XLU   -1.13%
+  11. XLC   -4.14%

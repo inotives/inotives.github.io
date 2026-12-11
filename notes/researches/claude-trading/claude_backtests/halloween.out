@@ -1,0 +1,28 @@
+====================================================================================
+Halloween effect | equity: SPY | off-season: T-bills (^IRX) | cost: 10 bps
+Data: 1993-02-02 -> 2026-12-09  (8522 bars); hold-out starts 2016-10-07
+====================================================================================
+
+FULL SAMPLE  [1993-02-02 -> 2026-12-09]
+                 Years     CAGR      Vol  Sharpe    MaxDD    Turn/yr  Trades  Exposure
+Halloween         33.8    7.79%   13.27%    0.44  -33.72%       2.04      69     48.9%
+Buy & hold        33.8   10.57%   18.55%    0.50  -55.19%       0.03       1    100.0%
+  Seasonality check: mean monthly excess return Nov-Apr 0.95% (n=203) vs May-Oct 0.50% (n=204); Welch t = 1.08
+
+IN-SAMPLE (first 70%)  [1993-02-02 -> 2016-10-06]
+                 Years     CAGR      Vol  Sharpe    MaxDD    Turn/yr  Trades  Exposure
+Halloween         23.7    8.07%   12.60%    0.48  -33.36%       2.03      48     48.8%
+Buy & hold        23.7    8.95%   18.76%    0.42  -55.19%       0.04       1    100.0%
+  Seasonality check: mean monthly excess return Nov-Apr 0.94% (n=141) vs May-Oct 0.25% (n=144); Welch t = 1.40
+
+HOLD-OUT (last 30%)  [2016-10-07 -> 2026-12-09]
+                 Years     CAGR      Vol  Sharpe    MaxDD    Turn/yr  Trades  Exposure
+Halloween         10.1    7.14%   14.74%    0.38  -33.72%       2.07      21     49.2%
+Buy & hold        10.1   14.45%   18.05%    0.70  -33.72%       0.00       0    100.0%
+  Seasonality check: mean monthly excess return Nov-Apr 0.97% (n=62) vs May-Oct 1.06% (n=61); Welch t = -0.12
+
+Notes:
+  * Approx. annual cost drag of the strategy: 0.204%
+  * Turnover/yr = notional traded per year as a multiple of NAV.
+  * Sharpe is computed on returns in excess of T-bills.
+  * ~2 switches per year means few independent observations; treat |t| < 2 as 'no evidence'.
