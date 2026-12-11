@@ -121,7 +121,7 @@ Strata Memory is a local-first vault and Rust CLI. Its core lifecycle is intenti
 3_intelligence/  skills, agents, workflows, and reports
 ```
 
-The key operation is promotion. A research draft can be reviewed, normalised, linked, tagged, and then promoted from `1_draft` into `2_knowledge` or `3_intelligence`. The original is archived. This gives a memory item a lifecycle that is easy to inspect with ordinary files and version control.
+The key operation is promotion. A research draft can be reviewed, normalised, linked, tagged, and then promoted from `1_draft` into `2_knowledge` or `3_intelligence`. Promotion records who approved it and removes the draft; Git history keeps the earlier version. This gives a memory item a lifecycle that is easy to inspect with ordinary files and version control.
 
 That is different from extracting a conversation automatically into L1, L2, and L3. Strata treats curation as an explicit gate. It is slower for a high-volume conversational agent, but it is a strong fit for durable research, procedures, decisions, and skills where a wrong memory can mislead future work for months.
 
@@ -183,7 +183,7 @@ The practical system may use both ideas. Keep source material and reviewed knowl
 
 That turns agent memory from a collection of clever prompts into an auditable information system.
 
-![Three lanes. TencentDB Agent Memory: conversations, documents and code become L0 evidence, async extraction builds L1–L3 and other assets, the Memory Hub reviews and shares them, and agents get identity-aware loadouts; fast and automatic, with the risk that a wrong L1 atom travels further than its source. Strata Memory: 1_draft is reviewed, normalised, linked and tagged, then strata promote moves it to 2_knowledge or 3_intelligence and archives the original, with link-review, privacy-review and doctor checks; an explicit, slower gate visible in Git. Combined: local vault, publish approved assets, memory service with loadouts, retrieve within a fixed budget, agent with tools for live facts, and a log of which memory items influenced the outcome.](/assets/images/tsm-two-lifecycles.svg)
+![Three lanes. TencentDB Agent Memory: conversations, documents and code become L0 evidence, async extraction builds L1–L3 and other assets, the Memory Hub reviews and shares them, and agents get identity-aware loadouts; fast and automatic, with the risk that a wrong L1 atom travels further than its source. Strata Memory: 1_draft is reviewed, normalised, linked and tagged, then strata promote moves it to 2_knowledge or 3_intelligence and removes the draft, with link-review, privacy-review and doctor checks; an explicit, slower gate visible in Git. Combined: local vault, publish approved assets, memory service with loadouts, retrieve within a fixed budget, agent with tools for live facts, and a log of which memory items influenced the outcome.](/assets/images/tsm-two-lifecycles.svg)
 
 ## References
 
