@@ -28,6 +28,8 @@ Frontier model pricing as of May 2026, per million tokens. The range between mod
 
 Cached input pricing is the best deal in the stack — 5-10x cheaper than fresh input — because the provider doesn't need to re-process the full context. Batch pricing (50% off, results come back within hours) is worth setting up if your workload isn't real-time.
 
+![List prices per million tokens, May 2026, input then output: GPT-5.5 $5 and $30; GPT-5.5 Pro $30 and $180; GPT-5.4 $2.50 and $15; GPT-5 $1.25 and $10; Claude Opus 4.8 $5 and $25; Claude Opus 4.7 Fast $30 and $150; Claude Sonnet 4.6 $3 and $15; Gemini 3.1 Pro $2 and $12. Output costs 5 to 8 times input on every model, from $10 for GPT-5 to $180 for GPT-5.5 Pro.](/assets/images/aie-price-ladder.svg)
+
 Per-request, a typical coding query (2,000 in / 1,000 out):
 - **GPT-5.5**: $0.04
 - **Claude Opus 4.8**: $0.035
@@ -59,6 +61,8 @@ Your under-priced subscription is held up by four layers that together make the 
 
 **Layer 3: Light users cross-subsidizing heavy users.** The subscription model pools usage risk. A Plus subscriber sending 10 messages/day costs OpenAI ~$4.35/month in inference. A power user at 500 messages/day costs ~$217. Both pay $20. The light user is profitable; the heavy user is deeply subsidized by the base. This is why OpenAI is projecting a shift from 44M Plus ($20) subscribers to 112M Go ($8/month, ad-supported) subscribers in 2026 — they're trading ARPU for volume, betting ad revenue fills the gap.
 
+![Two Plus subscribers both pay $20 a month. A light user at 10 messages a day costs about $4.35 in inference, a margin of about $15.65. A power user at 500 messages a day costs about $217, a loss of about $197. About 13 light users' margin ($197 ÷ $15.65 ≈ 12.6) covers one power user.](/assets/images/aie-cross-subsidy.svg)
+
 **Layer 4: Your data.** Every prompt, correction, thumbs-up, and thumbs-down is training signal. Frontier models improve with diverse, high-quality usage data, and the companies with the most data have a durable competitive advantage. Subsidized pricing accelerates data collection. You are paying with your usage patterns, not just your credit card.
 
 ## The "Phase 2" Metering Has Begun
@@ -71,6 +75,8 @@ Once dependency is established, the playbook flips from flat-rate to usage-based
 - **Cursor** raised Pro pricing. (March)
 
 This isn't a coincidence. Every major platform is in the same three-phase cycle: subsidize for market share, meter to understand cost structure, then recover margins through pricing plus efficiency.
+
+![Three overlapping phases from 2023 to 2028: subsidize 2023–2025, meter 2025–2026, recover margins 2026–2028, with June 2026 marked. The 90 days before: Cursor raised Pro pricing in March; Anthropic moved Claude Code to metered API credits in April; Google AI Ultra went from $249.99 to $199.99 a month with compute limits and 25K monthly credits removed on 19 May; GitHub Copilot moved to usage-based billing on 1 June. The post's likely next step: base plans at $20–40 a month for about 10K–50K tokens a day, pro plans at $100–200 with 50M–200M tokens a month, overage at $4–5 per million tokens, and consumption-based enterprise rates.](/assets/images/aie-metering-timeline.svg)
 
 ## The Hallucination Tax
 
