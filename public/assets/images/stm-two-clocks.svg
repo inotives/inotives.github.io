@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Event time versus processing time for one trade</title>
+  <desc id="desc">Top: one trade on a normal day carries four clocks. Event time is 10:00:01.120 UTC, when the trade executed at the source. Receipt time is 10:00:01.350, when the collector received the provider message, 230 milliseconds later. Ingestion time is 10:00:01.400, when the gateway wrote it, 280 milliseconds after the event. Processing time is 10:00:08, when the aggregator handled it, 6.88 seconds after the event. Bottom, illustrative: after an outage the provider reconnects and delivers a 10:00 trade at 10:07. In event-time five-minute windows the trade belongs in 10:00 to 10:05, which then holds 5 trades while 10:05 to 10:10 holds 3. In processing-time windows the same trade lands in 10:05 to 10:10, giving 4 trades in each window. The choice of clock changes the published result.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One trade, several clocks, two possible windows</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Which clock a window uses decides where a late event is counted.</text>
+
+    <!-- panel A -->
+    <rect x="40" y="108" width="1120" height="196" rx="14" fill="#1a2c44"/>
+    <text x="60" y="138" fill="#6cb6ff" font-size="13" font-weight="700">A NORMAL DELIVERY · FOUR CLOCKS ON ONE TRADE</text>
+    <line x1="140" y1="240" x2="1100" y2="240" stroke="#2a3f58" stroke-width="2"/>
+    <g fill="#6f8aa3" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">
+      <text x="140" y="262">10:00:00</text><text x="246.7" y="262">:01</text><text x="353.3" y="262">:02</text><text x="460" y="262">:03</text><text x="566.7" y="262">:04</text><text x="673.3" y="262">:05</text><text x="780" y="262">:06</text><text x="886.7" y="262">:07</text><text x="993.3" y="262">:08</text><text x="1100" y="262">:09</text>
+    </g>
+    <g stroke="#2a3f58"><line x1="246.7" y1="235" x2="246.7" y2="245"/><line x1="353.3" y1="235" x2="353.3" y2="245"/><line x1="460" y1="235" x2="460" y2="245"/><line x1="566.7" y1="235" x2="566.7" y2="245"/><line x1="673.3" y1="235" x2="673.3" y2="245"/><line x1="780" y1="235" x2="780" y2="245"/><line x1="886.7" y1="235" x2="886.7" y2="245"/><line x1="993.3" y1="235" x2="993.3" y2="245"/></g>
+    <g fill="none" stroke-width="1.5">
+      <polyline points="259.5,240 259.5,160 330,160" stroke="#f0a35e"/>
+      <polyline points="284,240 284,184 330,184" stroke="#a9bdd0"/>
+      <polyline points="289.3,240 289.3,208 330,208" stroke="#c9a2ff"/>
+      <polyline points="993.3,240 993.3,190" stroke="#6cb6ff"/>
+    </g>
+    <circle cx="259.5" cy="240" r="6" fill="#f0a35e"/>
+    <circle cx="284" cy="240" r="5" fill="#a9bdd0"/>
+    <circle cx="289.3" cy="240" r="5" fill="#c9a2ff"/>
+    <circle cx="993.3" cy="240" r="6" fill="#6cb6ff"/>
+    <g font-size="14">
+      <text x="338" y="165" fill="#f6f9fc"><tspan fill="#f0a35e" font-weight="700">event time</tspan>  10:00:01.120 · trade executed at the source</text>
+      <text x="338" y="189" fill="#f6f9fc"><tspan fill="#a9bdd0" font-weight="700">receipt time</tspan>  10:00:01.350 · collector received it (+230 ms)</text>
+      <text x="338" y="213" fill="#f6f9fc"><tspan fill="#c9a2ff" font-weight="700">ingestion time</tspan>  10:00:01.400 · gateway wrote it (+280 ms)</text>
+      <text x="1100" y="180" fill="#f6f9fc" text-anchor="end"><tspan fill="#6cb6ff" font-weight="700">processing time</tspan>  10:00:08 (+6.88 s)</text>
+    </g>
+    <text x="60" y="290" fill="#a9bdd0" font-size="13">Event time for business windows. Receipt and processing time to see lag, outages and backlog.</text>
+
+    <!-- panel B -->
+    <rect x="40" y="322" width="1120" height="300" rx="14" fill="#1a2c44"/>
+    <text x="60" y="352" fill="#f0a35e" font-size="13" font-weight="700">AFTER AN OUTAGE · THE PROVIDER RECONNECTS AND DELIVERS A 10:00 TRADE AT 10:07</text>
+
+    <text x="60" y="404" fill="#f6f9fc" font-size="13" font-weight="700">event</text>
+    <text x="60" y="422" fill="#f6f9fc" font-size="13" font-weight="700">time</text>
+    <rect x="140" y="378" width="478" height="60" rx="8" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <rect x="622" y="378" width="478" height="60" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="608" y="396" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="end">5 trades</text>
+    <text x="1090" y="396" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="end">3 trades</text>
+    <g fill="#6cb6ff"><circle cx="204" cy="418" r="6"/><circle cx="284" cy="418" r="6"/><circle cx="412" cy="418" r="6"/><circle cx="540" cy="418" r="6"/><circle cx="700" cy="418" r="6"/><circle cx="844" cy="418" r="6"/><circle cx="972" cy="418" r="6"/></g>
+    <circle cx="160" cy="418" r="8" fill="#f0a35e" stroke="#f6f9fc" stroke-width="1.5"/>
+
+    <text x="60" y="504" fill="#f6f9fc" font-size="13" font-weight="700">processing</text>
+    <text x="60" y="522" fill="#f6f9fc" font-size="13" font-weight="700">time</text>
+    <rect x="140" y="478" width="478" height="60" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <rect x="622" y="478" width="478" height="60" rx="8" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="608" y="496" fill="#a9bdd0" font-size="13" font-weight="700" text-anchor="end">4 trades</text>
+    <text x="1090" y="496" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="end">4 trades</text>
+    <g fill="#6cb6ff"><circle cx="210" cy="518" r="6"/><circle cx="290" cy="518" r="6"/><circle cx="418" cy="518" r="6"/><circle cx="546" cy="518" r="6"/><circle cx="706" cy="518" r="6"/><circle cx="850" cy="518" r="6"/><circle cx="978" cy="518" r="6"/></g>
+    <circle cx="812" cy="518" r="8" fill="#f0a35e" stroke="#f6f9fc" stroke-width="1.5"/>
+
+    <path d="M168 428 C 300 462, 700 450, 804 508" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+    <text x="190" y="470" fill="#f0a35e" font-size="13" font-weight="700">same trade, delivered 7 minutes late</text>
+
+    <line x1="140" y1="560" x2="1100" y2="560" stroke="#2a3f58" stroke-width="2"/>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle" font-family="ui-monospace,monospace">
+      <text x="140" y="580">10:00</text><text x="620" y="580">10:05</text><text x="1100" y="580">10:10</text>
+    </g>
+    <text x="60" y="606" fill="#f6f9fc" font-size="14">Event time counts the trade where it happened. Processing time counts it where it arrived.</text>
+
+    <text x="40" y="664" fill="#6f8aa3" font-size="12">Top-panel clock values are the post's example. Bottom-panel trade times and counts are illustrative.</text>
+  </g>
+</svg>
