@@ -21,7 +21,7 @@ The toolchain I landed on: **mlx-lm** on Apple Silicon.
 
 ### Why mlx-lm on Apple Silicon
 
-Apple Silicon has one architectural advantage that makes local fine-tuning genuinely practical: **unified memory**. On an NVIDIA GPU, you're limited by VRAM — 24GB on an RTX 4090. On an M2 Max with 32GB, the GPU and CPU share the entire 32GB pool. That means a 12B quantized model (~3GB for 4-bit) plus LoRA adapters plus training overhead all fit comfortably without creative memory management.
+Apple Silicon has one architectural advantage that makes local fine-tuning genuinely practical: **unified memory**. On an NVIDIA GPU, you're limited by VRAM — 24GB on an RTX 4090. On an M2 Max with 32GB, the GPU and CPU share the entire 32GB pool. That means a 12B quantized model (~6GB of weights at 4-bit, plus runtime overhead) plus LoRA adapters plus training overhead all fit comfortably without creative memory management.
 
 mlx-lm is Apple's own framework for this. It supports LoRA, DoRA, QLoRA, gradient checkpointing, distributed training, and exports to GGUF for use with Ollama or llama.cpp. The command to start fine-tuning is almost embarrassingly simple:
 
@@ -125,7 +125,7 @@ When a new model arrives, decide: is the base model improvement worth re-fine-tu
 
 ### The Economics
 
-I ran the numbers. At 100 queries per day with GPT-4o (2K input, 1K output tokens), that's roughly $225/month. At 1,000 queries/day — which is plausible for an autonomous agent — it's $2,250/month.
+I ran the numbers. At 100 queries per day with GPT-4o (2K input, 1K output tokens, at $2.50 and $10 per million), that's roughly $45/month. At 1,000 queries/day — which is plausible for an autonomous agent — it's $450/month.
 
 My M2 Max already sits on my desk. The marginal cost of running a local model is electricity — maybe $5-10/month. The hardware is a sunk cost. Fine-tuning itself takes minutes, not hours, and costs nothing.
 
