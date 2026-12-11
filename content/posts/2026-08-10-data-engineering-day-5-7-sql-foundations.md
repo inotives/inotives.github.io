@@ -67,7 +67,7 @@ CREATE TABLE analytics.price_observation (
   observed_at timestamptz NOT NULL,
   price numeric NOT NULL CHECK (price > 0),
   received_at timestamptz NOT NULL,
-  PRIMARY KEY (provider, symbol, observed_at)
+  PRIMARY KEY (provider_id, symbol, observed_at)
 );
 ```
 
@@ -167,6 +167,8 @@ But the logical processing order is closer to this:
 | 9 | `DISTINCT` | Remove duplicate output rows when requested. |
 | 10 | `ORDER BY` | Sort the final result. |
 | 11 | `LIMIT` and `OFFSET` | Return only the requested slice. |
+
+![Two columns joined by lines. Written order: SELECT, FROM, JOIN … ON, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Logical order: 1 FROM, 2 JOIN and ON, 3 WHERE, 4 GROUP BY, 5 aggregates, 6 HAVING, 7 window functions, 8 SELECT, 9 DISTINCT, 10 ORDER BY, 11 LIMIT and OFFSET. SELECT is written first but evaluated eighth; the aggregates, window functions and DISTINCT written in the SELECT list run at steps 5, 7 and 9. WHERE filters at step 3, before a SELECT alias exists at step 8.](/assets/images/sqlf-logical-order.svg)
 
 This is a logical model, not a promise about the physical query plan. PostgreSQL can rearrange work internally when it can prove the result stays the same. The model is still what lets you predict SQL behaviour.
 
@@ -288,6 +290,8 @@ GROUP BY p.name;
 
 The placement of the time filter matters. Leaving it in the `ON` clause preserves providers with zero matching observations. Putting `o.observed_at` in a `WHERE` clause would remove the `NULL` rows created by the left join and quietly turn this into an inner join.
 
+![Illustrative data: providers Binance, Kraken and Coinbase; Binance has 3 observations on 10 August, Kraken 2, and Coinbase 1 on 9 August at 23:58. With the date filter in the LEFT JOIN's ON clause the query returns 3 rows: Binance 3, Kraken 2, Coinbase 0. With the same filter in WHERE it returns 2 rows, Binance 3 and Kraken 2, because WHERE removes Coinbase's 9 August row after the join.](/assets/images/sqlf-left-join-filter.svg)
+
 Before joining, ask how many rows can match on each side:
 
 ```text
@@ -347,6 +351,8 @@ WHERE recency_rank = 1;
 ```
 
 `PARTITION BY` makes a separate ordered group for each provider and symbol. `row_number()` labels the most recent row in each group as 1. The final filter gives us the intended output grain: one row per provider-market pair.
+
+![Illustrative data: six price observations, three for provider 1 BTC/USDT (09:00 at 118,450.25, 09:01 at 118,472.10, 09:02 at 118,461.80), two for provider 1 ETH/USDT (09:00 at 3,850.10, 09:01 at 3,852.40) and one for provider 2 BTC/USDT (09:01 at 118,468.90). GROUP BY provider_id, symbol returns 3 rows with counts 3, 2 and 1, latest times 09:02, 09:01 and 09:01, and max prices 118,472.10, 3,852.40 and 118,468.90; the first max price comes from the 09:01 row, not the latest. row_number() keeps all 6 rows and ranks them 1 to 3, 1 to 2 and 1 within each group; the 3 rows ranked 1 carry the real latest prices 118,461.80, 3,852.40 and 118,468.90.](/assets/images/sqlf-groupby-vs-window.svg)
 
 Other useful window functions include `lag()` and `lead()` for comparing a row with the previous or next row, and running aggregates such as `sum(...) OVER (...)`. They are powerful because they preserve the event-level table while adding context.
 
