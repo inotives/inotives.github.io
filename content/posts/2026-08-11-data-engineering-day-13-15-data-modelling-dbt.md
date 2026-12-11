@@ -89,7 +89,7 @@ dim_market                         fct_price_observation
 ┌───────────┬──────────┬────────┐  ┌───────────┬─────────────────────┬──────────┐
 │ market_id │ provider │ symbol │  │ market_id │ observed_at         │ price    │
 ├───────────┼──────────┼────────┤  ├───────────┼─────────────────────┼──────────┤
-│ 101       │ Binance  │ BTC/USD│  │ 101       │ 2026-08-11 09:00:00 │ 118450.25│
+│ 101       │ Binance  │ BTCUSDT│  │ 101       │ 2026-08-11 09:00:00 │ 118450.25│
 └───────────┴──────────┴────────┘  └───────────┴─────────────────────┴──────────┘
 ```
 
@@ -207,11 +207,11 @@ SELECT
   CAST(last_price AS numeric) AS price,
   observed_at,
   received_at
-FROM {{ source('raw', 'binance_price_observations') }}
+FROM {{ source('raw', 'binance_ticker_payloads') }}
 WHERE symbol IS NOT NULL;
 ```
 
-And a model that depends on it:
+And a model that depends on it. To keep the example short, it reads the staging model directly; in the layered project above, the mart would read `fct_price_observation` instead:
 
 ```sql
 -- models/marts/mart_daily_market_price.sql
