@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Where each building block sits in one turn of the loop</title>
+  <desc id="desc">One turn of a loop in four steps, with the building block that serves each step and its git-conveyor equivalent. Step 1, find work: automations are the heartbeat, such as Claude Code's /loop and /goal or the Codex Automations tab; git-conveyor's agents poll every 12 or 15 seconds. Step 2, work in isolation: worktrees give each agent its own directory and skills carry project conventions; git-conveyor claims each task atomically and shares skills across agents. Step 3, reach the tools: connectors built on MCP read the issue tracker, query databases, hit staging APIs and post to Slack; git-conveyor works through GitHub issues and pull requests. Step 4, check it: sub-agents split maker from checker; git-conveyor's reviewer agent runs test, lint and security-checks hooks. Then the loop decides what happens next: done, retry or blocked, and starts again. Under all four steps sits memory, the spine: a markdown file, Linear board or GitHub issue list outside the conversation, because the model forgets everything between runs.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five blocks, one turn of the loop</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each building block serves one step. Memory sits under all of them, because the model starts every run blank.</text>
+
+    <!-- return arrow -->
+    <path d="M1031 160 V128 H168 V156" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <rect x="460" y="114" width="280" height="28" rx="14" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="600" y="133" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">5. decide next: done, retry or blocked</text>
+
+    <!-- step boxes -->
+    <g font-size="13">
+      <rect x="40" y="160" width="255" height="250" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="58" y="190" fill="#f6f9fc" font-size="16" font-weight="700">1. Find work</text>
+      <text x="58" y="218" fill="#6cb6ff" font-weight="700">Automations</text>
+      <text x="58" y="238" fill="#a9bdd0" font-size="12.5">the heartbeat: a recurring</text>
+      <text x="58" y="256" fill="#a9bdd0" font-size="12.5">trigger that surfaces work</text>
+      <text x="58" y="282" fill="#f6f9fc" font-size="12.5">Claude Code /loop and /goal,</text>
+      <text x="58" y="300" fill="#f6f9fc" font-size="12.5">Codex Automations tab</text>
+      <line x1="58" y1="334" x2="277" y2="334" stroke="#2a3f58"/>
+      <text x="58" y="358" fill="#c9a2ff" font-size="12" font-weight="700">GIT-CONVEYOR</text>
+      <text x="58" y="378" fill="#f6f9fc" font-size="12.5">agents poll every 12 or 15 s</text>
+
+      <rect x="328" y="160" width="255" height="250" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="346" y="190" fill="#f6f9fc" font-size="16" font-weight="700">2. Work in isolation</text>
+      <text x="346" y="218" fill="#6cb6ff" font-weight="700">Worktrees + Skills</text>
+      <text x="346" y="238" fill="#a9bdd0" font-size="12.5">own directory and branch per</text>
+      <text x="346" y="256" fill="#a9bdd0" font-size="12.5">agent; SKILL.md conventions</text>
+      <text x="346" y="282" fill="#f6f9fc" font-size="12.5">no collisions, no re-explaining</text>
+      <text x="346" y="300" fill="#f6f9fc" font-size="12.5">the project every session</text>
+      <line x1="346" y1="334" x2="565" y2="334" stroke="#2a3f58"/>
+      <text x="346" y="358" fill="#c9a2ff" font-size="12" font-weight="700">GIT-CONVEYOR</text>
+      <text x="346" y="378" fill="#f6f9fc" font-size="12.5">atomic task claim in SQLite,</text>
+      <text x="346" y="396" fill="#f6f9fc" font-size="12.5">shared skills for every agent</text>
+
+      <rect x="616" y="160" width="255" height="250" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="634" y="190" fill="#f6f9fc" font-size="16" font-weight="700">3. Reach the tools</text>
+      <text x="634" y="218" fill="#6cb6ff" font-weight="700">Connectors (MCP)</text>
+      <text x="634" y="238" fill="#a9bdd0" font-size="12.5">issue tracker, databases,</text>
+      <text x="634" y="256" fill="#a9bdd0" font-size="12.5">staging APIs, Slack</text>
+      <text x="634" y="282" fill="#f6f9fc" font-size="12.5">opens the PR and links the</text>
+      <text x="634" y="300" fill="#f6f9fc" font-size="12.5">ticket instead of describing it</text>
+      <line x1="634" y1="334" x2="853" y2="334" stroke="#2a3f58"/>
+      <text x="634" y="358" fill="#c9a2ff" font-size="12" font-weight="700">GIT-CONVEYOR</text>
+      <text x="634" y="378" fill="#f6f9fc" font-size="12.5">GitHub issues and PRs</text>
+
+      <rect x="904" y="160" width="255" height="250" rx="14" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="922" y="190" fill="#f6f9fc" font-size="16" font-weight="700">4. Check it</text>
+      <text x="922" y="218" fill="#6cb6ff" font-weight="700">Sub-agents</text>
+      <text x="922" y="238" fill="#a9bdd0" font-size="12.5">maker-checker split: the writer</text>
+      <text x="922" y="256" fill="#a9bdd0" font-size="12.5">doesn't grade its own work</text>
+      <text x="922" y="282" fill="#f6f9fc" font-size="12.5">"done" is a claim until</text>
+      <text x="922" y="300" fill="#f6f9fc" font-size="12.5">something else checks it</text>
+      <line x1="922" y1="334" x2="1141" y2="334" stroke="#2a3f58"/>
+      <text x="922" y="358" fill="#c9a2ff" font-size="12" font-weight="700">GIT-CONVEYOR</text>
+      <text x="922" y="378" fill="#f6f9fc" font-size="12.5">reviewer runs test, lint,</text>
+      <text x="922" y="396" fill="#f6f9fc" font-size="12.5">security-checks hooks</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ah)">
+      <line x1="297" y1="285" x2="324" y2="285"/>
+      <line x1="585" y1="285" x2="612" y2="285"/>
+      <line x1="873" y1="285" x2="900" y2="285"/>
+    </g>
+
+    <!-- memory -->
+    <g stroke="#c9a2ff" stroke-dasharray="4 4" stroke-opacity="0.7">
+      <line x1="167" y1="412" x2="167" y2="460"/>
+      <line x1="455" y1="412" x2="455" y2="460"/>
+      <line x1="743" y1="412" x2="743" y2="460"/>
+      <line x1="1031" y1="412" x2="1031" y2="460"/>
+    </g>
+    <rect x="40" y="460" width="1119" height="76" rx="14" fill="#241e38" stroke="#c9a2ff"/>
+    <text x="60" y="490" fill="#c9a2ff" font-size="16" font-weight="700">Memory, the spine</text>
+    <text x="60" y="516" fill="#f6f9fc" font-size="13">a markdown file, Linear board or GitHub issue list outside the conversation. State lives on disk, not in the context window.</text>
+
+    <text x="40" y="572" fill="#6f8aa3" font-size="12">Building blocks from Addy Osmani, "Loop Engineering" (June 2026). git-conveyor values from the repo's conveyor.config.js and runner.</text>
+  </g>
+</svg>
