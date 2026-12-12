@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">What to capture in the first 48 hours and where it goes</title>
+  <desc id="desc">Three columns. Left, four groups to capture in the first 48 hours after a wind-down notice: instrument metadata (symbols, tick and lot size, multiplier, settlement asset, listing and delisting dates, funding interval, fee schedule); account records (statements, fills, orders, positions, transfers, funding payments); public market data (trades, order-book snapshots, candles, funding history, open interest, index constituents, mark prices, liquidations); and API documentation (endpoints, rate limits, response examples, version notes, field definitions). Middle, a raw evidence store: immutable object storage holding the provider response exactly as received, with a manifest per dataset recording venue, dataset, captured_at, source_endpoint, request_parameters, timezone, raw_object, sha256 and methodology_note. Right, the normalized layers: Bronze keeps raw rows plus the manifest, Silver maps symbols and timestamps to a common schema, Gold calculates cross-venue funding, basis, liquidity and exposure. venue, instrument_id, captured_at and source_url stay in every layer.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Capture first, normalize later</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">What to pull in the first 48 hours, kept raw and hashed, with a manifest that says where each file came from.</text>
+
+    <!-- column headers -->
+    <text x="40" y="128" fill="#f0a35e" font-size="12" font-weight="700">FIRST 48 HOURS: CAPTURE</text>
+    <text x="470" y="128" fill="#6cb6ff" font-size="12" font-weight="700">RAW EVIDENCE STORE</text>
+    <text x="850" y="128" fill="#c9a2ff" font-size="12" font-weight="700">NORMALIZED LAYERS</text>
+
+    <!-- left: capture groups -->
+    <g font-size="12.5">
+      <rect x="40" y="142" width="380" height="100" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="168" fill="#f6f9fc" font-size="14" font-weight="700">Instrument metadata</text>
+      <text x="56" y="190" fill="#a9bdd0">symbols, tick and lot size, multiplier,</text>
+      <text x="56" y="208" fill="#a9bdd0">settlement asset, listing and delisting dates,</text>
+      <text x="56" y="226" fill="#a9bdd0">funding interval, fee schedule</text>
+
+      <rect x="40" y="254" width="380" height="82" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="280" fill="#f6f9fc" font-size="14" font-weight="700">Account records</text>
+      <text x="56" y="302" fill="#a9bdd0">statements, fills, orders, positions,</text>
+      <text x="56" y="320" fill="#a9bdd0">transfers, funding payments</text>
+
+      <rect x="40" y="348" width="380" height="100" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="374" fill="#f6f9fc" font-size="14" font-weight="700">Public market data</text>
+      <text x="56" y="396" fill="#a9bdd0">trades, order-book snapshots, candles,</text>
+      <text x="56" y="414" fill="#a9bdd0">funding history, open interest, index</text>
+      <text x="56" y="432" fill="#a9bdd0">constituents, mark prices, liquidations</text>
+
+      <rect x="40" y="460" width="380" height="82" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="486" fill="#f6f9fc" font-size="14" font-weight="700">API documentation</text>
+      <text x="56" y="508" fill="#a9bdd0">endpoints, rate limits, response examples,</text>
+      <text x="56" y="526" fill="#a9bdd0">version notes, field definitions</text>
+    </g>
+
+    <!-- arrows to store -->
+    <g stroke="#4f6780" stroke-width="1.5" fill="none" marker-end="url(#a)">
+      <path d="M420 192 C445 192 445 300 466 300"/>
+      <path d="M420 295 L466 320"/>
+      <path d="M420 398 L466 360"/>
+      <path d="M420 501 C445 501 445 390 466 390"/>
+    </g>
+
+    <!-- middle: raw store -->
+    <rect x="470" y="142" width="330" height="400" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="486" y="170" fill="#f6f9fc" font-size="14" font-weight="700">Immutable object storage</text>
+    <text x="486" y="192" fill="#a9bdd0" font-size="12.5">provider response exactly as received,</text>
+    <text x="486" y="210" fill="#a9bdd0" font-size="12.5">including fields you don't use today</text>
+    <rect x="486" y="232" width="298" height="290" rx="8" fill="#0f1d2f"/>
+    <text x="500" y="256" fill="#6cb6ff" font-size="12" font-weight="700">MANIFEST, ONE PER DATASET</text>
+    <g fill="#f6f9fc" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+      <text x="500" y="286">venue</text>
+      <text x="500" y="314">dataset</text>
+      <text x="500" y="342">captured_at</text>
+      <text x="500" y="370">source_endpoint</text>
+      <text x="500" y="398">request_parameters</text>
+      <text x="500" y="426">timezone</text>
+      <text x="500" y="454">raw_object</text>
+      <text x="500" y="482" fill="#f0a35e">sha256</text>
+      <text x="500" y="510">methodology_note</text>
+    </g>
+
+    <!-- arrow to layers -->
+    <line x1="800" y1="342" x2="846" y2="342" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+
+    <!-- right: layers -->
+    <g font-size="12.5">
+      <rect x="850" y="142" width="310" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="866" y="170" fill="#f6f9fc" font-size="14" font-weight="700">Bronze</text>
+      <text x="866" y="192" fill="#a9bdd0">raw rows, loaded with Auto Loader,</text>
+      <text x="866" y="210" fill="#a9bdd0">manifest kept with each batch</text>
+
+      <rect x="850" y="250" width="310" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="866" y="278" fill="#f6f9fc" font-size="14" font-weight="700">Silver</text>
+      <text x="866" y="300" fill="#a9bdd0">symbols and timestamps mapped</text>
+      <text x="866" y="318" fill="#a9bdd0">to a common schema</text>
+
+      <rect x="850" y="358" width="310" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="866" y="386" fill="#f6f9fc" font-size="14" font-weight="700">Gold</text>
+      <text x="866" y="408" fill="#a9bdd0">cross-venue funding, basis,</text>
+      <text x="866" y="426" fill="#a9bdd0">liquidity and exposure</text>
+
+      <rect x="850" y="466" width="310" height="76" rx="12" fill="#2c2445"/>
+      <text x="866" y="490" fill="#c9a2ff" font-size="12" font-weight="700">KEPT IN EVERY LAYER</text>
+      <text x="866" y="516" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">venue  instrument_id</text>
+      <text x="866" y="534" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">captured_at  source_url</text>
+    </g>
+
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Illustrative pipeline for an AWS S3 and Databricks setup. Field names follow the manifest example in this post.</text>
+  </g>
+</svg>
