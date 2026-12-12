@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One long session versus short sessions joined by checkpoints</title>
+  <desc id="desc">Illustrative chart of output quality over 90 exchanges, with no numeric quality scale. One long session holds quality for about the first 25 exchanges, then declines steadily to the bottom of the chart by exchange 90. Short sessions of about 28 exchanges each dip only slightly, and quality returns to the top at each checkpoint, at exchanges 28, 56 and 84, when a fresh session starts. Below, the four things a checkpoint carries into the next session: what was decided, which files changed, which constraints are active, and what is next. The raw conversation stays behind.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Reset before it degrades, carry only the checkpoint</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A fresh session starts at peak quality. What it needs from the last one fits in four items.</text>
+
+    <!-- axes -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="120" y1="150" x2="1120" y2="150"/>
+      <line x1="120" y1="295" x2="1120" y2="295"/>
+      <line x1="120" y1="440" x2="1120" y2="440"/>
+    </g>
+    <text x="104" y="160" fill="#a9bdd0" font-size="13" text-anchor="end">high</text>
+    <text x="104" y="445" fill="#a9bdd0" font-size="13" text-anchor="end">low</text>
+    <text x="60" y="300" fill="#a9bdd0" font-size="13" text-anchor="middle" transform="rotate(-90 60 295)">output quality</text>
+    <g fill="#a9bdd0" font-size="12.5" text-anchor="middle">
+      <text x="120" y="462">0</text>
+      <text x="342" y="462">20</text>
+      <text x="564" y="462">40</text>
+      <text x="787" y="462">60</text>
+      <text x="1009" y="462">80</text>
+      <text x="1120" y="462">90</text><text x="620" y="484" fill="#f6f9fc">exchanges in the task</text>
+    </g>
+
+    <!-- checkpoints -->
+    <g stroke="#6cb6ff" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7">
+      <line x1="431" y1="150" x2="431" y2="440"/>
+      <line x1="742" y1="150" x2="742" y2="440"/>
+      <line x1="1053" y1="150" x2="1053" y2="440"/>
+    </g>
+    <g fill="#6cb6ff" font-size="12.5" text-anchor="middle">
+      <text x="431" y="140">checkpoint</text>
+      <text x="742" y="140">checkpoint</text>
+      <text x="1053" y="140">checkpoint</text>
+    </g>
+
+    <!-- long session -->
+    <path d="M120 176 L398 182 C600 210 820 330 1120 425" fill="none" stroke="#f0a35e" stroke-width="3.5"/>
+    <text x="900" y="330" fill="#f0a35e" font-size="14" font-weight="700">one long session</text>
+
+    <!-- segmented -->
+    <g fill="none" stroke="#6cb6ff" stroke-width="3.5">
+      <path d="M120 170 L431 196 L431 170 L742 196 L742 170 L1053 196 L1053 170 L1120 176"/>
+    </g>
+    <text x="770" y="236" fill="#6cb6ff" font-size="14" font-weight="700">short sessions, fresh start at each checkpoint</text>
+
+    <!-- checkpoint contents -->
+    <text x="40" y="508" fill="#f6f9fc" font-size="15" font-weight="700">A checkpoint carries over</text>
+    <g font-size="14">
+      <rect x="40" y="524" width="255" height="48" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="167.5" y="554" fill="#f6f9fc" text-anchor="middle">1  What was decided</text>
+      <rect x="315" y="524" width="255" height="48" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="442.5" y="554" fill="#f6f9fc" text-anchor="middle">2  Which files changed</text>
+      <rect x="590" y="524" width="255" height="48" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="717.5" y="554" fill="#f6f9fc" text-anchor="middle">3  Constraints still active</text>
+      <rect x="865" y="524" width="295" height="48" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1012.5" y="554" fill="#f6f9fc" text-anchor="middle">4  What's next</text>
+    </g>
+
+    <text x="40" y="612" fill="#6f859c" font-size="12">Illustrative shape, no measured scores. The raw conversation, exploration and false starts stay behind in the old session.</text>
+  </g>
+</svg>
