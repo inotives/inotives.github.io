@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Financial data needs more than clean tables. It needs audit trails: created and updated metadata, soft deletes, version history, actor tracking, run IDs, and database-level guardrails that make regulatory reports explainable later."
 ---
 
-# Auditable Database Design for Financial Data
-
 Financial data should be designed as if someone will ask, months later, why a number changed.
 
 Not "what is the current balance?"
@@ -59,6 +57,8 @@ Both sets matter. `created_at` tells you when the database row was created. `sou
 
 Do not collapse those into one timestamp.
 
+![Three column groups on one row. Who touched the row: created_at/created_by, updated_at/updated_by, deleted_at/deleted_by and deletion_reason, set by column defaults and a BEFORE UPDATE trigger reading app.actor. Where it came from: source_system, source_run_id, source_record_id, source_observed_at and ingested_at, set by the pipeline on load. What it meant and when: effective_from, effective_to and mapping_status, where a change closes the old row and inserts a new one. Below, an illustrative timeline for 25 July 2026: source_observed_at 08:58 when the provider saw the fact; ingested_at and created_at 09:00, created_by pipeline:coingecko:run_20260725_0900; updated_at 14:30, updated_by user:alice@example.com set by the trigger from app.actor; deleted_at null, so the row is still active.](/assets/images/adf-column-groups.svg)
+
 ## Use database triggers for the boring parts
 
 Application code should not need to remember to set `updated_at` every time.
@@ -74,7 +74,7 @@ language plpgsql
 as $$
 begin
   new.updated_at = now();
-  new.updated_by = coalesce(current_setting('app.actor', true), current_user);
+  new.updated_by = coalesce(nullif(current_setting('app.actor', true), ''), current_user);
   return new;
 end;
 $$;
@@ -164,7 +164,7 @@ as $$
 begin
   update asset_mappings
      set deleted_at = now(),
-         deleted_by = coalesce(current_setting('app.actor', true), current_user),
+         deleted_by = coalesce(nullif(current_setting('app.actor', true), ''), current_user),
          deletion_reason = p_reason
    where mapping_id = p_mapping_id
      and deleted_at is null;
@@ -219,9 +219,9 @@ create table asset_mappings (
   effective_to timestamptz,
   mapping_status text not null default 'active',
   created_at timestamptz not null default now(),
-  created_by text not null default coalesce(current_setting('app.actor', true), current_user),
+  created_by text not null default coalesce(nullif(current_setting('app.actor', true), ''), current_user),
   updated_at timestamptz not null default now(),
-  updated_by text not null default coalesce(current_setting('app.actor', true), current_user),
+  updated_by text not null default coalesce(nullif(current_setting('app.actor', true), ''), current_user),
   deleted_at timestamptz,
   deleted_by text,
   deletion_reason text,
@@ -285,7 +285,7 @@ create table asset_mappings_history (
   history_id bigserial primary key,
   audit_action text not null,
   audit_at timestamptz not null default now(),
-  audit_by text not null default coalesce(current_setting('app.actor', true), current_user),
+  audit_by text not null default coalesce(nullif(current_setting('app.actor', true), ''), current_user),
   mapping_id bigint not null,
   old_row jsonb,
   new_row jsonb
@@ -330,6 +330,8 @@ execute function audit_asset_mappings_history();
 
 Even if the normal application uses soft deletes, keeping the delete branch is useful. It catches accidental hard deletes and makes them visible.
 
+![Illustrative history of one mapping in 2026. In asset_mappings, mapping 42 runs from 2026-01-01 to 2026-07-25 with status replaced, and mapping 43 starts 2026-07-25 with effective_to null and status active. A Q2 report with period end 30 June uses mapping 42. asset_mappings_history, written by the AFTER INSERT OR UPDATE OR DELETE trigger, holds three rows: 1, insert of mapping 42 at 2026-01-01 09:00 by pipeline:coingecko:run_20260101_0900, old null, new effective_to null and status active; 2, update of mapping 42 at 2026-07-25 10:12 by user:data-reviewer@example.com, old effective_to null and status active, new effective_to 2026-07-25 and status replaced; 3, insert of mapping 43 at 2026-07-25 10:12 by the same reviewer, old null, new effective_from 2026-07-25 and status active. Rows 2 and 3 share one transaction, so they have the same now() and app.actor. A soft delete is an UPDATE, so it lands as update with deleted_at set in new_row; only a hard delete writes delete.](/assets/images/adf-mapping-history.svg)
+
 For high-volume fact tables, full JSONB row history may be too expensive. Use it where meaning changes matter most: mappings, classifications, overrides, report metadata, review decisions, and filing inputs.
 
 ## Regulatory reports need report snapshots
@@ -345,7 +347,7 @@ create table regulatory_report_runs (
   report_period_start date not null,
   report_period_end date not null,
   generated_at timestamptz not null default now(),
-  generated_by text not null default coalesce(current_setting('app.actor', true), current_user),
+  generated_by text not null default coalesce(nullif(current_setting('app.actor', true), ''), current_user),
   source_run_ids text[] not null,
   dbt_invocation_id text,
   git_commit_sha text,
@@ -382,6 +384,8 @@ Was the report submitted before or after a correction?
 ```
 
 Do not rely on rerunning today's pipeline to reconstruct yesterday's filing. Store the report inputs that mattered.
+
+![Illustrative trace of one filed number. regulatory_report_runs: report_run_id q2_2026_v1, period 2026-04-01 to 2026-06-30, source_run_ids run_20260701_0900, git_commit_sha 3f9c2e1, status submitted, submitted_at 2026-07-10. It links to regulatory_report_line_items: line_number 4.2, canonical_asset_id usd-coin, amount_usd 1,250,000.00, source_record_ids naming the mart rows, calculation_version v3. Those mart rows were loaded by run_20260701_0900 and join to the asset_mappings row valid on 2026-06-30, mapping 42, replaced 2026-07-25. Which data produced the number: line_items.source_record_ids. Which pipeline runs fed it: report_runs.source_run_ids, run_20260701_0900. Which code version: git_commit_sha, dbt_invocation_id and calculation_version, commit 3f9c2e1 and calculation v3. Before or after a correction: submitted_at compared with asset_mappings_history.audit_at; 10 July is before 25 July, so it was filed on mapping 42. Rerunning today's pipeline would join mapping 43 with today's code and can't reproduce the filed 1,250,000.00.](/assets/images/adf-report-trace.svg)
 
 ## Make agents use the audit trail
 

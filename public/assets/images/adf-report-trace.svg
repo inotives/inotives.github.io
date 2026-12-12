@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Tracing a filed regulatory number back through the report snapshot</title>
+  <desc id="desc">Illustrative trace of one filed number. regulatory_report_runs holds report_run_id q2_2026_v1, period 2026-04-01 to 2026-06-30, source_run_ids run_20260701_0900, git_commit_sha 3f9c2e1, status submitted and submitted_at 2026-07-10. It links to regulatory_report_line_items: line_number 4.2, canonical_asset_id usd-coin, amount_usd 1,250,000.00, source_record_ids listing the mart rows used, calculation_version v3. Those source records were loaded by run_20260701_0900 and join to the asset_mappings row valid on 2026-06-30, mapping 42, which was replaced on 2026-07-25. Four questions and where each answer lives: which data produced the filed number, in line_items.source_record_ids; which pipeline runs fed it, in report_runs.source_run_ids, here run_20260701_0900; which code version generated it, in git_commit_sha, dbt_invocation_id and calculation_version, here 3f9c2e1 and v3; was it submitted before or after a correction, by comparing submitted_at with asset_mappings_history.audit_at, here 10 July is before 25 July, so the filing used mapping 42. Rerunning today's pipeline would join mapping 43 with today's code and would not reproduce the filed number.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where a filed number comes from</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The snapshot stores the inputs at filing time, so nobody has to rebuild them from today's tables.</text>
+
+    <!-- box 1 -->
+    <rect x="40" y="112" width="340" height="196" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="140" fill="#6cb6ff" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">regulatory_report_runs</text>
+    <g font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">
+      <text x="58" y="172"><tspan fill="#a9bdd0">report_run_id</tspan>  q2_2026_v1</text>
+      <text x="58" y="196"><tspan fill="#a9bdd0">period</tspan>  2026-04-01 → 2026-06-30</text>
+      <text x="58" y="220"><tspan fill="#a9bdd0">source_run_ids</tspan>  {run_20260701_0900}</text>
+      <text x="58" y="244"><tspan fill="#a9bdd0">git_commit_sha</tspan>  3f9c2e1</text>
+      <text x="58" y="268"><tspan fill="#a9bdd0">status</tspan>  submitted</text>
+      <text x="58" y="292"><tspan fill="#a9bdd0">submitted_at</tspan>  2026-07-10</text>
+    </g>
+
+    <line x1="384" y1="210" x2="426" y2="210" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- box 2 -->
+    <rect x="430" y="112" width="340" height="196" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="448" y="140" fill="#f0a35e" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">regulatory_report_line_items</text>
+    <g font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">
+      <text x="448" y="172"><tspan fill="#a9bdd0">line_number</tspan>  4.2</text>
+      <text x="448" y="196"><tspan fill="#a9bdd0">canonical_asset_id</tspan>  usd-coin</text>
+      <text x="448" y="220"><tspan fill="#a9bdd0">amount_usd</tspan>  1,250,000.00</text>
+      <text x="448" y="244"><tspan fill="#a9bdd0">source_record_ids</tspan>  {…mart rows}</text>
+      <text x="448" y="268"><tspan fill="#a9bdd0">calculation_version</tspan>  v3</text>
+    </g>
+
+    <line x1="774" y1="210" x2="816" y2="210" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- box 3 -->
+    <rect x="820" y="112" width="340" height="196" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="838" y="140" fill="#c9a2ff" font-size="14" font-weight="700">Source rows and mappings</text>
+    <g font-size="13" fill="#f6f9fc">
+      <text x="838" y="172">Mart rows named in source_record_ids,</text>
+      <text x="838" y="194">loaded by run_20260701_0900</text>
+      <text x="838" y="228">Joined to the asset_mappings row</text>
+      <text x="838" y="250">valid on 2026-06-30:</text>
+      <text x="838" y="282" fill="#c9a2ff" font-family="ui-monospace,Menlo,monospace" font-size="12.5">mapping 42, replaced 2026-07-25</text>
+    </g>
+
+    <!-- question table -->
+    <g fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">
+      <text x="56" y="352">QUESTION</text>
+      <text x="400" y="352">WHERE THE ANSWER LIVES</text>
+      <text x="780" y="352">ANSWER FOR LINE 4.2</text>
+    </g>
+    <line x1="40" y1="362" x2="1160" y2="362" stroke="#2a3f58"/>
+
+    <g font-size="14">
+      <rect x="40" y="370" width="1120" height="50" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="400" fill="#f6f9fc">Which data produced the filed number?</text>
+      <text x="400" y="400" fill="#f0a35e" font-size="12.5" font-family="ui-monospace,Menlo,monospace">line_items.source_record_ids</text>
+      <text x="780" y="400" fill="#a9bdd0" font-size="13">the mart rows listed on the line</text>
+
+      <rect x="40" y="428" width="1120" height="50" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="458" fill="#f6f9fc">Which pipeline runs fed it?</text>
+      <text x="400" y="458" fill="#6cb6ff" font-size="12.5" font-family="ui-monospace,Menlo,monospace">report_runs.source_run_ids</text>
+      <text x="780" y="458" fill="#a9bdd0" font-size="13">run_20260701_0900</text>
+
+      <rect x="40" y="486" width="1120" height="50" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="516" fill="#f6f9fc">Which code version generated it?</text>
+      <text x="400" y="508" fill="#6cb6ff" font-size="12.5" font-family="ui-monospace,Menlo,monospace">git_commit_sha, dbt_invocation_id,</text>
+      <text x="400" y="526" fill="#f0a35e" font-size="12.5" font-family="ui-monospace,Menlo,monospace">calculation_version</text>
+      <text x="780" y="516" fill="#a9bdd0" font-size="13">commit 3f9c2e1, calculation v3</text>
+
+      <rect x="40" y="544" width="1120" height="50" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="56" y="574" fill="#f6f9fc">Submitted before or after a correction?</text>
+      <text x="400" y="566" fill="#6cb6ff" font-size="12.5" font-family="ui-monospace,Menlo,monospace">submitted_at, compared with</text>
+      <text x="400" y="584" fill="#c9a2ff" font-size="12.5" font-family="ui-monospace,Menlo,monospace">asset_mappings_history.audit_at</text>
+      <text x="780" y="574" fill="#a9bdd0" font-size="13">10 Jul is before 25 Jul: filed on mapping 42</text>
+    </g>
+
+    <text x="40" y="638" fill="#f6f9fc" font-size="14"><tspan font-weight="700" fill="#f0a35e">Rerunning today's pipeline</tspan> would join mapping 43 with today's code. It can't reproduce the filed 1,250,000.00.</text>
+    <text x="40" y="694" fill="#6f8aa3" font-size="12">Illustrative IDs, dates and amounts. Table and column names from the post's regulatory_report_runs, regulatory_report_line_items and asset_mappings examples.</text>
+  </g>
+</svg>

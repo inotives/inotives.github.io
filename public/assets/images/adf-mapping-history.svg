@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">An asset mapping replaced on 25 July, in the table and in its history table</title>
+  <desc id="desc">Illustrative history of one asset mapping in 2026. In asset_mappings, mapping 42 is effective from 1 January to 25 July 2026 and ends with status replaced; mapping 43 is effective from 25 July with effective_to null and status active. A Q2 report with period end 30 June joins on the effective dates and uses mapping 42; reports after 25 July use mapping 43. The 25 July review runs in one transaction as user:data-reviewer@example.com. The asset_mappings_history trigger writes three rows: history 1, insert of mapping 42 on 1 January at 09:00 by pipeline:coingecko:run_20260101_0900, old row null, new row effective_to null and status active; history 2, update of mapping 42 on 25 July at 10:12 by user:data-reviewer@example.com, old row effective_to null and status active, new row effective_to 2026-07-25 and status replaced; history 3, insert of mapping 43 on 25 July at 10:12 by the same reviewer, old row null, new row effective_from 2026-07-25 and status active. A soft delete is an UPDATE, so it would appear as an update with deleted_at set in new_row; only a hard delete writes a delete row.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Close, insert, and keep the receipt</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The mapping table says what was true when. The history table says who changed it, and from what.</text>
+
+    <!-- month grid -->
+    <g stroke="#2a3f58">
+      <line x1="260" y1="120" x2="260" y2="262"/><line x1="370" y1="120" x2="370" y2="262"/><line x1="480" y1="120" x2="480" y2="262"/><line x1="590" y1="120" x2="590" y2="262"/><line x1="700" y1="120" x2="700" y2="262"/><line x1="810" y1="120" x2="810" y2="262"/><line x1="920" y1="120" x2="920" y2="262"/><line x1="1030" y1="120" x2="1030" y2="262"/><line x1="1140" y1="120" x2="1140" y2="262"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="260" y="280">Jan 2026</text><text x="370" y="280">Feb</text><text x="480" y="280">Mar</text><text x="590" y="280">Apr</text><text x="700" y="280">May</text><text x="810" y="280">Jun</text><text x="920" y="280">Jul</text><text x="1030" y="280">Aug</text><text x="1140" y="280">Sep</text>
+    </g>
+
+    <text x="40" y="150" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">asset_mappings</text>
+    <text x="40" y="172" fill="#a9bdd0" font-size="12">effective_from → effective_to</text>
+
+    <!-- mapping 42 -->
+    <rect x="260" y="160" width="745" height="34" rx="8" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="276" y="182" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">mapping 42 · 2026-01-01 → 2026-07-25 · replaced</text>
+    <!-- mapping 43 -->
+    <rect x="1005" y="208" width="135" height="34" rx="8" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="1072" y="230" fill="#c9a2ff" font-size="13" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">43 · active</text>
+    <text x="904" y="230" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace" text-anchor="end">mapping 43 · 2026-07-25 → null</text>
+
+    <!-- Q2 marker -->
+    <line x1="916" y1="112" x2="916" y2="262" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="906" y="124" fill="#f0a35e" font-size="12" text-anchor="end">Q2 report, period end 30 Jun → mapping 42</text>
+    <!-- review marker -->
+    <line x1="1005" y1="112" x2="1005" y2="262" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="1015" y="124" fill="#c9a2ff" font-size="12">25 Jul review</text>
+
+    <!-- history table -->
+    <text x="40" y="330" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">asset_mappings_history</text>
+    <text x="250" y="330" fill="#a9bdd0" font-size="12">written by the AFTER INSERT OR UPDATE OR DELETE trigger</text>
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="56" y="362">id</text>
+      <text x="96" y="362">audit_action</text>
+      <text x="206" y="362">audit_at</text>
+      <text x="356" y="362">audit_by</text>
+      <text x="666" y="362">mapping_id</text>
+      <text x="756" y="362">old_row → new_row</text>
+    </g>
+    <line x1="40" y1="372" x2="1160" y2="372" stroke="#2a3f58"/>
+
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace">
+      <!-- row 1 -->
+      <rect x="40" y="380" width="1120" height="62" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="416" fill="#f6f9fc">1</text>
+      <text x="96" y="416" fill="#6cb6ff">insert</text>
+      <text x="206" y="416" fill="#f6f9fc">2026-01-01 09:00</text>
+      <text x="356" y="416" fill="#a9bdd0" font-size="12">pipeline:coingecko:run_20260101_0900</text>
+      <text x="666" y="416" fill="#f6f9fc">42</text>
+      <text x="756" y="404" fill="#6f8aa3" font-size="12">old: null</text>
+      <text x="756" y="426" fill="#f6f9fc" font-size="12">new: effective_to null, status active</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="450" width="1120" height="62" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="56" y="486" fill="#f6f9fc">2</text>
+      <text x="96" y="486" fill="#f0a35e">update</text>
+      <text x="206" y="486" fill="#f6f9fc">2026-07-25 10:12</text>
+      <text x="356" y="486" fill="#a9bdd0" font-size="12">user:data-reviewer@example.com</text>
+      <text x="666" y="486" fill="#f6f9fc">42</text>
+      <text x="756" y="474" fill="#a9bdd0" font-size="12">old: effective_to null, status active</text>
+      <text x="756" y="496" fill="#f6f9fc" font-size="12">new: effective_to 2026-07-25, status replaced</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="520" width="1120" height="62" rx="10" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="56" y="556" fill="#f6f9fc">3</text>
+      <text x="96" y="556" fill="#6cb6ff">insert</text>
+      <text x="206" y="556" fill="#f6f9fc">2026-07-25 10:12</text>
+      <text x="356" y="556" fill="#a9bdd0" font-size="12">user:data-reviewer@example.com</text>
+      <text x="666" y="556" fill="#f6f9fc">43</text>
+      <text x="756" y="544" fill="#6f8aa3" font-size="12">old: null</text>
+      <text x="756" y="566" fill="#f6f9fc" font-size="12">new: effective_from 2026-07-25, status active</text>
+    </g>
+    <text x="40" y="608" fill="#a9bdd0" font-size="12">Rows 2 and 3 share one transaction: same now(), same app.actor.</text>
+
+    <text x="40" y="652" fill="#f6f9fc" font-size="14"><tspan font-weight="700">A soft delete is an UPDATE.</tspan> It would land here as update, with deleted_at set in new_row. Only a hard delete writes delete.</text>
+    <text x="40" y="694" fill="#6f8aa3" font-size="12">Illustrative IDs, dates and actors. Table, trigger and transaction shape from the post's asset_mappings examples.</text>
+  </g>
+</svg>
