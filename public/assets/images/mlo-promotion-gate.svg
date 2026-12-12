@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">A retraining run ends at a promotion gate</title>
+  <desc id="desc">Six automated steps: build the training dataset; validate feature freshness and leakage rules; train a candidate model; evaluate it against the baseline and the current champion; log the run to MLflow and register the candidate as a new model version with the challenger alias; run shadow or backtest checks. The run then reaches a promotion gate. The example rule for wallet_retention_30d: validation AUC improves by at least 1 percent, calibration error does not worsen, feature freshness passed, no report-critical features are missing, and backtest performance is stable across top wallet cohorts. If every check passes, the champion alias moves to the candidate version and the serving job picks up champion. If any check fails, the current champion keeps serving and the candidate stays registered as challenger. Rolling back means moving the champion alias to the previous version.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Retraining moves an alias, not a file</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Six steps run without anyone touching them. The last step is a gate, and serving only reads whatever the champion alias points to.</text>
+
+    <rect x="40" y="110" width="1120" height="24" rx="6" fill="#1b3350"/>
+    <text x="600" y="127" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">AUTOMATED STEPS</text>
+
+    <g font-size="13.5" fill="#f6f9fc" text-anchor="middle">
+      <rect x="40" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="125" y="176" fill="#6cb6ff" font-size="12" font-weight="700">1</text>
+      <text x="125" y="200">build training</text><text x="125" y="218">dataset</text>
+
+      <rect x="230" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="315" y="176" fill="#6cb6ff" font-size="12" font-weight="700">2</text>
+      <text x="315" y="200">validate freshness</text><text x="315" y="218">and leakage rules</text>
+
+      <rect x="420" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="505" y="176" fill="#6cb6ff" font-size="12" font-weight="700">3</text>
+      <text x="505" y="200">train candidate</text><text x="505" y="218">model</text>
+
+      <rect x="610" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="695" y="176" fill="#6cb6ff" font-size="12" font-weight="700">4</text>
+      <text x="695" y="200">evaluate vs baseline</text><text x="695" y="218">and champion</text>
+
+      <rect x="800" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="885" y="176" fill="#6cb6ff" font-size="12" font-weight="700">5</text>
+      <text x="885" y="200">log run, register</text><text x="885" y="218">alias: challenger</text>
+
+      <rect x="990" y="150" width="170" height="86" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1075" y="176" fill="#6cb6ff" font-size="12" font-weight="700">6</text>
+      <text x="1075" y="200">shadow or</text><text x="1075" y="218">backtest checks</text>
+    </g>
+    <g stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M211 193 L228 193"/><path d="M401 193 L418 193"/><path d="M591 193 L608 193"/>
+      <path d="M781 193 L798 193"/><path d="M971 193 L988 193"/>
+      <path d="M1075 237 L1075 258 L600 258 L600 276"/>
+    </g>
+
+    <!-- gate -->
+    <rect x="240" y="280" width="720" height="168" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="264" y="308" fill="#c9a2ff" font-size="13" font-weight="700">PROMOTION GATE · example rule for wallet_retention_30d</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="264" y="338">validation AUC improves by at least 1 percent</text>
+      <text x="264" y="362">calibration error does not worsen</text>
+      <text x="264" y="386">feature freshness passed</text>
+      <text x="264" y="410">no report-critical features are missing</text>
+      <text x="264" y="434">backtest stable across top wallet cohorts</text>
+    </g>
+    <text x="936" y="434" fill="#a9bdd0" font-size="12.5" text-anchor="end">all five must hold</text>
+
+    <g stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M440 449 L310 494"/>
+      <path d="M760 449 L890 494"/>
+    </g>
+
+    <!-- outcomes -->
+    <rect x="40" y="498" width="540" height="96" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="524" fill="#6cb6ff" font-size="13" font-weight="700">ALL PASS → PROMOTE</text>
+    <text x="60" y="550" fill="#f6f9fc" font-size="14">champion alias moves to the candidate version</text>
+    <text x="60" y="574" fill="#a9bdd0" font-size="12.5">serving job resolves champion on its next run</text>
+
+    <rect x="620" y="498" width="540" height="96" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="640" y="524" fill="#f0a35e" font-size="13" font-weight="700">ANY FAIL → KEEP CHAMPION</text>
+    <text x="640" y="550" fill="#f6f9fc" font-size="14">current champion keeps serving</text>
+    <text x="640" y="574" fill="#a9bdd0" font-size="12.5">candidate stays registered as challenger for review</text>
+
+    <text x="40" y="624" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Rollback is the same move in reverse:</tspan> point champion back at the previous version.</text>
+    <text x="40" y="646" fill="#6f8aa3" font-size="12">Steps and rule from the post. Aliases as in MLflow's Model Registry workflow docs (mlflow.org).</text>
+  </g>
+</svg>

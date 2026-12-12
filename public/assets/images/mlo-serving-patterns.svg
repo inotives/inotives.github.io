@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Three serving patterns, one contract</title>
+  <desc id="desc">Batch serving scores on a schedule, for example daily forecast tables, wallet retention scores, asset risk scores and KPI decomposition outputs; it needs dbt plus Python jobs and writes back to warehouse marts. Near-real-time serving scores per request, for example wallet action recommendations, risk scoring during transaction review and fresh anomaly scores for exchange balance changes; it needs an online feature store and a serving API. Streaming serving scores per event, for example chain event anomaly detection, real-time liquidation risk alerts and order book feature updates; it needs stream processing, online features and careful latency budgets. Platform cost grows from batch to streaming. All three share one contract: model name, model version or alias, input schema, feature version, output schema, latency target, fallback behavior and monitoring metrics.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <linearGradient id="cost" x2="1"><stop stop-color="#6cb6ff"/><stop offset="1" stop-color="#f0a35e"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three serving patterns, one contract</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Pick the pattern from how fast a score has to exist. Each step right adds infrastructure someone has to run.</text>
+
+    <!-- cost bar -->
+    <rect x="40" y="108" width="1120" height="6" rx="3" fill="url(#cost)"/>
+    <text x="40" y="134" fill="#6cb6ff" font-size="12">less platform to own</text>
+    <text x="1160" y="134" fill="#f0a35e" font-size="12" text-anchor="end">more platform to own</text>
+
+    <!-- columns -->
+    <g>
+      <rect x="40" y="150" width="360" height="300" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="60" y="180" fill="#6cb6ff" font-size="13" font-weight="700">BATCH</text>
+      <text x="60" y="206" fill="#f6f9fc" font-size="17" font-weight="700">scores on a schedule</text>
+      <text x="60" y="238" fill="#a9bdd0" font-size="11.5" font-weight="700">EXAMPLES</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="60" y="260">daily forecast tables</text>
+        <text x="60" y="281">wallet retention scores</text>
+        <text x="60" y="302">asset risk scores</text>
+        <text x="60" y="323">KPI decomposition outputs</text>
+      </g>
+      <text x="60" y="360" fill="#a9bdd0" font-size="11.5" font-weight="700">NEEDS</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="60" y="382">dbt plus Python jobs</text>
+        <text x="60" y="403">writes back to warehouse marts</text>
+      </g>
+    </g>
+    <g>
+      <rect x="420" y="150" width="360" height="300" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="440" y="180" fill="#c9a2ff" font-size="13" font-weight="700">NEAR-REAL-TIME</text>
+      <text x="440" y="206" fill="#f6f9fc" font-size="17" font-weight="700">scores per request</text>
+      <text x="440" y="238" fill="#a9bdd0" font-size="11.5" font-weight="700">EXAMPLES</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="440" y="260">wallet action recommendation</text>
+        <text x="440" y="281">risk scoring during transaction review</text>
+        <text x="440" y="302">fresh anomaly score for exchange</text>
+        <text x="440" y="323">balance changes</text>
+      </g>
+      <text x="440" y="360" fill="#a9bdd0" font-size="11.5" font-weight="700">NEEDS</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="440" y="382">online feature store</text>
+        <text x="440" y="403">serving API</text>
+      </g>
+    </g>
+    <g>
+      <rect x="800" y="150" width="360" height="300" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="820" y="180" fill="#f0a35e" font-size="13" font-weight="700">STREAMING</text>
+      <text x="820" y="206" fill="#f6f9fc" font-size="17" font-weight="700">scores per event</text>
+      <text x="820" y="238" fill="#a9bdd0" font-size="11.5" font-weight="700">EXAMPLES</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="820" y="260">chain event anomaly detection</text>
+        <text x="820" y="281">real-time liquidation risk alerts</text>
+        <text x="820" y="302">order book feature updates</text>
+      </g>
+      <text x="820" y="360" fill="#a9bdd0" font-size="11.5" font-weight="700">NEEDS</text>
+      <g fill="#f6f9fc" font-size="13.5">
+        <text x="820" y="382">stream processing</text>
+        <text x="820" y="403">online features</text>
+        <text x="820" y="424">careful latency budgets</text>
+      </g>
+    </g>
+
+    <!-- contract -->
+    <rect x="40" y="470" width="1120" height="112" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="498" fill="#f6f9fc" font-size="13" font-weight="700">SAME CONTRACT IN ALL THREE</text>
+    <g font-size="13" fill="#a9bdd0" text-anchor="middle">
+      <rect x="60" y="514" width="250" height="26" rx="13" fill="#1b3350"/><text x="185" y="532">model name</text>
+      <rect x="326" y="514" width="250" height="26" rx="13" fill="#1b3350"/><text x="451" y="532">model version or alias</text>
+      <rect x="592" y="514" width="250" height="26" rx="13" fill="#1b3350"/><text x="717" y="532">input schema</text>
+      <rect x="858" y="514" width="282" height="26" rx="13" fill="#1b3350"/><text x="999" y="532">feature version</text>
+      <rect x="60" y="548" width="250" height="26" rx="13" fill="#1b3350"/><text x="185" y="566">output schema</text>
+      <rect x="326" y="548" width="250" height="26" rx="13" fill="#1b3350"/><text x="451" y="566">latency target</text>
+      <rect x="592" y="548" width="250" height="26" rx="13" fill="#1b3350"/><text x="717" y="566">fallback behavior</text>
+      <rect x="858" y="548" width="282" height="26" rx="13" fill="#1b3350"/><text x="999" y="566">monitoring metrics</text>
+    </g>
+
+    <text x="40" y="614" fill="#6f8aa3" font-size="12">Patterns, examples and contract fields from the post. The cost scale is qualitative.</text>
+  </g>
+</svg>
