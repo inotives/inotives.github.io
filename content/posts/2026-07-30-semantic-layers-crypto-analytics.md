@@ -205,6 +205,8 @@ metrics:
       measure: volume_usd
 ```
 
+These examples use the `semantic_models` and `measures` spec that MetricFlow has used since dbt 1.6. Newer dbt releases lay semantic models out differently, so check the spec for the version you run.
+
 The value is not only the YAML. The value is that the definition lives next to dbt code, gets reviewed, and can be reused by tools.
 
 ![How MetricFlow turns a metric request into SQL, in four steps. 1, request: metric daily_exchange_volume_usd, group by metric_time__day and exchange, where {{ Entity('base_asset') }} = 'eth'; it names a metric and dimensions, with no table, join or SUM, and can come from a BI tool, the dbt sl CLI or an agent's query_metric tool. 2, resolve through the YAML: metric daily_exchange_volume_usd (type simple) points to measure volume_usd (agg sum), which lives in semantic model exchange_volume, built on ref('mart__daily_exchange_volume') with agg_time_dimension report_date, exchange mapped to exchange_id and base_asset mapped to base_asset_id. 3, generated SQL, simplified: select report_date as metric_time__day, exchange_id as exchange, sum(volume_usd) as daily_exchange_volume_usd from mart__daily_exchange_volume where base_asset_id = 'eth' group by 1, 2. 4, the warehouse (Snowflake, BigQuery, Databricks and others) runs it and returns one row per day and exchange; the same request from any tool gives the same SQL and the same number. Change the definition once in the YAML and every consumer's next query picks it up. MetricFlow's real SQL nests subqueries and uses its own aliases.](/assets/images/sem-compile-path.svg)
@@ -249,9 +251,30 @@ freshness SLA
 known caveats
 ```
 
-Example:
+Example, with the semantic model that supplies its measure:
 
 ```yaml
+semantic_models:
+  - name: wallet_trades
+    description: "One row per executed trade, with the wallet that placed it."
+    model: ref('mart__wallet_trades')
+    primary_entity: wallet_trade
+    defaults:
+      agg_time_dimension: trade_date
+    entities:
+      - name: wallet
+        type: foreign
+        expr: wallet_id
+    dimensions:
+      - name: trade_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: trading_wallet_count
+        agg: count_distinct
+        expr: wallet_id
+
 metrics:
   - name: active_trading_wallets
     description: "Count of wallets with at least one executed trade during the selected time period."
