@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing between ETL and ELT</title>
+  <desc id="desc">Two questions asked in order. First: must the data change before it lands? Yes if the source has sensitive fields the warehouse should never store, the target has strict schema or size limits, moving raw data costs too much network, the data must be validated before crossing a boundary, or the business only needs a small aggregate. If yes, use ETL; examples are hospital records with patient IDs tokenized and restricted fields removed, card data with PANs redacted, and payroll aggregated by department and month. If no, second: can the target run the transforms well? If no, use ETL. If yes, use ELT: replayable transforms, several teams building different models from the same raw source, quality rules that are still changing, dbt tests and lineage, and traceability from mart back to source for analysts and agents. Examples are product events, ecommerce orders and crypto prices.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two questions pick the pattern</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Ask them in order. The first one is about trust boundaries, the second about the target's compute.</text>
+
+    <g font-size="13">
+      <!-- Q1 -->
+      <rect x="40" y="116" width="520" height="190" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="58" y="146" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">QUESTION 1</text>
+      <text x="58" y="172" fill="#f6f9fc" font-weight="700" font-size="17">Must the data change before it lands?</text>
+      <text x="58" y="200" fill="#a9bdd0">• sensitive fields the warehouse should never store</text>
+      <text x="58" y="222" fill="#a9bdd0">• strict schema or size limits in the target</text>
+      <text x="58" y="244" fill="#a9bdd0">• moving raw data costs too much network</text>
+      <text x="58" y="266" fill="#a9bdd0">• validation must happen before crossing a boundary</text>
+      <text x="58" y="288" fill="#a9bdd0">• the business only needs a small aggregate</text>
+
+      <!-- Q2 -->
+      <rect x="40" y="370" width="520" height="140" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="58" y="400" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">QUESTION 2</text>
+      <text x="58" y="426" fill="#f6f9fc" font-weight="700" font-size="17">Can the target run the transforms well?</text>
+      <text x="58" y="454" fill="#a9bdd0">A cloud warehouse or lakehouse usually can.</text>
+      <text x="58" y="476" fill="#a9bdd0">A small reporting database, a SaaS tool or a</text>
+      <text x="58" y="496" fill="#a9bdd0">fixed-schema system often can't.</text>
+
+      <!-- arrows -->
+      <line x1="300" y1="306" x2="300" y2="366" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="312" y="342" fill="#a9bdd0" font-weight="700">no</text>
+
+      <line x1="560" y1="211" x2="676" y2="211" stroke="#f0a35e" stroke-width="2" marker-end="url(#a)"/>
+      <text x="604" y="202" fill="#f0a35e" font-weight="700">yes</text>
+
+      <path d="M560 440 H620 V250 H676" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#a)"/>
+      <text x="580" y="432" fill="#f0a35e" font-weight="700">no</text>
+
+      <line x1="560" y1="480" x2="676" y2="480" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+      <text x="604" y="471" fill="#6cb6ff" font-weight="700">yes</text>
+
+      <!-- ETL result -->
+      <rect x="680" y="116" width="480" height="190" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <rect x="698" y="134" width="64" height="24" rx="6" fill="#3a2a1c"/><text x="730" y="151" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">ETL</text>
+      <text x="776" y="151" fill="#f6f9fc" font-weight="700" font-size="15">Clean it before it lands</text>
+      <text x="698" y="186" fill="#a9bdd0">Hospital records: tokenize patient IDs,</text>
+      <text x="698" y="206" fill="#a9bdd0">drop restricted fields</text>
+      <text x="698" y="234" fill="#a9bdd0">Card data: redact PANs before analytics</text>
+      <text x="698" y="262" fill="#a9bdd0">Payroll: aggregate by department and</text>
+      <text x="698" y="282" fill="#a9bdd0">month, drop employee-level fields</text>
+
+      <!-- ELT result -->
+      <rect x="680" y="370" width="480" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <rect x="698" y="388" width="64" height="24" rx="6" fill="#1b3350"/><text x="730" y="405" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">ELT</text>
+      <text x="776" y="405" fill="#f6f9fc" font-weight="700" font-size="15">Land raw, transform in the warehouse</text>
+      <text x="698" y="438" fill="#a9bdd0">• replayable transforms</text>
+      <text x="698" y="460" fill="#a9bdd0">• several teams model the same raw source</text>
+      <text x="698" y="482" fill="#a9bdd0">• quality rules still changing, dbt tests, lineage</text>
+      <text x="698" y="504" fill="#a9bdd0">• trace a mart back to source</text>
+      <text x="698" y="538" fill="#6f8aa3">Product events, ecommerce orders, crypto prices</text>
+    </g>
+
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Criteria and examples from the post's "When ETL / ELT is the better choice" lists. Not exhaustive.</text>
+  </g>
+</svg>

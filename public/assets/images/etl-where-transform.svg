@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">ETL and ELT: where the transform runs and what lands in the warehouse</title>
+  <desc id="desc">Two lanes with the same source and the same warehouse boundary. ETL lane: an app database is extracted, then pipeline code outside the warehouse removes invalid rows, hashes email addresses and converts date formats, and only the clean customer dimension is loaded. The raw payload never reaches the warehouse, so a bug in the transform cannot be replayed from warehouse data. ELT lane: Stripe events are extracted and loaded as-is into raw.stripe_events inside the warehouse, then dbt builds stg_stripe__charges and from it mart__revenue and mart__customer_ltv. The raw table stays, so a fixed model can be replayed from it. Compute for the transform runs in pipeline code for ETL and in the warehouse for ELT.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same job, different place for the transform</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The dashed line is the warehouse boundary. What crosses it is what you can debug later.</text>
+
+    <!-- warehouse zone -->
+    <rect x="560" y="112" width="600" height="440" rx="16" fill="#12263c" stroke="#2a3f58" stroke-dasharray="6 6"/>
+    <text x="580" y="136" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">INSIDE THE WAREHOUSE</text>
+    <text x="40" y="136" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">OUTSIDE THE WAREHOUSE</text>
+
+    <!-- ETL lane -->
+    <rect x="40" y="150" width="72" height="24" rx="6" fill="#3a2a1c"/><text x="76" y="167" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">ETL</text>
+    <g font-size="13">
+      <rect x="40" y="186" width="150" height="110" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="214" fill="#f6f9fc" font-weight="700" font-size="15">Source</text>
+      <text x="56" y="238" fill="#a9bdd0">app database</text>
+      <text x="56" y="258" fill="#a9bdd0">customer rows</text>
+
+      <line x1="190" y1="241" x2="232" y2="241" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <rect x="236" y="186" width="276" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="252" y="214" fill="#f0a35e" font-weight="700" font-size="15">Transform in pipeline code</text>
+      <text x="252" y="238" fill="#a9bdd0">remove invalid rows</text>
+      <text x="252" y="258" fill="#a9bdd0">hash email addresses</text>
+      <text x="252" y="278" fill="#a9bdd0">convert date formats</text>
+
+      <line x1="512" y1="241" x2="596" y2="241" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="554" y="232" fill="#6f8aa3" font-size="12" text-anchor="middle">load</text>
+
+      <rect x="600" y="186" width="250" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="616" y="214" fill="#f6f9fc" font-weight="700" font-size="15">Clean customer dimension</text>
+      <text x="616" y="238" fill="#a9bdd0">only the filtered,</text>
+      <text x="616" y="258" fill="#a9bdd0">hashed, reformatted rows</text>
+
+      <rect x="870" y="186" width="270" height="110" rx="12" fill="none" stroke="#2a3f58" stroke-dasharray="4 4"/>
+      <text x="886" y="214" fill="#6f8aa3" font-weight="700" font-size="15">No raw table</text>
+      <text x="886" y="238" fill="#6f8aa3">the source payload never</text>
+      <text x="886" y="258" fill="#6f8aa3">lands, so a transform bug</text>
+      <text x="886" y="278" fill="#6f8aa3">means re-extracting</text>
+    </g>
+
+    <!-- ELT lane -->
+    <rect x="40" y="320" width="72" height="24" rx="6" fill="#1b3350"/><text x="76" y="337" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">ELT</text>
+    <g font-size="13">
+      <rect x="40" y="356" width="150" height="110" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="384" fill="#f6f9fc" font-weight="700" font-size="15">Source</text>
+      <text x="56" y="408" fill="#a9bdd0">Stripe API</text>
+      <text x="56" y="428" fill="#a9bdd0">payment events</text>
+
+      <line x1="190" y1="411" x2="596" y2="411" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="393" y="402" fill="#6f8aa3" font-size="12" text-anchor="middle">extract and load as-is</text>
+
+      <rect x="600" y="356" width="250" height="110" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="616" y="384" fill="#6cb6ff" font-weight="700" font-size="15">Raw table, kept</text>
+      <text x="616" y="408" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">raw.stripe_events</text>
+      <text x="616" y="432" fill="#a9bdd0">source of replay and</text>
+      <text x="616" y="452" fill="#a9bdd0">debugging</text>
+
+      <line x1="850" y1="411" x2="866" y2="411" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <rect x="870" y="356" width="270" height="170" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="886" y="384" fill="#c9a2ff" font-weight="700" font-size="15">Transform in the warehouse</text>
+      <text x="886" y="406" fill="#6f8aa3" font-size="12">dbt models</text>
+      <text x="886" y="432" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">stg_stripe__charges</text>
+      <text x="896" y="456" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">→ mart__revenue</text>
+      <text x="896" y="478" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">→ mart__customer_ltv</text>
+      <text x="886" y="508" fill="#6f8aa3" font-size="12">fix a model, rebuild from raw</text>
+    </g>
+
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Illustrative. Examples follow the post: a customer dimension for ETL, Stripe events and dbt models for ELT.</text>
+  </g>
+</svg>
