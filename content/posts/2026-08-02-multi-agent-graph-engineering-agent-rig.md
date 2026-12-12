@@ -41,16 +41,18 @@ An agent graph should describe work that must happen, not a cast of characters y
                     |      |
              accepted|      |returned
                     v      v
-                  done   worker
+                  done   ready
 ```
 
-The arrows matter more than the labels. A worker cannot skip from a vague request to done. A reviewer does not silently rewrite the task. A returned task has a defined destination. The graph is small enough to hold in your head and strict enough to keep a continuous loop from making up its own process.
+The arrows matter more than the labels. A worker cannot skip from a vague request to done. A reviewer does not silently rewrite the task. A returned task has a defined destination: back to `ready`, where the worker picks it up again. The graph is small enough to hold in your head and strict enough to keep a continuous loop from making up its own process.
 
 ## AgentRig's task file is the shared edge
 
 Most multi-agent demos pass messages through an orchestrator's private state. That works until a run needs inspection, a human wants to intervene, or a new process takes over.
 
 AgentRig treats Markdown task files as canonical state. The planner creates the task. The worker updates its status and records evidence. The reviewer adds a decision or a return. The CLI can derive the queue from those files without a separate database that might disagree with the work itself.
+
+*Update, December 2026: since October, AgentRig moves a workspace to SQLite as the single canonical store for tasks and handoffs ([ADR 0004](https://github.com/inotives/agent-rig/blob/main/docs/adr/0004-sqlite-is-canonical-after-workflow-migration.md)), and the old Markdown files stay only as history. The point about one durable record between nodes still holds; the record just lives in a database now.*
 
 In graph terms, the task file is the durable edge between nodes. It carries the output that lets the next node act:
 
@@ -108,7 +110,8 @@ In a swarm model, review often becomes another agent that comments in prose. In 
 A return should be structured enough that the worker can recover without replaying the whole run:
 
 ```yaml
-status: returned
+status: ready
+review: returned
 finding: Retry inserts duplicate provider records
 evidence: Same snapshot creates two rows for one provider record ID
 root_cause: Shared insert path has no conflict target

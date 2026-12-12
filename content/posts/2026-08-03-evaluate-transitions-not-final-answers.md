@@ -29,7 +29,7 @@ Final-answer evaluation asks, "Did this end in the right place?" Transition eval
 
 ## Treat task status as observable behavior
 
-AgentRig's task lifecycle gives this a concrete shape. A task file holds the goal, dependencies, status, notes, and verification evidence. The planner creates it, a worker claims it, and a reviewer accepts or returns it.
+AgentRig's task lifecycle gives this a concrete shape. A task file holds the goal, dependencies, status, notes, and verification evidence. The planner creates it, a worker claims it, and a reviewer accepts or returns it. AgentRig has no `accepted` or `returned` status: an accepted task moves to `done`, and a returned one goes back to `ready` for the worker to claim again. The traces below use `accepted` and `returned` as names for the reviewer's two decisions, and fold the worker's re-claim into the step back to review.
 
 That means the status history is not administrative clutter. It is an evaluation trace.
 
