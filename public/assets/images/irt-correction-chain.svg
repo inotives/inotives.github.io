@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">A raw price correction stored as a second row</title>
+  <desc id="desc">Illustrative example in raw_provider_records. Row 1001, status received, loaded by run_20260725_0200 for source_record_id bitcoin:2026-07-25T02:15:00Z, holds a BTC current_price of 118,240.12 with payload_sha256 1ad68177...2c8bf1. Row 1002, status correction, loaded by run_20260725_correction_01 for the same source_record_id, holds 118,420.55 with payload_sha256 c79ae2cb...06403c, supersedes_raw_record_id 1001, and correction_reason provider revised price after initial publication. Staging uses the latest correction for the same source_record_id, so the current mart shows 118,420.55 from row 1002. A report snapshot filed before the correction still points at row 1001 and 118,240.12. Recomputing SHA-256 over each stored payload string and matching the stored hash shows the evidence has not changed; it does not show the provider was right.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A correction is a second row, not an edit</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Both BTC rows stay in raw_provider_records. Staging picks one for the mart; the filed report keeps its own pointer.</text>
+
+    <text x="40" y="128" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">RAW_PROVIDER_RECORDS (APPEND-ONLY)</text>
+
+    <!-- row 1001 -->
+    <rect x="40" y="142" width="600" height="180" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="60" y="172" fill="#f0a35e" font-size="17" font-weight="700">raw_record_id 1001</text>
+    <rect x="520" y="155" width="100" height="26" rx="13" fill="#3a2a1c"/>
+    <text x="570" y="173" fill="#f0a35e" font-size="12.5" text-anchor="middle">received</text>
+    <g font-size="13.5">
+      <text x="60" y="204" fill="#a9bdd0">source_run_id</text><text x="250" y="204" fill="#f6f9fc">run_20260725_0200</text>
+      <text x="60" y="228" fill="#a9bdd0">source_record_id</text><text x="250" y="228" fill="#f6f9fc">bitcoin:2026-07-25T02:15:00Z</text>
+      <text x="60" y="252" fill="#a9bdd0">current_price</text><text x="250" y="252" fill="#f6f9fc" font-weight="700">118,240.12</text>
+      <text x="60" y="276" fill="#a9bdd0">payload_sha256</text><text x="250" y="276" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">1ad68177…2c8bf1</text>
+      <text x="60" y="300" fill="#a9bdd0">supersedes</text><text x="250" y="300" fill="#4f6780">null</text>
+    </g>
+
+    <!-- row 1002 -->
+    <rect x="40" y="372" width="600" height="204" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="402" fill="#6cb6ff" font-size="17" font-weight="700">raw_record_id 1002</text>
+    <rect x="520" y="385" width="100" height="26" rx="13" fill="#1b3350"/>
+    <text x="570" y="403" fill="#6cb6ff" font-size="12.5" text-anchor="middle">correction</text>
+    <g font-size="13.5">
+      <text x="60" y="434" fill="#a9bdd0">source_run_id</text><text x="250" y="434" fill="#f6f9fc">run_20260725_correction_01</text>
+      <text x="60" y="458" fill="#a9bdd0">source_record_id</text><text x="250" y="458" fill="#f6f9fc">bitcoin:2026-07-25T02:15:00Z</text>
+      <text x="60" y="482" fill="#a9bdd0">current_price</text><text x="250" y="482" fill="#f6f9fc" font-weight="700">118,420.55</text>
+      <text x="60" y="506" fill="#a9bdd0">payload_sha256</text><text x="250" y="506" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">c79ae2cb…06403c</text>
+      <text x="60" y="530" fill="#a9bdd0">supersedes</text><text x="250" y="530" fill="#c9a2ff" font-weight="700">1001</text>
+      <text x="60" y="554" fill="#a9bdd0">correction_reason</text><text x="250" y="554" fill="#f6f9fc">provider revised price after initial publication</text>
+    </g>
+
+    <!-- supersedes link -->
+    <defs><marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker></defs>
+    <path d="M480 370 L480 328" fill="none" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrP)"/>
+    <text x="468" y="352" fill="#c9a2ff" font-size="12.5" text-anchor="end">row 1002 points back via supersedes_raw_record_id</text>
+
+    <!-- staging rule -->
+    <rect x="720" y="372" width="440" height="84" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="740" y="398" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">STAGING RULE</text>
+    <text x="740" y="422" fill="#f6f9fc" font-size="14">Use the latest correction for the</text>
+    <text x="740" y="442" fill="#f6f9fc" font-size="14">same source_record_id.</text>
+    <path d="M640 474 L716 430" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arrB)"/>
+
+    <!-- current mart -->
+    <rect x="720" y="492" width="440" height="84" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="740" y="518" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">CURRENT MART</text>
+    <text x="740" y="550" fill="#f6f9fc" font-size="22" font-weight="700">BTC 118,420.55</text>
+    <text x="940" y="550" fill="#a9bdd0" font-size="13">from row 1002</text>
+    <path d="M940 456 L940 488" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arrB)"/>
+
+    <!-- report snapshot -->
+    <rect x="720" y="142" width="440" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="740" y="168" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="1">REPORT SNAPSHOT, FILED BEFORE 1002</text>
+    <text x="740" y="200" fill="#f6f9fc" font-size="22" font-weight="700">BTC 118,240.12</text>
+    <text x="940" y="200" fill="#a9bdd0" font-size="13">from row 1001</text>
+    <text x="740" y="230" fill="#a9bdd0" font-size="13">Still traceable: row 1001 was never edited.</text>
+    <path d="M640 232 L716 214" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#arrO)"/>
+
+    <!-- hash check -->
+    <rect x="720" y="272" width="440" height="80" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="740" y="298" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">HASH CHECK</text>
+    <text x="740" y="320" fill="#f6f9fc" font-size="13.5">Recompute SHA-256 of each payload string.</text>
+    <text x="740" y="340" fill="#f6f9fc" font-size="13.5">Match = stored evidence unchanged, not "correct".</text>
+
+    <text x="40" y="626" fill="#6f859c" font-size="12">Illustrative. Row 1002 and the filing time are invented; prices, run IDs and the reason come from the post's SQL. Hashes are SHA-256 of the exact payload strings in the post.</text>
+  </g>
+</svg>

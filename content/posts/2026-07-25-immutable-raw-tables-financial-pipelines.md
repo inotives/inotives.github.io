@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Raw financial data should be append-only evidence. Immutable raw tables preserve provider payloads, hashes, run IDs, correction rows, and replay inputs so reports can be explained months later."
 ---
 
-# Immutable Raw Tables for Financial Pipelines
-
 Raw financial data should be hard to edit.
 
 Not inconvenient. Hard.
@@ -201,6 +199,8 @@ Keep the original row available for audit.
 Expose both when investigating report differences.
 ```
 
+![Illustrative raw_provider_records rows. Row 1001, status received, run_20260725_0200, source_record_id bitcoin:2026-07-25T02:15:00Z, current_price 118,240.12, payload_sha256 1ad68177…2c8bf1, supersedes null. Row 1002, status correction, run_20260725_correction_01, same source_record_id, current_price 118,420.55, payload_sha256 c79ae2cb…06403c, supersedes 1001, correction_reason provider revised price after initial publication. A report snapshot filed before 1002 shows BTC 118,240.12 from row 1001. The staging rule, use the latest correction for the same source_record_id, feeds the current mart BTC 118,420.55 from row 1002. Hash check: recompute SHA-256 of each payload string; a match means the stored evidence is unchanged, not that it is correct.](/assets/images/irt-correction-chain.svg)
+
 This is especially useful for exchange balances. If an exchange export omits a sub-account, do not overwrite the raw balance file after fixing the export. Store the original import, store the corrected import, and make the staging rule explicit.
 
 ## No updates means no quiet fixes
@@ -226,6 +226,8 @@ execute function prevent_raw_mutation();
 ```
 
 Now the database protects the rule.
+
+![Five writes against raw_provider_records with a BEFORE UPDATE OR DELETE, FOR EACH ROW trigger calling prevent_raw_mutation(). A scheduled pipeline run, run_20260725_0200, INSERTs a new payload and payload_sha256 and is stored as row 1001. A correction run, run_20260725_correction_01, INSERTs a row with record_status correction that supersedes 1001; it is stored as a new row and 1001 is untouched. A pipeline or app fix running UPDATE … SET payload where raw_record_id = 1001 makes the trigger raise an exception. An agent with database access running DELETE or UPDATE on any row gets the same exception: raw table raw_provider_records is append-only; insert correction rows instead. The agent instead proposes a correction row, opens a review task or reruns staging. Emergency maintenance stays outside this path: privileged role, migration, audit note. Row numbers illustrative.](/assets/images/irt-append-only-guard.svg)
 
 If you need emergency maintenance, do it through a privileged role, a migration, and an audit note. Do not let normal pipelines, apps, or agents update raw facts.
 
