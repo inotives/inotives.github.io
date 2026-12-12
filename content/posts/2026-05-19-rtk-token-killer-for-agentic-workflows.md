@@ -5,8 +5,6 @@ tags: [rtk, token-optimization, cli, ai-agents, workflow, developer-tools]
 summary: "Evaluating RTK — a CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies, hooks into 13 AI coding tools."
 ---
 
-## RTK: The Token Killer for Agentic Workflows
-
 RTK (Rust Token Killer) is a CLI proxy that sits between your AI agent and the shell. Every command the agent runs — `git status`, `cargo test`, `ls -la`, `grep` — passes through RTK first, which filters, groups, truncates, and deduplicates the output before it reaches the LLM context window.
 
 The result: a measured 60-90% reduction in token consumption on common developer commands. Single Rust binary, zero runtime dependencies, sub-10ms overhead per command.
@@ -20,14 +18,7 @@ RTK intercepts shell commands at the harness level via hooks. When your agent ru
 3. **Truncation** — keeps relevant context, cuts redundant lines
 4. **Deduplication** — collapses repeated log lines with counts
 
-```
-Without RTK:                          With RTK:
-
-Agent  --git status-->  shell         Agent  --git status-->  RTK  -->  git
-  ^                           |         ^                      |         |
-  |    ~2,000 tokens (raw)    |         |    ~200 tokens        | filter  |
-  +---------------------------+         +-------+ (filtered) ---+---------+
-```
+![Flow diagram. The agent's Bash tool call, git status, goes to a PreToolUse hook installed by rtk init -g, which rewrites it to rtk git status. RTK, a single Rust binary with under 10 ms overhead, runs the real git command and gets about 2,000 tokens of raw output. Four strategies cut it down: smart filtering of comments, whitespace and boilerplate; grouping files by directory and errors by type; truncation of redundant lines; deduplication of repeated log lines with counts. About 200 tokens reach the agent's context instead of about 2,000. When a command fails, tee saves the full output to a file and puts its path in the result. Claude Code's built-in Read, Grep and Glob tools are not Bash calls, so RTK never sees their output. Source: rtk-ai/rtk README, May 2026.](/assets/images/rtk-pipeline.svg)
 
 The overhead is negligible — Rust binary, no runtime, sub-10ms per invocation.
 
@@ -46,8 +37,11 @@ RTK publishes a benchmark table for a 30-minute Claude Code session on a medium-
 | `git add/commit/push` | 8x | 1,600 | 120 | -92% |
 | `cargo test` / `npm test` | 5x | 25,000 | 2,500 | -90% |
 | `ruff check` / `pytest` | 7x | 11,000 | 1,400 | -87% |
+| `go test` | 3x | 6,000 | 600 | -90% |
 | `docker ps` | 3x | 900 | 180 | -80% |
-| **Total** | **~81x** | **~118,000** | **~23,900** | **-80%** |
+| **Total** | **~84x** | **~118,000** | **~23,900** | **-80%** |
+
+![Bar chart of tokens per 30-minute Claude Code session, without RTK then with RTK: ls / tree 10x, 2,000 to 400, -80%; cat / read 20x, 40,000 to 12,000, -70%; grep / rg 8x, 16,000 to 3,200, -80%; git status 10x, 3,000 to 600, -80%; git diff 5x, 10,000 to 2,500, -75%; git log 5x, 2,500 to 500, -80%; git add/commit/push 8x, 1,600 to 120, -92%; cargo test / npm test 5x, 25,000 to 2,500, -90%; ruff check 3x, 3,000 to 600, -80%; pytest 4x, 8,000 to 800, -90%; go test 3x, 6,000 to 600, -90%; docker ps 3x, 900 to 180, -80%. Session total about 118,000 to about 23,900, -80%, about 94,000 tokens saved. Source: rtk-ai/rtk README, May 2026, the project's own estimates for medium-sized TypeScript/Rust projects.](/assets/images/rtk-session-savings.svg)
 
 The critical number is not the per-command saving but the aggregate: ~94,000 tokens saved per 30-minute session. At API pricing, that is approximately $1-3 saved per session depending on model, but the more important effect is that your agent stays within context limits longer and thinks less about noise.
 
