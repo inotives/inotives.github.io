@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">How Prefect, Airflow, Dagster and n8n each run the same dbt build</title>
+  <desc id="desc">Four columns, one per tool, each running dbt for the same crypto pipeline. Prefect: a Python flow runs extract and load tasks, then calls PrefectDbtRunner().invoke(["build"]); dbt still executes the graph, and each dbt node shows up as a Prefect task run with its own logs and state. Airflow: a DAG runs extract and load tasks; a BashOperator would run dbt build as one opaque task, while Cosmos renders a task group with a run task and a test task per model, for stg_coingecko__prices and mart__asset_prices, followed by a publish report task. Dagster: raw_coingecko_prices is a Python asset, and @dbt_assets loads stg_coingecko__prices and mart__asset_prices from manifest.json into the same asset graph, ending in a report snapshot asset, with partitions by report date. n8n: a schedule trigger, an HTTP request that starts a dbt Cloud job, a wait and poll on job status, then an IF node that posts to Slack and opens a review task on failure. The bottom row says what the operator sees of the dbt graph: Prefect, a task run per dbt node; Airflow, one task with BashOperator or a run and test task per model with Cosmos; Dagster, one asset per model in the same lineage as Python assets; n8n, one job status.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One dbt build, four ways to run it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same pipeline in each column: load raw prices, build the dbt models, act on the result.</text>
+
+    <!-- headers -->
+    <g font-size="17" font-weight="700">
+      <text x="40" y="128" fill="#f0a35e">Prefect</text>
+      <text x="325" y="128" fill="#6cb6ff">Airflow + Cosmos</text>
+      <text x="610" y="128" fill="#c9a2ff">Dagster</text>
+      <text x="895" y="128" fill="#a9bdd0">n8n</text>
+    </g>
+    <g font-size="12" fill="#6f8aa3">
+      <text x="40" y="148">Python flow, tasks</text>
+      <text x="325" y="148">task DAG</text>
+      <text x="610" y="148">asset graph</text>
+      <text x="895" y="148">automation workflow</text>
+    </g>
+
+    <!-- column panels -->
+    <g fill="#0f1d2f">
+      <rect x="40" y="162" width="265" height="370" rx="12"/>
+      <rect x="325" y="162" width="265" height="370" rx="12"/>
+      <rect x="610" y="162" width="265" height="370" rx="12"/>
+      <rect x="895" y="162" width="265" height="370" rx="12"/>
+    </g>
+
+    <g font-size="13">
+      <!-- Prefect -->
+      <rect x="56" y="178" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="72" y="203" fill="#f6f9fc">@task extract_coingecko</text>
+      <path d="M172 218 V232" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="56" y="236" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="72" y="261" fill="#f6f9fc">@task load_raw_prices</text>
+      <path d="M172 276 V290" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="56" y="294" width="233" height="54" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="72" y="317" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">PrefectDbtRunner()</text>
+      <text x="72" y="336" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">.invoke(["build"])</text>
+      <path d="M172 348 V362" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="72" y="382" fill="#a9bdd0" font-size="12">dbt executes; Prefect mirrors</text>
+      <text x="72" y="398" fill="#a9bdd0" font-size="12">each node as a task run:</text>
+      <rect x="72" y="410" width="201" height="26" rx="6" fill="none" stroke="#f0a35e" stroke-dasharray="4 3"/>
+      <text x="82" y="428" fill="#f6f9fc" font-size="12">model stg_coingecko__prices</text>
+      <rect x="72" y="442" width="201" height="26" rx="6" fill="none" stroke="#f0a35e" stroke-dasharray="4 3"/>
+      <text x="82" y="460" fill="#f6f9fc" font-size="12">model mart__asset_prices</text>
+      <rect x="72" y="474" width="201" height="26" rx="6" fill="none" stroke="#f0a35e" stroke-dasharray="4 3"/>
+      <text x="82" y="492" fill="#f6f9fc" font-size="12">test not_null_…</text>
+      <text x="72" y="520" fill="#6f8aa3" font-size="11">Failed nodes rerun with dbt retry</text>
+
+      <!-- Airflow -->
+      <rect x="341" y="178" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="357" y="203" fill="#f6f9fc">extract_prices task</text>
+      <path d="M457 218 V232" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="341" y="236" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="357" y="261" fill="#f6f9fc">load_raw_prices task</text>
+      <path d="M457 276 V290" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="341" y="294" width="233" height="160" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="357" y="316" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">DbtTaskGroup (Cosmos)</text>
+      <rect x="357" y="328" width="201" height="52" rx="6" fill="#0f1d2f"/>
+      <text x="367" y="346" fill="#f6f9fc" font-size="12">stg_coingecko__prices</text>
+      <text x="367" y="368" fill="#a9bdd0" font-size="12">run → test</text>
+      <rect x="357" y="390" width="201" height="52" rx="6" fill="#0f1d2f"/>
+      <text x="367" y="408" fill="#f6f9fc" font-size="12">mart__asset_prices</text>
+      <text x="367" y="430" fill="#a9bdd0" font-size="12">run → test</text>
+      <path d="M457 454 V468" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="341" y="472" width="233" height="36" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="357" y="495" fill="#f6f9fc">publish_report task</text>
+      <text x="357" y="524" fill="#6f8aa3" font-size="11">BashOperator: one dbt_build task</text>
+
+      <!-- Dagster -->
+      <rect x="626" y="178" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="642" y="196" fill="#f6f9fc">raw_coingecko_prices</text>
+      <text x="642" y="211" fill="#6f8aa3" font-size="11">Python @asset</text>
+      <path d="M742 218 V232" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="626" y="236" width="233" height="172" rx="8" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="642" y="258" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">@dbt_assets(manifest=…)</text>
+      <rect x="642" y="272" width="201" height="44" rx="6" fill="#0f1d2f"/>
+      <text x="652" y="291" fill="#f6f9fc" font-size="12">stg_coingecko__prices</text>
+      <text x="652" y="307" fill="#6f8aa3" font-size="11">asset</text>
+      <path d="M742 316 V334" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="642" y="338" width="201" height="44" rx="6" fill="#0f1d2f"/>
+      <text x="652" y="357" fill="#f6f9fc" font-size="12">mart__asset_prices</text>
+      <text x="652" y="373" fill="#6f8aa3" font-size="11">asset</text>
+      <text x="642" y="400" fill="#a9bdd0" font-size="11">loaded from manifest.json</text>
+      <path d="M742 408 V422" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="626" y="426" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="642" y="444" fill="#f6f9fc">regulatory_report_snapshot</text>
+      <text x="642" y="459" fill="#6f8aa3" font-size="11">Python @asset</text>
+      <text x="642" y="496" fill="#a9bdd0" font-size="12">Partitioned by report date;</text>
+      <text x="642" y="514" fill="#a9bdd0" font-size="12">backfill a date range</text>
+
+      <!-- n8n -->
+      <rect x="911" y="178" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="927" y="203" fill="#f6f9fc">Schedule trigger</text>
+      <path d="M1027 218 V232" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="911" y="236" width="233" height="54" rx="8" fill="#1a2c44" stroke="#a9bdd0"/>
+      <text x="927" y="258" fill="#f6f9fc">HTTP Request</text>
+      <text x="927" y="278" fill="#a9bdd0" font-size="12">start dbt Cloud job</text>
+      <path d="M1027 290 V304" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="911" y="308" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="927" y="333" fill="#f6f9fc">Wait, poll job status</text>
+      <path d="M1027 348 V362" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="911" y="366" width="233" height="40" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="927" y="391" fill="#f6f9fc">IF status = failed</text>
+      <path d="M1027 406 V420" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="911" y="424" width="233" height="54" rx="8" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="927" y="446" fill="#f6f9fc">Slack message</text>
+      <text x="927" y="466" fill="#f6f9fc">+ review task</text>
+      <text x="927" y="508" fill="#6f8aa3" font-size="11">The dbt graph stays inside dbt Cloud</text>
+    </g>
+
+    <!-- what the operator sees -->
+    <text x="40" y="566" fill="#f6f9fc" font-size="14" font-weight="700">What the operator sees of the dbt graph</text>
+    <line x1="40" y1="578" x2="1160" y2="578" stroke="#2a3f58"/>
+    <g font-size="13">
+      <text x="40" y="604" fill="#f0a35e" font-weight="700">A task run per dbt node</text>
+      <text x="40" y="624" fill="#a9bdd0">logs and state per model and test</text>
+      <text x="325" y="604" fill="#6cb6ff" font-weight="700">1 task, or run + test per model</text>
+      <text x="325" y="624" fill="#a9bdd0">BashOperator vs Cosmos</text>
+      <text x="610" y="604" fill="#c9a2ff" font-weight="700">One asset per model</text>
+      <text x="610" y="624" fill="#a9bdd0">same lineage as Python assets</text>
+      <text x="895" y="604" fill="#a9bdd0" font-weight="700">One job status</text>
+      <text x="895" y="624" fill="#a9bdd0">pass or fail, then glue</text>
+    </g>
+
+    <text x="40" y="670" fill="#6f8aa3" font-size="12">Class and decorator names from the prefect-dbt (PrefectDbtRunner), Astronomer Cosmos and dagster-dbt docs. Model names are this post's crypto example.</text>
+  </g>
+</svg>
