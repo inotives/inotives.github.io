@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Three timestamps on one price row, and which one shows staleness</title>
+  <desc id="desc">Top, a normal run on an illustrative timeline: CoinGecko observes a price at 10:00 (observed_at, business freshness), the collector stores it at 10:03 (ingested_at, pipeline freshness), and dbt builds the mart at 10:10 (transformed_at, build status). Bottom, the same schedule when the API returns a cached price observed at 01:15. At a 10:15 report, observed_at is 9 hours old, ingested_at is 12 minutes old, and transformed_at or a generic updated_at is 5 minutes old. Against a 15 minute limit, only observed_at shows the price is stale; the other two say fresh because the row was rewritten, not because the value changed.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One price row, three clocks</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each timestamp answers a different question. Only one of them says whether the price is still true.</text>
+
+    <!-- lane 1 -->
+    <rect x="40" y="112" width="1120" height="200" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="142" fill="#f6f9fc" font-size="16" font-weight="700">Normal run</text>
+    <text x="60" y="164" fill="#a9bdd0" font-size="13">source value, then storage,</text>
+    <text x="60" y="182" fill="#a9bdd0" font-size="13">then the warehouse build</text>
+    <!-- axis 09:58 -> 300, 60px/min -->
+    <line x1="300" y1="230" x2="1140" y2="230" stroke="#2a3f58" stroke-width="2"/>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <line x1="420" y1="224" x2="420" y2="236" stroke="#2a3f58"/><text x="420" y="258">10:00</text>
+      <line x1="600" y1="224" x2="600" y2="236" stroke="#2a3f58"/><text x="600" y="258">10:03</text>
+      <line x1="1020" y1="224" x2="1020" y2="236" stroke="#2a3f58"/><text x="1020" y="258">10:10</text>
+    </g>
+    <circle cx="420" cy="230" r="8" fill="#f0a35e"/>
+    <circle cx="600" cy="230" r="8" fill="#6cb6ff"/>
+    <circle cx="1020" cy="230" r="8" fill="#c9a2ff"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="420" y="148" fill="#f0a35e" font-family="ui-monospace,monospace" font-weight="700">observed_at</text>
+      <text x="420" y="168" fill="#f6f9fc">value true at CoinGecko</text>
+      <text x="420" y="204" fill="#a9bdd0" font-size="12">business freshness</text>
+      <text x="600" y="148" fill="#6cb6ff" font-family="ui-monospace,monospace" font-weight="700">ingested_at</text>
+      <text x="600" y="168" fill="#f6f9fc">collector stored it</text>
+      <text x="600" y="204" fill="#a9bdd0" font-size="12">pipeline freshness</text>
+      <text x="1020" y="148" fill="#c9a2ff" font-family="ui-monospace,monospace" font-weight="700">transformed_at</text>
+      <text x="1020" y="168" fill="#f6f9fc">dbt built the mart</text>
+      <text x="1020" y="204" fill="#a9bdd0" font-size="12">build status</text>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="510" y="288">+3 min</text>
+      <text x="810" y="288">+7 min</text>
+    </g>
+
+    <!-- lane 2 -->
+    <rect x="40" y="332" width="1120" height="260" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="362" fill="#f6f9fc" font-size="16" font-weight="700">Cached payload</text>
+    <text x="60" y="384" fill="#a9bdd0" font-size="13">same schedule, but the API</text>
+    <text x="60" y="402" fill="#a9bdd0" font-size="13">returned a price from 01:15</text>
+    <text x="60" y="440" fill="#6f8aa3" font-size="12">Age at the 10:15 report</text>
+    <text x="60" y="458" fill="#6f8aa3" font-size="12">(0 to 10 hours)</text>
+
+    <!-- axis: 0h at 300, 80px per hour -->
+    <line x1="300" y1="352" x2="300" y2="560" stroke="#2a3f58" stroke-width="2"/>
+    <line x1="320" y1="352" x2="320" y2="560" stroke="#f0a35e" stroke-dasharray="4 4"/>
+    <text x="328" y="366" fill="#f0a35e" font-size="12">15 min limit</text>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <line x1="620" y1="556" x2="620" y2="564" stroke="#2a3f58"/><text x="620" y="580">4 h</text>
+      <line x1="940" y1="556" x2="940" y2="564" stroke="#2a3f58"/><text x="940" y="580">8 h</text>
+    </g>
+
+    <g font-size="13">
+      <rect x="300" y="384" width="720" height="34" rx="6" fill="#f0a35e"/>
+      <text x="314" y="406" fill="#0b1522" font-family="ui-monospace,monospace" font-weight="700">observed_at  01:15</text>
+      <text x="1034" y="406" fill="#f0a35e" font-weight="700">9 h · stale</text>
+
+      <rect x="300" y="440" width="16" height="34" rx="4" fill="#6cb6ff"/>
+      <text x="340" y="462" fill="#6cb6ff" font-family="ui-monospace,monospace" font-weight="700">ingested_at  10:03</text>
+      <text x="520" y="462" fill="#a9bdd0">12 min · looks fresh</text>
+
+      <rect x="300" y="496" width="7" height="34" rx="3" fill="#c9a2ff"/>
+      <text x="340" y="518" fill="#c9a2ff" font-family="ui-monospace,monospace" font-weight="700">transformed_at / updated_at  10:10</text>
+      <text x="640" y="518" fill="#a9bdd0">5 min · looks fresh, the row was only rewritten</text>
+    </g>
+
+    <text x="40" y="626" fill="#6f8aa3" font-size="12">Illustrative times. Timestamp names and the 10:00 / 10:03 / 10:10 example from the post; the 15 minute limit is the price mart's contract.</text>
+  </g>
+</svg>
