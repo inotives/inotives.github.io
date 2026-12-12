@@ -73,7 +73,7 @@ Code extraction is entirely local — nothing leaves your machine. Docs, images,
 
 **Extraction latency on first run.** Building the full graph (AST + semantic) on a medium-sized project takes time. Code extraction is fast (tree-sitter is quick), but the LLM pass for docs, images, and PDFs adds minutes depending on corpus size and backend latency. Incremental `--update` helps after the first build, but the initial run is slow.
 
-**The "graphify query" LLM call for every question means per-query cost.** Each natural-language `graphify query` call goes through an LLM (via your IDE session or configured backend). If you ask many small questions in a loop, the cost adds up. The MCP server avoids this for structured queries (like shortest-path or neighbor lookup), but the most useful query type — "explain how X connects to Y" — still requires an LLM call.
+**The LLM cost sits in the build.** `graphify query`, `graphify path` and `graphify explain` make no LLM call. They match your question's terms to nodes and walk the graph breadth-first (or depth-first with `--dfs`), and return a subgraph within a token budget. The model that reads that subgraph is the agent you were already talking to. What you pay for is extraction: the first full build, and every `--update` or rebuild that re-runs the semantic pass over docs, PDFs and media.
 
 ## Graphify Versus CodeGraph
 
@@ -89,7 +89,7 @@ These tools are frequently compared, so the distinction is worth making concrete
 | Trace the path from auth module to database in code only? | CodeGraph |
 | Trace the path from a business requirement to its implementation? | Graphify |
 
-CodeGraph is deterministic and cheap per query. It answers structural code questions with no LLM cost and no ambiguity. Graphify is richer but noisier and more expensive. It answers cross-domain questions that CodeGraph cannot, but the answers require verification.
+CodeGraph is deterministic and cheap per query. It answers structural code questions with no LLM cost and no ambiguity. Graphify is richer but noisier, and its graph costs LLM calls to build. It answers cross-domain questions that CodeGraph cannot, but the answers require verification.
 
 ![The same illustrative project as each tool sees it. Both graphs hold four code nodes: routes.ts calls RateLimiter, RateLimiter calls validate(), and routes.ts imports config.ts. CodeGraph (AST only) leaves meeting.mp3, design.md and paper.pdf greyed out as not indexed; it is deterministic, uses no LLM, and answers where is X and what calls X. Graphify (AST plus LLM extraction) draws the code edges as EXTRACTED and adds three INFERRED edges: design.md's "100 req/min" links to RateLimiter, paper.pdf's "token bucket" links to RateLimiter, and meeting.mp3 is linked to design.md as "discussed in". Building those edges costs LLM calls. Use both: CodeGraph during live edits, Graphify for onboarding and doc-to-code traces.](/assets/images/gfy-vs-codegraph.svg)
 
@@ -112,7 +112,7 @@ The strongest use cases from my testing:
 
 - **Large monorepos with 1000+ files.** The graph becomes dense and the HTML view is unusable. You rely on `graphify query` and `graphify path` for every exploration, which works but loses the serendipity of browsing.
 - **Ambiguous entity resolution.** When two different concepts share a name (e.g., a `Config` class and a `config` module), the graph sometimes merges them incorrectly. The `--dedup-llm` flag helps but adds another LLM call.
-- **Trivial code-only questions.** If you just need to find what calls a function, Graphify works but is slower and more expensive than a deterministic code graph like CodeGraph.
+- **Trivial code-only questions.** If you just need to find what calls a function, Graphify works, but a deterministic code graph like CodeGraph answers it without a semantic pass to build or keep fresh.
 
 ## The Workflow I Recommend
 
@@ -135,12 +135,14 @@ Graphify is a genuinely useful tool for agentic development, but it solves a dif
 
 The strongest argument for it is the **god node ranking** and the **surprising connections** report. Those outputs surface things you did not ask about but should know. That is rare and valuable.
 
-The weakest part is the per-query LLM dependency for semantic questions. If you ask Graphify ten questions about a graph, that is ten LLM calls. For code-only questions, CodeGraph is faster and cheaper.
+The weakest part is the semantic layer. Its edges need checking before you act on them, and keeping them current means paying for extraction again whenever docs change. Queries themselves are local graph traversal and cost nothing. For code-only questions, CodeGraph needs no semantic pass at all.
+
+*Corrected December 2026: an earlier version said every `graphify query` cost an LLM call. Graphify's code shows `query`, `path` and `explain` traverse the graph locally.*
 
 The tools are complementary, not competing. A well-configured agentic setup has both.
 
 ## Sources
 
-- Graphify repository: https://github.com/safishamsi/graphify
+- Graphify repository: https://github.com/Graphify-Labs/graphify (moved from `safishamsi/graphify`)
 - CodeGraph evaluation: /notes/2026-05-20-codegraph-for-agentic-codebase-work
 - Graphify Labs: https://graphifylabs.ai
