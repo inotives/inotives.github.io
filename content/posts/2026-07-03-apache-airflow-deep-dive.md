@@ -1,5 +1,5 @@
 ---
-title: "Apache Airflow: The Workflow Orchestrator That 80% of the Data Stack Still Runs On"
+title: "Apache Airflow: The Workflow Orchestrator Most Data Teams Still Run On"
 date: 2026-07-03
 tags: [apache-airflow, workflow-orchestration, data-engineering, python, dag, scheduler]
 series: data-engineering
