@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Dependencies follow information flow, not the number of agents</title>
+  <desc id="desc">The post's example plan for adding a market-data provider, drawn two ways. Top, ordered by information flow: task-1 defines the provider contract and seed data, which gives task-2 the contract to extract against. Task-2 adds extraction and raw persistence, which gives task-3 the real raw shape. Task-3 models staging and mart data, which gives task-4 built models to run. Task-4 reviews live ingest and dbt evidence against real data. Each task waits on the one before it. Bottom, split by agent count: four agents start the same four tasks at once. Task-1 and task-2 can start, but task-3 has to guess the provider's raw shape because task-2 has not persisted any raw data yet, and task-4 ends up reviewing a structural parse as if it were a live-data result. Illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each result unlocks the next task's evidence</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The post's plan for adding a market-data provider, ordered by what each task needs to know.</text>
+
+    <!-- top row: information flow -->
+    <text x="40" y="128" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">ORDERED BY INFORMATION FLOW</text>
+    <g>
+      <rect x="40" y="144" width="240" height="92" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <rect x="333" y="144" width="240" height="92" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <rect x="626" y="144" width="240" height="92" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <rect x="919" y="144" width="241" height="92" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    </g>
+    <g font-size="14">
+      <text x="56" y="172" fill="#6cb6ff" font-weight="700" font-family="ui-monospace,Menlo,monospace">task-1</text>
+      <text x="56" y="196" fill="#f6f9fc">define provider contract</text>
+      <text x="56" y="216" fill="#f6f9fc">and seed data</text>
+      <text x="349" y="172" fill="#6cb6ff" font-weight="700" font-family="ui-monospace,Menlo,monospace">task-2</text>
+      <text x="349" y="196" fill="#f6f9fc">add extraction and</text>
+      <text x="349" y="216" fill="#f6f9fc">raw persistence</text>
+      <text x="642" y="172" fill="#6cb6ff" font-weight="700" font-family="ui-monospace,Menlo,monospace">task-3</text>
+      <text x="642" y="196" fill="#f6f9fc">model staging and</text>
+      <text x="642" y="216" fill="#f6f9fc">mart data</text>
+      <text x="935" y="172" fill="#6cb6ff" font-weight="700" font-family="ui-monospace,Menlo,monospace">task-4</text>
+      <text x="935" y="196" fill="#f6f9fc">review live ingest</text>
+      <text x="935" y="216" fill="#f6f9fc">and dbt evidence</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="2" fill="none">
+      <path d="M282 190 H330" marker-end="url(#a)"/>
+      <path d="M575 190 H623" marker-end="url(#a)"/>
+      <path d="M868 190 H916" marker-end="url(#a)"/>
+    </g>
+    <!-- what passes along each edge -->
+    <g>
+      <rect x="171" y="252" width="270" height="52" rx="10" fill="#0f1d2f"/>
+      <rect x="464" y="252" width="270" height="52" rx="10" fill="#0f1d2f"/>
+      <rect x="757" y="252" width="270" height="52" rx="10" fill="#0f1d2f"/>
+    </g>
+    <g font-size="12.5">
+      <text x="185" y="274" fill="#a9bdd0">passes on</text>
+      <text x="185" y="293" fill="#f6f9fc">a contract to extract against</text>
+      <text x="478" y="274" fill="#a9bdd0">passes on</text>
+      <text x="478" y="293" fill="#f6f9fc">the provider's real raw shape</text>
+      <text x="771" y="274" fill="#a9bdd0">passes on</text>
+      <text x="771" y="293" fill="#f6f9fc">built models to run on live data</text>
+    </g>
+    <g stroke="#2a3f58" stroke-width="1.5">
+      <path d="M306 236 V252"/><path d="M599 236 V252"/><path d="M892 236 V252"/>
+    </g>
+
+    <line x1="40" y1="334" x2="1160" y2="334" stroke="#2a3f58"/>
+
+    <!-- bottom row: split by agent count -->
+    <text x="40" y="370" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="1">SPLIT BY AGENT COUNT: FOUR AGENTS START AT ONCE</text>
+    <g>
+      <rect x="40" y="386" width="240" height="150" rx="12" fill="#0f1d2f" stroke="#4f6780"/>
+      <rect x="333" y="386" width="240" height="150" rx="12" fill="#0f1d2f" stroke="#4f6780"/>
+      <rect x="626" y="386" width="240" height="150" rx="12" fill="#2a2018" stroke="#f0a35e"/>
+      <rect x="919" y="386" width="241" height="150" rx="12" fill="#2a2018" stroke="#f0a35e"/>
+    </g>
+    <g font-size="14">
+      <text x="56" y="414" fill="#a9bdd0" font-weight="700" font-family="ui-monospace,Menlo,monospace">agent A · task-1</text>
+      <text x="56" y="440" fill="#f6f9fc">Can start: needs</text>
+      <text x="56" y="460" fill="#f6f9fc">nothing upstream.</text>
+      <text x="349" y="414" fill="#a9bdd0" font-weight="700" font-family="ui-monospace,Menlo,monospace">agent B · task-2</text>
+      <text x="349" y="440" fill="#f6f9fc">Starts before the</text>
+      <text x="349" y="460" fill="#f6f9fc">contract is settled.</text>
+      <text x="642" y="414" fill="#f0a35e" font-weight="700" font-family="ui-monospace,Menlo,monospace">agent C · task-3</text>
+      <text x="642" y="440" fill="#f6f9fc">No raw data exists yet,</text>
+      <text x="642" y="460" fill="#f6f9fc">so it guesses the</text>
+      <text x="642" y="480" fill="#f6f9fc">provider's raw shape.</text>
+      <text x="935" y="414" fill="#f0a35e" font-weight="700" font-family="ui-monospace,Menlo,monospace">agent D · task-4</text>
+      <text x="935" y="440" fill="#f6f9fc">Reviews a structural</text>
+      <text x="935" y="460" fill="#f6f9fc">parse as if it were a</text>
+      <text x="935" y="480" fill="#f6f9fc">live-data result.</text>
+    </g>
+    <g font-size="12.5" fill="#f0a35e" font-weight="700">
+      <text x="642" y="516">✗ models built on a guess</text>
+      <text x="935" y="516">✗ approval without evidence</text>
+    </g>
+
+    <text x="40" y="580" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Same four tasks, different graph.</tspan> The top version is slower to start and has nothing to guess.</text>
+    <text x="40" y="612" fill="#6f8aa3" font-size="12">Task list from the post's provider example. Agent split is illustrative.</text>
+  </g>
+</svg>
