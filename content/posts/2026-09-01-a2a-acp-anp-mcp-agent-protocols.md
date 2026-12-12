@@ -6,8 +6,6 @@ summary: "A practical guide to A2A, ACP, ANP, and MCP: what boundary each protoc
 series: building-ai-systems
 ---
 
-# A2A, ACP, ANP, and MCP: Four Agent Protocols, Four Different Jobs
-
 The agent-protocol alphabet soup is getting ridiculous. A2A, ACP, ANP, and MCP all involve messages, capabilities, tools, and identity. It is tempting to ask which one will win.
 
 That is usually the wrong question.
@@ -26,6 +24,8 @@ One warning before going further: ACP in this article means the [Agent Client Pr
 | ANP | agent ↔ open agent network | identity and discovery plumbing | find, authenticate, and securely contact an unknown agent |
 
 The arrows matter more than the names. A tool is not a peer agent. An IDE is not a tool server. A company’s internal specialist is not automatically a public network participant.
+
+![Four lanes, one per protocol. MCP, agent to tool: an agent, through its host (an IDE, desktop app or script), sends a tool call to a tool or context server such as a database, repo or docs and gets a result, using the host, client, server model. ACP, client to agent: a developer's IDE or another client UI exchanges prompts, diffs and permissions with a coding agent over JSON-RPC, with the agent running as a subprocess. A2A, agent to agent: your agent sends a task to a specialist agent run by another team and gets artifacts back, after finding it through /.well-known/agent-card.json. ANP, agent to network: your agent, which has its own DID, finds, authenticates and securely contacts an unknown agent at another company, using did:wba identity and /.well-known/agent-descriptions. MCP, ACP and A2A stay inside one organisation; only ANP crosses into the open network.](/assets/images/apr-four-boundaries.svg)
 
 ## MCP: give one agent controlled access to useful things
 
@@ -74,6 +74,8 @@ portfolio-monitoring agent
 ```
 
 The monitoring agent should not pretend it understands wallet-clustering methodology. It hands the case to a specialist and consumes a structured return. The artifact needs a schema: chain, address, cluster method, evidence timestamp, analyst or model version, confidence, and unresolved flags. Otherwise "suspicious" becomes an untraceable string that another agent may overinterpret.
+
+![Illustrative A2A delegation. A portfolio-monitoring agent, which does not know wallet-clustering methods, talks to an on-chain forensics agent in four steps: 1, read its Agent Card at /.well-known/agent-card.json; 2, send a task to investigate this address cluster; 3, receive status updates from submitted to working; 4, receive an artifact with state completed. Inside the forensics agent, which is opaque to the caller, the agent runs its own workflow, review queue and domain policy and uses two MCP servers: a graph analytics server for address links and flows, and a case-management server for evidence and review status. The caller never sees those calls or their credentials. The artifact carries seven fields: chain, address, cluster method, evidence timestamp, analyst or model version, confidence and unresolved flags.](/assets/images/apr-a2a-delegation.svg)
 
 A2A’s own specification describes its relationship with MCP plainly: MCP is agent-to-tool communication; A2A is agent-to-agent communication. An A2A agent can use MCP internally, but the caller need not know which tools it used.
 
@@ -128,6 +130,6 @@ The point is not to build the full alphabet. It is to make every agent boundary 
 - [Agent Client Protocol v2 overview](https://agentclientprotocol.com/protocol/v2/overview)
 - [Agent Client Protocol prompt lifecycle](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle)
 - [Agent2Agent Protocol v1.0 specification](https://a2a-protocol.org/v1.0.0/specification/)
-- [A2A: how it works with MCP](https://a2a-protocol.org/v1.0.0/specification/#how-a2a-works-with-mcp)
+- [A2A: how it works with MCP](https://a2a-protocol.org/v1.0.0/specification/#appendix-b-relationship-to-mcp-model-context-protocol)
 - [Agent Network Protocol getting started guide](https://agent-network-protocol.com/docs/anp-getting-started-guide)
 - [ANP Agent Discovery Protocol](https://agent-network-protocol.com/docs/protocols/agent-discovery-protocol)
