@@ -12,9 +12,11 @@ Reasoning models have learned an awkward habit: they can spend thousands of toke
 
 The important claim is not that thinking is bad. The claim is that a good reasoning model should know when it has enough evidence to stop.
 
+> **Update, December 2026:** BottleCap has since released ThinkingCap-Qwen3.8-27B. This post covers the Qwen3.6-27B version and its published numbers.
+
 ## What the numbers actually say
 
-BottleCap reports two different summaries, which are often compressed into a single “58% fewer tokens” headline:
+The model card's headline says ThinkingCap thinks about 50% less. Behind that, BottleCap reports two different summaries:
 
 | Evaluation set | Accuracy: base → ThinkingCap | Mean matched thinking-token reduction |
 | --- | --- | --- |
