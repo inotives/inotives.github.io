@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Three relational tables mapped to one property graph</title>
+  <desc id="desc">Left: three tables. providers has provider_id as primary key and name. assets has asset_id as primary key and symbol. markets has market_id as primary key, three foreign keys provider_id, base_asset_id and quote_asset_id, plus symbol and active. Right: the property graph market_graph defined over them. Each table is a vertex table with a label: provider, asset and market. The markets table is also used as three edge tables, each starting at the market vertex: listed_on points to provider through provider_id, has_base_asset points to asset through base_asset_id, and has_quote_asset points to asset through quote_asset_id. So markets appears four times in the definition: once as a vertex table and three times as an edge table. No data is copied; the graph is a definition over the same rows.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same rows, read as a graph</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">CREATE PROPERTY GRAPH names the vertices and edges. It does not copy a single row.</text>
+
+    <text x="40" y="128" fill="#a9bdd0" font-size="12" font-weight="700" letter-spacing="1">RELATIONAL TABLES (STORAGE)</text>
+    <text x="640" y="128" fill="#a9bdd0" font-size="12" font-weight="700" letter-spacing="1">PROPERTY GRAPH market_graph (QUERY SURFACE)</text>
+
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13">
+      <!-- providers -->
+      <rect x="40" y="146" width="250" height="100" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="172" fill="#f6f9fc" font-weight="700">providers</text>
+      <line x1="40" y1="182" x2="290" y2="182" stroke="#2a3f58"/>
+      <text x="56" y="204" fill="#f6f9fc">provider_id <tspan fill="#6f8aa3">PK</tspan></text>
+      <text x="56" y="228" fill="#a9bdd0">name</text>
+
+      <!-- assets -->
+      <rect x="40" y="266" width="250" height="100" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="292" fill="#f6f9fc" font-weight="700">assets</text>
+      <line x1="40" y1="302" x2="290" y2="302" stroke="#2a3f58"/>
+      <text x="56" y="324" fill="#f6f9fc">asset_id <tspan fill="#6f8aa3">PK</tspan></text>
+      <text x="56" y="348" fill="#a9bdd0">symbol</text>
+
+      <!-- markets -->
+      <rect x="320" y="146" width="250" height="220" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="336" y="172" fill="#f6f9fc" font-weight="700">markets</text>
+      <line x1="320" y1="182" x2="570" y2="182" stroke="#2a3f58"/>
+      <text x="336" y="204" fill="#f6f9fc">market_id <tspan fill="#6f8aa3">PK</tspan></text>
+      <text x="336" y="228" fill="#f0a35e">provider_id <tspan fill="#6f8aa3">FK</tspan></text>
+      <text x="336" y="252" fill="#6cb6ff">base_asset_id <tspan fill="#6f8aa3">FK</tspan></text>
+      <text x="336" y="276" fill="#c9a2ff">quote_asset_id <tspan fill="#6f8aa3">FK</tspan></text>
+      <text x="336" y="300" fill="#a9bdd0">symbol</text>
+      <text x="336" y="324" fill="#a9bdd0">active</text>
+    </g>
+
+    <!-- divider -->
+    <line x1="605" y1="120" x2="605" y2="560" stroke="#2a3f58" stroke-dasharray="4 6"/>
+
+    <!-- graph -->
+    <!-- edges -->
+    <path d="M770 300 C 830 220, 900 200, 965 200" fill="none" stroke="#f0a35e" stroke-width="2.5" marker-end="url(#ao)"/>
+    <path d="M790 330 C 860 345, 900 385, 960 400" fill="none" stroke="#6cb6ff" stroke-width="2.5" marker-end="url(#ab)"/>
+    <path d="M760 360 C 800 450, 900 470, 965 440" fill="none" stroke="#c9a2ff" stroke-width="2.5" marker-end="url(#ap)"/>
+
+    <text x="820" y="196" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">listed_on</text>
+    <text x="905" y="350" fill="#6cb6ff" font-size="14" font-weight="700">has_base_asset</text>
+    <text x="830" y="492" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">has_quote_asset</text>
+
+    <!-- vertices -->
+    <circle cx="730" cy="330" r="58" fill="#1a2c44" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="730" y="328" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">market</text>
+    <text x="730" y="348" fill="#a9bdd0" font-size="12" text-anchor="middle">markets</text>
+
+    <circle cx="1030" cy="200" r="58" fill="#1a2c44" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="1030" y="198" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">provider</text>
+    <text x="1030" y="218" fill="#a9bdd0" font-size="12" text-anchor="middle">providers</text>
+
+    <circle cx="1030" cy="420" r="58" fill="#1a2c44" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="1030" y="418" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">asset</text>
+    <text x="1030" y="438" fill="#a9bdd0" font-size="12" text-anchor="middle">assets</text>
+
+    <!-- legend -->
+    <g font-size="12.5" fill="#a9bdd0">
+      <text x="640" y="536"><tspan fill="#f6f9fc" font-weight="700">Circle</tspan> = vertex label, table name underneath.</text>
+      <text x="640" y="558"><tspan fill="#f6f9fc" font-weight="700">Arrow</tspan> = edge label, from SOURCE KEY to DESTINATION KEY.</text>
+    </g>
+
+    <!-- left notes -->
+    <rect x="40" y="396" width="530" height="132" rx="12" fill="#13253a" stroke="#2a3f58"/>
+    <text x="58" y="426" fill="#f6f9fc" font-size="15" font-weight="700">markets is used four times</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="58" y="452">1 vertex table, label market</text>
+      <text x="58" y="474">3 edge tables: <tspan fill="#f0a35e">listed_on</tspan>, <tspan fill="#6cb6ff">has_base_asset</tspan>, <tspan fill="#c9a2ff">has_quote_asset</tspan></text>
+      <text x="58" y="496">Each edge starts at market_id and ends at the vertex</text>
+      <text x="58" y="514">its foreign-key column points to.</text>
+    </g>
+
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Schema and graph from this post's CREATE PROPERTY GRAPH example. SQL/PGQ was in the PostgreSQL 19 betas and was reverted before the 19.0 release.</text>
+  </g>
+</svg>

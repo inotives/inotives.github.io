@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How the GRAPH_TABLE MATCH pattern lines up with the join query</title>
+  <desc id="desc">The MATCH pattern from the USD-market query drawn left to right as five vertices joined by four edges. Vertex p, label provider, filtered on name = 'Binance'. Edge listed_on points from m1 to p. Vertex m1, label market, filtered on active. Edge has_base_asset points from m1 to a. Vertex a, label asset. Edge has_base_asset points from m2 to a. Vertex m2, label market, filtered on active. Edge has_quote_asset points from m2 to usd. Vertex usd, label asset, filtered on symbol = 'USD'. Under each vertex is the alias it replaces in the join version: p, base_market, base, usd_market and usd. Under each edge is the join predicate it replaces: base_market.provider_id = p.provider_id; base.asset_id = base_market.base_asset_id; usd_market.base_asset_id = base.asset_id; usd.asset_id = usd_market.quote_asset_id. The COLUMNS clause then returns four columns per matched path: p.name as provider_name, a.symbol as base_asset, m1.symbol as base_market and m2.symbol as usd_market.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One MATCH pattern, four joins</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Read the pattern left to right. Each edge stands in for one join predicate; arrows keep the edge's own direction.</text>
+
+    <!-- row labels -->
+    <g font-size="11" font-weight="700" fill="#6f8aa3" letter-spacing="1">
+      <text x="40" y="130">MATCH PATTERN</text>
+      <text x="40" y="314">JOIN VERSION: ALIAS (VERTEX) AND PREDICATE (EDGE)</text>
+      <text x="40" y="500">COLUMNS: ONE ROW PER MATCHED PATH</text>
+    </g>
+
+    <!-- vertices: centres 130, 362, 594, 826, 1058 ; width 168 -->
+    <g font-size="13">
+      <rect x="46" y="150" width="168" height="110" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="130" y="180" fill="#f0a35e" font-size="20" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">p</text>
+      <text x="130" y="204" fill="#f6f9fc" text-anchor="middle">IS provider</text>
+      <text x="130" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">name = 'Binance'</text>
+
+      <rect x="278" y="150" width="168" height="110" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="362" y="180" fill="#f0a35e" font-size="20" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">m1</text>
+      <text x="362" y="204" fill="#f6f9fc" text-anchor="middle">IS market</text>
+      <text x="362" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">m1.active</text>
+
+      <rect x="510" y="150" width="168" height="110" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="594" y="180" fill="#f0a35e" font-size="20" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">a</text>
+      <text x="594" y="204" fill="#f6f9fc" text-anchor="middle">IS asset</text>
+      <text x="594" y="232" fill="#6f8aa3" font-size="12" text-anchor="middle">no filter</text>
+
+      <rect x="742" y="150" width="168" height="110" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="826" y="180" fill="#f0a35e" font-size="20" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">m2</text>
+      <text x="826" y="204" fill="#f6f9fc" text-anchor="middle">IS market</text>
+      <text x="826" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">m2.active</text>
+
+      <rect x="974" y="150" width="168" height="110" rx="14" fill="#1a2c44" stroke="#f0a35e" stroke-width="2"/>
+      <text x="1058" y="180" fill="#f0a35e" font-size="20" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">usd</text>
+      <text x="1058" y="204" fill="#f6f9fc" text-anchor="middle">IS asset</text>
+      <text x="1058" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">symbol = 'USD'</text>
+    </g>
+
+    <!-- edges (arrow direction = edge direction) -->
+    <g stroke="#6cb6ff" stroke-width="2.5" marker-end="url(#ab)">
+      <line x1="276" y1="205" x2="218" y2="205"/>
+      <line x1="448" y1="205" x2="506" y2="205"/>
+      <line x1="740" y1="205" x2="682" y2="205"/>
+      <line x1="912" y1="205" x2="970" y2="205"/>
+    </g>
+    <g font-size="11.5" fill="#6cb6ff" text-anchor="middle" font-weight="700">
+      <text x="246" y="140">listed_on</text>
+      <text x="478" y="140">has_base_asset</text>
+      <text x="710" y="140">has_base_asset</text>
+      <text x="942" y="140">has_quote_asset</text>
+    </g>
+
+    <!-- join mapping row -->
+    <g stroke="#2a3f58">
+      <line x1="40" y1="290" x2="1160" y2="290"/>
+    </g>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" text-anchor="middle">
+      <text x="130" y="352" fill="#f0a35e" font-weight="700">p</text>
+      <text x="362" y="352" fill="#f0a35e" font-weight="700">base_market</text>
+      <text x="594" y="352" fill="#f0a35e" font-weight="700">base</text>
+      <text x="826" y="352" fill="#f0a35e" font-weight="700">usd_market</text>
+      <text x="1058" y="352" fill="#f0a35e" font-weight="700">usd</text>
+    </g>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#6cb6ff" text-anchor="middle">
+      <rect x="166" y="372" width="160" height="66" rx="8" fill="#13253a" stroke="#2a3f58"/>
+      <text x="246" y="398">base_market</text>
+      <text x="246" y="414">.provider_id =</text>
+      <text x="246" y="430">p.provider_id</text>
+
+      <rect x="398" y="372" width="160" height="66" rx="8" fill="#13253a" stroke="#2a3f58"/>
+      <text x="478" y="398">base.asset_id =</text>
+      <text x="478" y="414">base_market</text>
+      <text x="478" y="430">.base_asset_id</text>
+
+      <rect x="630" y="372" width="160" height="66" rx="8" fill="#13253a" stroke="#2a3f58"/>
+      <text x="710" y="398">usd_market</text>
+      <text x="710" y="414">.base_asset_id =</text>
+      <text x="710" y="430">base.asset_id</text>
+
+      <rect x="862" y="372" width="160" height="66" rx="8" fill="#13253a" stroke="#2a3f58"/>
+      <text x="942" y="398">usd.asset_id =</text>
+      <text x="942" y="414">usd_market</text>
+      <text x="942" y="430">.quote_asset_id</text>
+    </g>
+    <g stroke="#4f6780" stroke-dasharray="3 4">
+      <line x1="246" y1="326" x2="246" y2="368"/>
+      <line x1="478" y1="326" x2="478" y2="368"/>
+      <line x1="710" y1="326" x2="710" y2="368"/>
+      <line x1="942" y1="326" x2="942" y2="368"/>
+    </g>
+
+    <!-- columns row -->
+    <line x1="40" y1="472" x2="1160" y2="472" stroke="#2a3f58"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13">
+      <rect x="40" y="516" width="1120" height="64" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="60" y="542" fill="#c9a2ff">p.name AS provider_name</text>
+      <text x="340" y="542" fill="#c9a2ff">a.symbol AS base_asset</text>
+      <text x="620" y="542" fill="#c9a2ff">m1.symbol AS base_market</text>
+      <text x="900" y="542" fill="#c9a2ff">m2.symbol AS usd_market</text>
+    </g>
+    <text x="60" y="566" fill="#a9bdd0" font-size="12.5">GRAPH_TABLE returns these as ordinary rows, so the outer SELECT can join, filter, group or sort them like any table.</text>
+
+    <text x="40" y="624" fill="#6f8aa3" font-size="12">Pattern and join query from this post. GRAPH_TABLE syntax as documented for the PostgreSQL 19 betas; SQL/PGQ was reverted before the 19.0 release.</text>
+  </g>
+</svg>
