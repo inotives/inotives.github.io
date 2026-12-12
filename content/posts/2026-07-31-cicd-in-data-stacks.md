@@ -6,8 +6,6 @@ series: data-engineering
 summary: "CI/CD in data stacks protects schemas, transformations, tests, deployments, and reports before changes reach production. A good GitHub setup catches broken SQL, failing dbt models, unsafe migrations, stale docs, and bad release paths early in the development cycle."
 ---
 
-# Why CI/CD Matters in Data Stacks
-
 CI/CD is easy to understand in application code.
 
 You open a pull request. Tests run. The app builds. Someone reviews. The change deploys.
@@ -122,6 +120,8 @@ purpose: controlled backfill, full refresh, report rebuild, docs publish
 checks: approval, scoped inputs, audit trail
 ```
 
+![Three workflow rows. Pull request CI, dbt-ci.yml, trigger pull_request: runs in the ci environment, a temporary schema such as pr_1234 with a CI warehouse user and no production secrets; runs sqlfluff lint models, dbt deps, parse and compile, and dbt build --select state:modified+ --defer --state ./state; leaves run_results.json, compiled SQL and a pass or fail check on the PR. Main deploy, dbt-deploy.yml, trigger push to main: runs in the production environment, where required reviewers approve before the job can read production secrets; runs dbt build --target prod, report-critical tests, dbt docs generate and a Slack alert on failure; leaves manifest.json, the docs site and the commit SHA of the build. Backfill, backfill.yml, trigger workflow_dispatch: production environment behind the same approval gate, with inputs start_date and end_date; runs a dbt build scoped to the input date range, full refresh only when asked; leaves the run ID, commit SHA and inputs used. A dashed arrow shows the deploy's manifest.json becoming the next PR's ./state.](/assets/images/cds-three-workflows.svg)
+
 This is enough for many teams. Do not start with a giant CI platform. Start with checks that catch real failures.
 
 ## Pull request CI for dbt
@@ -182,6 +182,10 @@ jobs:
 The exact adapter may be `dbt-bigquery`, `dbt-snowflake`, `dbt-clickhouse`, or another warehouse adapter. The pattern is the same.
 
 For larger dbt projects, state-aware builds matter. Running the entire warehouse graph on every PR can be slow and expensive. Using dbt state selection and defer lets CI focus on changed models and their downstream impact while leaning on existing production relations for unchanged parents.
+
+![Illustrative 10-model project under dbt build --select state:modified+ --defer --state ./state, where ./state holds production's manifest.json. The PR edits int_trades_unioned. It and its 3 downstream models, fct_daily_volume, mart_venue_volume and mart_portfolio_exposure, are built and tested in pr_1234: 4 built. The unchanged parents stg_binance_trades, stg_kraken_trades and dim_asset are not rebuilt; ref() resolves to the production relation: 3 deferred. The unrelated stg_coingecko_prices, fct_prices and mart_price_snapshot are not in the selection: 3 skipped. 4 of 10 models built, where a full dbt build would run all 10.](/assets/images/cds-slim-ci.svg)
+
+The state has to come from somewhere: the production deploy's `manifest.json`, downloaded into `./state` before the build step runs.
 
 ## SQL linting is cheap protection
 
@@ -275,10 +279,15 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+      - name: Install dbt
+        run: pip install dbt-postgres && dbt deps
       - name: Run production dbt build
         env:
           DBT_PROFILES_YML: ${{ secrets.DBT_PROFILES_YML }}
-        run: dbt build --target prod
+        run: |
+          mkdir -p ~/.dbt
+          printf '%s' "$DBT_PROFILES_YML" > ~/.dbt/profiles.yml
+          dbt build --target prod
 ```
 
 If the `production` environment requires approval, the job cannot access its secrets until approval passes. That is a real guardrail.
@@ -518,7 +527,7 @@ That is the role CI/CD plays in the development cycle. It turns data work from m
 - [dbt data tests](https://docs.getdbt.com/docs/build/data-tests)
 - [dbt state selection](https://docs.getdbt.com/reference/node-selection/methods#state)
 - [dbt defer](https://docs.getdbt.com/reference/node-selection/defer)
-- [SQLFluff production usage](https://docs.sqlfluff.com/en/stable/production/index.html)
+- [SQLFluff CI/CD integration](https://docs.sqlfluff.com/en/stable/usage/ci-cd)
 - [dbt Modeling Patterns, Macros, and Tests in ELT](/notes/2026-07-29-dbt-modeling-patterns-macros-tests-elt)
 - [Validation, Version Control, and Rollback in Data Engineering](/notes/2026-07-28-validation-version-control-rollback-data-engineering)
 - [Monitoring, Alerting, and Logging for Crypto Data Pipelines](/notes/2026-07-28-monitoring-alerting-logging-crypto-pipelines)
