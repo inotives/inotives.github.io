@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">A looping case stays under the rate limit but not under its budget</title>
+  <desc id="desc">Illustrative chart of cumulative tool calls for one agent case over 180 seconds. The case makes one tool call every 5 seconds, 12 calls per minute. Without a per-task budget it reaches 36 tool calls by 180 seconds and never touches the rate limit of 60 tool calls per minute, drawn as a ceiling that rises to 40 calls by 40 seconds. With the routine_exception budget of 6 tool calls and a 30-second deadline, the same case is stopped at its sixth call at 27 seconds and becomes a review item.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The rate limit never notices one runaway case</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Cumulative tool calls for one case that calls a tool every 5 seconds and never reaches an answer.</text>
+
+    <!-- grid -->
+    <g stroke="#2a3f58">
+      <line x1="100" y1="560" x2="1140" y2="560"/>
+      <line x1="100" y1="462.5" x2="1140" y2="462.5"/>
+      <line x1="100" y1="365" x2="1140" y2="365"/>
+      <line x1="100" y1="267.5" x2="1140" y2="267.5"/>
+      <line x1="100" y1="170" x2="1140" y2="170"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="end">
+      <text x="88" y="565">0</text>
+      <text x="88" y="467">10</text>
+      <text x="88" y="370">20</text>
+      <text x="88" y="272">30</text>
+      <text x="88" y="175">40</text>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <text x="100" y="584">0 s</text>
+      <text x="273.3" y="584">30 s</text>
+      <text x="446.7" y="584">60 s</text>
+      <text x="620" y="584">90 s</text>
+      <text x="793.3" y="584">120 s</text>
+      <text x="966.7" y="584">150 s</text>
+      <text x="1140" y="584">180 s</text>
+    </g>
+    <text x="40" y="150" fill="#a9bdd0" font-size="13">tool calls</text>
+
+    <!-- deadline and call cap -->
+    <line x1="273.3" y1="170" x2="273.3" y2="560" stroke="#f0a35e" stroke-dasharray="5 5" opacity="0.7"/>
+    <line x1="100" y1="501.5" x2="1140" y2="501.5" stroke="#f0a35e" stroke-dasharray="5 5" opacity="0.7"/>
+    <text x="1136" y="494" fill="#f0a35e" font-size="13" text-anchor="end">budget: max_tool_calls 6</text>
+    <text x="265" y="190" fill="#f0a35e" font-size="13" text-anchor="end">deadline: 30 s</text>
+
+    <!-- rate limit ceiling -->
+    <line x1="100" y1="560" x2="331.1" y2="170" stroke="#6cb6ff" stroke-width="2.5"/>
+    <text x="345" y="214" fill="#6cb6ff" font-size="14" font-weight="700">rate limit: 60 calls per minute</text>
+    <text x="345" y="234" fill="#a9bdd0" font-size="13">most calls the service would accept</text>
+
+    <!-- runaway -->
+    <polyline fill="none" stroke="#c9a2ff" stroke-width="2.5" points="100.0,560.0 111.6,560.0 111.6,550.2 140.4,550.2 140.4,540.5 169.3,540.5 169.3,530.8 198.2,530.8 198.2,521.0 227.1,521.0 227.1,511.2 256.0,511.2 256.0,501.5 284.9,501.5 284.9,491.8 313.8,491.8 313.8,482.0 342.7,482.0 342.7,472.2 371.6,472.2 371.6,462.5 400.4,462.5 400.4,452.8 429.3,452.8 429.3,443.0 458.2,443.0 458.2,433.2 487.1,433.2 487.1,423.5 516.0,423.5 516.0,413.8 544.9,413.8 544.9,404.0 573.8,404.0 573.8,394.2 602.7,394.2 602.7,384.5 631.6,384.5 631.6,374.8 660.4,374.8 660.4,365.0 689.3,365.0 689.3,355.2 718.2,355.2 718.2,345.5 747.1,345.5 747.1,335.8 776.0,335.8 776.0,326.0 804.9,326.0 804.9,316.2 833.8,316.2 833.8,306.5 862.7,306.5 862.7,296.8 891.6,296.8 891.6,287.0 920.4,287.0 920.4,277.2 949.3,277.2 949.3,267.5 978.2,267.5 978.2,257.8 1007.1,257.8 1007.1,248.0 1036.0,248.0 1036.0,238.2 1064.9,238.2 1064.9,228.5 1093.8,228.5 1093.8,218.8 1122.7,218.8 1122.7,209.0 1140.0,209.0"/>
+    <circle cx="1122.7" cy="209" r="5" fill="#c9a2ff"/>
+    <text x="1110" y="196" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="end">no budget: 36 calls, still no answer</text>
+
+    <!-- budgeted -->
+    <polyline fill="none" stroke="#f0a35e" stroke-width="4" points="100.0,560.0 111.6,560.0 111.6,550.2 140.4,550.2 140.4,540.5 169.3,540.5 169.3,530.8 198.2,530.8 198.2,521.0 227.1,521.0 227.1,511.2 256.0,511.2 256.0,501.5"/>
+    <circle cx="256" cy="501.5" r="7" fill="#f0a35e"/>
+    <rect x="300" y="514" width="300" height="34" rx="17" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="450" y="536" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">budget: stop at call 6, 27 s → review item</text>
+
+    <text x="40" y="626" fill="#f6f9fc" font-size="14"><tspan font-weight="700">12 calls a minute is a fifth of the limit.</tspan> Only the per-task budget sees that this case is going nowhere.</text>
+    <text x="40" y="654" fill="#6f8aa3" font-size="12">Illustrative case. Budget values from the post's routine_exception policy; 60 calls per minute is the post's example rate limit.</text>
+  </g>
+</svg>

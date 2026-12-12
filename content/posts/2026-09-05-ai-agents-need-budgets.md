@@ -6,8 +6,6 @@ summary: "Rate limits protect shared services; per-task budgets protect a busine
 series: building-ai-systems
 ---
 
-# AI Agents Need Budgets, Not Just Rate Limits
-
 An agent can fail while looking busy.
 
 It retrieves another document, asks the model to reconsider, calls the same API after a timeout, expands the context, and tries a different tool. Each step seems reasonable. Together they can turn a routine business case into a ten-minute, ten-dollar investigation that still ends with no reliable answer.
@@ -32,6 +30,8 @@ These controls operate at different levels:
 The first two prevent a noisy agent from overwhelming infrastructure. The last one is finance control. The per-task budget prevents a single unusual input from monopolising attention and cost.
 
 Do not replace one with another. A team can stay beneath every API rate limit while thousands of agent cases each run longer than they should. It can also give every task a $1 budget and still overload a database by running a thousand of them concurrently.
+
+![Illustrative chart of cumulative tool calls for one case over 180 seconds. The case calls a tool every 5 seconds, 12 calls per minute. Without a budget it reaches 36 calls by 180 seconds with no answer and never touches the 60 calls per minute rate limit. With the routine_exception budget of max_tool_calls 6 and a 30-second deadline, it stops at call 6 at 27 seconds and becomes a review item.](/assets/images/bud-rate-limit-vs-budget.svg)
 
 ## Set five budgets for every business workflow
 
@@ -107,6 +107,8 @@ task starts
 
 The model may choose a tool from its allowed set. It must not decide that this is an exceptional case deserving another five calls. The controller can allow an approved escalation path, but the policy should make that path explicit.
 
+![Flow: the task starts and the controller loads the budget policy, reserves a task ID and opens the ledger. The model proposes the next model or tool call from its allowed set. The budget controller checks time left before the deadline, model calls, tokens and cost, total and per-tool calls, retries per error class, retrieval items and context size, and planner depth and delegation. Within budget, the call runs and the result goes back to the model for the next step; after each call the controller records actual usage and evidence gained. At a limit it cancels pending work and emits one configured terminal state: complete, review_required, incomplete_evidence, retry_later or blocked. A fresh budget needs a human request, material new data, or a scheduled retry.](/assets/images/bud-controller-gate.svg)
+
 Record budget use in the task state:
 
 ```json
@@ -125,6 +127,8 @@ Record budget use in the task state:
   "terminal_state": "review_required"
 }
 ```
+
+![Ledger for exception 42 under routine_exception:v3. Elapsed time 18.24 s of 30 s, 61%. Model calls 2 of 2, 100%, so no third model call. Tool calls 4 of 6, 67%: get_price_exception 1, get_asset_mapping 1, search_catalog 2. Retrieval items 6 of 8, 75%. Cost $0.031 of $0.05, 62%. Terminal state review_required.](/assets/images/bud-task-ledger.svg)
 
 This record makes budget exhaustion diagnosable. The team can see whether an agent spent its allowance on useful evidence, a slow provider, a bad retrieval query, or a planner loop.
 
