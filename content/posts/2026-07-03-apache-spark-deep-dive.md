@@ -6,9 +6,7 @@ series: data-engineering
 summary: "Spark handles petabytes per job, runs on 80% of Fortune 500, and just got Declarative Pipelines in version 4.1. But the modern data stack shifted from ETL to ELT, and for sub-1TB analytics dbt + Snowflake wins. Here's where Spark still matters, where it doesn't, and what SDP changes."
 ---
 
-# Apache Spark in 2026: The Compute Engine That 80% of Fortune 500 Still Runs On
-
-Apache Spark is a unified analytics engine for large-scale data processing. Created at UC Berkeley's AMPLab in 2009, open-sourced in 2010, Apache 2.0 license. 43,546 GitHub stars, 29,267 forks. Primarily Scala (71M lines), with Python (17M), Java (7M), and Jupyter notebooks (4.5M). The latest release is Spark 4.1 (December 2025), which introduced Spark Declarative Pipelines (SDP).
+Apache Spark is a unified analytics engine for large-scale data processing. Created at UC Berkeley's AMPLab in 2009, open-sourced in 2010, Apache 2.0 license. 43,546 GitHub stars, 29,267 forks. Primarily Scala (71M bytes of code), with Python (17M), Java (7M), and Jupyter notebooks (4.5M). The latest release is Spark 4.1 (December 2025), which introduced Spark Declarative Pipelines (SDP).
 
 The important context: the modern data stack shifted from ETL to ELT. dbt + Snowflake/BigQuery handle transforms in the warehouse now. Spark is no longer the default for standard analytics pipelines. But it remains essential where warehouse compute breaks down — petabyte-scale prep, real-time streaming, ML feature engineering, and cost control at massive scale.
 
@@ -22,16 +20,20 @@ Before Spark, Hadoop MapReduce was the standard. It was disk-based between stage
 |--------|-------|
 | GitHub Stars | 43,546 |
 | Forks | 29,267 |
-| Primary Language | Scala (71M lines) |
+| Primary Language | Scala (71M bytes) |
 | License | Apache 2.0 |
-| Latest Release | Spark 4.1.2 (December 2025) |
+| Latest Release | Spark 4.1.2 (May 2026) |
 | Created | 2009 (AMPLab); 2010 (open-source) |
+
+![Apache Spark timeline, evenly spaced and not to scale: 2009 started at UC Berkeley AMPLab; 2010 open-sourced; June 2013 enters the Apache Incubator; February 2014 Apache top-level project; May 2014 Spark 1.0; July 2016 Spark 2.0 with SparkSession and Structured Streaming; February 2018 Spark 2.3 with native Kubernetes; June 2020 Spark 3.0 with adaptive query execution; May 2025 Spark 4.0; December 2025 Spark 4.1; May 2026 Spark 4.1.2, the latest at post date. Spark 4.0 (May 23, 2025): Spark Connect gains ML support and a spark.api.mode switch, ANSI SQL mode on by default, VARIANT type for semi-structured data, SQL UDFs, session variables, pipe syntax and collation, Python Data Source API and native plotting, Mesos support dropped. Spark 4.1 (December 16, 2025): Spark Declarative Pipelines, Structured Streaming real-time mode with sub-second latency, VARIANT type and SQL scripting made GA, JDBC driver for Spark Connect, Python Arrow UDFs and UDTFs. Spark 4.2.0 followed on July 14, 2026.](/assets/images/spk-timeline.svg)
 
 ## The five pillars
 
 Spark SQL handles structured data processing with the Catalyst Optimizer and Tungsten Execution Engine. Structured Streaming processes real-time data. MLlib provides machine learning at scale. GraphX handles graph processing. Spark Core is the distributed compute engine underneath all of them.
 
 Catalyst automatically optimizes query plans using rule-based and cost-based optimization. Tungsten generates optimized bytecode, manages memory explicitly off-heap, and uses whole-stage code generation to eliminate virtual function calls. Lazy evaluation means transformations are not executed until an action is called, letting the optimizer see the full computation plan.
+
+![Spark application architecture. A client (a PySpark, Scala or SQL program, or a Spark Connect client over gRPC) talks to the driver, one per application, which holds the SparkSession, Catalyst (query to physical plan), the DAG scheduler (job to stages) and the task scheduler (stage to tasks), and tracks partitions and retries failed tasks. Step 1: the driver asks the cluster manager (YARN, Kubernetes or Standalone; Mesos support was removed in Spark 4.0) for resources. Step 2: the cluster manager launches executors. Step 3: the driver sends tasks. Step 4: executors return results. Three illustrative executors, each a JVM on a worker node with four task slots and a memory cache for partitions, exchange data with each other in a shuffle. Each task reads one partition from storage and sources such as S3, ADLS Gen2, GCS, HDFS, Kafka and JDBC. Scaling out means adding executors; the driver is a single process, so collect() on a huge result can run it out of memory.](/assets/images/spk-architecture.svg)
 
 ## Who uses it
 
@@ -85,6 +87,8 @@ Five scaling mechanisms: in-memory computing (100x faster than MapReduce for ite
 
 Scalability limits: small datasets (<1GB) have overhead that makes Spark slower than pandas or DuckDB. Very large shuffle operations are network-bound. Stateful streaming via RocksDB has practical limits around TB scale.
 
+![How spark.table("orders").groupBy("state", "order_date").count() runs. Nothing happens until an action such as write, count or collect starts one job. Stage 1 has 4 tasks, one per input partition (0 to 3), each reading its slice of orders and counting rows per key locally. The shuffle, an Exchange on (state, order_date), writes partial counts to local disk and fetches them over the network: 4 × 3 = 12 transfers. Stage 2 has 3 tasks, one per shuffle partition (0 to 2), each adding up the partial counts and writing the result. 1 action, 1 job, 2 stages, 4 + 3 = 7 tasks. Partition counts are illustrative; the default spark.sql.shuffle.partitions is 200 and adaptive query execution, on by default since Spark 3.2, merges small shuffle partitions.](/assets/images/spk-job-stages.svg)
+
 ## Enterprise deployment
 
 | Option | Best For |
@@ -104,7 +108,7 @@ Managed (Databricks, EMR, Dataproc) handles provisioning, scaling, patching, mon
 
 **Ecosystem packages:** Delta Lake (ACID on data lakes), Apache Iceberg (open table format), Apache Hudi (incremental processing on lakes), Snowflake connector, BigQuery connector, Redshift connector, Elasticsearch, MongoDB, Neo4j.
 
-**Cluster managers:** YARN, Mesos, Kubernetes (native since Spark 2.3), Spark Standalone.
+**Cluster managers:** YARN, Kubernetes (native since Spark 2.3), Spark Standalone. Mesos support was removed in Spark 4.0.
 
 ## Spark Declarative Pipelines (SDP)
 
@@ -125,7 +129,9 @@ Before SDP, building Spark ETL required writing Spark code, setting up an extern
 
 ```python
 from pyspark import pipelines as dp
-from pyspark.sql import DataFrame
+from pyspark.sql import DataFrame, SparkSession
+
+spark = SparkSession.active()
 
 @dp.table
 def orders() -> DataFrame:

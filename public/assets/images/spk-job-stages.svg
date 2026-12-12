@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">One Spark job split into two stages at a shuffle, and into one task per partition</title>
+  <desc id="desc">The query spark.table("orders").groupBy("state", "order_date").count() does nothing until an action, such as a write, runs it as one job. The DAG scheduler cuts the job at the shuffle into two stages. Stage 1 has 4 tasks, one per input partition 0 to 3; each reads its slice of orders and counts rows per key locally. The shuffle, an Exchange hash-partitioned on state and order_date, writes those partial counts to local disk and sends every row with the same key to the same downstream task, so each of the 4 stage 1 tasks sends data to each of the 3 stage 2 tasks, 12 transfers. Stage 2 has 3 tasks, one per shuffle partition 0 to 2; each adds up the partial counts and writes its result. In total: 1 action, 1 job, 2 stages, 4 plus 3 equals 7 tasks. The partition counts are illustrative; by default spark.sql.shuffle.partitions is 200 and adaptive query execution merges small shuffle partitions.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A job splits into stages at every shuffle</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Inside a stage, one task runs per partition with no data moving between them. A shuffle forces the cut.</text>
+
+    <rect x="40" y="108" width="1120" height="48" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="56" y="138" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">spark.table("orders").groupBy("state", "order_date").count()</text>
+    <text x="1144" y="138" fill="#a9bdd0" font-size="13" text-anchor="end">lazy until an action (write, count, collect) runs it</text>
+
+    <rect x="40" y="186" width="420" height="350" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="56" y="212" fill="#6cb6ff" font-size="13" font-weight="700">STAGE 1 · 4 tasks, one per input partition</text>
+    <rect x="70" y="250" width="362" height="56" rx="8" fill="#1b3350"/>
+    <text x="86" y="272" fill="#f6f9fc" font-size="13" font-weight="700">task 0 · partition 0</text>
+    <text x="86" y="292" fill="#a9bdd0" font-size="12">read orders, count rows per key locally</text>
+    <rect x="70" y="320" width="362" height="56" rx="8" fill="#1b3350"/>
+    <text x="86" y="342" fill="#f6f9fc" font-size="13" font-weight="700">task 1 · partition 1</text>
+    <text x="86" y="362" fill="#a9bdd0" font-size="12">read orders, count rows per key locally</text>
+    <rect x="70" y="390" width="362" height="56" rx="8" fill="#1b3350"/>
+    <text x="86" y="412" fill="#f6f9fc" font-size="13" font-weight="700">task 2 · partition 2</text>
+    <text x="86" y="432" fill="#a9bdd0" font-size="12">read orders, count rows per key locally</text>
+    <rect x="70" y="460" width="362" height="56" rx="8" fill="#1b3350"/>
+    <text x="86" y="482" fill="#f6f9fc" font-size="13" font-weight="700">task 3 · partition 3</text>
+    <text x="86" y="502" fill="#a9bdd0" font-size="12">read orders, count rows per key locally</text>
+
+    <rect x="760" y="186" width="400" height="350" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="776" y="212" fill="#c9a2ff" font-size="13" font-weight="700">STAGE 2 · 3 tasks, one per shuffle partition</text>
+    <rect x="790" y="260" width="340" height="70" rx="8" fill="#2c2445"/>
+    <text x="806" y="287" fill="#f6f9fc" font-size="13" font-weight="700">task 0 · shuffle partition 0</text>
+    <text x="806" y="309" fill="#a9bdd0" font-size="12">add up the partial counts, write result</text>
+    <rect x="790" y="350" width="340" height="70" rx="8" fill="#2c2445"/>
+    <text x="806" y="377" fill="#f6f9fc" font-size="13" font-weight="700">task 1 · shuffle partition 1</text>
+    <text x="806" y="399" fill="#a9bdd0" font-size="12">add up the partial counts, write result</text>
+    <rect x="790" y="440" width="340" height="70" rx="8" fill="#2c2445"/>
+    <text x="806" y="467" fill="#f6f9fc" font-size="13" font-weight="700">task 2 · shuffle partition 2</text>
+    <text x="806" y="489" fill="#a9bdd0" font-size="12">add up the partial counts, write result</text>
+
+    <g fill="none" stroke="#f0a35e" stroke-width="1.5" opacity="0.55">
+      <path d="M432 278 C600 278 620 295 788 295"/>
+      <path d="M432 278 C600 278 620 385 788 385"/>
+      <path d="M432 278 C600 278 620 475 788 475"/>
+      <path d="M432 348 C600 348 620 295 788 295"/>
+      <path d="M432 348 C600 348 620 385 788 385"/>
+      <path d="M432 348 C600 348 620 475 788 475"/>
+      <path d="M432 418 C600 418 620 295 788 295"/>
+      <path d="M432 418 C600 418 620 385 788 385"/>
+      <path d="M432 418 C600 418 620 475 788 475"/>
+      <path d="M432 488 C600 488 620 295 788 295"/>
+      <path d="M432 488 C600 488 620 385 788 385"/>
+      <path d="M432 488 C600 488 620 475 788 475"/>
+    </g>
+    <text x="610" y="212" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">SHUFFLE</text>
+    <text x="610" y="232" fill="#a9bdd0" font-size="12" text-anchor="middle">Exchange on (state, order_date)</text>
+    <text x="610" y="530" fill="#a9bdd0" font-size="12" text-anchor="middle">written to local disk, fetched</text>
+    <text x="610" y="548" fill="#a9bdd0" font-size="12" text-anchor="middle">over the network: 4 × 3 = 12 transfers</text>
+
+    <text x="40" y="592" fill="#f6f9fc" font-size="15"><tspan font-weight="700">1 action → 1 job → 2 stages → 4 + 3 = 7 tasks.</tspan> Same key, same stage 2 task, so each count is complete.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Illustrative partition counts. Defaults: spark.sql.shuffle.partitions = 200, and adaptive query execution (on by default since Spark 3.2) merges small shuffle partitions.</text>
+  </g>
+</svg>
