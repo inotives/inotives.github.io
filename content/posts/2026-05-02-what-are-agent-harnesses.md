@@ -42,7 +42,7 @@ These are harnesses built for a human owner to assign tasks across messaging cha
 | Tool | Lang | Stars | Channels | Key idea |
 |---|---|---|---|---|
 | **Hermes Agent** | Python | 129k | 8+ (Telegram, Discord, Slack, etc.) | Self-improving personal agent; `agentskills.io` skill standard; 6 isolation backends; `SOUL.md` persona file |
-| **OpenClaw** | TypeScript | 367k | 22+ | Three-file workspace injection (`AGENTS.md` / `SOUL.md` / `TOOLS.md`); channel-to-agent routing; sandboxed sessions |
+| **OpenClaw** | TypeScript | 367k | 22+ | Workspace files such as `AGENTS.md`, `SOUL.md` and `TOOLS.md` injected into context; channel-to-agent routing; sandboxed sessions |
 | **OpenHarness** | Python | 11.7k | 4+ (Feishu, Slack, Telegram, Discord) | Research-grade harness; 43 built-in tools; streaming loop with permission checks; auto-compaction |
 
 Hermes and OpenClaw are the most architecturally mature. Both share the `SOUL.md` persona convention and treat skills as plain-text files. OpenHarness is smaller but gives the cleanest definition of what a harness *is* — worth reading its source even if you do not use it.
@@ -54,7 +54,7 @@ These focus on multiple agents collaborating on tasks, rather than a single pers
 | Tool | Lang | Stars | Key idea |
 |---|---|---|---|
 | **CrewAI** | Python | 50.5k | Role-based agents with YAML-defined personas; `Crew/Agent/Task` triad; sequential or hierarchical delegation |
-| **AutoGen** | Python | 57.6k | Multi-agent conversations via `GroupChatManager`; now in **maintenance mode** (Microsoft moved to Agent Framework) |
+| **AutoGen** | Python | 57.6k | Multi-agent conversations via `GroupChatManager`; in maintenance mode when I wrote this; the repo has since been archived (Microsoft moved to Agent Framework) |
 | **smolagents** | Python | 27k | ~1000 LOC agent core; code-as-tool philosophy (agents write Python, not JSON); HuggingFace |
 
 CrewAI's `Task` as a first-class object (with description, expected output, assigned agent, dependencies) is the clearest task-abstraction pattern in OSS. smolagents is the reference for "what does a minimal harness look like" — read its source first if you want to understand harness internals.
@@ -73,7 +73,7 @@ Letta's labeled memory blocks are the most principled approach to agent persiste
 |---|---|---|---|
 | **OpenHands** | Python+TS | 72.5k | Microagents (persona+knowledge bundles triggered by keywords); Action/Observation primitive; sandboxed Docker runtime; SDK + CLI + GUI |
 | **Eliza** | TypeScript | 18.3k | Character files for declarative personas; plugin ecosystem; multi-platform clients (Discord, Telegram, Farcaster, Tauri desktop) |
-| **Goose** | Rust+TS | 43.7k | Rust core with minimal overhead; Recipes as task templates; 70+ MCP extensions; Linux Foundation governance |
+| **Goose** | Rust+TS | 43.7k | Rust core with minimal overhead; Recipes as task templates; MCP-based extensions; Linux Foundation governance |
 
 OpenHands' **microagent** convention — markdown files with frontmatter triggered by keywords — is the highest-fidelity match to "personas with skills" in a single file. Goose's **Recipes** are the closest OSS analog to a reusable task template library.
 
@@ -87,7 +87,7 @@ Across all ten harnesses, a few design patterns are converging:
 
 3. **Memory blocks, not chat history.** Labeled memory sections (Letta's `human` + `persona`, Hermes' `MEMORY.md` + `USER.md`) replace raw context-window concatenation.
 
-4. **MCP as the universal tool layer.** Seven of the ten harnesses support the Model Context Protocol. MCP has become the standard bridge between agent runtimes and external tools.
+4. **MCP as the universal tool layer.** Most of the ten harnesses support the Model Context Protocol, natively or through a plugin. MCP has become the standard bridge between agent runtimes and external tools.
 
 5. **Sandboxed execution.** Every harness that runs agent code does so in an isolated backend — Docker, SSH, serverless containers. Local-only execution is the exception, not the default.
 
@@ -97,9 +97,9 @@ A harness's most consequential design decision is how agents call tools. Two sur
 
 ### The Token Tax
 
-MCP carries a real, measurable overhead. The official GitHub MCP server defines 93 tools consuming roughly 55,000 tokens of context. Against Claude's 200K window (minus ~24K system prompt), that burns ~31% of the budget before any real work.
+MCP carries a real, measurable overhead. In [Mornati's benchmark](https://blog.mornati.net/the-future-of-agentic-tooling-mcp-servers-vs-cli-a-data-driven-comparison/), the official GitHub MCP server's 35 tool definitions cost about 3,062 tokens on every prompt, whether or not the agent touches GitHub. A server with more tools, or a session with several servers, pays proportionally more.
 
-CLI sidesteps this entirely. There is one `Bash` tool definition. `gh --help` is paid for only when the agent runs it. A controlled benchmark by Mornati measured identical GitHub operations across four modalities:
+CLI sidesteps this entirely. There is one `Bash` tool definition. `gh --help` is paid for only when the agent runs it. The same benchmark measured identical GitHub operations across four modalities:
 
 | Surface | Fixed schema cost |
 |---|---|
@@ -108,9 +108,9 @@ CLI sidesteps this entirely. There is one `Bash` tool definition. `gh --help` is
 | Native MCP (`github-mcp-server`) | ~3,062 tokens, always present |
 | Gateway MCP (Nexus) | ~20 tokens |
 
-For a 20-prompt session with 2 GitHub operations, the totals were 448 (CLI) vs 61,654 (Native MCP) tokens. CLI was ~138x cheaper.
+For a 20-prompt session with 2 GitHub operations, the totals were 448 (CLI) vs 61,654 (Native MCP) tokens. CLI was ~137x cheaper.
 
-![Two bar charts from the Mornati benchmark. Fixed schema cost in tokens: raw gh CLI 0, CLI with an on-demand skill file about 480, native github-mcp-server about 3,062 and always present, gateway MCP (Nexus) about 20. Whole 20-prompt session with 2 GitHub operations: raw CLI 448 tokens, native MCP 61,654 tokens, about 138 times more.](/assets/images/ahs-schema-cost.svg)
+![Two bar charts from the Mornati benchmark. Fixed schema cost in tokens: raw gh CLI 0, CLI with an on-demand skill file about 480, native github-mcp-server about 3,062 and always present, gateway MCP (Nexus) about 20. Whole 20-prompt session with 2 GitHub operations: raw CLI 448 tokens, native MCP 61,654 tokens, about 137 times more.](/assets/images/ahs-schema-cost.svg)
 
 The structural reason: MCP requires the host to enumerate every tool's name, description, and JSON Schema in the system prompt before the model can decide which to call. CLI defers that cost to the moment of use.
 
@@ -143,7 +143,7 @@ The answer depends on what you need:
 
 For my own work, the practical split is: Hermes for daily personal-agent use, smolagents as a reference for understanding harness internals, and the `SOUL.md` / `SKILL.md` conventions as a portable standard that crosses ecosystems.
 
-## Sources
+## References
 
 - Hermes Agent: https://github.com/NousResearch/hermes-agent
 - OpenClaw: https://github.com/openclaw/openclaw
@@ -152,6 +152,7 @@ For my own work, the practical split is: Hermes for daily personal-agent use, sm
 - Letta: https://github.com/letta-ai/letta
 - Eliza: https://github.com/elizaOS/eliza
 - AutoGen: https://github.com/microsoft/autogen
-- OpenHands: https://github.com/All-Hands-AI/OpenHands
-- Goose: https://github.com/block/goose
+- OpenHands: https://github.com/OpenHands/OpenHands
+- Goose: https://github.com/aaif-goose/goose
 - smolagents: https://github.com/huggingface/smolagents
+- Mornati, MCP servers vs CLI benchmark: https://blog.mornati.net/the-future-of-agentic-tooling-mcp-servers-vs-cli-a-data-driven-comparison/
