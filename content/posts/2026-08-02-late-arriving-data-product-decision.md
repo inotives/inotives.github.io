@@ -6,8 +6,6 @@ summary: "Late records are normal in financial and crypto pipelines. The hard pa
 series: data-engineering
 ---
 
-# Late-Arriving Data Is a Product Decision, Not a Scheduler Problem
-
 At 10:05, a dashboard says BTC traded at $104,200 during the 10:00 minute. At 10:17, the provider delivers trades from that same minute. At 11:00, it corrects one of them.
 
 None of this is unusual. Networks retry. Exchanges publish delayed snapshots. Providers repair their own gaps. A chain indexer may discover a block after a reorganization settles. The failure is treating every late record as a scheduler bug and every rebuilt aggregate as harmless.
@@ -69,7 +67,9 @@ A dbt incremental model can make that boundary explicit:
 with source as (
     select *
     from {{ ref('stg_provider_trades') }}
+    {% if is_incremental() %}
     where event_time >= current_timestamp - interval '24 hours'
+    {% endif %}
 ),
 
 minutes as (
@@ -88,6 +88,8 @@ minutes as (
 
 select * from minutes
 ```
+
+The `is_incremental()` guard matters. Without it, the first run and every `--full-refresh` would build only the last day of candles. `min_by` and `max_by` exist in DuckDB, Snowflake, Databricks and Trino; on BigQuery or Postgres, take the first and last price with an ordered `array_agg` instead.
 
 The 24-hour range is a correction window, not a magic optimization. Its length belongs in the mart contract. If the provider routinely revises 48 hours of history, the model should say so or route the exception to review.
 
@@ -112,6 +114,8 @@ For example:
 10:18  correction version is published with a revised_at timestamp
 ```
 
+![Timeline of the 10:00 BTC candle, time axis not to scale. 10:00: trades happen, event_time in the 10:00 minute. 10:05: v1 published at $104,200 with data_status provisional. 10:10: the watermark passes and the candle is final for live consumers. 10:17: late trades arrive with ingested_at 10:17 and event_time 10:00. 10:18: the minute is rebuilt and v2 published with revised_at 10:18. 11:00: the provider fixes one trade and v3 is published with revised_at 11:00. Next day 10:00: the window closes 24 hours after event time and later records go to a review item. The candle is provisional from 10:05 to 10:10, final but still revisable until the window closes, then closed. A report run at 10:05 pins v1 at $104,200 and is reproducible tomorrow; a dashboard query at 10:20 gets v2; an analyst rerunning the 10:05 report tomorrow gets v3 from a current query, and only the pinned version explains the difference.](/assets/images/lad-candle-timeline.svg)
+
 The word "final" still needs care. It means final under the stated correction policy, not metaphysically impossible to revise. For high-stakes consumers, expose `data_status`, `revised_at`, and a report or mart version. An API client can decide whether to accept a provisional candle; a weekly report can pin the version it used.
 
 This avoids a familiar failure mode: a user asks why a historical number changed, and the team has to reconstruct it from job logs after the fact.
@@ -134,6 +138,8 @@ next_action: confirm provider backfill before historical replay
 ```
 
 Do not silently force it into today's incremental window. Do not discard it because it is inconvenient. The review decides whether to launch a versioned historical backfill, change the contract, or reject a bad record.
+
+![Late records sorted by arrival lag, ingested_at minus event_time, axis not to scale. Up to 5 minutes (publish_after: 5 minutes): in the first version, published at 10:05 as provisional and final at 10:10; an illustrative trade a few seconds late lands here. From 5 minutes to 24 hours (correction_window: 24 hours, late_record_policy: recompute_affected_minutes): recompute the affected minutes and publish a revision; the 10:00 trades delivered at 10:17, 17 minutes late, make v2, and the provider's 11:00 correction, 60 minutes late, makes v3. After 24 hours (after_correction_window: quarantine_and_open_review_item): quarantine and open a review item; the record with event_time 2026-02-01 10:00 and ingested_at 2026-08-02 09:00, about six months late, lands here, and the review picks a versioned backfill, a contract change or rejection. Footer note: if p99 lag is 12 minutes and the watermark is 5, the pipeline keeps revising data it called complete; if nothing arrives after 2 minutes, a 24-hour window wastes compute.](/assets/images/lad-lateness-routing.svg)
 
 ## Measure lateness as a distribution
 
@@ -161,6 +167,8 @@ historical_policy: reports pin a version; do not treat a current query as histor
 ```
 
 That prevents an agent from explaining a fresh query as if it were the number that appeared in an earlier report. It also gives a data-quality agent a clear rule for deciding whether a late record should trigger a recomputation or a review item.
+
+![Five consumers of mart_exchange_minute_prices. Trading alert, speed beats stability: takes the provisional number at 10:05, reads data_status, and the revision replaces the value. API client, chooses per call: takes provisional or final only, reads data_status and revised_at, sees a new revised_at and can refetch. Weekly or finance report, stability beats speed: takes a stable close after a longer wait, reads its pinned mart version, keeps the number it published and the version it pinned. Analyst or agent explaining a past number: takes the report's pinned version, not today's query, reads the mart contract and historical_policy, and can say why today's value differs from the report. Data-quality agent: takes the record's event_time and ingested_at, reads the stability rule that values may be revised for 24 hours; inside 24 hours it recomputes the minutes, outside it opens a review item.](/assets/images/lad-consumer-guide.svg)
 
 ## Start with one mart and one correction window
 

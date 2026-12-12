@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Which boundary each agent protocol crosses</title>
+  <desc id="desc">Four lanes, one per protocol. MCP, agent to tool: an agent, through its host, calls a tool or context server such as a database, repo or docs; tool call in, result out; host, client, server model. ACP, client to agent: a developer's IDE or client drives a coding agent that plans and edits code; prompts, diffs and permissions over JSON-RPC, with the agent running as a subprocess of the client. A2A, agent to agent: your agent sends a task to a specialist agent run by another team and gets artifacts back; the specialist is found through its Agent Card at /.well-known/agent-card.json. ANP, agent to the open network: your agent finds and contacts an unknown agent at another company it was not preconfigured to know, using did:wba identity and /.well-known/agent-descriptions for discovery. The first three lanes stay inside one organisation; only ANP crosses into the open network.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f6f9fc"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Four protocols, four different lines to cross</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Choose by the boundary you have. Three of them stay inside one organisation; only ANP leaves it.</text>
+
+    <!-- boundary -->
+    <line x1="830" y1="112" x2="830" y2="608" stroke="#4f6780" stroke-width="2" stroke-dasharray="8 7"/>
+    <text x="810" y="128" fill="#6f8aa3" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1">INSIDE ONE ORGANISATION</text>
+    <text x="850" y="128" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">OPEN NETWORK</text>
+
+    <!-- lane separators -->
+    <g stroke="#2a3f58">
+      <line x1="40" y1="258" x2="1160" y2="258"/>
+      <line x1="40" y1="378" x2="1160" y2="378"/>
+      <line x1="40" y1="498" x2="1160" y2="498"/>
+    </g>
+
+    <!-- MCP lane y 150-240 -->
+    <text x="40" y="190" fill="#f0a35e" font-size="24" font-weight="700">MCP</text>
+    <text x="40" y="212" fill="#a9bdd0" font-size="12">agent ↔ tool</text>
+    <rect x="150" y="158" width="190" height="76" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="168" y="190" fill="#f6f9fc" font-size="15" font-weight="700">Agent (via its host)</text>
+    <text x="168" y="212" fill="#a9bdd0" font-size="12">an IDE, desktop app, script</text>
+    <line x1="344" y1="196" x2="566" y2="196" stroke="#f0a35e" stroke-width="2.5" marker-end="url(#ao)"/>
+    <text x="455" y="184" fill="#f6f9fc" font-size="13" text-anchor="middle">tool call → result</text>
+    <text x="455" y="216" fill="#a9bdd0" font-size="12" text-anchor="middle">host → client → server</text>
+    <rect x="570" y="158" width="220" height="76" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="588" y="190" fill="#f6f9fc" font-size="15" font-weight="700">Tool or context server</text>
+    <text x="588" y="212" fill="#a9bdd0" font-size="12">database, repo, docs</text>
+
+    <!-- ACP lane y 270-370 -->
+    <text x="40" y="310" fill="#c9a2ff" font-size="24" font-weight="700">ACP</text>
+    <text x="40" y="332" fill="#a9bdd0" font-size="12">client ↔ agent</text>
+    <rect x="150" y="278" width="190" height="76" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="168" y="310" fill="#f6f9fc" font-size="15" font-weight="700">Developer's IDE</text>
+    <text x="168" y="332" fill="#a9bdd0" font-size="12">or another client UI</text>
+    <line x1="344" y1="316" x2="566" y2="316" stroke="#c9a2ff" stroke-width="2.5" marker-start="url(#ap)" marker-end="url(#ap)"/>
+    <text x="455" y="304" fill="#f6f9fc" font-size="13" text-anchor="middle">prompts, diffs, permissions</text>
+    <text x="455" y="336" fill="#a9bdd0" font-size="12" text-anchor="middle">JSON-RPC, agent as subprocess</text>
+    <rect x="570" y="278" width="220" height="76" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="588" y="310" fill="#f6f9fc" font-size="15" font-weight="700">Coding agent</text>
+    <text x="588" y="332" fill="#a9bdd0" font-size="12">plans and edits code</text>
+
+    <!-- A2A lane y 390-490 -->
+    <text x="40" y="430" fill="#6cb6ff" font-size="24" font-weight="700">A2A</text>
+    <text x="40" y="452" fill="#a9bdd0" font-size="12">agent ↔ agent</text>
+    <rect x="150" y="398" width="190" height="76" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="168" y="430" fill="#f6f9fc" font-size="15" font-weight="700">Your agent</text>
+    <text x="168" y="452" fill="#a9bdd0" font-size="12">owns one workflow</text>
+    <line x1="344" y1="436" x2="566" y2="436" stroke="#6cb6ff" stroke-width="2.5" marker-start="url(#ab)" marker-end="url(#ab)"/>
+    <text x="455" y="424" fill="#f6f9fc" font-size="13" text-anchor="middle">task → artifacts</text>
+    <text x="455" y="456" fill="#a9bdd0" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">/.well-known/agent-card.json</text>
+    <rect x="570" y="398" width="220" height="76" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="588" y="430" fill="#f6f9fc" font-size="15" font-weight="700">Specialist agent</text>
+    <text x="588" y="452" fill="#a9bdd0" font-size="12">another team's service</text>
+
+    <!-- ANP lane y 510-600 -->
+    <text x="40" y="550" fill="#f6f9fc" font-size="24" font-weight="700">ANP</text>
+    <text x="40" y="572" fill="#a9bdd0" font-size="12">agent ↔ network</text>
+    <rect x="150" y="518" width="190" height="76" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="168" y="550" fill="#f6f9fc" font-size="15" font-weight="700">Your agent</text>
+    <text x="168" y="572" fill="#a9bdd0" font-size="12">has its own DID</text>
+    <line x1="344" y1="556" x2="906" y2="556" stroke="#f6f9fc" stroke-width="2.5" stroke-dasharray="10 6" marker-start="url(#aw)" marker-end="url(#aw)"/>
+    <text x="587" y="544" fill="#f6f9fc" font-size="13" text-anchor="middle">find, authenticate, contact securely</text>
+    <text x="587" y="576" fill="#a9bdd0" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">did:wba identity · /.well-known/agent-descriptions</text>
+    <rect x="910" y="518" width="250" height="76" rx="12" fill="#1a2c44" stroke="#f6f9fc"/>
+    <text x="928" y="550" fill="#f6f9fc" font-size="15" font-weight="700">Unknown agent</text>
+    <text x="928" y="572" fill="#a9bdd0" font-size="12">another company, not preconfigured</text>
+
+    <text x="40" y="638" fill="#6f8aa3" font-size="12">Sources: MCP spec 2026-07-28 (architecture), Agent Client Protocol v2 overview, A2A spec v1.0.0, ANP 1.2 docs (getting started, discovery).</text>
+  </g>
+</svg>

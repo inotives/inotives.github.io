@@ -6,8 +6,6 @@ summary: "Multi-agent graph engineering is the design of roles, transitions, and
 series: building-ai-systems
 ---
 
-# Multi-Agent Graph Engineering Is a Workflow, Not a Swarm
-
 The phrase "multi-agent graph" can make a team reach for a coordinator, a delegation protocol, and five specialists before it has a task worth splitting. That is the wrong starting point.
 
 Graph engineering is useful because it asks a harder question: which transitions are allowed between pieces of work, and who owns them? In a multi-agent system, the nodes include agents, routers, deterministic checks, task records, and human approval points.
@@ -43,16 +41,18 @@ An agent graph should describe work that must happen, not a cast of characters y
                     |      |
              accepted|      |returned
                     v      v
-                  done   worker
+                  done   ready
 ```
 
-The arrows matter more than the labels. A worker cannot skip from a vague request to done. A reviewer does not silently rewrite the task. A returned task has a defined destination. The graph is small enough to hold in your head and strict enough to keep a continuous loop from making up its own process.
+The arrows matter more than the labels. A worker cannot skip from a vague request to done. A reviewer does not silently rewrite the task. A returned task has a defined destination: back to `ready`, where the worker picks it up again. The graph is small enough to hold in your head and strict enough to keep a continuous loop from making up its own process.
 
 ## AgentRig's task file is the shared edge
 
 Most multi-agent demos pass messages through an orchestrator's private state. That works until a run needs inspection, a human wants to intervene, or a new process takes over.
 
 AgentRig treats Markdown task files as canonical state. The planner creates the task. The worker updates its status and records evidence. The reviewer adds a decision or a return. The CLI can derive the queue from those files without a separate database that might disagree with the work itself.
+
+*Update, December 2026: since October, AgentRig moves a workspace to SQLite as the single canonical store for tasks and handoffs ([ADR 0004](https://github.com/inotives/agent-rig/blob/main/docs/adr/0004-sqlite-is-canonical-after-workflow-migration.md)), and the old Markdown files stay only as history. The point about one durable record between nodes still holds; the record just lives in a database now.*
 
 In graph terms, the task file is the durable edge between nodes. It carries the output that lets the next node act:
 
@@ -70,6 +70,8 @@ next_action: reviewer_inspect
 
 This is less glamorous than an agent-to-agent protocol. It is also easier to debug. A human can open the file. A failed loop can restart from it. A reviewer has an artifact to inspect instead of a summary generated from a disappearing conversation.
 
+![Two panels comparing where the state lives. Left, a swarm: planner, worker and reviewer message each other through a coordinator whose private context holds the plan, messages and decisions; when the run ends the state goes too, a human can't open the coordinator's context, a crashed loop has nothing to restart from, and review works from a summary of the conversation. Right, AgentRig: the three roles never message each other and each writes its part of one file, .agent-rig/_shared/tasks/task-0042.md. The planner writes id, goal, depends_on and verification; the worker writes status in_progress, then status review and notes; the reviewer writes accept, which makes the task done, or a return with finding, required_fix and next_action, which sends it back to the worker. A human, the CLI commands tasks next and status, and a restarted loop also read the file.](/assets/images/mag-task-file-edge.svg)
+
 ## The planner is a graph designer, not a task generator
 
 Planning is where the topology becomes real. A good plan does more than divide a request into smaller tickets. It defines dependencies, acceptance conditions, and the order in which evidence becomes available.
@@ -85,6 +87,8 @@ task-4: review live ingest and dbt evidence
 
 The order prevents task-3 from guessing the provider's raw shape and prevents task-4 from reviewing a structural parse as if it were a live-data result. The planner has drawn a graph where each result unlocks the evidence needed by the next node.
 
+![The provider plan drawn two ways. Top, ordered by information flow: task-1 defines the provider contract and seed data and passes on a contract to extract against; task-2 adds extraction and raw persistence and passes on the provider's real raw shape; task-3 models staging and mart data and passes on built models to run on live data; task-4 reviews live ingest and dbt evidence. Bottom, split by agent count with four agents starting at once: agent A on task-1 can start because it needs nothing upstream; agent B on task-2 starts before the contract is settled; agent C on task-3 has no raw data yet and guesses the raw shape, so its models are built on a guess; agent D on task-4 reviews a structural parse as if it were a live-data result, an approval without evidence. The agent split is illustrative.](/assets/images/mag-information-flow.svg)
+
 This is the useful extension of graph engineering for multi-agent work: dependencies should be based on information flow, not on the number of agents available.
 
 ## Keep routing deterministic until it cannot be
@@ -95,6 +99,8 @@ That flexibility has a cost. You now need to debug the routing decision as well 
 
 AgentRig's worker-reviewer loop starts with a deterministic rule: review work first; otherwise select the next dependency-ready task. A lock prevents two loops from claiming the same queue. The worker sets a task to `in_progress`; a reviewer moves it forward or returns it.
 
+![Flowchart of one loop tick. Is the lock free? No: stop, another loop owns the queue. Yes: is any task in status review? Yes: the reviewer inspects it and either accepts it, making it done, or returns it to the worker. No: is there a ready task whose depends_on are all done? Yes: the worker claims it, sets in_progress, does and verifies the work, and sets review. No: idle until the next tick. Beside it, an illustrative queue: task-0041 done; task-0042 in review, which the reviewer takes this tick; task-0043 ready but depending on task-0042, so not eligible yet; task-0044 ready with no dependencies, waiting behind review; task-0045 blocked. If task-0042 is accepted, the next tick finds task-0043 and task-0044 both dependency-ready.](/assets/images/mag-loop-tick.svg)
+
 That is a good default. Use an LLM router only when the queue really contains work that cannot be classified with task metadata. Even then, constrain its output to a small set of valid transitions. "Choose the next step" is not a graph edge.
 
 ## A reviewer is a control node
@@ -104,7 +110,8 @@ In a swarm model, review often becomes another agent that comments in prose. In 
 A return should be structured enough that the worker can recover without replaying the whole run:
 
 ```yaml
-status: returned
+status: ready
+review: returned
 finding: Retry inserts duplicate provider records
 evidence: Same snapshot creates two rows for one provider record ID
 root_cause: Shared insert path has no conflict target

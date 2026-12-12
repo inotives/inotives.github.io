@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Where the state lives: in the orchestrator, or in a task file</title>
+  <desc id="desc">Two ways to pass work between a planner, a worker and a reviewer. Left, a swarm: the three roles message each other through a coordinator, and the state lives in the coordinator's private context, which a human cannot open and which is gone when the run ends. Right, AgentRig: the roles never message each other. Each reads and writes one Markdown task file, .agent-rig/_shared/tasks/task-0042.md. The planner writes id, goal, depends_on and verification. The worker writes status in_progress, then status review and notes with its evidence. The reviewer writes the decision: accept, which makes the task done, or a return with finding, required_fix and next_action, which sends it back to the worker. Three more readers use the same file: a human opens it, the CLI commands tasks next and status derive the queue and the loop state from it, and a restarted loop resumes from it. Field names follow the post's examples; the layout is illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The task file is the edge between roles</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A swarm keeps its state in a conversation. AgentRig keeps it in a file that every role, the CLI and a human can open.</text>
+
+    <!-- left panel: swarm -->
+    <rect x="40" y="112" width="360" height="500" rx="14" fill="#0f1d2f"/>
+    <text x="60" y="142" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">SWARM</text>
+    <rect x="130" y="250" width="180" height="96" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="220" y="280" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">coordinator</text>
+    <text x="220" y="304" fill="#a9bdd0" font-size="12" text-anchor="middle">private context:</text>
+    <text x="220" y="322" fill="#a9bdd0" font-size="12" text-anchor="middle">plan, messages, decisions</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="70" y="168" width="110" height="38" rx="19" fill="#1b3350"/><text x="125" y="192" fill="#f6f9fc">planner</text>
+      <rect x="260" y="168" width="110" height="38" rx="19" fill="#1b3350"/><text x="315" y="192" fill="#f6f9fc">worker</text>
+      <rect x="165" y="392" width="110" height="38" rx="19" fill="#1b3350"/><text x="220" y="416" fill="#f6f9fc">reviewer</text>
+    </g>
+    <g stroke="#4f6780" stroke-width="2" stroke-dasharray="5 5" fill="none">
+      <path d="M140 208 L175 248"/><path d="M300 208 L265 248"/><path d="M220 348 V390"/>
+      <path d="M182 187 H258"/>
+    </g>
+    <text x="220" y="476" fill="#f0a35e" font-size="13" text-anchor="middle" font-weight="700">When the run ends, the state goes too</text>
+    <g fill="#a9bdd0" font-size="12.5">
+      <text x="60" y="510">· a human can't open the coordinator's context</text>
+      <text x="60" y="532">· a crashed loop has nothing to restart from</text>
+      <text x="60" y="554">· review works from a summary of the</text>
+      <text x="72" y="572">conversation, not the work</text>
+    </g>
+
+    <!-- right panel: AgentRig -->
+    <rect x="420" y="112" width="740" height="500" rx="14" fill="#0f1d2f"/>
+    <text x="440" y="142" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">AGENTRIG</text>
+
+    <!-- roles -->
+    <rect x="440" y="166" width="210" height="104" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="456" y="192" fill="#6cb6ff" font-size="15" font-weight="700">planner</text>
+    <text x="456" y="214" fill="#a9bdd0" font-size="12">writes</text>
+    <text x="456" y="234" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">id, goal</text>
+    <text x="456" y="254" fill="#f6f9fc" font-size="12" font-family="ui-monospace,Menlo,monospace">depends_on, verification</text>
+
+    <rect x="440" y="300" width="210" height="104" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="456" y="326" fill="#c9a2ff" font-size="15" font-weight="700">worker</text>
+    <text x="456" y="348" fill="#a9bdd0" font-size="12">writes</text>
+    <text x="456" y="368" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">status: in_progress</text>
+    <text x="456" y="388" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">status: review, notes</text>
+
+    <rect x="440" y="434" width="210" height="124" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="456" y="460" fill="#f0a35e" font-size="15" font-weight="700">reviewer</text>
+    <text x="456" y="482" fill="#a9bdd0" font-size="12">writes accept, or a return:</text>
+    <text x="456" y="502" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">finding</text>
+    <text x="456" y="522" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">required_fix</text>
+    <text x="456" y="542" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">next_action</text>
+
+    <!-- file -->
+    <path d="M690 176 H930 L960 206 V546 H690 Z" fill="#132a42" stroke="#6cb6ff" stroke-width="1.5"/>
+    <path d="M930 176 V206 H960" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="706" y="202" fill="#6cb6ff" font-size="12" font-family="ui-monospace,Menlo,monospace">.agent-rig/_shared/tasks/</text>
+    <text x="706" y="222" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">task-0042.md</text>
+    <line x1="706" y1="236" x2="944" y2="236" stroke="#2a3f58"/>
+    <g font-size="12.5" font-family="ui-monospace,Menlo,monospace">
+      <text x="706" y="260" fill="#6cb6ff">id: task-0042</text>
+      <text x="706" y="282" fill="#6cb6ff">depends_on: [task-0041]</text>
+      <text x="706" y="304" fill="#6cb6ff">goal: …idempotent</text>
+      <text x="706" y="326" fill="#6cb6ff">verification: pytest …</text>
+      <line x1="706" y1="340" x2="944" y2="340" stroke="#2a3f58"/>
+      <text x="706" y="364" fill="#c9a2ff">status: review</text>
+      <text x="706" y="386" fill="#c9a2ff">notes: raw stays append-only</text>
+      <line x1="706" y1="400" x2="944" y2="400" stroke="#2a3f58"/>
+      <text x="706" y="424" fill="#f0a35e">decision: accept → done</text>
+      <text x="706" y="446" fill="#f0a35e">  or return → worker</text>
+    </g>
+    <text x="706" y="480" fill="#a9bdd0" font-size="12">Roles never message each other.</text>
+    <text x="706" y="498" fill="#a9bdd0" font-size="12">Each one reads the file, acts,</text>
+    <text x="706" y="516" fill="#a9bdd0" font-size="12">and writes its part back.</text>
+
+    <!-- role arrows -->
+    <g stroke-width="2" fill="none">
+      <path d="M652 218 H686" stroke="#6cb6ff" marker-end="url(#a)"/>
+      <path d="M652 352 H686" stroke="#c9a2ff" marker-end="url(#a)"/>
+      <path d="M652 496 H686" stroke="#f0a35e" marker-end="url(#a)"/>
+    </g>
+
+    <!-- readers -->
+    <g stroke="#4f6780" stroke-width="2" fill="none">
+      <path d="M962 238 H994" marker-end="url(#a)"/>
+      <path d="M962 360 H994" marker-end="url(#a)"/>
+      <path d="M962 482 H994" marker-end="url(#a)"/>
+    </g>
+    <text x="1000" y="164" fill="#a9bdd0" font-size="12" font-weight="700" letter-spacing="1">ALSO READ IT</text>
+    <rect x="998" y="206" width="146" height="66" rx="10" fill="#1a2c44"/>
+    <text x="1012" y="232" fill="#f6f9fc" font-size="14" font-weight="700">a human</text>
+    <text x="1012" y="254" fill="#a9bdd0" font-size="12">opens and edits it</text>
+    <rect x="998" y="320" width="146" height="82" rx="10" fill="#1a2c44"/>
+    <text x="1012" y="346" fill="#f6f9fc" font-size="14" font-weight="700">the CLI</text>
+    <text x="1012" y="366" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace">tasks next</text>
+    <text x="1012" y="386" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace">status</text>
+    <rect x="998" y="450" width="146" height="66" rx="10" fill="#1a2c44"/>
+    <text x="1012" y="476" fill="#f6f9fc" font-size="14" font-weight="700">a restarted loop</text>
+    <text x="1012" y="498" fill="#a9bdd0" font-size="12">resumes from it</text>
+
+    <text x="40" y="650" fill="#f6f9fc" font-size="14"><tspan font-weight="700">No second store to disagree with the work.</tspan> The queue is derived from the task files themselves.</text>
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Field names from the post's task and return examples; task path from the AgentRig docs (docs/tasks.md, August 2026). Layout illustrative.</text>
+  </g>
+</svg>

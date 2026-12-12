@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Three groups of audit columns on one financial row</title>
+  <desc id="desc">An auditable, pipeline-loaded, versioned row carries three column groups, each answering a different question. Who touched the row: created_at and created_by, updated_at and updated_by, deleted_at and deleted_by, and deletion_reason, set by column defaults and a BEFORE UPDATE trigger that reads app.actor. Where it came from: source_system, source_run_id, source_record_id, source_observed_at and ingested_at, set by the pipeline on load. What it meant and when: effective_from, effective_to and mapping_status, where a change closes the old row and inserts a new one. Below, an illustrative timeline for one row on 25 July 2026: the provider observes the fact at 08:58 (source_observed_at); pipeline run pipeline:coingecko:run_20260725_0900 inserts it at 09:00 (ingested_at and created_at); a reviewer edits it at 14:30, and the trigger writes updated_at 14:30 and updated_by user:alice@example.com from app.actor; deleted_at stays null, so the row is active. Four timestamps, four different moments.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One row, three questions</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each column group answers something the others can't. Keep them apart.</text>
+
+    <!-- group A -->
+    <rect x="40" y="112" width="360" height="250" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="142" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="0.5">WHO TOUCHED THE ROW?</text>
+    <g fill="#f6f9fc" font-size="15" font-family="ui-monospace,Menlo,monospace">
+      <text x="60" y="180">created_at / created_by</text>
+      <text x="60" y="210">updated_at / updated_by</text>
+      <text x="60" y="240">deleted_at / deleted_by</text>
+      <text x="60" y="270">deletion_reason</text>
+    </g>
+    <line x1="60" y1="296" x2="380" y2="296" stroke="#2a3f58"/>
+    <text x="60" y="322" fill="#a9bdd0" font-size="13">Set by column defaults and a</text>
+    <text x="60" y="342" fill="#a9bdd0" font-size="13">BEFORE UPDATE trigger reading app.actor</text>
+
+    <!-- group B -->
+    <rect x="420" y="112" width="360" height="250" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="440" y="142" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="0.5">WHERE DID IT COME FROM?</text>
+    <g fill="#f6f9fc" font-size="15" font-family="ui-monospace,Menlo,monospace">
+      <text x="440" y="176">source_system</text>
+      <text x="440" y="204">source_run_id</text>
+      <text x="440" y="232">source_record_id</text>
+      <text x="440" y="260">source_observed_at</text>
+      <text x="440" y="288">ingested_at</text>
+    </g>
+    <line x1="440" y1="306" x2="760" y2="306" stroke="#2a3f58"/>
+    <text x="440" y="332" fill="#a9bdd0" font-size="13">Set by the pipeline on load</text>
+
+    <!-- group C -->
+    <rect x="800" y="112" width="360" height="250" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="820" y="142" fill="#c9a2ff" font-size="13" font-weight="700" letter-spacing="0.5">WHAT DID IT MEAN, AND WHEN?</text>
+    <g fill="#f6f9fc" font-size="15" font-family="ui-monospace,Menlo,monospace">
+      <text x="820" y="180">effective_from</text>
+      <text x="820" y="210">effective_to</text>
+      <text x="820" y="240">mapping_status</text>
+    </g>
+    <line x1="820" y1="296" x2="1140" y2="296" stroke="#2a3f58"/>
+    <text x="820" y="322" fill="#a9bdd0" font-size="13">A change closes the old row</text>
+    <text x="820" y="342" fill="#a9bdd0" font-size="13">and inserts a new one</text>
+
+    <!-- timeline -->
+    <text x="40" y="406" fill="#f6f9fc" font-size="17" font-weight="700">One row's timestamps, 25 July 2026</text>
+    <line x1="80" y1="500" x2="1120" y2="500" stroke="#2a3f58" stroke-width="2"/>
+    <g font-size="13" fill="#6f8aa3">
+      <text x="80" y="528" text-anchor="middle">08:00</text>
+      <text x="340" y="528" text-anchor="middle">10:00</text>
+      <text x="600" y="528" text-anchor="middle">12:00</text>
+      <text x="860" y="528" text-anchor="middle">14:00</text>
+      <text x="1120" y="528" text-anchor="middle">16:00</text>
+    </g>
+    <g stroke="#2a3f58"><line x1="340" y1="494" x2="340" y2="506"/><line x1="600" y1="494" x2="600" y2="506"/><line x1="860" y1="494" x2="860" y2="506"/><line x1="80" y1="494" x2="80" y2="506"/><line x1="1120" y1="494" x2="1120" y2="506"/></g>
+
+    <!-- 08:58 -->
+    <line x1="205" y1="440" x2="205" y2="500" stroke="#f0a35e" stroke-dasharray="3 3"/>
+    <circle cx="205" cy="500" r="7" fill="#f0a35e"/>
+    <text x="215" y="436" fill="#f0a35e" font-size="13" font-family="ui-monospace,Menlo,monospace">source_observed_at 08:58</text>
+    <text x="215" y="456" fill="#a9bdd0" font-size="12">provider saw the fact</text>
+    <!-- 09:00 -->
+    <line x1="210" y1="500" x2="210" y2="560" stroke="#6cb6ff" stroke-dasharray="3 3"/>
+    <circle cx="210" cy="500" r="7" fill="#6cb6ff" fill-opacity="0.85"/>
+    <text x="222" y="568" fill="#6cb6ff" font-size="13" font-family="ui-monospace,Menlo,monospace">ingested_at, created_at 09:00</text>
+    <text x="222" y="588" fill="#a9bdd0" font-size="12">created_by pipeline:coingecko:run_20260725_0900</text>
+    <!-- 14:30 -->
+    <line x1="925" y1="440" x2="925" y2="500" stroke="#6cb6ff" stroke-dasharray="3 3"/>
+    <circle cx="925" cy="500" r="7" fill="#6cb6ff"/>
+    <text x="935" y="436" fill="#6cb6ff" font-size="13" font-family="ui-monospace,Menlo,monospace">updated_at 14:30</text>
+    <text x="935" y="456" fill="#a9bdd0" font-size="12">updated_by user:alice@example.com</text>
+    <text x="935" y="474" fill="#a9bdd0" font-size="12">(trigger, from app.actor)</text>
+    <!-- deleted -->
+    <text x="1120" y="568" fill="#c9a2ff" font-size="13" font-family="ui-monospace,Menlo,monospace" text-anchor="end">deleted_at null</text>
+    <text x="1120" y="588" fill="#a9bdd0" font-size="12" text-anchor="end">row still active</text>
+
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Illustrative times. Column names, actor strings and trigger from the post's examples.</text>
+  </g>
+</svg>

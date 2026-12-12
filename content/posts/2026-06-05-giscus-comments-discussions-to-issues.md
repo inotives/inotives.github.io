@@ -5,8 +5,6 @@ tags: [giscus, github-discussions, comments, static-site, workflow, github-actio
 summary: "Giscus gives you a full comment system on a static site for free — backed by GitHub Discussions. Pair it with a workflow that converts bug reports from comments into issues, and you get a lightweight community feedback loop with zero infrastructure cost."
 ---
 
-## Free Comments on a Static Site: Giscus + Discussion-to-Issue Pipeline
-
 Static sites are fast, cheap, and simple. But they lack a native comments section — every visitor is a passive reader with no way to react or respond. You could bolt on a third-party comment service (Disqus, Commento), but that means ads, a monthly bill, or handing your comment data to someone else.
 
 Giscus solves this differently: it uses **GitHub Discussions** as the comment backend. Every comment on your site is a GitHub Discussion comment. No database, no API key, no monthly fee.
@@ -23,6 +21,8 @@ Giscus loads a JavaScript widget on your page that authenticates readers via the
 2. Giscus checks if a Discussion exists for that page URL in your repo
 3. If yes: it loads the thread as comments. If no: the widget renders an empty state (a new Discussion is auto-created when someone submits the first comment or reaction)
 4. The reader signs in with their GitHub account, posts a comment, and it lands as a Discussion comment in your repo — no moderation dashboard, no spam filter, just the familiar GitHub UI
+
+![Flow from a note page to a GitHub Discussion. 1: a reader opens a note at a URL like inotives.github.io/notes/2026-06-05-giscus-…. 2: Note.jsx injects giscus client.js on every slug change with data-repo inotives/inotives.github.io, data-category General, data-mapping url and data-strict 0. 3: the giscus iframe, served from giscus.app, searches Discussions for a title containing the page URL; strict 0 means a fuzzy title search with no hash check. 4: the GitHub Discussion in category General, one per page URL, holds the comments and reactions. If a matching discussion is found, the thread renders and the reader signs in with GitHub to reply. If not, the widget is empty and the giscus bot creates the discussion, titled with the URL, on the first comment or reaction.](/assets/images/gsc-comment-flow.svg)
 
 The setup cost is one configuration script tag:
 
@@ -44,7 +44,7 @@ The setup cost is one configuration script tag:
 </script>
 ```
 
-The only repo-side requirement: **enable Discussions** in your repo Settings tab. That's it.
+The repo-side requirements, per giscus.app: the repo is **public**, the **giscus app** is installed on it, and **Discussions** are enabled in the Settings tab.
 
 ## Injecting Giscus Into a React SPA
 
@@ -86,8 +86,8 @@ This is where the setup becomes more than just a comment widget. Reader comments
 When a discussion contains a clear bug report or feature request:
 
 1. Open the discussion in your repo's Discussions tab
-2. Click **"Create issue from discussion"** (GitHub's built-in button at the bottom of every discussion)
-3. The new issue links back to the original discussion, preserving context
+2. Click **"Create issue from discussion"** (GitHub's built-in button in the discussion's right sidebar; it needs triage permission)
+3. Check the new issue links to the original discussion, and paste the discussion URL into the issue body if it doesn't, so the context travels with it
 4. Close the discussion with a note pointing to the issue
 5. Work the issue normally
 
@@ -103,6 +103,8 @@ name: Discussion to Issue
 on:
   discussion:
     types: [labeled]
+permissions:
+  issues: write
 jobs:
   convert:
     if: github.event.label.name == 'bug' || github.event.label.name == 'feature-request'
@@ -142,13 +144,15 @@ Whether manual or automated, the triage step needs a consistent set of labels:
 
 The key insight: **not every comment needs to become an issue.** Questions get answered and closed. Praise stays as-is. Only actionable reports — bugs and feature requests — cross the discussion-to-issue boundary.
 
+![Discussion-to-issue pipeline. A reader comment arrives as a Discussion and the maintainer applies one of five labels. bug and feature-request go to conversion: manually with the Create issue from discussion button in the right sidebar (needs triage permission, about 10 seconds, enough at a few comments a week), or automatically with a GitHub Actions workflow on discussion types labeled, filtered to bug or feature-request, running actions/github-script@v7 and github.rest.issues.create. The resulting issue is titled [BUG] or [FEATURE] plus the discussion title, links to the discussion, copies its text and carries the label. question is answered and closed, duplicate is linked to the canonical thread and closed, spam is hidden or deleted; those three stay in Discussions.](/assets/images/gsc-discussion-to-issue.svg)
+
 ## Why This Setup Works
 
 **No infra cost.** Giscus is a CDN-served script. GitHub Discussions and Issues are free. The total cost is $0.
 
 **No moderation burden.** Because commenters authenticate via GitHub, spam is virtually non-existent. You moderate through the same GitHub UI you already use for code.
 
-**No data lock-in.** Every comment lives in your repo as markdown. If you stop using Giscus, the data stays in GitHub Discussions — exportable, searchable, and yours.
+**No data lock-in.** Every comment lives in your repo's GitHub Discussions, written in Markdown. If you stop using Giscus, the data stays in GitHub Discussions — exportable, searchable, and yours.
 
 **The discussion-to-issue pipeline gives comments a second life.** A reader reporting a calculation error in a stock analysis post doesn't just leave a comment — they trigger a tracked issue with a fix timeline. The conversation doesn't dead-end in a widget. It feeds back into the work.
 

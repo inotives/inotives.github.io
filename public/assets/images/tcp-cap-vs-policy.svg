@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">A fixed token cap versus a learned stopping policy</title>
+  <desc id="desc">Illustrative numbers. Three tasks: a one-step unit conversion, a concurrency bug that needs a few checks, and an olympiad problem that needs a long proof. Left, a fixed max_tokens ceiling of 6,000: the conversion needs about 600 tokens but spends 3,000 re-checking; the bug needs about 4,000 and pads to 6,000; the olympiad problem hits the 6,000 cap mid-proof and produces no answer. Right, learned stopping: the conversion stops at about 600, the bug at about 4,000 once checked, and the olympiad problem spends about 20,000 and finishes. Footer: BottleCap reports out-of-domain truncation falling from 2.9% to 0.4% for ThinkingCap-Qwen3.6-27B.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1a2c44"/><line x1="0" y1="0" x2="0" y2="8" stroke="#4f6780" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three tasks under a fixed cap and under learned stopping</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Solid bars are work that moves the answer; hatched bars are tokens spent after the answer was already settled.</text>
+        <rect x="40" y="120" width="540" height="400" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="64" y="154" fill="#f0a35e" font-size="13" font-weight="700">FIXED CEILING</text>
+    <text x="64" y="176" fill="#a9bdd0" font-size="13">Same budget for every task</text>
+    <line x1="64" x2="64" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="64" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">0k</text>
+    <line x1="174" x2="174" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="174" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">6k</text>
+    <line x1="284" x2="284" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="284" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">12k</text>
+    <line x1="394" x2="394" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="394" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">18k</text>
+    <line x1="504" x2="504" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="504" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">24k</text>
+    <text x="64" y="502" fill="#6f8aa3" font-size="11">thinking tokens</text>
+    <line x1="174" x2="174" y1="236" y2="268" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 3"/>
+    <line x1="174" x2="174" y1="316" y2="348" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 3"/>
+    <line x1="174" x2="174" y1="396" y2="428" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="180" y="208" fill="#f0a35e" font-size="12" font-weight="700">max_tokens 6,000</text>
+    <text x="64" y="232" fill="#f6f9fc" font-size="14" font-weight="700">Unit conversion</text>
+    <text x="234" y="232" fill="#a9bdd0" font-size="12">one step</text>
+    <rect x="64" y="242" width="11.0" height="20" rx="3" fill="#f0a35e"/>
+    <rect x="75.0" y="242" width="44.0" height="20" rx="3" fill="url(#hatch)" stroke="#4f6780"/>
+    <text x="184.0" y="257" fill="#a9bdd0" font-size="12" font-weight="700">answer after re-checking</text>
+    <text x="64" y="312" fill="#f6f9fc" font-size="14" font-weight="700">Concurrency bug</text>
+    <text x="234" y="312" fill="#a9bdd0" font-size="12">a few checks</text>
+    <rect x="64" y="322" width="73.3" height="20" rx="3" fill="#f0a35e"/>
+    <rect x="137.3" y="322" width="36.7" height="20" rx="3" fill="url(#hatch)" stroke="#4f6780"/>
+    <text x="184.0" y="337" fill="#a9bdd0" font-size="12" font-weight="700">answer, then padding</text>
+    <text x="64" y="392" fill="#f6f9fc" font-size="14" font-weight="700">Olympiad problem</text>
+    <text x="234" y="392" fill="#a9bdd0" font-size="12">long proof</text>
+    <rect x="64" y="402" width="110.0" height="20" rx="3" fill="#f0a35e"/>
+    <text x="184.0" y="417" fill="#f0a35e" font-size="12" font-weight="700">cut off: no answer</text>
+    <rect x="620" y="120" width="540" height="400" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="644" y="154" fill="#6cb6ff" font-size="13" font-weight="700">LEARNED STOPPING</text>
+    <text x="644" y="176" fill="#a9bdd0" font-size="13">Budget follows the task</text>
+    <line x1="644" x2="644" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="644" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">0k</text>
+    <line x1="754" x2="754" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="754" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">6k</text>
+    <line x1="864" x2="864" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="864" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">12k</text>
+    <line x1="974" x2="974" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="974" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">18k</text>
+    <line x1="1084" x2="1084" y1="210" y2="460" stroke="#2a3f58"/>
+    <text x="1084" y="478" fill="#6f8aa3" font-size="11" text-anchor="middle">24k</text>
+    <text x="644" y="502" fill="#6f8aa3" font-size="11">thinking tokens</text>
+    <text x="644" y="232" fill="#f6f9fc" font-size="14" font-weight="700">Unit conversion</text>
+    <text x="814" y="232" fill="#a9bdd0" font-size="12">one step</text>
+    <rect x="644" y="242" width="11.0" height="20" rx="3" fill="#6cb6ff"/>
+    <text x="665.0" y="257" fill="#a9bdd0" font-size="12" font-weight="700">stops early</text>
+    <text x="644" y="312" fill="#f6f9fc" font-size="14" font-weight="700">Concurrency bug</text>
+    <text x="814" y="312" fill="#a9bdd0" font-size="12">a few checks</text>
+    <rect x="644" y="322" width="73.3" height="20" rx="3" fill="#6cb6ff"/>
+    <text x="727.3" y="337" fill="#a9bdd0" font-size="12" font-weight="700">stops when checked</text>
+    <text x="644" y="392" fill="#f6f9fc" font-size="14" font-weight="700">Olympiad problem</text>
+    <text x="814" y="392" fill="#a9bdd0" font-size="12">long proof</text>
+    <rect x="644" y="402" width="366.7" height="20" rx="3" fill="#6cb6ff"/>
+    <text x="1020.7" y="417" fill="#6cb6ff" font-size="12" font-weight="700">finishes</text>
+    <text x="40" y="570" fill="#a9bdd0" font-size="13">Measured: across BottleCap's out-of-domain runs, traces cut off by the generation cap fell from 2.9% (base) to 0.4% (ThinkingCap).</text>
+    <text x="40" y="596" fill="#6f8aa3" font-size="12">Task token counts are illustrative. Truncation figures: ThinkingCap-Qwen3.6-27B model card, BottleCap AI.</text>
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Which guard stops which bad analytics request</title>
+  <desc id="desc">Five illustrative requests checked by MCP validation and by the ClickHouse read-only role. DROP TABLE marts.daily_exchange_volume: MCP rejects the blocked verb drop, and readonly = 1 would refuse it anyway. SELECT from a raw payload table: MCP rejects it because the table is not in marts, and the role has no grant outside marts. "What changed recently?" over trade ticks with no observed_at filter: MCP rejects the missing time filter, and max_rows_to_read of 100 million or max_bytes_to_read of 5 GB would stop the scan. A heavy aggregation over two years of a daily mart with a report_date filter: MCP passes it and adds LIMIT 100, then ClickHouse kills it at max_memory_usage 2 GB or max_execution_time 30 seconds. BTC volume by exchange last week: both pass and the rows return with freshness metadata. Only the hard limits in the role catch the expensive query that looks valid.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="650" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Do both: which guard stops which request</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">MCP validation gives the friendly error. The ClickHouse role is the boundary that holds when the SQL looks fine.</text>
+
+    <text x="56" y="128" fill="#a9bdd0" font-size="13" font-weight="700">REQUEST</text>
+    <text x="620" y="128" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">MCP VALIDATION</text>
+    <text x="960" y="128" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">CLICKHOUSE READ-ONLY ROLE</text>
+
+    <g font-size="13">
+      <!-- row 1 -->
+      <rect x="40" y="142" width="1120" height="78" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="172" fill="#f6f9fc" font-weight="700">DROP TABLE marts.daily_exchange_volume</text>
+      <text x="56" y="194" fill="#a9bdd0" font-size="12">a mutation dressed up as a question</text>
+      <rect x="480" y="160" width="280" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="620" y="186" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ blocked verb: drop</text>
+      <rect x="820" y="160" width="280" height="42" rx="21" fill="#2c2445"/>
+      <text x="960" y="186" fill="#c9a2ff" text-anchor="middle">backstop: readonly = 1</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="232" width="1120" height="78" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="262" fill="#f6f9fc" font-weight="700">SELECT * FROM a raw payload table</text>
+      <text x="56" y="284" fill="#a9bdd0" font-size="12">provider quirks, nested JSON</text>
+      <rect x="480" y="250" width="280" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="620" y="276" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ not in marts.*</text>
+      <rect x="820" y="250" width="280" height="42" rx="21" fill="#2c2445"/>
+      <text x="960" y="276" fill="#c9a2ff" text-anchor="middle">backstop: no grant outside marts</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="322" width="1120" height="78" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="352" fill="#f6f9fc" font-weight="700">"What changed recently?" on trade ticks</text>
+      <text x="56" y="374" fill="#a9bdd0" font-size="12">no observed_at filter, two years of rows</text>
+      <rect x="480" y="340" width="280" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="620" y="366" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ required time filter missing</text>
+      <rect x="820" y="340" width="280" height="42" rx="21" fill="#2c2445"/>
+      <text x="960" y="366" fill="#c9a2ff" text-anchor="middle">backstop: 100M rows / 5 GB read</text>
+
+      <!-- row 4 -->
+      <rect x="40" y="412" width="1120" height="78" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="56" y="442" fill="#f6f9fc" font-weight="700">Heavy GROUP BY over two years of a daily mart</text>
+      <text x="56" y="464" fill="#a9bdd0" font-size="12">has a report_date filter, looks valid</text>
+      <rect x="480" y="430" width="280" height="42" rx="21" fill="#1b3350"/>
+      <text x="620" y="456" fill="#6cb6ff" text-anchor="middle">✓ passes, adds LIMIT 100</text>
+      <rect x="820" y="430" width="280" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="960" y="456" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ killed at 2 GB or 30 s</text>
+
+      <!-- row 5 -->
+      <rect x="40" y="502" width="1120" height="78" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="56" y="532" fill="#f6f9fc" font-weight="700">BTC volume by exchange, last week</text>
+      <text x="56" y="554" fill="#a9bdd0" font-size="12">a curated mart, a 7-day window</text>
+      <rect x="480" y="520" width="280" height="42" rx="21" fill="#1b3350"/>
+      <text x="620" y="546" fill="#6cb6ff" text-anchor="middle">✓ passes, audited</text>
+      <rect x="820" y="520" width="280" height="42" rx="21" fill="#1b3350"/>
+      <text x="960" y="546" fill="#6cb6ff" text-anchor="middle">✓ rows + freshness returned</text>
+    </g>
+
+    <text x="40" y="626" fill="#6f8aa3" font-size="12">Illustrative requests. Blocked verbs, time-filter rule and role limits (readonly = 1, 30 s, 2 GB memory, 100M rows, 5 GB read) from the post.</text>
+  </g>
+</svg>

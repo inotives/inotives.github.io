@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Discussion-to-issue pipeline: triage labels decide which comments become issues</title>
+  <desc id="desc">A reader comment arrives as a GitHub Discussion and gets one of five triage labels. Two labels, bug and feature-request, cross into issues. Manual path: click Create issue from discussion in the discussion's right sidebar, about 10 seconds, enough for a few comments a week. Automated path: the discussion labeled event starts a GitHub Actions workflow, actions/github-script calls github.rest.issues.create, and the issue is titled [BUG] or [FEATURE] plus the discussion title, with a link back to the discussion and the same label. The other three labels stay in Discussions: question is answered and closed, duplicate is linked to the canonical thread and closed, spam is hidden or deleted.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five labels, two of them become issues</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Triage happens in Discussions. Only bug and feature-request cross into the issue tracker.</text>
+
+    <!-- zone headers -->
+    <rect x="40" y="112" width="330" height="24" rx="6" fill="#2c2445"/><text x="205" y="129" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">DISCUSSIONS</text>
+    <rect x="390" y="112" width="500" height="24" rx="6" fill="#1b3350"/><text x="640" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">CONVERSION</text>
+    <rect x="910" y="112" width="250" height="24" rx="6" fill="#3a2a1c"/><text x="1035" y="129" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">ISSUES</text>
+
+    <!-- discussion -->
+    <rect x="40" y="156" width="330" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="188" fill="#f6f9fc" font-size="15" font-weight="700">Reader comment</text>
+    <text x="58" y="212" fill="#a9bdd0" font-size="13">a Discussion in the repo, via giscus</text>
+    <text x="58" y="234" fill="#a9bdd0" font-size="13">maintainer applies one triage label</text>
+    <path d="M205 252 V272" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- labels -->
+    <g font-size="13" font-family="ui-monospace,monospace" font-weight="700">
+      <rect x="40" y="278" width="330" height="40" rx="8" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="58" y="303" fill="#f0a35e">bug</text>
+      <rect x="40" y="326" width="330" height="40" rx="8" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="58" y="351" fill="#f0a35e">feature-request</text>
+      <rect x="40" y="390" width="330" height="40" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="58" y="415" fill="#a9bdd0">question</text>
+      <rect x="40" y="438" width="330" height="40" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="58" y="463" fill="#a9bdd0">duplicate</text>
+      <rect x="40" y="486" width="330" height="40" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="58" y="511" fill="#a9bdd0">spam</text>
+    </g>
+    <g font-size="12.5" fill="#6f8aa3" text-anchor="end">
+      <text x="356" y="415">answer, close when resolved</text>
+      <text x="356" y="463">link canonical thread, close</text>
+      <text x="356" y="511">hide or delete</text>
+    </g>
+    <line x1="40" y1="377" x2="370" y2="377" stroke="#2a3f58" stroke-dasharray="4 4"/>
+    <text x="40" y="548" fill="#6f8aa3" font-size="12">below the dashed line: stays in Discussions</text>
+
+    <!-- manual -->
+    <rect x="410" y="168" width="460" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="428" y="198" fill="#6cb6ff" font-size="12" font-weight="700">MANUAL</text>
+    <text x="428" y="224" fill="#f6f9fc" font-size="15" font-weight="700">“Create issue from discussion”</text>
+    <text x="428" y="248" fill="#a9bdd0" font-size="13">button in the discussion's right sidebar</text>
+    <text x="428" y="268" fill="#a9bdd0" font-size="13">needs triage permission on the repo</text>
+    <text x="428" y="298" fill="#6f8aa3" font-size="12">about 10 seconds; enough at a few comments a week</text>
+
+    <!-- automated -->
+    <rect x="410" y="338" width="460" height="188" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="428" y="368" fill="#6cb6ff" font-size="12" font-weight="700">AUTOMATED · GITHUB ACTIONS</text>
+    <g font-size="12.5" font-family="ui-monospace,monospace" fill="#6cb6ff">
+      <text x="428" y="396">on: discussion: types: [labeled]</text>
+      <text x="428" y="420">if: label is bug or feature-request</text>
+      <text x="428" y="444">actions/github-script@v7</text>
+      <text x="428" y="468">github.rest.issues.create(…)</text>
+    </g>
+    <text x="428" y="500" fill="#6f8aa3" font-size="12">no human step once the label is applied</text>
+
+    <!-- arrows from labels to conversion -->
+    <path d="M370 298 H390 V243 H404" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M370 346 H390 V432 H404" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M390 298 V346" stroke="#4f6780" stroke-width="2"/>
+
+    <!-- issue -->
+    <rect x="910" y="230" width="250" height="230" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="928" y="262" fill="#f6f9fc" font-size="15" font-weight="700">Issue</text>
+    <text x="928" y="290" fill="#f0a35e" font-size="12.5" font-family="ui-monospace,monospace">[BUG] &lt;title&gt;</text>
+    <text x="928" y="310" fill="#f0a35e" font-size="12.5" font-family="ui-monospace,monospace">[FEATURE] &lt;title&gt;</text>
+    <text x="928" y="340" fill="#a9bdd0" font-size="13">body: link to the discussion</text>
+    <text x="928" y="360" fill="#a9bdd0" font-size="13">plus the discussion text</text>
+    <text x="928" y="380" fill="#a9bdd0" font-size="13">same label carried over</text>
+    <text x="928" y="420" fill="#6f8aa3" font-size="12">then worked like any issue:</text>
+    <text x="928" y="438" fill="#6f8aa3" font-size="12">backlog, fix, close</text>
+    <path d="M870 243 H890 V345 H904" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M870 432 H890 V345" stroke="#4f6780" stroke-width="2" fill="none"/>
+
+    <text x="40" y="596" fill="#6f8aa3" font-size="12">Issue title format is from the automated workflow in this post. Sources: GitHub Docs, “Creating an issue”; GitHub Actions “discussion” event.</text>
+  </g>
+</svg>

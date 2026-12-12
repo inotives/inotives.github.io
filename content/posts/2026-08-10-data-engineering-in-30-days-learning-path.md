@@ -23,6 +23,8 @@ This article is the map for the series. Later articles will take each stop slowl
 
 The stages are about capability, not job titles. A beginner can use a warehouse; an experienced engineer can still have gaps in governance or streaming. Build in this order because later topics lean on earlier ones.
 
+![The 30-day route in four stages, with the 30 days numbered along the top. Beginner, days 1–10: days 1–2 how data systems work; days 3–4 files, formats, trust checks; days 5–7 SQL foundations; days 8–10 Python toolkit for pipelines; by day 10, one small pipeline that fetches, keeps the raw response, loads and queries. Builder, days 11–20: days 11–12 ingestion, incremental loads; days 13–15 data modelling, marts, dbt; days 16–17 advanced dbt transformations; days 18–20 orchestration, tests, environments; by day 20, raw, cleaned and mart tables, tested, on a schedule. Advanced, days 21–26: days 21–22 warehouses, performance; days 23–24 observability, schema drift; days 25–26 governance, lineage, delivery; by day 26, safe to operate with real users. Mastery direction, days 27–30: day 27 streaming, event thinking; day 28 data products, contracts, shown dashed because it has no day post and is covered only in this overview; day 29 data for AI systems; day 30 capstone, build it and choose a direction; by day 30, one complete system and a next topic to go deep on.](/assets/images/dlp-route-map.svg)
+
 ## Days 1–10: learn to see the data
 
 ### Days 1–2: what data engineering is
@@ -133,6 +135,8 @@ Then choose what to deepen next:
 - Platform engineering: orchestration, infrastructure, reliability, and cost control.
 - Streaming: event systems, stateful processing, and low-latency products.
 - AI data engineering: retrieval pipelines, evaluation data, tool contracts, and agent observability.
+
+![The day 30 capstone as five layers left to right: raw provider responses, standardised price records, disagreement checks, daily price mart, quality report. Raw provider responses build on days 3–4 (files and formats), days 8–10 (Python, keep the raw payload) and days 11–12 (idempotent retries). Standardised price records build on days 1–2 (schemas and keys), days 13–15 (staging models) and day 28 (a data contract). Disagreement checks build on days 5–7 (SQL joins, window functions) and days 23–24 (record it, don't pick one). The daily price mart builds on days 13–15 (marts for consumers) and days 21–22 (grain and query cost). The quality report builds on days 18–20 (data tests) and days 23–24 (freshness, row counts, nulls). Under every layer: days 16–17 dbt models with ref(), days 18–20 a schedule that retries safely, days 25–26 version control, CI, lineage. Then choose a direction: analytics engineering (days 5–7, 13–17), platform engineering (days 18–20, 21–26), streaming (day 27), AI data engineering (days 28–29).](/assets/images/dlp-capstone-inputs.svg)
 
 ## What “master” actually means
 

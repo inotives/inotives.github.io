@@ -5,8 +5,6 @@ tags: [loop-engineering, agentic-ai, coding-agents, harness-engineering, github-
 summary: "Addy Osmani named it in June 2026: loop engineering is building the system that prompts your agent on a schedule, not typing each prompt yourself. I've been building exactly this with git-conveyor — a multi-agent pipeline that uses GitHub Issues and Projects kanban as the looping backbone. Here's the pattern, the building blocks, and what I learned."
 ---
 
-## Loop Engineering: Stop Prompting Agents, Start Building Systems That Prompt Them
-
 There's a shift happening in how people build with coding agents, and it has a name.
 
 Addy Osmani published "Loop Engineering" on June 8, building on Peter Steinberger's observation: *"You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents."* Boris Cherny said it even more directly: *"I don't prompt Claude anymore. I have loops running that prompt Claude... My job is to write loops."*
@@ -49,6 +47,8 @@ A working loop needs five things, plus one place to remember state:
 
 **6. Memory (the spine).** A markdown file, Linear board, or GitHub issue list that lives outside the conversation. The model forgets everything between runs, so state lives on disk, not in the context window.
 
+![Four steps in one turn of a loop, each with its building block and git-conveyor equivalent. 1, find work: automations, the heartbeat, such as Claude Code /loop and /goal or the Codex Automations tab; git-conveyor agents poll every 12 or 15 seconds. 2, work in isolation: worktrees plus skills, one directory and branch per agent and SKILL.md conventions; git-conveyor uses an atomic task claim in SQLite and shared skills for every agent. 3, reach the tools: connectors over MCP to the issue tracker, databases, staging APIs and Slack; git-conveyor uses GitHub issues and PRs. 4, check it: sub-agents in a maker-checker split; the git-conveyor reviewer runs test, lint and security-checks hooks. 5, decide next: done, retry or blocked, then back to step 1. Under all of them sits memory, the spine: a markdown file, Linear board or GitHub issue list outside the conversation.](/assets/images/lpe-building-blocks.svg)
+
 ---
 
 ## How GitHub Issues + Projects Kanban Becomes the Loop
@@ -78,6 +78,8 @@ GitHub Issue Created (Backlog)
         |
    Sync pushes status back to GitHub Projects
 ```
+
+![The git-conveyor board as a loop. Columns Backlog, To Do, In Progress, Review, Done. The PM agent, run interactively, splits the issue into scoped tasks and moves them from Backlog to To Do. The coder agent polls every 12 seconds, claims a task into In Progress, implements and commits it, and moves it to Review. The reviewer agent polls every 15 seconds and runs test, lint and security-checks; a pass goes to Done. A hook failure sends the task back to To Do: the failure log is saved to .conveyor/logs/, retry_count goes up by 1, and the next coder run gets the last 12 KB of the log. On the 3rd failure (max_retries = 3) the task goes to Blocked and a human steps in. Underneath, a local SQLite kanban in WAL mode with atomic claims feeds a sync daemon that pushes status to the same six columns on a GitHub Projects V2 board.](/assets/images/lpe-conveyor-board.svg)
 
 ### Why GitHub Issues work as the state spine
 
@@ -118,6 +120,8 @@ Loop engineering sits one floor above:
 In git-conveyor terms:
 - The `.conveyor/profiles/coder/INSTRUCTIONS.md` is the harness — it tells the coder agent how to behave
 - The `agent-runner.js` polling loop, the SQLite kanban state machine, the sync daemon — that's the loop
+
+![Four nested layers mapped to git-conveyor. Prompt, innermost: one instruction, typed by hand or written by the loop; in git-conveyor, the task the PM agent scoped with What, Where and Done-when. Context: files, history and tool definitions in the window; in git-conveyor, the task description plus the previous failure log bounded to 12 KB. Harness: coding agent = AI model + harness, meaning system prompt, AGENTS.md, skills, MCP servers, hooks and sandbox; in git-conveyor, .conveyor/profiles/coder/INSTRUCTIONS.md and shared skills for git, security and project context. Loop, outermost: decides what to prompt, when, and whether the result is acceptable, runs the harness on a timer, spawns helpers and feeds itself; in git-conveyor, the agent-runner.js polling loop, SQLite kanban state machine and sync daemon.](/assets/images/lpe-nested-layers.svg)
 
 The ratchet principle carries over: every agent mistake becomes a permanent signal. Every line in AGENTS.md traces back to a specific thing that went wrong. You only add constraints when you've seen a real failure.
 

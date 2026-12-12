@@ -6,8 +6,6 @@ summary: "As agents write more implementation code, engineers will spend more ti
 series: building-ai-systems
 ---
 
-# Policy as Code Will Be the Core Skill of AI Engineering
-
 AI will not make software engineering disappear. It will make a different part of engineering impossible to ignore.
 
 When an agent can write a feature, refactor a module, run a migration, or query an internal data mart, the hard question shifts from "Can it produce code?" to "Under which rules may it act, and how do we know it followed them?"
@@ -57,6 +55,8 @@ requires_approval:
 
 The agent can receive the policy in context, but the important part is that the MCP server, gateway, or action runner enforces it. A tool call that exceeds the date range or targets a raw table fails regardless of how persuasive the agent's explanation sounds.
 
+![The crypto-mart-analysis policy checked against six illustrative requests. The policy allows get_market_snapshot and list_mart_metrics on schema mart for reads, limits ranges to 31 days and calls to 60 per minute, denies execute_sql, write_raw_table and apply_migration, and requires approval for publish_external_report and override_reconciled_price. Results: get_market_snapshot for the last 7 days is allowed; the same tool for 45 days is denied by the 31-day limit; list_mart_metrics against a raw provider table is denied because raw is not an allowed schema; execute_sql with a convincing explanation is denied by the deny list; the 61st call inside one minute is denied by the 60-per-minute limit; publish_external_report needs approval and is held for a human. The agent can read a copy of the policy in its prompt, but the MCP server, gateway or action runner holds the copy that decides.](/assets/images/pac-policy-decisions.svg)
+
 This is a better security boundary and a better engineering interface. The policy is reviewable in a pull request, testable in CI, and changeable without rewriting every prompt.
 
 ## A harness is a set of executable contracts
@@ -87,6 +87,8 @@ forbid:
 ```
 
 That makes a common quality rule mechanically inspectable. A reviewer can still use judgment, but it no longer has to reconstruct whether the worker ran anything.
+
+![A gate between in_progress and review requires changed_files, verification_command, verification_exit_code 0 and implementation_note, and forbids a direct status edit without evidence. Three illustrative attempts: A, the worker says "tests pass, moving to review" and attaches nothing, so the task stays in_progress; B, the worker attaches 3 changed files, the command pytest tests/test_ticker.py and a note, but the exit code is 1, so the task stays in_progress; C, the same evidence with exit code 0 moves the task to review.](/assets/images/pac-review-transition.svg)
 
 ## The future engineer designs the decision boundaries
 
@@ -154,7 +156,7 @@ data analyst:        mart-only reads; bounded query ranges
 release agent:       prepares artifacts; human approval before publishing
 ```
 
-This maps cleanly to the roles in AgentRig and to narrow MCP tools. Each role has less ambient authority, and each policy has fewer conditions to reason about at 3 a.m.
+This maps cleanly to the roles in [AgentRig](/notes/2026-07-06-agent-rig-filesystem-first-multi-agent-workspaces) and to narrow MCP tools. Each role has less ambient authority, and each policy has fewer conditions to reason about at 3 a.m.
 
 Do not build a general policy language when a YAML file, a database permission, or a function signature can express the rule. The goal is enforceable boundaries, not a new platform.
 

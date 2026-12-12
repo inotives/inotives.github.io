@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 784" role="img" aria-labelledby="title desc">
+  <title id="title">Seven kinds of dirt in one customer table, and the fix for each</title>
+  <desc id="desc">An illustrative customer table with one problem per row. Duplicate: the same row for Ana Lim appears twice after a merge; keep one row. Missing value: age is blank; fill it with the column median of 41 and flag it as imputed. Format: signup dates arrive as 06/01/2026 and 2026-01-06; parse the first as day-first and store both as 2026-01-06. Structural error: city Nwe York; map it to New York. Outlier: age is -4; set it to null and send the row to review. Business rule: email bob.smith.example.com has no @; quarantine the row. Entity resolution: employer IBM and International Business Machines; link both to one employer ID, E-0107.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="784" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Seven kinds of dirt in one customer table</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each row shows what arrives, the fix, and what the cleaned table keeps.</text>
+
+    <g font-size="13" font-weight="700" fill="#a9bdd0">
+      <text x="56" y="126">KIND OF DIRT</text>
+      <text x="276" y="126">WHAT ARRIVES</text>
+      <text x="636" y="126">FIX</text>
+      <text x="916" y="126">CLEANED</text>
+    </g>
+    <line x1="40" y1="138" x2="1160" y2="138" stroke="#2a3f58"/>
+
+    <g font-size="14">
+      <!-- 1 duplicate -->
+      <rect x="40" y="148" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="180" fill="#f6f9fc" font-weight="700">Duplicate</text>
+      <text x="56" y="202" fill="#a9bdd0" font-size="12">same row twice after a merge</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f0a35e">
+        <text x="276" y="180">C-311 | Ana Lim | ana@lim.sg</text>
+        <text x="276" y="202">C-311 | Ana Lim | ana@lim.sg</text>
+      </g>
+      <text x="636" y="191" fill="#c9a2ff">drop exact duplicate</text>
+      <text x="916" y="191" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">1 row: C-311 | Ana Lim</text>
+
+      <!-- 2 missing -->
+      <rect x="40" y="232" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="264" fill="#f6f9fc" font-weight="700">Missing value</text>
+      <text x="56" y="286" fill="#a9bdd0" font-size="12">field left blank</text>
+      <text x="276" y="275" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-size="13">C-412 | age = (blank)</text>
+      <text x="636" y="264" fill="#c9a2ff">fill with column median</text>
+      <text x="636" y="286" fill="#a9bdd0" font-size="12">and record that it was imputed</text>
+      <text x="916" y="275" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">age = 41, imputed = true</text>
+
+      <!-- 3 format -->
+      <rect x="40" y="316" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="348" fill="#f6f9fc" font-weight="700">Format</text>
+      <text x="56" y="370" fill="#a9bdd0" font-size="12">two systems, two date styles</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f0a35e">
+        <text x="276" y="348">signup = 06/01/2026  (DD/MM)</text>
+        <text x="276" y="370">signup = 2026-01-06</text>
+      </g>
+      <text x="636" y="348" fill="#c9a2ff">parse with the source's</text>
+      <text x="636" y="370" fill="#c9a2ff">format, store ISO 8601</text>
+      <text x="916" y="359" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">both = 2026-01-06</text>
+
+      <!-- 4 structural -->
+      <rect x="40" y="400" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="432" fill="#f6f9fc" font-weight="700">Structural error</text>
+      <text x="56" y="454" fill="#a9bdd0" font-size="12">typo in a category</text>
+      <text x="276" y="443" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-size="13">city = Nwe York</text>
+      <text x="636" y="443" fill="#c9a2ff">map to the reference list</text>
+      <text x="916" y="443" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">city = New York</text>
+
+      <!-- 5 outlier -->
+      <rect x="40" y="484" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="516" fill="#f6f9fc" font-weight="700">Outlier</text>
+      <text x="56" y="538" fill="#a9bdd0" font-size="12">value that can't be real</text>
+      <text x="276" y="527" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-size="13">C-518 | age = -4</text>
+      <text x="636" y="516" fill="#c9a2ff">set to null, keep the</text>
+      <text x="636" y="538" fill="#c9a2ff">raw value, send to review</text>
+      <text x="916" y="527" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">age = null, review = open</text>
+
+      <!-- 6 business rule -->
+      <rect x="40" y="568" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="600" fill="#f6f9fc" font-weight="700">Business rule</text>
+      <text x="56" y="622" fill="#a9bdd0" font-size="12">rule: email contains @</text>
+      <text x="276" y="611" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-size="13">email = bob.smith.example.com</text>
+      <text x="636" y="611" fill="#c9a2ff">quarantine the row</text>
+      <text x="916" y="611" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">row held out of the table</text>
+
+      <!-- 7 entity -->
+      <rect x="40" y="652" width="1120" height="76" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="684" fill="#f6f9fc" font-weight="700">Entity resolution</text>
+      <text x="56" y="706" fill="#a9bdd0" font-size="12">one company, two names</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f0a35e">
+        <text x="276" y="684">employer = IBM</text>
+        <text x="276" y="706">employer = International Business Machines</text>
+      </g>
+      <text x="636" y="695" fill="#c9a2ff">link to one employer ID</text>
+      <text x="916" y="695" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">employer_id = E-0107</text>
+    </g>
+
+    <text x="40" y="762" fill="#6f8aa3" font-size="12">Illustrative rows. The seven categories and the date, typo, age, email and IBM examples are the post's own.</text>
+  </g>
+</svg>

@@ -5,8 +5,6 @@ tags: [agent-design, architecture, llm-agents]
 summary: "Skills are atomic capabilities. Workflows orchestrate them. But the boundary gets murky when a skill internally sequences steps, or a workflow is simple enough to look like one skill."
 ---
 
-# Agent Skills vs Agent Workflows: Where's the Line?
-
 I've been thinking about how we name things in agent systems. Specifically, the difference between a "skill" and a "workflow" — and why the distinction matters more than it seems at first glance.
 
 ## The Short Version
@@ -29,7 +27,7 @@ Some of these internally describe loops or branching. That's fine. The key is th
 
 ## How Skills Are Structured on Disk
 
-A skill isn't just an idea — it's a folder with a specific layout. The Claude Code skill-creator design lays this out clearly:
+A skill isn't just an idea — it's a folder with a specific layout. OpenAI Codex's skill-creator design lays this out clearly:
 
 ```
 skill-name/
@@ -81,7 +79,7 @@ The theory is clean. The implementation is where things get interesting — and 
 
 ### Claude Code's Approach
 
-Claude Code loads skills from two locations: `$CLAUDE_HOME/skills/` (global) and `.claude/skills/` (project-local). On startup, it reads the frontmatter from every installed skill and injects a compact index into the system prompt. That index is just name + description for each skill — the "available_skills" block you see at the top of every conversation.
+Claude Code loads skills from two locations: `~/.claude/skills/` (global) and `.claude/skills/` (project-local). On startup, it reads the frontmatter from every installed skill and injects a compact index into the system prompt. That index is just name + description for each skill — the "available_skills" block you see at the top of every conversation.
 
 When a skill triggers, Claude Code reads the full SKILL.md into the conversation as a `<skill_content>` block. The body becomes part of the active context. If the skill has bundled resources (scripts, references), those get loaded on demand as the agent works through the skill's instructions.
 
@@ -89,7 +87,7 @@ The key constraint: everything shares one context window. The system prompt, con
 
 ### OpenCode's Approach
 
-OpenCode uses a similar structure but with some differences. Skills live in `~/.agents/skills/` and are discovered by scanning for `SKILL.md` files. The frontmatter (name, description, trigger_tags) gets indexed. When a task matches a skill's trigger, the full SKILL.md loads.
+OpenCode uses a similar structure but with some differences. Skills live in `~/.agents/skills/` and are discovered by scanning for `SKILL.md` files. The frontmatter (name, description) gets indexed. When a task matches a skill's trigger, the full SKILL.md loads.
 
 OpenCode also supports a `skill` tool that lets the agent explicitly load a skill by name. This gives the agent more control — it can decide mid-conversation that a skill would help, rather than relying solely on automatic triggering.
 
@@ -120,6 +118,8 @@ In my vault:
 
 The difference from a skill: an orchestrator explicitly calls step A, checks the result, then calls step B. It's not one invocation — it's a sequence.
 
+![Two panels. Skill: the caller invokes it once and gets one result; inside, SKILL.md has the model search, analyze and summarize, looping as needed, and the caller never sees the steps. Workflow, stock-weekly-summary: an orchestrator calls step A, the weekly summary skill, per ticker, checks each result (ok? / fail: retry), then calls step B to build the HTML report, carrying the ticker list and per-ticker summaries between calls. Table: who picks the next step, the model reading the skill's instructions vs the orchestrator; calls the caller makes, 1 vs one per step; state between steps, stays inside one invocation vs passed explicitly from step to step. Illustrative.](/assets/images/svw-who-sequences.svg)
+
 ## Where the Line Blurs
 
 Here's where it gets interesting. A workflow can get packaged as a skill for reuse. Imagine a skill whose instructions describe a multi-step process: "step 1: search, step 2: analyze, step 3: summarize." From the caller's view, it's a skill. From the implementer's view, it's a workflow.
@@ -147,6 +147,8 @@ In my Strata-Memory vault:
 
 When deciding where something goes: if it has one clear entry point and one output, make it a skill. If it requires conditional branching, multiple sequential phases, or composing other skills, make it a workflow.
 
+![A line from skill (one trigger, one result) to workflow (an orchestrator sequences the steps), placement illustrative. Left to right: agent-reach (fetch a URL), tdd (cycle runs inside), diagnosing-bugs (loop runs inside), then a blurry zone holding search → analyze → summarize packaged as a skill (skill to the caller, workflow to its author), then project-profile (sequential steps from a URL) and stock-weekly-summary (skill per ticker, then report). Below, three questions in order: 1, does an orchestrator call each step itself? 2, does it branch on conditions, run sequential phases, or compose other skills? A yes to either means workflow, in 3_intelligence/workflow/. 3, neither: one entry point and one output means skill, in 3_intelligence/skill/.](/assets/images/svw-spectrum-guide.svg)
+
 ## Open Questions
 
 I'm still figuring out a few things:
@@ -158,6 +160,6 @@ The boundary isn't always clean. But knowing where you are on the spectrum helps
 
 ## References
 
-- [Claude Code skill-creator](https://github.com/anthropics/codex/blob/main/skills/.system/skill-creator/SKILL.md) — the design reference for skill structure
+- [Codex skill-creator](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md) — the design reference for skill structure
 - [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 - [stop-slop project](https://github.com/hardikpandya/stop-slop)

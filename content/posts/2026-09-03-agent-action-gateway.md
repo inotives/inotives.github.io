@@ -6,8 +6,6 @@ summary: "Why business agents need an action gateway between the model and sensi
 series: building-ai-systems
 ---
 
-# The Agent Action Gateway: The Missing Layer Between an LLM and a Business System
-
 An agent should not call a payment API, production database, or cloud control plane directly. It should ask an action gateway to do it.
 
 That sounds like another box on an architecture diagram. In practice, it is the box that turns a model’s suggestion into a controlled business action. The gateway checks who asked, what they want to do, which exact object they may touch, whether an approval exists, whether the authority is still valid, and whether this is a retry of an action that already happened.
@@ -104,6 +102,8 @@ An explicit deny should win over a general allow. AWS IAM uses the same principl
 
 The gateway should treat a missing approval differently from a failed request. `approval_required` is a normal workflow state. `policy_denied` means the request violates a rule. `pending_confirmation` means the downstream system may have acted but the gateway has not confirmed it. Mixing these into one generic error leads to unsafe retries.
 
+![Four gateway responses and the next step for each. completed: the downstream system acted and returned a reference, for example a $24 refund on inv_4502 inside the automatic rule; store the receipt and never retry. approval_required: a normal workflow state, not an error, for example a $250 refund above the automatic limit; route it to a support lead, bind the approval to the request ID and hash, then resend. policy_denied: the request breaks a rule, for example the invoice belongs to another customer or a change freeze is on; explain and escalate, because a retry gets the same answer. pending_confirmation: the provider may have acted but the gateway hasn't confirmed it, for example the payment API timed out after the refund call; query the provider by idempotency key or request ID before any retry.](/assets/images/agw-responses.svg)
+
 ## Real-world case 1: a support refund agent
 
 A support agent receives a case about a service outage. It can read the customer’s plan, invoices, entitlement history, outage record, and refund policy. It cannot call the payment provider directly.
@@ -161,6 +161,8 @@ An incident commander approves one restart. The gateway issues a grant for that 
 
 GitHub Apps show a similar boundary for repository work. Their installation tokens are time-limited and can be restricted to repositories and permissions granted to the app. An agent that needs to open an issue should have issue access; it does not need repository-administration access because it might someday be useful.
 
+![The three cases side by side. Support refund: exposes refund_invoice plus reads of plan, invoices and outage record; never a direct payment API call or a permanent refund-bot role; grant for invoice inv_4502, at most $24, case_8421, expiring 10:15 UTC; below $25 runs automatically, $250 goes to a support lead with the approval bound to the request ID and hash. Crypto-data ops: exposes create_data_review, publish_exception_summary and request_mapping_change; never execute_sql, update_raw_price or edits to the canonical mapping table; grant for the current load run only, at most 10 reviews; a data steward approves any mapping change after validation checks. Production restart: exposes restart_service plus reads of logs, metrics and deployment history; never a long-lived cloud administrator credential; grant for quote-api in production, INC-1042, one invocation, expiring after 15 minutes; an incident commander approves one restart. The checks stay the same in all three: actor, action, resource, constraints, expiry, approval and idempotency key.](/assets/images/agw-three-cases.svg)
+
 ## Reliability: expiry does not undo an action
 
 Permission expiry reduces the opportunity for a stale or compromised run to act. It does not roll back an action already accepted by a downstream system.
@@ -168,16 +170,15 @@ Permission expiry reduces the opportunity for a stale or compromised run to act.
 The gateway needs a small state machine:
 
 ```text
-proposed -> approval_required -> approved -> executing
-                                        |          |
-                                        v          v
-                                     denied    completed
-                                                   |
-                                                   v
-                                      pending_confirmation -> completed | failed
+proposed -> approval_required -> approved -> executing -> completed | failed
+                   |                              |
+                   v                              v
+                denied              pending_confirmation -> completed | failed
 ```
 
 `pending_confirmation` matters. If a payment or cloud API times out, the gateway must query the downstream system using the idempotency key or external request ID before it retries. Otherwise the safest-looking retry logic can create the duplicate action it was meant to prevent.
+
+![Two sequences for the same $24 refund when the provider's response is lost to a timeout. Blind retry with a new key: the gateway sends the refund with key A, the provider creates re_1, the response is lost, the gateway treats it as unknown and retries with key B, the provider creates re_2, and the customer is refunded $48, two refunds for one case. Reconcile first: the gateway sends the refund with the stable key case_8421:refund:inv_4502:v1, the provider creates re_1, the response is lost, the gateway marks the action pending_confirmation, looks it up by key or request ID, finds re_1 succeeded and marks it completed; the customer is refunded $24 once and the receipt carries re_1. Illustrative sequence.](/assets/images/agw-timeout-retry.svg)
 
 Keep action records long enough to support reconciliation and disputes. At minimum store the request, grant ID, policy version, approval ID, input evidence IDs, idempotency key, downstream response or reference, timestamps, and final state. Keep secrets out of that record.
 

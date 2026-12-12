@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">What loading tools on demand leaves in context, and what it does to tool selection</title>
+  <desc id="desc">Left panel: tokens loaded up front after switching to on-demand loading, each bar scaled to its own before value. Anthropic's Tool Search Tool: about 77K tokens down to about 8.7K, 11% remains. MCPProxy's BM25 retrieve_tools meta-tool with 14 servers and 187 tools: 54,707 tokens down to 818, 1.5% remains. Cloudflare Code Mode over its 2,500-endpoint API: 1.17 million tokens down to about 1,000, under 0.1% remains. Right panel: tool selection accuracy on Anthropic's MCP evaluations with Tool Search on. Opus 4 rose from 49% to 74%. Opus 4.5 rose from 79.5% to 88.1%.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Load tools when asked for, not at startup</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Three published before-and-after measurements, and Anthropic's accuracy result for the same change.</text>
+
+    <!-- left panel -->
+    <text x="40" y="134" fill="#6cb6ff" font-size="13" font-weight="700">TOKENS LOADED UP FRONT (FULL BAR = BEFORE)</text>
+
+    <text x="40" y="172" fill="#f6f9fc" font-size="15" font-weight="700">Anthropic Tool Search Tool</text>
+    <text x="40" y="191" fill="#a9bdd0" font-size="12">Anthropic's large-library example, Nov 2025</text>
+    <rect x="40" y="202" width="540" height="28" rx="4" fill="#2a3f58"/>
+    <rect x="40" y="202" width="61" height="28" rx="4" fill="#6cb6ff"/>
+    <text x="598" y="214" fill="#f6f9fc" font-size="14" font-weight="700">~77K → ~8.7K</text>
+    <text x="598" y="232" fill="#6cb6ff" font-size="12">11% remains</text>
+
+    <text x="40" y="276" fill="#f6f9fc" font-size="15" font-weight="700">MCPProxy BM25 retrieve_tools</text>
+    <text x="40" y="295" fill="#a9bdd0" font-size="12">14 servers, 187 tools, one laptop, Apr 2026</text>
+    <rect x="40" y="306" width="540" height="28" rx="4" fill="#2a3f58"/>
+    <rect x="40" y="306" width="8.1" height="28" fill="#6cb6ff"/>
+    <text x="598" y="318" fill="#f6f9fc" font-size="14" font-weight="700">54,707 → 818</text>
+    <text x="598" y="336" fill="#6cb6ff" font-size="12">1.5% remains</text>
+
+    <text x="40" y="380" fill="#f6f9fc" font-size="15" font-weight="700">Cloudflare Code Mode</text>
+    <text x="40" y="399" fill="#a9bdd0" font-size="12">2,500+ endpoints behind search() and execute(), Feb 2026</text>
+    <rect x="40" y="410" width="540" height="28" rx="4" fill="#2a3f58"/>
+    <rect x="40" y="410" width="2" height="28" fill="#6cb6ff"/>
+    <text x="598" y="422" fill="#f6f9fc" font-size="14" font-weight="700">1.17M → ~1,000</text>
+    <text x="598" y="440" fill="#6cb6ff" font-size="12">under 0.1% remains</text>
+
+    <!-- divider -->
+    <line x1="760" y1="116" x2="760" y2="470" stroke="#2a3f58" stroke-width="1"/>
+
+    <!-- right panel: accuracy -->
+    <text x="790" y="134" fill="#f0a35e" font-size="13" font-weight="700">TOOL SELECTION ACCURACY</text>
+    <text x="790" y="154" fill="#a9bdd0" font-size="12">Anthropic MCP evals, all tools loaded vs Tool Search</text>
+
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="830" y1="180" x2="830" y2="430"/>
+      <line x1="912" y1="180" x2="912" y2="430"/>
+      <line x1="994" y1="180" x2="994" y2="430"/>
+      <line x1="1076" y1="180" x2="1076" y2="430"/>
+      <line x1="1158" y1="180" x2="1158" y2="430"/>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="830" y="450">0%</text>
+      <text x="912" y="450">25%</text>
+      <text x="994" y="450">50%</text>
+      <text x="1076" y="450">75%</text>
+      <text x="1158" y="450">100%</text>
+    </g>
+
+    <!-- scale: x = 830 + pct*3.28 -->
+    <text x="790" y="222" fill="#f6f9fc" font-size="14" font-weight="700">Opus 4</text>
+    <line x1="990.7" y1="250" x2="1072.7" y2="250" stroke="#f0a35e" stroke-width="4"/>
+    <circle cx="990.7" cy="250" r="8" fill="#0b1522" stroke="#a9bdd0" stroke-width="3"/>
+    <circle cx="1072.7" cy="250" r="8" fill="#f0a35e"/>
+    <text x="990.7" y="278" fill="#a9bdd0" font-size="13" text-anchor="middle">49%</text>
+    <text x="1072.7" y="278" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">74%</text>
+
+    <text x="790" y="332" fill="#f6f9fc" font-size="14" font-weight="700">Opus 4.5</text>
+    <line x1="1090.8" y1="360" x2="1118.8" y2="360" stroke="#f0a35e" stroke-width="4"/>
+    <circle cx="1090.8" cy="360" r="8" fill="#0b1522" stroke="#a9bdd0" stroke-width="3"/>
+    <circle cx="1118.8" cy="360" r="8" fill="#f0a35e"/>
+    <text x="1084" y="388" fill="#a9bdd0" font-size="13" text-anchor="end">79.5%</text>
+    <text x="1126" y="388" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="start">88.1%</text>
+
+    <g font-size="12">
+      <circle cx="796" cy="487" r="6" fill="#0b1522" stroke="#a9bdd0" stroke-width="2"/>
+      <text x="808" y="491" fill="#a9bdd0">all tools loaded</text>
+      <circle cx="936" cy="487" r="6" fill="#f0a35e"/>
+      <text x="948" y="491" fill="#a9bdd0">Tool Search on</text>
+    </g>
+
+    <text x="40" y="522" fill="#6f8aa3" font-size="12">Sources: Anthropic, "Introducing advanced tool use", Nov 2025; MCPProxy blog, "How I Cut My AI Agent's Tool Context by 97%", Apr 2026;</text>
+    <text x="40" y="540" fill="#6f8aa3" font-size="12">Cloudflare, "Code Mode: give agents an entire API in 1,000 tokens", Feb 2026. Each left bar is scaled to its own before value; the three are not on one axis.</text>
+  </g>
+</svg>

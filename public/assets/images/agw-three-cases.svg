@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">One gateway pattern, three policies</title>
+  <desc id="desc">The post's three cases compared. Support refund: the gateway exposes refund_invoice, with read access to plan, invoices and outage record; it does not expose a direct payment provider call or a permanent refund-bot role; the grant covers invoice inv_4502, at most 24 dollars, case_8421, expiring at 10:15 UTC; refunds below 25 dollars run automatically and a 250 dollar refund goes to a support lead. Crypto-data operations: the gateway exposes create_data_review, publish_exception_summary and request_mapping_change; it does not expose execute_sql, update_raw_price or edits to the canonical mapping table; the grant covers the current load run and at most 10 reviews; a data steward approves any mapping change. Production restart: the gateway exposes restart_service, with read-only logs, metrics and deployment history; it does not expose a long-lived cloud administrator credential; the grant covers quote-api in production for incident INC-1042, one invocation, expiring after 15 minutes; an incident commander approves the restart. In every case the agent proposes and the gateway checks the same things.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same gateway, three different policies</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">What each agent can ask for, what it can never ask for, and who decides when a request goes past the line.</text>
+
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="56" y="132">CASE</text>
+      <text x="250" y="132">ACTIONS EXPOSED</text>
+      <text x="520" y="132">NOT EXPOSED</text>
+      <text x="740" y="132">GRANT SCOPE</text>
+      <text x="960" y="132">WHO DECIDES BEYOND IT</text>
+    </g>
+    <line x1="40" y1="144" x2="1160" y2="144" stroke="#2a3f58"/>
+
+    <g font-size="13">
+      <!-- refund -->
+      <rect x="40" y="156" width="1120" height="128" rx="12" fill="#0f1d2f"/>
+      <rect x="40" y="156" width="6" height="128" rx="3" fill="#f0a35e"/>
+      <text x="62" y="190" fill="#f0a35e" font-size="16" font-weight="700">Support refund</text>
+      <text x="62" y="212" fill="#a9bdd0" font-size="12">payment provider</text>
+      <text x="250" y="190" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">refund_invoice</text>
+      <text x="250" y="214" fill="#a9bdd0">reads: plan, invoices,</text>
+      <text x="250" y="234" fill="#a9bdd0">outage record</text>
+      <text x="520" y="190" fill="#f0a35e">✗ direct payment API call</text>
+      <text x="520" y="212" fill="#f0a35e">✗ permanent "refund bot"</text>
+      <text x="536" y="232" fill="#f0a35e">role</text>
+      <text x="740" y="190" fill="#f6f9fc">invoice inv_4502</text>
+      <text x="740" y="210" fill="#f6f9fc">at most $24, case_8421</text>
+      <text x="740" y="230" fill="#f6f9fc">expires 10:15 UTC</text>
+      <text x="960" y="190" fill="#f6f9fc">Below $25: automatic</text>
+      <text x="960" y="210" fill="#f6f9fc">$250: support lead</text>
+      <text x="960" y="230" fill="#a9bdd0" font-size="12">approval bound to the</text>
+      <text x="960" y="248" fill="#a9bdd0" font-size="12">request ID and hash</text>
+
+      <!-- crypto -->
+      <rect x="40" y="296" width="1120" height="128" rx="12" fill="#0f1d2f"/>
+      <rect x="40" y="296" width="6" height="128" rx="3" fill="#6cb6ff"/>
+      <text x="62" y="330" fill="#6cb6ff" font-size="16" font-weight="700">Crypto-data ops</text>
+      <text x="62" y="352" fill="#a9bdd0" font-size="12">market-data warehouse</text>
+      <g fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">
+        <text x="250" y="330">create_data_review</text>
+        <text x="250" y="352">publish_exception_summary</text>
+        <text x="250" y="374">request_mapping_change</text>
+      </g>
+      <text x="520" y="330" fill="#f0a35e">✗ <tspan font-family="ui-monospace,monospace" font-size="12.5">execute_sql</tspan></text>
+      <text x="520" y="352" fill="#f0a35e">✗ <tspan font-family="ui-monospace,monospace" font-size="12.5">update_raw_price</tspan></text>
+      <text x="520" y="374" fill="#f0a35e">✗ edit the canonical</text>
+      <text x="536" y="394" fill="#f0a35e">mapping table</text>
+      <text x="740" y="330" fill="#f6f9fc">current load run only</text>
+      <text x="740" y="350" fill="#f6f9fc">at most 10 reviews</text>
+      <text x="960" y="330" fill="#f6f9fc">Data steward approves</text>
+      <text x="960" y="350" fill="#f6f9fc">any mapping change</text>
+      <text x="960" y="370" fill="#a9bdd0" font-size="12">after validation checks</text>
+
+      <!-- restart -->
+      <rect x="40" y="436" width="1120" height="128" rx="12" fill="#0f1d2f"/>
+      <rect x="40" y="436" width="6" height="128" rx="3" fill="#c9a2ff"/>
+      <text x="62" y="470" fill="#c9a2ff" font-size="16" font-weight="700">Production restart</text>
+      <text x="62" y="492" fill="#a9bdd0" font-size="12">cloud control plane</text>
+      <text x="250" y="470" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">restart_service</text>
+      <text x="250" y="494" fill="#a9bdd0">reads: logs, metrics,</text>
+      <text x="250" y="514" fill="#a9bdd0">deployment history</text>
+      <text x="520" y="470" fill="#f0a35e">✗ long-lived cloud</text>
+      <text x="536" y="490" fill="#f0a35e">administrator credential</text>
+      <text x="740" y="470" fill="#f6f9fc">quote-api, production</text>
+      <text x="740" y="490" fill="#f6f9fc">INC-1042, one invocation</text>
+      <text x="740" y="510" fill="#f6f9fc">expires after 15 minutes</text>
+      <text x="960" y="470" fill="#f6f9fc">Incident commander</text>
+      <text x="960" y="490" fill="#f6f9fc">approves one restart</text>
+    </g>
+
+    <text x="40" y="600" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The checks don't change.</tspan> Actor, action, resource, constraints, expiry, approval and idempotency key, every time.</text>
+    <text x="40" y="632" fill="#6f8aa3" font-size="12">Actions, limits and IDs from the post's three cases. Amounts and IDs are illustrative.</text>
+  </g>
+</svg>

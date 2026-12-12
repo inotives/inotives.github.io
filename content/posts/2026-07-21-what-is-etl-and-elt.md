@@ -6,8 +6,6 @@ series: data-engineering
 summary: "ETL and ELT are two ways to move data from source systems into usable analytics tables. The difference is where transformation happens, and the right choice depends on data sensitivity, warehouse power, latency, cost, and how much raw history you need to preserve."
 ---
 
-# What Is ETL and ELT? When to Use One Over the Other
-
 ETL and ELT are two names for the same basic job: move data from source systems into a place where people and software can use it.
 
 The letters are the workflow:
@@ -24,6 +22,8 @@ In ETL, you clean and reshape the data before it lands in the target system.
 In ELT, you load raw or lightly processed data first, then transform it inside the warehouse, lakehouse, or database.
 
 That sounds like a small ordering change. It changes how you debug, how much raw history you keep, where compute costs land, and how safely you handle sensitive data.
+
+![Two lanes across a warehouse boundary. ETL: an app database is extracted, pipeline code outside the warehouse removes invalid rows, hashes email addresses and converts date formats, and only a clean customer dimension is loaded; no raw table lands, so a transform bug means re-extracting. ELT: Stripe payment events are extracted and loaded as-is into raw.stripe_events inside the warehouse, then dbt models build stg_stripe__charges, then mart__revenue and mart__customer_ltv; fix a model and rebuild from raw.](/assets/images/etl-where-transform.svg)
 
 ## ETL in plain English
 
@@ -68,6 +68,8 @@ That rule covers most cases.
 ETL is stronger when privacy, bandwidth, legacy systems, or target limits force you to clean early.
 
 ELT is stronger when the warehouse is powerful, raw history matters, and transformations should be testable, replayable, and visible.
+
+![Two questions in order. Question 1: must the data change before it lands? Yes when there are sensitive fields the warehouse should never store, strict schema or size limits in the target, too much network cost to move raw data, validation that must happen before crossing a boundary, or only a small aggregate is needed. Yes leads to ETL, clean it before it lands: hospital records with patient IDs tokenized and restricted fields dropped, card data with PANs redacted, payroll aggregated by department and month. No leads to question 2: can the target run the transforms well? A cloud warehouse or lakehouse usually can; a small reporting database, SaaS tool or fixed-schema system often can't. No leads to ETL. Yes leads to ELT, land raw and transform in the warehouse: replayable transforms, several teams modelling the same raw source, quality rules still changing with dbt tests and lineage, tracing a mart back to source; examples are product events, ecommerce orders and crypto prices.](/assets/images/etl-choosing.svg)
 
 ## Real-world ETL examples
 
@@ -228,6 +230,8 @@ publish marts
 That is usually the best shape.
 
 Do the minimum transformation needed to store data safely. Then do the business transformation where it can be tested, documented, and replayed.
+
+![Five stages left to right. Source: provider APIs, app databases, event streams. Light transform, the ETL safety step: parse JSON, drop secrets, validate required IDs, add ingestion timestamp, with no business rules. Inside the warehouse, the raw-safe table raw.coingecko_coins: payload shape kept, secrets already gone, kept for replay. dbt models and tests: normalize source fields, map identities, join facts, calculate metrics, publish marts, from stg_coingecko__coins to mart__asset_prices. Consumers: dashboards, agents and reports read marts, not raw tables. A dashed arrow from the raw-safe table back to the dbt models: if a model is wrong, fix it, then rebuild from the raw-safe table.](/assets/images/etl-hybrid.svg)
 
 ## The agent angle
 

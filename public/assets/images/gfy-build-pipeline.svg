@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How Graphify builds one graph from a mixed folder</title>
+  <desc id="desc">A folder holds code plus docs, PDFs, images and video. Code goes down a local lane: tree-sitter AST extraction for 31 languages, nothing leaves the machine and there is no API cost. Docs, PDFs, images and video go down a semantic lane: video and audio are transcribed locally with faster-whisper, then an LLM (the IDE session's model or a configured backend such as Claude, Gemini, OpenAI, Ollama or Bedrock) extracts entities and relationships, which costs tokens. Both lanes meet at entity resolution and dedup, then Leiden community detection. Every edge carries a confidence tag: EXTRACTED, found in the source; INFERRED, deduced by the model; AMBIGUOUS, uncertain. The output folder graphify-out holds graph.html, GRAPH_REPORT.md and graph.json, and an MCP server serves graph.json to agents.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two extraction lanes, one graph</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Code is parsed locally for free. Everything else goes through an LLM, and its edges are tagged as such.</text>
+
+    <!-- source -->
+    <rect x="40" y="130" width="200" height="330" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="58" y="162" fill="#f6f9fc" font-size="15" font-weight="700">Your folder</text>
+    <text x="58" y="186" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">/graphify .</text>
+    <g font-size="13">
+      <text x="58" y="230" fill="#f0a35e">code</text>
+      <text x="58" y="250" fill="#6f8aa3" font-size="12">.py .ts .go .rs …</text>
+      <text x="58" y="300" fill="#c9a2ff">docs · PDFs</text>
+      <text x="58" y="324" fill="#c9a2ff">images</text>
+      <text x="58" y="348" fill="#c9a2ff">video · audio</text>
+      <text x="58" y="372" fill="#c9a2ff">Office · YouTube URLs</text>
+    </g>
+
+    <!-- lane 1 -->
+    <rect x="290" y="130" width="300" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="308" y="160" fill="#f0a35e" font-size="12" font-weight="700">LOCAL LANE</text>
+    <text x="308" y="186" fill="#f6f9fc" font-size="15" font-weight="700">tree-sitter AST, 31 languages</text>
+    <text x="308" y="212" fill="#a9bdd0" font-size="13">calls, imports, classes, functions</text>
+    <text x="308" y="240" fill="#a9bdd0" font-size="13">stays on your machine · no API cost</text>
+
+    <!-- lane 2 -->
+    <rect x="290" y="290" width="300" height="170" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="308" y="320" fill="#c9a2ff" font-size="12" font-weight="700">SEMANTIC LANE</text>
+    <text x="308" y="346" fill="#f6f9fc" font-size="15" font-weight="700">LLM extraction</text>
+    <text x="308" y="372" fill="#a9bdd0" font-size="13">video/audio: faster-whisper first</text>
+    <text x="308" y="396" fill="#a9bdd0" font-size="13">model: your IDE session, or Claude,</text>
+    <text x="308" y="416" fill="#a9bdd0" font-size="13">Gemini, OpenAI, Ollama, Bedrock</text>
+    <text x="308" y="442" fill="#a9bdd0" font-size="13">costs tokens · slow on first run</text>
+
+    <path d="M240 225 H284" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M240 340 H284" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- merge -->
+    <rect x="640" y="130" width="230" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="658" y="162" fill="#f6f9fc" font-size="15" font-weight="700">Entity resolution</text>
+    <text x="658" y="184" fill="#f6f9fc" font-size="15" font-weight="700">+ dedup</text>
+    <text x="658" y="212" fill="#a9bdd0" font-size="13">merges nodes that name</text>
+    <text x="658" y="232" fill="#a9bdd0" font-size="13">the same thing</text>
+    <text x="658" y="262" fill="#6f8aa3" font-size="12" font-family="ui-monospace,monospace">--dedup-llm: LLM tiebreak</text>
+
+    <rect x="640" y="310" width="230" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="658" y="342" fill="#f6f9fc" font-size="15" font-weight="700">Leiden communities</text>
+    <text x="658" y="370" fill="#a9bdd0" font-size="13">clusters across file</text>
+    <text x="658" y="390" fill="#a9bdd0" font-size="13">boundaries; ranks the</text>
+    <text x="658" y="410" fill="#a9bdd0" font-size="13">most-connected "god nodes"</text>
+
+    <path d="M590 195 H634" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M590 375 C615 375 610 230 634 225" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M755 280 V304" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- outputs -->
+    <rect x="920" y="130" width="240" height="330" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="938" y="162" fill="#f6f9fc" font-size="15" font-weight="700">graphify-out/</text>
+    <g font-size="13">
+      <text x="938" y="198" fill="#6cb6ff" font-family="ui-monospace,monospace">graph.html</text>
+      <text x="938" y="218" fill="#a9bdd0">browse, filter, search</text>
+      <text x="938" y="254" fill="#6cb6ff" font-family="ui-monospace,monospace">GRAPH_REPORT.md</text>
+      <text x="938" y="274" fill="#a9bdd0">god nodes, surprising links,</text>
+      <text x="938" y="292" fill="#a9bdd0">suggested questions</text>
+      <text x="938" y="328" fill="#6cb6ff" font-family="ui-monospace,monospace">graph.json</text>
+      <text x="938" y="348" fill="#a9bdd0">the graph itself</text>
+      <line x1="938" y1="372" x2="1142" y2="372" stroke="#2a3f58"/>
+      <text x="938" y="400" fill="#f6f9fc" font-weight="700">MCP server</text>
+      <text x="938" y="420" fill="#a9bdd0">serves graph.json to</text>
+      <text x="938" y="438" fill="#a9bdd0">agents</text>
+    </g>
+    <path d="M870 385 H914" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- tags -->
+    <text x="40" y="506" fill="#f6f9fc" font-size="15" font-weight="700">Every edge carries a confidence tag</text>
+    <rect x="40" y="522" width="340" height="40" rx="8" fill="#3a2a1c"/>
+    <text x="56" y="547" fill="#f0a35e" font-size="13"><tspan font-weight="700" font-family="ui-monospace,monospace">EXTRACTED</tspan>  found directly in the source</text>
+    <rect x="400" y="522" width="340" height="40" rx="8" fill="#2c2445"/>
+    <text x="416" y="547" fill="#c9a2ff" font-size="13"><tspan font-weight="700" font-family="ui-monospace,monospace">INFERRED</tspan>  deduced by the model</text>
+    <rect x="760" y="522" width="400" height="40" rx="8" fill="#1b3350"/>
+    <text x="776" y="547" fill="#6cb6ff" font-size="13"><tspan font-weight="700" font-family="ui-monospace,monospace">AMBIGUOUS</tspan>  uncertain link, check before use</text>
+
+    <text x="40" y="596" fill="#6f8aa3" font-size="12">Stages, languages, backends and tags from the Graphify README as of May 2026 (github.com/safishamsi/graphify).</text>
+  </g>
+</svg>

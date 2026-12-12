@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Six kinds of bad financial row and how each is recorded</title>
+  <desc id="desc">Six cases from the post, each with what happened, the action, where it is recorded and what is left afterwards. One: the provider revised a fact, a BTC price at 02:15 going from 118,240.12 to 118,420.55. Append a correction row in raw_provider_records with record_status corrected and supersedes_raw_record_id 1001; both rows stay and marts read the newer one. Two: the interpretation was wrong, bridged-usdc mapped to usd-coin. Close mapping 42 with effective_to and status replaced and insert an active row for bridged-usdc-arbitrum; old reports keep the mapping they used. Three: the same ETH balance of 12.5 appeared twice in one file. Mark raw row 2208 ignored in staging_record_decisions with a reason; both raw rows stay and the mart counts one. Four: a USDC balance failed validation because its asset cannot be mapped. Quarantine raw row 3011 with failure_reason unmapped_asset and review_status open; it waits for review and replay. Five: manual override 77 is no longer in normal use. Soft delete it by setting deleted_at, deleted_by and deletion_reason; the row stays but normal reads skip it. Six: data must be physically removed, such as a privacy request. Hard delete it and write a row to deletion_audit_log outside the deleted table; the row is gone but the evidence of a controlled deletion stays. The first five keep the original row; only the sixth removes it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Ask what happened before you delete</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Six cases from this post. Five keep the original row. Only a required physical removal takes it away.</text>
+
+    <g font-size="12" font-weight="700" fill="#6f8aa3" letter-spacing="0.5">
+      <text x="56" y="126">WHAT HAPPENED</text>
+      <text x="330" y="126">ACTION</text>
+      <text x="580" y="126">WHERE IT IS RECORDED</text>
+      <text x="900" y="126">WHAT IS LEFT</text>
+    </g>
+    <line x1="40" y1="138" x2="1160" y2="138" stroke="#2a3f58"/>
+
+    <!-- row 1 -->
+    <rect x="40" y="150" width="1120" height="86" rx="12" fill="#0f1d2f"/>
+    <rect x="40" y="150" width="6" height="86" rx="3" fill="#6cb6ff"/>
+    <text x="56" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Provider revised the fact</text>
+    <text x="56" y="202" fill="#a9bdd0" font-size="12.5">BTC at 02:15: 118,240.12</text>
+    <text x="56" y="220" fill="#a9bdd0" font-size="12.5">became 118,420.55</text>
+    <text x="330" y="180" fill="#6cb6ff" font-size="15" font-weight="700">Append a correction row</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="180">raw_provider_records</text>
+      <text x="580" y="200" fill="#a9bdd0">record_status = 'corrected'</text>
+      <text x="580" y="218" fill="#a9bdd0">supersedes_raw_record_id = 1001</text>
+    </g>
+    <text x="900" y="180" fill="#f6f9fc" font-size="13">Both rows.</text>
+    <text x="900" y="200" fill="#a9bdd0" font-size="12.5">Marts read the newer one; a filed</text>
+    <text x="900" y="218" fill="#a9bdd0" font-size="12.5">report can still cite 1001.</text>
+
+    <!-- row 2 -->
+    <rect x="40" y="246" width="1120" height="86" rx="12" fill="#0f1d2f"/>
+    <rect x="40" y="246" width="6" height="86" rx="3" fill="#6cb6ff"/>
+    <text x="56" y="276" fill="#f6f9fc" font-size="15" font-weight="700">Interpretation was wrong</text>
+    <text x="56" y="298" fill="#a9bdd0" font-size="12.5">bridged-usdc mapped to</text>
+    <text x="56" y="316" fill="#a9bdd0" font-size="12.5">usd-coin</text>
+    <text x="330" y="276" fill="#6cb6ff" font-size="15" font-weight="700">Close it, add a version</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="276">asset_mappings</text>
+      <text x="580" y="296" fill="#a9bdd0">42: effective_to set, 'replaced'</text>
+      <text x="580" y="314" fill="#a9bdd0">new: bridged-usdc-arbitrum, 'active'</text>
+    </g>
+    <text x="900" y="276" fill="#f6f9fc" font-size="13">Both versions.</text>
+    <text x="900" y="296" fill="#a9bdd0" font-size="12.5">Old reports keep the mapping</text>
+    <text x="900" y="314" fill="#a9bdd0" font-size="12.5">that was active at report time.</text>
+
+    <!-- row 3 -->
+    <rect x="40" y="342" width="1120" height="86" rx="12" fill="#0f1d2f"/>
+    <rect x="40" y="342" width="6" height="86" rx="3" fill="#6cb6ff"/>
+    <text x="56" y="372" fill="#f6f9fc" font-size="15" font-weight="700">Row arrived twice</text>
+    <text x="56" y="394" fill="#a9bdd0" font-size="12.5">ETH balance 12.5, twice in</text>
+    <text x="56" y="412" fill="#a9bdd0" font-size="12.5">the same exchange file</text>
+    <text x="330" y="372" fill="#6cb6ff" font-size="15" font-weight="700">Mark one ignored</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="372">staging_record_decisions</text>
+      <text x="580" y="392" fill="#a9bdd0">raw_record_id 2208: 'ignored'</text>
+      <text x="580" y="410" fill="#a9bdd0">decision_reason, decided_by</text>
+    </g>
+    <text x="900" y="372" fill="#f6f9fc" font-size="13">Both raw rows.</text>
+    <text x="900" y="392" fill="#a9bdd0" font-size="12.5">The mart counts one, and the</text>
+    <text x="900" y="410" fill="#a9bdd0" font-size="12.5">decision says why.</text>
+
+    <!-- row 4 -->
+    <rect x="40" y="438" width="1120" height="86" rx="12" fill="#0f1d2f"/>
+    <rect x="40" y="438" width="6" height="86" rx="3" fill="#6cb6ff"/>
+    <text x="56" y="468" fill="#f6f9fc" font-size="15" font-weight="700">Row failed validation</text>
+    <text x="56" y="490" fill="#a9bdd0" font-size="12.5">"USDC" balance, no contract</text>
+    <text x="56" y="508" fill="#a9bdd0" font-size="12.5">address, asset can't be mapped</text>
+    <text x="330" y="468" fill="#6cb6ff" font-size="15" font-weight="700">Quarantine it</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="468">quarantine, raw_record_id 3011</text>
+      <text x="580" y="488" fill="#a9bdd0">failure_reason = unmapped_asset</text>
+      <text x="580" y="506" fill="#a9bdd0">review_status = open</text>
+    </g>
+    <text x="900" y="468" fill="#f6f9fc" font-size="13">The row, held back.</text>
+    <text x="900" y="488" fill="#a9bdd0" font-size="12.5">Once the mapping is fixed it can</text>
+    <text x="900" y="506" fill="#a9bdd0" font-size="12.5">be replayed into staging.</text>
+
+    <!-- row 5 -->
+    <rect x="40" y="534" width="1120" height="86" rx="12" fill="#0f1d2f"/>
+    <rect x="40" y="534" width="6" height="86" rx="3" fill="#c9a2ff"/>
+    <text x="56" y="564" fill="#f6f9fc" font-size="15" font-weight="700">Out of normal use</text>
+    <text x="56" y="586" fill="#a9bdd0" font-size="12.5">manual override 77 retired</text>
+    <text x="56" y="604" fill="#a9bdd0" font-size="12.5">after review</text>
+    <text x="330" y="564" fill="#c9a2ff" font-size="15" font-weight="700">Soft delete with a reason</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="564">manual_overrides</text>
+      <text x="580" y="584" fill="#a9bdd0">deleted_at, deleted_by,</text>
+      <text x="580" y="602" fill="#a9bdd0">deletion_reason</text>
+    </g>
+    <text x="900" y="564" fill="#f6f9fc" font-size="13">The row, flagged.</text>
+    <text x="900" y="584" fill="#a9bdd0" font-size="12.5">Normal reads skip it; an audit</text>
+    <text x="900" y="602" fill="#a9bdd0" font-size="12.5">can still read it.</text>
+
+    <!-- row 6 -->
+    <rect x="40" y="630" width="1120" height="86" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <rect x="40" y="630" width="6" height="86" rx="3" fill="#f0a35e"/>
+    <text x="56" y="660" fill="#f6f9fc" font-size="15" font-weight="700">Must be physically removed</text>
+    <text x="56" y="682" fill="#a9bdd0" font-size="12.5">privacy request, retention</text>
+    <text x="56" y="700" fill="#a9bdd0" font-size="12.5">policy, test data in prod</text>
+    <text x="330" y="660" fill="#f0a35e" font-size="15" font-weight="700">Hard delete, log elsewhere</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="580" y="660">deletion_audit_log</text>
+      <text x="580" y="680" fill="#a9bdd0">table_name, record_id,</text>
+      <text x="580" y="698" fill="#a9bdd0">deleted_by, deletion_reason</text>
+    </g>
+    <text x="900" y="660" fill="#f0a35e" font-size="13" font-weight="700">The row is gone.</text>
+    <text x="900" y="680" fill="#a9bdd0" font-size="12.5">The log proves a controlled</text>
+    <text x="900" y="698" fill="#a9bdd0" font-size="12.5">deletion happened.</text>
+
+    <text x="40" y="742" fill="#6f8aa3" font-size="12">Cases, IDs and column names from the post's examples. Values are illustrative.</text>
+  </g>
+</svg>

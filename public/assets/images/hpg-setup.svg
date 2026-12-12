@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Turning on huge pages for PostgreSQL in three steps</title>
+  <desc id="desc">Three steps for 32GB of shared_buffers. 1, size it: run postgres -D $PGDATA -C shared_memory_size_in_huge_pages on PostgreSQL 15 or later, or work it out by hand: 32768MB ÷ 2MB = 16,384 pages plus overhead, about 17,000. 2, reserve it in Linux: vm.nr_hugepages = 17000 in /etc/sysctl.d, or hugepages=17000 on the kernel command line. 3, require it in postgresql.conf: shared_buffers = 32GB and huge_pages = on. Then what happens at startup if the pages are missing: off never uses huge pages; try, the default, falls back to 4KB pages with no error; on refuses to start. Check with HugetlbPages in /proc/PID/status of the postmaster, which is 0 when the server fell back.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Size it, reserve it, require it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Example: 32GB of shared_buffers on 2MB pages.</text>
+
+    <!-- step 1 -->
+    <rect x="40" y="116" width="340" height="200" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="150" fill="#c9a2ff" font-size="26" font-weight="700">1</text>
+    <text x="88" y="150" fill="#f6f9fc" font-size="17" font-weight="700">Size it</text>
+    <text x="58" y="182" fill="#a9bdd0" font-size="13">PostgreSQL 15+:</text>
+    <text x="58" y="204" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">postgres -D $PGDATA -C \</text>
+    <text x="58" y="222" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">  shared_memory_size_in_huge_pages</text>
+    <text x="58" y="254" fill="#a9bdd0" font-size="13">By hand:</text>
+    <text x="58" y="276" fill="#f6f9fc" font-size="13">32768MB ÷ 2MB = 16,384 pages</text>
+    <text x="58" y="296" fill="#f6f9fc" font-size="13">+ overhead ≈ 17,000</text>
+
+    <path d="M384 216H426" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- step 2 -->
+    <rect x="430" y="116" width="340" height="200" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="448" y="150" fill="#f0a35e" font-size="26" font-weight="700">2</text>
+    <text x="478" y="150" fill="#f6f9fc" font-size="17" font-weight="700">Reserve it in Linux</text>
+    <text x="448" y="182" fill="#a9bdd0" font-size="13">/etc/sysctl.d/10-postgres-hugepages.conf:</text>
+    <text x="448" y="204" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">vm.nr_hugepages = 17000</text>
+    <text x="448" y="236" fill="#a9bdd0" font-size="13">or at boot, on the kernel command line:</text>
+    <text x="448" y="258" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">hugepagesz=2M hugepages=17000</text>
+    <text x="448" y="292" fill="#6f8aa3" font-size="12">Boot-time is safer on a fragmented host.</text>
+
+    <path d="M774 216H816" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- step 3 -->
+    <rect x="820" y="116" width="340" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="838" y="150" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+    <text x="868" y="150" fill="#f6f9fc" font-size="17" font-weight="700">Require it in PostgreSQL</text>
+    <text x="838" y="182" fill="#a9bdd0" font-size="13">postgresql.conf:</text>
+    <text x="838" y="204" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">shared_buffers = 32GB</text>
+    <text x="838" y="224" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">huge_pages = on</text>
+    <text x="838" y="258" fill="#a9bdd0" font-size="13">Restart. The setting only applies</text>
+    <text x="838" y="278" fill="#a9bdd0" font-size="13">at server start.</text>
+
+    <!-- failure modes -->
+    <text x="40" y="364" fill="#a9bdd0" font-size="13" font-weight="700">IF THE PAGES AREN'T THERE AT STARTUP</text>
+    <g font-size="14">
+      <rect x="40" y="380" width="360" height="110" rx="12" fill="#0f1d2f"/>
+      <text x="58" y="412" fill="#f6f9fc" font-size="17" font-weight="700" font-family="ui-monospace,Menlo,monospace">off</text>
+      <text x="58" y="440" fill="#a9bdd0">Never asks for huge pages.</text>
+      <text x="58" y="462" fill="#a9bdd0">Always 4KB.</text>
+
+      <rect x="420" y="380" width="360" height="110" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="438" y="412" fill="#f0a35e" font-size="17" font-weight="700" font-family="ui-monospace,Menlo,monospace">try <tspan font-family="system-ui,sans-serif" font-size="13" font-weight="400">(the default)</tspan></text>
+      <text x="438" y="440" fill="#f6f9fc">Falls back to 4KB pages and starts.</text>
+      <text x="438" y="462" fill="#f6f9fc">No error. Nobody notices.</text>
+
+      <rect x="800" y="380" width="360" height="110" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="818" y="412" fill="#6cb6ff" font-size="17" font-weight="700" font-family="ui-monospace,Menlo,monospace">on</text>
+      <text x="818" y="440" fill="#f6f9fc">Refuses to start.</text>
+      <text x="818" y="462" fill="#f6f9fc">You fix the reservation now.</text>
+    </g>
+
+    <text x="40" y="530" fill="#f6f9fc" font-size="14">Check: <tspan font-family="ui-monospace,Menlo,monospace" fill="#c9a2ff">HugetlbPages</tspan><tspan fill="#a9bdd0"> in /proc/&lt;postmaster pid&gt;/status should be gigabytes. 0 kB means the server is on 4KB pages.</tspan></text>
+    <text x="40" y="570" fill="#6f8aa3" font-size="12">Sources: PostgreSQL docs, Managing Kernel Resources (18.4.5) and Resource Consumption (huge_pages, huge_page_size).</text>
+  </g>
+</svg>

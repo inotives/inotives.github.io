@@ -6,8 +6,6 @@ series: data-engineering
 summary: "dbt handles warehouse transformations, but an ELT pipeline still needs orchestration. Prefect, Airflow, Dagster, and n8n can all run dbt, but they fit different operating styles: Python flows, task DAGs, asset graphs, and automation workflows."
 ---
 
-# ELT with dbt Across Prefect, Airflow, Dagster, and n8n
-
 dbt is good at the T in ELT.
 
 It turns raw and staging tables into tested, documented, dependency-aware models. It knows that `mart__portfolio_exposure` depends on `stg_coingecko__prices`, which depends on a raw source. It can run tests, build docs, and materialize models in the warehouse.
@@ -321,6 +319,8 @@ n8n is usually not where I would put the full dbt dependency graph for a financi
 
 ## Side-by-side comparison
 
+![Four columns running the same dbt build. Prefect: a Python flow runs @task extract_coingecko and @task load_raw_prices, then PrefectDbtRunner().invoke(["build"]); dbt executes and Prefect mirrors each node as a task run (model stg_coingecko__prices, model mart__asset_prices, a not_null test), and failed nodes rerun with dbt retry. Airflow + Cosmos: extract_prices and load_raw_prices tasks, then a Cosmos DbtTaskGroup with run then test for stg_coingecko__prices and mart__asset_prices, then publish_report; a BashOperator would be one dbt_build task. Dagster: raw_coingecko_prices Python asset, @dbt_assets loading stg_coingecko__prices and mart__asset_prices from manifest.json, then a regulatory_report_snapshot Python asset, partitioned by report date. n8n: schedule trigger, HTTP Request to start a dbt Cloud job, wait and poll job status, IF status = failed, Slack message plus review task; the dbt graph stays inside dbt Cloud. What the operator sees of the dbt graph: Prefect, a task run per dbt node; Airflow, one task or run plus test per model; Dagster, one asset per model; n8n, one job status.](/assets/images/edo-four-ways-to-run-dbt.svg)
+
 ```text
 Tool      Core model        Best dbt fit
 Prefect   Python flows      run dbt inside Python flows with prefect-dbt
@@ -409,6 +409,8 @@ If the company already has Airflow, I would use Airflow with Cosmos rather than 
 If lineage, partitions, and report-date backfills are the center of the system, I would look hard at Dagster.
 
 If the job is mostly "when this fails, notify someone and open a review task," I would use n8n around the pipeline, not as the pipeline's source of truth.
+
+![Decision flow with three questions in order. 1: does the company already run Airflow? Yes leads to Airflow + Cosmos. 2: are lineage and report-date backfills central? Yes leads to Dagster + dagster-dbt. 3: is the job mostly "on failure, tell someone"? Yes leads to n8n around the pipeline, not its source of truth. Three noes leave the default: Prefect + dbt for a small crypto ELT pipeline. In every branch dbt owns transformation logic and the orchestrator owns workflow behaviour.](/assets/images/edo-choosing.svg)
 
 ## The practical rule
 

@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "PDFs are the #1 source of RAG quality problems. Tables collapse into word soup, charts vanish, reading order scrambles across columns. The fix is a multi-stage pipeline: layout detection, element-type-aware extraction, semantic chunking, and dual-layer storage. Here's the production pipeline from ingestion to retrieval, including tool benchmarks and document-type-specific strategies."
 ---
 
-# Production PDF Handling for RAG: Why Text Extraction Fails and What to Do Instead
-
 PDF documents are the number one source of RAG quality problems. Text-only extraction silently drops the information users actually ask about: tables collapse into word soup, reading order scrambles across columns, charts vanish entirely, and forms lose their field-value relationships. The result is disconnected token fragments that produce hallucinated or incomplete answers.
 
 In production, PDF parsing requires a multi-stage pipeline that treats documents as typed elements (headings, paragraphs, tables, figures, forms) rather than flat text. The cardinal rule: keep tables whole, attach captions to figures, never split label-value pairs in forms.
@@ -62,6 +60,8 @@ Stage 7: Storage
   OKF (curated concepts + docs)
 ```
 
+![The seven-stage PDF pipeline. 1 Ingestion: load the PDF, render each page. 2 Layout detection: find regions, classify each element, set reading order. 3 Element extraction: text to OCR or VLM, tables to structure recognition, figures cropped and captioned, forms to field-value parsing. 4 Metadata: source file and page, region type and bbox, section heading, document type and date. 5 Chunking: semantic units, tables whole or split by rows, figure and caption together, form fields grouped. 6 Embedding and indexing: text chunks to text embeddings, image crops to vision embeddings, vector store with metadata. 7 Storage: RAG store (vector DB), OFS for the original PDF and intermediate output, OKF for curated concepts and docs. Stages 1 and 2 see the page, 3 and 4 pull out typed elements, 5 to 7 chunk, embed and store. Cardinal rule: keep tables whole, attach captions to figures, never split a label from its value in a form.](/assets/images/pdf-pipeline.svg)
+
 ## Layout detection
 
 Layout detection identifies what each region on a page is: headline, body paragraph, figure caption, table, footnote, header/footer. Without it, all extracted text is treated as equal prose and reading order is guessed by y-coordinate alone.
@@ -70,7 +70,7 @@ Layout detection identifies what each region on a page is: headline, body paragr
 
 | Tool | Layout Model | Table Accuracy | Speed |
 |------|-------------|----------------|-------|
-| Docling (IBM) | Heron (RT-DETRv2) | 97.9% | 28ms/page on A100 |
+| Docling (IBM) | Heron (RT-DETRv2) | 97.9% | 28ms/page on A100 (layout model only) |
 | Unstructured.io | detectron2 (hi-res) | 93.4% | 4.8 pages/sec |
 | Marker | Custom CV model | 91.7% | 6.1 pages/sec |
 | LlamaParse | LLM-based | 90%+ | Slower |
@@ -90,6 +90,8 @@ Page 12:
 └── Region 7: [0, 750, 800, 800] → FOOTER (skip)
 ```
 
+![The same page 12 drawn on an 800 by 800 grid with seven regions. 1 HEADER [0, 0, 800, 50]: skip. 2 TITLE [0, 60, 400, 120], "Q4 Financial Summary": section heading for the chunks below. 3 PARAGRAPH [0, 130, 400, 400]: text chunk. 4 TABLE [420, 130, 800, 400]: structure recognition, then GFM. 5 FIGURE [0, 410, 800, 600]: crop plus VLM caption. 6 CAPTION [0, 610, 800, 640], "Figure 3: Revenue trends": paired with region 5. 7 FOOTER [0, 750, 800, 800]: skip. The paragraph and the table share the same rows, so sorting text by y alone interleaves their lines.](/assets/images/pdf-layout-regions.svg)
+
 ## Element-type-aware extraction
 
 Each element type requires different extraction logic.
@@ -104,6 +106,8 @@ Each element type requires different extraction logic.
 | Hybrid | CV detection + LLM structure | Highest | Production |
 
 Serialize tables to GitHub-Flavored Markdown. Chunking rule: tables under ~1,500 tokens stay as a single chunk. Tables over ~1,500 tokens split by row ranges with header row repeated in each split. Never cut a table at an arbitrary newline.
+
+![Three ways a table with columns Quarter, Revenue, Profit and Margin ends up in chunks. Under about 1,500 tokens: one chunk with the header and all rows. Over about 1,500 tokens: split by row ranges with the header repeated, chunk 1 holding the header and rows 1 to 40, chunk 2 the header and rows 41 to 80. What to avoid: cutting at an arbitrary newline, leaving chunk 2 as rows 41 to 80 with no header, so nothing says which column is revenue. Row counts are illustrative.](/assets/images/pdf-table-chunking.svg)
 
 **Figures and charts:** Text extraction drops figures entirely. Two approaches: parse-to-markdown (VLM captions the figure, stores caption as text) for simple charts, and embed-image (crop region, embed with vision model, store pixels) for complex visuals. Best practice: crop the region, caption it with a VLM, embed the caption or the crop, and store the crop for the generation model when retrieved.
 
@@ -244,4 +248,4 @@ OKF is nearly free — it is just files in a Git repo. The value is in curation,
 4. MOCR — "Multimodal OCR: Parse Anything from Documents" (arxiv, 2026): https://arxiv.org/abs/2603.13032
 5. GeekyRiolu — "MultiModal-RAG" GitHub (January 2026): https://github.com/GeekyRiolu/MultiModal-RAG
 6. Unstructured — "PDF Parsing Strategies for RAG" documentation: https://docs.unstructured.io/
-7. Docling — IBM Document Parsing: https://github.com/DS4SD/docling
+7. Docling — IBM Document Parsing: https://github.com/docling-project/docling

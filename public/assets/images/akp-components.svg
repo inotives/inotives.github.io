@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">agent-knowledge components: three agents, one CLI, one markdown folder synced through git</title>
+  <desc id="desc">Left: three agents, Claude Code, Codex and OpenCode, each wired to the same two session hooks and calling the akw CLI from the shell. Middle: the akw CLI, a Python 3.12+ click app, writes to three stores under ~/.agent-knowledge: SQLite for sessions, a DuckDB BM25 index for search, and the memory folder of plain markdown with YAML frontmatter. Right: the memory folder is a git repository. Obsidian opens it as a vault for reading and curation, with graph view, backlinks and Dataview. git push sends it to a private GitHub repo, which another machine pulls. A private GitHub repo is free; Obsidian Sync, which it replaces, costs 5 US dollars a month billed monthly.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Any agent that can shell out, one folder of markdown</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agents share the CLI and the folder. Git, not a sync subscription, moves the folder between machines.</text>
+
+    <!-- agents -->
+    <text x="40" y="134" fill="#6f8aa3" font-size="12" font-weight="700">AGENTS</text>
+    <rect x="40" y="148" width="220" height="62" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="176" fill="#f6f9fc" font-size="15" font-weight="700">Claude Code</text>
+    <text x="58" y="196" fill="#a9bdd0" font-size="12">at work</text>
+    <rect x="40" y="222" width="220" height="62" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="250" fill="#f6f9fc" font-size="15" font-weight="700">Codex</text>
+    <text x="58" y="270" fill="#a9bdd0" font-size="12">at home</text>
+    <rect x="40" y="296" width="220" height="62" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="324" fill="#f6f9fc" font-size="15" font-weight="700">OpenCode</text>
+    <text x="58" y="344" fill="#a9bdd0" font-size="12">at home</text>
+    <text x="40" y="386" fill="#a9bdd0" font-size="12">Same SessionStart and</text>
+    <text x="40" y="402" fill="#a9bdd0" font-size="12">SessionEnd hooks in each.</text>
+
+    <path d="M260 179 L320 240" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M260 253 H316" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M260 327 L320 266" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- CLI -->
+    <text x="324" y="134" fill="#6f8aa3" font-size="12" font-weight="700">CLI</text>
+    <rect x="324" y="148" width="250" height="210" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="342" y="182" fill="#f0a35e" font-size="22" font-weight="700" font-family="ui-monospace,monospace">akw</text>
+    <text x="342" y="208" fill="#a9bdd0" font-size="13">Python 3.12+, click, uv</text>
+    <text x="342" y="238" fill="#a9bdd0" font-size="13">Called only when needed;</text>
+    <text x="342" y="256" fill="#a9bdd0" font-size="13">no tool schemas sit in the</text>
+    <text x="342" y="274" fill="#a9bdd0" font-size="13">context between calls.</text>
+    <text x="342" y="304" fill="#a9bdd0" font-size="13"><tspan font-family="ui-monospace,monospace" font-size="12" fill="#f0a35e">--json</tspan> output pipes into</text>
+    <text x="342" y="322" fill="#a9bdd0" font-size="13">jq and other shell tools.</text>
+
+    <path d="M574 200 H628" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M574 253 H628" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M574 306 H628" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- stores -->
+    <text x="632" y="134" fill="#6f8aa3" font-size="12" font-weight="700">~/.agent-knowledge/</text>
+    <rect x="632" y="174" width="230" height="50" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="650" y="196" fill="#f6f9fc" font-size="14" font-weight="700">SQLite</text>
+    <text x="650" y="214" fill="#a9bdd0" font-size="12">sessions</text>
+    <rect x="632" y="228" width="230" height="50" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="650" y="250" fill="#f6f9fc" font-size="14" font-weight="700">DuckDB</text>
+    <text x="650" y="268" fill="#a9bdd0" font-size="12">BM25 search index</text>
+    <rect x="632" y="282" width="230" height="76" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="650" y="304" fill="#c9a2ff" font-size="14" font-weight="700" font-family="ui-monospace,monospace">memory/</text>
+    <text x="650" y="324" fill="#a9bdd0" font-size="12">markdown + YAML frontmatter,</text>
+    <text x="650" y="342" fill="#a9bdd0" font-size="12">a git repository</text>
+
+    <!-- right side -->
+    <rect x="920" y="148" width="240" height="88" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="938" y="176" fill="#f6f9fc" font-size="15" font-weight="700">Obsidian</text>
+    <text x="938" y="198" fill="#a9bdd0" font-size="12">opens the folder as a vault:</text>
+    <text x="938" y="216" fill="#a9bdd0" font-size="12">graph view, backlinks, Dataview</text>
+    <path d="M862 296 L914 222" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+    <rect x="920" y="270" width="240" height="88" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="938" y="298" fill="#f6f9fc" font-size="15" font-weight="700">Private GitHub repo</text>
+    <text x="938" y="320" fill="#a9bdd0" font-size="12">version history, branches, CI</text>
+    <text x="938" y="338" fill="#a9bdd0" font-size="12">free for private repos</text>
+    <path d="M862 330 H914" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+    <text x="872" y="350" fill="#6cb6ff" font-size="11" font-family="ui-monospace,monospace">push</text>
+
+    <rect x="920" y="392" width="240" height="62" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="938" y="420" fill="#f6f9fc" font-size="15" font-weight="700">Another machine</text>
+    <text x="938" y="440" fill="#a9bdd0" font-size="12">git pull, same folder layout</text>
+    <path d="M1040 358 V386" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- cost strip -->
+    <rect x="324" y="402" width="538" height="98" rx="12" fill="#0f1d2f"/>
+    <text x="342" y="430" fill="#f6f9fc" font-size="14" font-weight="700">Sync cost per month</text>
+    <text x="342" y="462" fill="#a9bdd0" font-size="13">Obsidian Sync</text>
+    <rect x="470" y="448" width="300" height="20" rx="4" fill="#f0a35e"/>
+    <text x="780" y="463" fill="#f0a35e" font-size="13" font-weight="700">$5</text>
+    <text x="342" y="490" fill="#a9bdd0" font-size="13">GitHub private</text>
+    <rect x="470" y="477" width="3" height="20" fill="#6cb6ff"/>
+    <text x="482" y="492" fill="#6cb6ff" font-size="13" font-weight="700">$0</text>
+
+    <text x="40" y="560" fill="#6f8aa3" font-size="12">Stack from the agent-knowledge v0.2.0 README. Obsidian Sync price from obsidian.md/pricing ($5 billed monthly, $4 billed annually), checked Dec 2026.</text>
+  </g>
+</svg>

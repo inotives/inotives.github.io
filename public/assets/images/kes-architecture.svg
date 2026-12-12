@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">Kestra's server components and backend, as of Kestra 1.3</title>
+  <desc id="desc">You write a flow in YAML in the UI editor, through the API or synced from Git, and the webserver stores it. Four control components sit above a shared backend: the webserver serves the API and UI, the scheduler fires schedule and event triggers, the executor holds the orchestration logic and flow triggers, and the indexer writes logs and metrics to the repository. In the open-source edition the backend is a JDBC database (PostgreSQL, MySQL or H2) that holds both the queue, which carries messages between components, and the repository, which stores flows, executions, logs and triggers. Workers, one or many, pick up tasks from the queue and are the only component that touches your infrastructure: internal storage (S3, GCS, Azure Blob or local disk) for task inputs and outputs, and external systems such as Spark, dbt, Python, SQL, R and Bash scripts, Docker containers, Kubernetes jobs and APIs. In standalone mode every component runs in one process. The Enterprise Edition can replace the backend with a Kafka queue and an Elasticsearch repository and adds worker groups. Kestra 2.0, released in September 2026, moved worker traffic onto a gRPC worker controller.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="740" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Kestra coordinates; the workers do the work</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Every component talks through one queue. Only the workers reach into your infrastructure.</text>
+
+    <!-- YAML input -->
+    <rect x="40" y="130" width="220" height="250" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="56" y="156" fill="#c9a2ff" font-size="13" font-weight="700">YOU WRITE</text>
+    <text x="56" y="178" fill="#f6f9fc" font-size="13">a flow in YAML</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#a9bdd0">
+      <text x="56" y="210">id: nightly_sales</text>
+      <text x="56" y="228">namespace: analytics</text>
+      <text x="56" y="246">tasks: …</text>
+      <text x="56" y="264">triggers: …</text>
+    </g>
+    <text x="56" y="300" fill="#a9bdd0" font-size="12">from the UI editor,</text>
+    <text x="56" y="318" fill="#a9bdd0" font-size="12">the API, or synced</text>
+    <text x="56" y="336" fill="#a9bdd0" font-size="12">from Git</text>
+    <line x1="260" y1="185" x2="296" y2="185" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#a)"/>
+
+    <!-- control components -->
+    <g font-size="12">
+      <rect x="300" y="130" width="130" height="110" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="314" y="156" fill="#6cb6ff" font-size="13" font-weight="700">Webserver</text>
+      <text x="314" y="180" fill="#f6f9fc">serves the API</text>
+      <text x="314" y="198" fill="#f6f9fc">and the UI</text>
+
+      <rect x="450" y="130" width="130" height="110" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="464" y="156" fill="#6cb6ff" font-size="13" font-weight="700">Scheduler</text>
+      <text x="464" y="180" fill="#f6f9fc">fires schedule</text>
+      <text x="464" y="198" fill="#f6f9fc">and event</text>
+      <text x="464" y="216" fill="#f6f9fc">triggers</text>
+
+      <rect x="600" y="130" width="130" height="110" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="614" y="156" fill="#6cb6ff" font-size="13" font-weight="700">Executor</text>
+      <text x="614" y="180" fill="#f6f9fc">decides the next</text>
+      <text x="614" y="198" fill="#f6f9fc">task; handles</text>
+      <text x="614" y="216" fill="#f6f9fc">flow triggers</text>
+
+      <rect x="750" y="130" width="130" height="110" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="764" y="156" fill="#6cb6ff" font-size="13" font-weight="700">Indexer</text>
+      <text x="764" y="180" fill="#f6f9fc">writes logs and</text>
+      <text x="764" y="198" fill="#f6f9fc">metrics to the</text>
+      <text x="764" y="216" fill="#f6f9fc">repository</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="1.5">
+      <line x1="365" y1="240" x2="365" y2="290"/>
+      <line x1="515" y1="240" x2="515" y2="290"/>
+      <line x1="665" y1="240" x2="665" y2="290"/>
+      <line x1="815" y1="240" x2="815" y2="290"/>
+    </g>
+
+    <!-- backend -->
+    <rect x="300" y="290" width="580" height="130" rx="12" fill="#2a2234" stroke="#f0a35e"/>
+    <text x="316" y="316" fill="#f0a35e" font-size="13" font-weight="700">JDBC BACKEND · PostgreSQL, MySQL or H2</text>
+    <rect x="316" y="330" width="268" height="76" rx="8" fill="#142337"/>
+    <text x="332" y="356" fill="#f6f9fc" font-size="14" font-weight="700">Queue</text>
+    <text x="332" y="378" fill="#a9bdd0" font-size="12">messages between components:</text>
+    <text x="332" y="395" fill="#a9bdd0" font-size="12">new executions, tasks, results</text>
+    <rect x="596" y="330" width="268" height="76" rx="8" fill="#142337"/>
+    <text x="612" y="356" fill="#f6f9fc" font-size="14" font-weight="700">Repository</text>
+    <text x="612" y="378" fill="#a9bdd0" font-size="12">flows, executions, logs,</text>
+    <text x="612" y="395" fill="#a9bdd0" font-size="12">triggers</text>
+
+    <!-- workers -->
+    <line x1="590" y1="420" x2="590" y2="466" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="602" y="448" fill="#a9bdd0" font-size="12">tasks out, results back</text>
+    <rect x="300" y="470" width="580" height="100" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <rect x="314" y="482" width="552" height="76" rx="8" fill="none" stroke="#2a3f58" stroke-dasharray="4 4"/>
+    <text x="330" y="506" fill="#6cb6ff" font-size="13" font-weight="700">Workers (one or many)</text>
+    <text x="330" y="530" fill="#f6f9fc" font-size="13">run tasks and polling triggers. The only component that</text>
+    <text x="330" y="548" fill="#f6f9fc" font-size="13">touches your storage and your systems.</text>
+
+    <!-- your infrastructure -->
+    <text x="920" y="156" fill="#a9bdd0" font-size="13" font-weight="700">YOUR INFRASTRUCTURE</text>
+    <rect x="920" y="290" width="240" height="130" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="936" y="316" fill="#f6f9fc" font-size="14" font-weight="700">Internal storage</text>
+    <text x="936" y="340" fill="#a9bdd0" font-size="12">task inputs and output files</text>
+    <text x="936" y="364" fill="#a9bdd0" font-size="12">S3, GCS, Azure Blob,</text>
+    <text x="936" y="382" fill="#a9bdd0" font-size="12">or local disk</text>
+    <rect x="920" y="470" width="240" height="160" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="936" y="496" fill="#f6f9fc" font-size="14" font-weight="700">External systems</text>
+    <text x="936" y="520" fill="#a9bdd0" font-size="12">Spark, dbt, warehouses</text>
+    <text x="936" y="540" fill="#a9bdd0" font-size="12">Python, SQL, R, Bash scripts</text>
+    <text x="936" y="560" fill="#a9bdd0" font-size="12">Docker containers</text>
+    <text x="936" y="580" fill="#a9bdd0" font-size="12">Kubernetes jobs</text>
+    <text x="936" y="600" fill="#a9bdd0" font-size="12">any HTTP API</text>
+    <line x1="880" y1="520" x2="916" y2="520" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#a)"/>
+    <path d="M840 470 V440 H1040 V424" fill="none" stroke="#6f8aa3" stroke-width="1.5" marker-end="url(#a)"/>
+
+    <!-- edition note -->
+    <rect x="40" y="600" width="840" height="74" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="628" fill="#f6f9fc" font-size="13"><tspan font-weight="700">Standalone:</tspan> all components in one process, the single Docker command.</text>
+    <text x="56" y="654" fill="#f6f9fc" font-size="13"><tspan font-weight="700" fill="#f0a35e">Enterprise only:</tspan> Kafka queue with Elasticsearch repository, worker groups.</text>
+
+    <text x="40" y="712" fill="#6f8aa3" font-size="12">Source: Kestra 1.3 architecture docs (kestra.io/docs/1.3/architecture), current at the post date. Kestra 2.0 (September 2026)</text>
+    <text x="40" y="728" fill="#6f8aa3" font-size="12">routes worker traffic through a gRPC worker controller instead of the database queue.</text>
+  </g>
+</svg>

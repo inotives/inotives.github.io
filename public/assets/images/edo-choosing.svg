@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing an orchestrator to run dbt</title>
+  <desc id="desc">Three questions asked in order. First: does the company already run Airflow? If yes, use Airflow with Cosmos rather than a second orchestration stack. If no, second: are lineage, partitions and report-date backfills the centre of the system? If yes, use Dagster with dagster-dbt. If no, third: is the job mostly "when this fails, notify someone and open a review task"? If yes, use n8n around the pipeline, not as its source of truth. If no, the default for a small crypto ELT pipeline is Prefect plus dbt: Python extraction, raw landing, dbt build, retries and alerts. In every branch dbt owns the transformation logic and the orchestrator owns workflow behaviour.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Which orchestrator runs dbt?</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Ask in order. The first yes decides; three noes leave the small-pipeline default.</text>
+
+    <g font-size="14">
+      <!-- Q1 -->
+      <rect x="40" y="116" width="560" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="146" fill="#6f8aa3" font-size="12" font-weight="700">1</text>
+      <text x="80" y="146" fill="#f6f9fc" font-weight="700" font-size="16">Does the company already run Airflow?</text>
+      <text x="80" y="172" fill="#a9bdd0">Existing scheduling, sensors and on-call around it</text>
+      <path d="M600 154 H700" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="630" y="146" fill="#a9bdd0" font-size="13">yes</text>
+      <rect x="704" y="116" width="456" height="76" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="724" y="146" fill="#6cb6ff" font-weight="700" font-size="16">Airflow + Cosmos</text>
+      <text x="724" y="172" fill="#a9bdd0">dbt models become Airflow tasks; no second stack</text>
+      <path d="M320 192 V218" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="330" y="210" fill="#6f8aa3" font-size="12">no</text>
+
+      <!-- Q2 -->
+      <rect x="40" y="222" width="560" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="252" fill="#6f8aa3" font-size="12" font-weight="700">2</text>
+      <text x="80" y="252" fill="#f6f9fc" font-weight="700" font-size="16">Are lineage and report-date backfills central?</text>
+      <text x="80" y="278" fill="#a9bdd0">Partitions, point-in-time rebuilds, asset checks</text>
+      <path d="M600 260 H700" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="630" y="252" fill="#a9bdd0" font-size="13">yes</text>
+      <rect x="704" y="222" width="456" height="76" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="724" y="252" fill="#c9a2ff" font-weight="700" font-size="16">Dagster + dagster-dbt</text>
+      <text x="724" y="278" fill="#a9bdd0">dbt models and Python assets in one graph</text>
+      <path d="M320 298 V324" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="330" y="316" fill="#6f8aa3" font-size="12">no</text>
+
+      <!-- Q3 -->
+      <rect x="40" y="328" width="560" height="76" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="358" fill="#6f8aa3" font-size="12" font-weight="700">3</text>
+      <text x="80" y="358" fill="#f6f9fc" font-weight="700" font-size="16">Is the job mostly "on failure, tell someone"?</text>
+      <text x="80" y="384" fill="#a9bdd0">Alerts, review tasks, approvals, webhooks</text>
+      <path d="M600 366 H700" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="630" y="358" fill="#a9bdd0" font-size="13">yes</text>
+      <rect x="704" y="328" width="456" height="76" rx="12" fill="#1a2c44" stroke="#a9bdd0"/>
+      <text x="724" y="358" fill="#f6f9fc" font-weight="700" font-size="16">n8n around the pipeline</text>
+      <text x="724" y="384" fill="#a9bdd0">edge automation, not the pipeline's source of truth</text>
+      <path d="M320 404 V430" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <text x="330" y="422" fill="#6f8aa3" font-size="12">no</text>
+
+      <!-- default -->
+      <rect x="40" y="434" width="1120" height="76" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="60" y="464" fill="#f0a35e" font-weight="700" font-size="16">Prefect + dbt: the default for a small crypto ELT pipeline</text>
+      <text x="60" y="490" fill="#a9bdd0">Python extraction, raw landing, dbt build, retries and alerts, runnable on a laptop</text>
+    </g>
+
+    <text x="40" y="546" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Every branch keeps the same split:</tspan> dbt owns transformation logic, the orchestrator owns workflow behaviour.</text>
+    <text x="40" y="576" fill="#6f8aa3" font-size="12">Order follows this post's "How I would choose" section. A judgment call, not a benchmark.</text>
+  </g>
+</svg>

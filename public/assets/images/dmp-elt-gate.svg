@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Who owns what in a crypto ELT run, and where dbt tests gate the report</title>
+  <desc id="desc">Three stages. The orchestrator, Prefect or Dagster, owns extract and load jobs, schedules, retries, backfills and alerts: it extracts CoinGecko and exchange data and the loader writes append-only raw tables. dbt owns source definitions, models, macros, tests, docs and lineage: dbt build runs the selected staging, intermediate and mart models and their tests. The orchestrator then reads the dbt artifacts. Three outcomes: if every test passes, the report publishes. If a test warns, for example a delisted asset has no fresh price today or a non-critical reference table is older than expected, the report still publishes and the warning shows in run logs, dashboards or Slack. If a test fails, for example the BTC price is missing for the report date, a canonical asset ID is null in the portfolio mart, or daily NAV does not reconcile, a Slack alert fires for the report blocker and the report does not publish.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Extraction stays out of dbt, business SQL stays out of the orchestrator</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The orchestrator moves data and reads dbt's results. dbt shapes it and decides whether the report is safe to publish.</text>
+
+    <!-- orchestrator -->
+    <rect x="40" y="116" width="330" height="300" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="144" fill="#6cb6ff" font-size="13" font-weight="700">ORCHESTRATOR · PREFECT OR DAGSTER</text>
+    <rect x="60" y="162" width="290" height="58" rx="10" fill="#0f1d2f"/>
+    <text x="76" y="186" fill="#f6f9fc" font-size="14" font-weight="700">Extract</text>
+    <text x="76" y="206" fill="#a9bdd0" font-size="12.5">CoinGecko and exchange data</text>
+    <rect x="60" y="234" width="290" height="58" rx="10" fill="#0f1d2f"/>
+    <text x="76" y="258" fill="#f6f9fc" font-size="14" font-weight="700">Load</text>
+    <text x="76" y="278" fill="#a9bdd0" font-size="12.5">append-only raw tables</text>
+    <path d="M205 220 V231" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="60" y="324" fill="#a9bdd0" font-size="12.5">Also owns:</text>
+    <text x="60" y="344" fill="#f6f9fc" font-size="12.5">schedules, retries, backfills, alerts</text>
+
+    <!-- dbt -->
+    <rect x="420" y="116" width="360" height="300" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="440" y="144" fill="#c9a2ff" font-size="13" font-weight="700">DBT · dbt build</text>
+    <rect x="440" y="162" width="98" height="58" rx="10" fill="#0f1d2f"/>
+    <text x="489" y="196" fill="#f6f9fc" font-size="13" text-anchor="middle">staging</text>
+    <rect x="551" y="162" width="98" height="58" rx="10" fill="#0f1d2f"/>
+    <text x="600" y="196" fill="#f6f9fc" font-size="13" text-anchor="middle">intermediate</text>
+    <rect x="662" y="162" width="98" height="58" rx="10" fill="#0f1d2f"/>
+    <text x="711" y="196" fill="#f6f9fc" font-size="13" text-anchor="middle">marts</text>
+    <path d="M538 191 H548" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M649 191 H659" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="440" y="234" width="320" height="58" rx="10" fill="#2c2445"/>
+    <text x="456" y="258" fill="#f6f9fc" font-size="14" font-weight="700">Tests run with each model</text>
+    <text x="456" y="278" fill="#c9a2ff" font-size="12.5">each one passes, warns or fails</text>
+    <text x="440" y="324" fill="#a9bdd0" font-size="12.5">Also owns:</text>
+    <text x="440" y="344" fill="#f6f9fc" font-size="12.5">source definitions, macros, docs, lineage</text>
+
+    <path d="M370 263 H416" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="393" y="254" fill="#6f8aa3" font-size="11" text-anchor="middle">raw</text>
+
+    <!-- artifacts back to orchestrator -->
+    <path d="M600 416 V446 H205 V420" fill="none" stroke="#4f6780" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#a)"/>
+    <text x="402" y="466" fill="#a9bdd0" font-size="12.5" text-anchor="middle">orchestrator reads the dbt artifacts</text>
+
+    <!-- outcomes -->
+    <path d="M780 263 H806" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="812" y="116" width="348" height="84" rx="14" fill="#1b3350"/>
+    <text x="830" y="146" fill="#6cb6ff" font-size="15" font-weight="700">✓ All pass</text>
+    <text x="830" y="172" fill="#f6f9fc" font-size="13">report publishes</text>
+
+    <rect x="812" y="214" width="348" height="98" rx="14" fill="#1a2c44" stroke="#a9bdd0" stroke-dasharray="4 4"/>
+    <text x="830" y="242" fill="#f6f9fc" font-size="15" font-weight="700">! Warn · report still publishes</text>
+    <text x="830" y="266" fill="#a9bdd0" font-size="12.5">delisted asset has no fresh price today</text>
+    <text x="830" y="286" fill="#a9bdd0" font-size="12.5">reference table older than expected</text>
+    <text x="830" y="304" fill="#6f8aa3" font-size="11.5">shown in run logs, dashboards or Slack</text>
+
+    <rect x="812" y="326" width="348" height="118" rx="14" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="830" y="354" fill="#f0a35e" font-size="15" font-weight="700">✗ Fail · report blocked</text>
+    <text x="830" y="378" fill="#f6f9fc" font-size="12.5">BTC price missing for report date</text>
+    <text x="830" y="398" fill="#f6f9fc" font-size="12.5">null canonical asset ID in portfolio mart</text>
+    <text x="830" y="418" fill="#f6f9fc" font-size="12.5">daily NAV does not reconcile</text>
+    <text x="830" y="436" fill="#f0a35e" font-size="11.5">Slack alert for the report blocker</text>
+
+    <rect x="40" y="500" width="1120" height="76" rx="14" fill="#0f1d2f"/>
+    <text x="60" y="532" fill="#f6f9fc" font-size="14"><tspan font-weight="700">A warning is not a deleted failure.</tspan> It doesn't stop the run, but someone still has to see it.</text>
+    <text x="60" y="556" fill="#a9bdd0" font-size="13">Severity is set per test: config: severity: warn. The default is error.</text>
+
+    <text x="40" y="612" fill="#6f8aa3" font-size="12">Ownership split, workflow and warn/fail examples from the post. Severity default from docs.getdbt.com/reference/resource-configs/severity.</text>
+  </g>
+</svg>

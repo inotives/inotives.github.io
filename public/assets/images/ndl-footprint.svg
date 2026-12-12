@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Needle 2's 45M parameters at different precisions, next to its reported binary and session RAM</title>
+  <desc id="desc">Horizontal bars in megabytes on a 0 to 100 MB scale. 45 million parameters in fp16 at 2 bytes each would take about 90 MB for the weights alone. The same parameters at 2 bits each take about 11.25 MB. Cactus Compute reports the packaged binary, weights and engine together, at 14 MB, and a full session at about 28 MB of peak RAM, which adds decode state, tool metadata and the attention cache for a 256-token window. The fp16 and 2-bit figures are arithmetic; the 14 MB and 28 MB figures are reported.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where 14 MB comes from</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The same 45M parameters, stored two ways, then packaged and run.</text>
+
+    <!-- grid: x0=300, 8.2 px per MB -->
+    <g stroke="#2a3f58">
+      <line x1="300" y1="118" x2="300" y2="420"/><line x1="464" y1="118" x2="464" y2="420"/>
+      <line x1="628" y1="118" x2="628" y2="420"/><line x1="792" y1="118" x2="792" y2="420"/>
+      <line x1="956" y1="118" x2="956" y2="420"/><line x1="1120" y1="118" x2="1120" y2="420"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="300" y="442">0</text><text x="464" y="442">20 MB</text><text x="628" y="442">40 MB</text>
+      <text x="792" y="442">60 MB</text><text x="956" y="442">80 MB</text><text x="1120" y="442">100 MB</text>
+    </g>
+
+    <g font-size="14">
+      <text x="40" y="150" fill="#f6f9fc" font-weight="700">Weights in fp16</text>
+      <text x="40" y="170" fill="#a9bdd0" font-size="12">45M × 2 bytes</text>
+      <rect x="300" y="136" width="738" height="34" rx="6" fill="#4f6780"/>
+      <text x="1048" y="159" fill="#f6f9fc" font-weight="700">~90 MB</text>
+
+      <text x="40" y="222" fill="#f6f9fc" font-weight="700">Weights at 2 bits</text>
+      <text x="40" y="242" fill="#a9bdd0" font-size="12">45M × 2 bits (CQ2-bit)</text>
+      <rect x="300" y="208" width="92" height="34" rx="6" fill="#6cb6ff"/>
+      <text x="402" y="231" fill="#f6f9fc" font-weight="700">~11.25 MB</text>
+
+      <text x="40" y="294" fill="#f6f9fc" font-weight="700">Packaged binary</text>
+      <text x="40" y="314" fill="#a9bdd0" font-size="12">weights + engine, reported</text>
+      <rect x="300" y="280" width="115" height="34" rx="6" fill="#c9a2ff"/>
+      <text x="425" y="303" fill="#f6f9fc" font-weight="700">14 MB</text>
+
+      <text x="40" y="366" fill="#f6f9fc" font-weight="700">Full session, peak RAM</text>
+      <text x="40" y="386" fill="#a9bdd0" font-size="12">+ decode state, tools, KV cache</text>
+      <rect x="300" y="352" width="230" height="34" rx="6" fill="#f0a35e"/>
+      <text x="540" y="375" fill="#f6f9fc" font-weight="700">~28 MB</text>
+      <text x="620" y="375" fill="#a9bdd0" font-size="13">bounded by the 256-token window</text>
+    </g>
+
+    <text x="40" y="490" fill="#6f8aa3" font-size="12">fp16 and 2-bit rows: arithmetic from the 45M parameter count, weights only. 14 MB and 28 MB: Needle 2 model card, huggingface.co/Cactus-Compute/needle2.</text>
+  </g>
+</svg>

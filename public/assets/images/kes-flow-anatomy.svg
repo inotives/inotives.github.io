@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">One Kestra flow orchestrating Spark, dbt, a human approval and Slack</title>
+  <desc id="desc">Left: a trimmed Kestra flow in YAML with id nightly_sales and namespace company.analytics. It has four tasks: spark_job of type io.kestra.plugin.spark.SparkCLI running spark-submit jobs/sales.py; dbt_build of type io.kestra.plugin.dbt.cli.DbtCLI running dbt build; approve of type io.kestra.plugin.core.flow.Pause; and notify of type io.kestra.plugin.slack.notifications.SlackIncomingWebhook with a webhook URL read from a secret and the message "Sales mart rebuilt". One trigger, nightly, of type io.kestra.plugin.core.trigger.Schedule with cron 0 2 * * *, which is 02:00 every day. Right: the same flow as a run. The schedule fires at 02:00, then the Spark job runs on the Spark cluster, dbt build runs against the warehouse, the run pauses until a person resumes it in the Kestra UI, and Slack receives the message. Kestra holds the state between steps; none of the data passes through Kestra itself.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One flow, four systems, no data through Kestra</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each task names a plugin type. The plugin talks to the system that does the work.</text>
+
+    <!-- YAML panel -->
+    <rect x="40" y="114" width="600" height="540" rx="12" fill="#0b1522" stroke="#2a3f58"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="12.5" fill="#a9bdd0">
+      <text x="60" y="146"><tspan fill="#c9a2ff">id</tspan>: nightly_sales</text>
+      <text x="60" y="166"><tspan fill="#c9a2ff">namespace</tspan>: company.analytics</text>
+      <text x="60" y="200"><tspan fill="#c9a2ff">tasks</tspan>:</text>
+      <text x="75" y="222">- id: <tspan fill="#f6f9fc">spark_job</tspan></text>
+      <text x="90" y="242">type: <tspan fill="#6cb6ff">io.kestra.plugin.spark.SparkCLI</tspan></text>
+      <text x="90" y="262">commands:</text>
+      <text x="105" y="282">- spark-submit jobs/sales.py</text>
+      <text x="75" y="308">- id: <tspan fill="#f6f9fc">dbt_build</tspan></text>
+      <text x="90" y="328">type: <tspan fill="#6cb6ff">io.kestra.plugin.dbt.cli.DbtCLI</tspan></text>
+      <text x="90" y="348">commands:</text>
+      <text x="105" y="368">- dbt build</text>
+      <text x="75" y="394">- id: <tspan fill="#f6f9fc">approve</tspan></text>
+      <text x="90" y="414">type: <tspan fill="#6cb6ff">io.kestra.plugin.core.flow.Pause</tspan></text>
+      <text x="75" y="440">- id: <tspan fill="#f6f9fc">notify</tspan></text>
+      <text x="90" y="460">type: <tspan fill="#6cb6ff">io.kestra.plugin.slack.notifications.SlackIncomingWebhook</tspan></text>
+      <text x="90" y="480">url: "{{ secret('SLACK_WEBHOOK') }}"</text>
+      <text x="90" y="500">messageText: "Sales mart rebuilt"</text>
+      <text x="60" y="534"><tspan fill="#c9a2ff">triggers</tspan>:</text>
+      <text x="75" y="556">- id: <tspan fill="#f6f9fc">nightly</tspan></text>
+      <text x="90" y="576">type: <tspan fill="#f0a35e">io.kestra.plugin.core.trigger.Schedule</tspan></text>
+      <text x="90" y="596">cron: "0 2 * * *"</text>
+    </g>
+
+    <!-- run timeline -->
+    <text x="690" y="140" fill="#a9bdd0" font-size="13" font-weight="700">WHAT HAPPENS AT RUN TIME</text>
+    <line x1="712" y1="176" x2="712" y2="612" stroke="#2a3f58" stroke-width="2"/>
+
+    <circle cx="712" cy="176" r="9" fill="#f0a35e"/>
+    <text x="736" y="172" fill="#f6f9fc" font-size="14" font-weight="700">nightly fires at 02:00</text>
+    <text x="736" y="192" fill="#a9bdd0" font-size="12">scheduler starts an execution</text>
+
+    <circle cx="712" cy="266" r="9" fill="#6cb6ff"/>
+    <text x="736" y="262" fill="#f6f9fc" font-size="14" font-weight="700">spark_job</text>
+    <text x="736" y="282" fill="#a9bdd0" font-size="12">runs on the Spark cluster</text>
+    <rect x="1000" y="248" width="150" height="34" rx="17" fill="#1b3350"/>
+    <text x="1075" y="270" fill="#6cb6ff" font-size="12" text-anchor="middle">Spark does compute</text>
+
+    <circle cx="712" cy="356" r="9" fill="#6cb6ff"/>
+    <text x="736" y="352" fill="#f6f9fc" font-size="14" font-weight="700">dbt_build</text>
+    <text x="736" y="372" fill="#a9bdd0" font-size="12">SQL runs in the warehouse</text>
+    <rect x="1000" y="338" width="150" height="34" rx="17" fill="#1b3350"/>
+    <text x="1075" y="360" fill="#6cb6ff" font-size="12" text-anchor="middle">warehouse does SQL</text>
+
+    <circle cx="712" cy="446" r="9" fill="#c9a2ff"/>
+    <text x="736" y="442" fill="#f6f9fc" font-size="14" font-weight="700">approve</text>
+    <text x="736" y="462" fill="#a9bdd0" font-size="12">run waits, state PAUSED, until</text>
+    <text x="736" y="479" fill="#a9bdd0" font-size="12">someone clicks Resume in the UI</text>
+    <rect x="1000" y="428" width="150" height="34" rx="17" fill="#2e2740"/>
+    <text x="1075" y="450" fill="#c9a2ff" font-size="12" text-anchor="middle">a human decides</text>
+
+    <circle cx="712" cy="546" r="9" fill="#6cb6ff"/>
+    <text x="736" y="542" fill="#f6f9fc" font-size="14" font-weight="700">notify</text>
+    <text x="736" y="562" fill="#a9bdd0" font-size="12">posts to a Slack channel</text>
+    <rect x="1000" y="528" width="150" height="34" rx="17" fill="#1b3350"/>
+    <text x="1075" y="550" fill="#6cb6ff" font-size="12" text-anchor="middle">Slack delivers</text>
+
+    <rect x="690" y="600" width="470" height="54" rx="10" fill="#0f1d2f"/>
+    <text x="706" y="624" fill="#f6f9fc" font-size="13">Kestra keeps the state, retries and logs between</text>
+    <text x="706" y="642" fill="#f6f9fc" font-size="13">steps. The rows of data never pass through it.</text>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Illustrative flow, trimmed: real Spark and dbt tasks also need connection and project settings. Task types checked against the</text>
+    <text x="40" y="706" fill="#6f8aa3" font-size="12">kestra-io/kestra, plugin-spark, plugin-dbt and plugin-slack repositories.</text>
+  </g>
+</svg>

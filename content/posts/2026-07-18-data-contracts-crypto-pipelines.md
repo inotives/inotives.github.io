@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Data contracts turn fragile pipeline assumptions into executable rules. For crypto data, where identifiers, vendors, schemas, and freshness guarantees drift constantly, contracts are the difference between a usable warehouse and a pile of plausible-looking garbage."
 ---
 
-# Data Contracts: The API Layer Your Crypto Pipeline Is Missing
-
 Most data pipelines do not break loudly. They rot.
 
 A vendor adds a column. A field that used to be required starts arriving as null. A timestamp quietly switches from seconds to milliseconds. A crypto asset gets renamed after a token migration. The dashboard still loads. The agent still answers. The report still goes out.
@@ -88,6 +86,8 @@ The last line matters more than it looks. In crypto, joining on symbol is how yo
 
 That is where data contracts become more than schema checks.
 
+![The contract for coingecko.stg__coins_list sits between producer and consumers. Producer: the CoinGecko coins list feed, ingestion and staging SQL owned by data-engineering, and the table itself; the SQL can stay the same and still break the promise when the feed changes. Contract: owner team data-engineering, data@company.example; schema coingecko_id text required unique, symbol text required, name text required, ingested_at timestamp required; quality at least 10,000 rows and no more than 24 hours old; semantics: coingecko_id is the provider's id, not the canonical asset id, and symbol is display metadata, do not join on it; on failure, fail the staging build. Consumers: coingecko.mart__assets, dashboards, client reports, AI agents.](/assets/images/dcc-contract-boundary.svg)
+
 ## The crypto-specific rules I would encode first
 
 Crypto data has a few failure modes that deserve contract rules early.
@@ -150,6 +150,8 @@ A contract will not magically understand Bitcoin. But it can block the unsafe sh
 
 That is practical governance. No committee needed.
 
+![Illustrative balances: venue A XBT 2.0 native Bitcoin, venue B BTC 1.5 native Bitcoin, venue C BTC 3.0 that is wrapped BTC on Ethereum, venue D BTC.b 0.4 bridged BTC on Avalanche. Joined on symbol, XBT and BTC.b find no metadata row and are dropped, and venue C's wrapped BTC maps to Bitcoin, so Bitcoin exposure is 4.5 (1.5 + 3.0), missing 2.4 with no error. Joined through AssetProviderMapping by venue, symbol and chain, venues A and B map to Bitcoin, venue C maps to Wrapped Bitcoin, and BTC.b has no mapping row so it goes to quarantine: Bitcoin exposure is 3.5 (2.0 + 1.5), Wrapped Bitcoin 3.0 is reported separately, and 0.4 waits in quarantine.](/assets/images/dcc-symbol-join.svg)
+
 ## The implementation path I would take
 
 I would not start with a full enterprise data-contract platform. Too much ceremony too early.
@@ -180,6 +182,8 @@ Each contract should answer five questions:
 - What should happen when it fails?
 
 That last question is where teams usually dodge. A contract without a failure policy is just a detector. For crypto data, I prefer boring defaults: quarantine raw rows, fail staging builds, version public marts, and alert on freshness.
+
+![Four boundaries with an illustrative failure, its check and the default response. Ingestion: payload doesn't parse or a record arrives without coingecko_id; check parseable payload and identity fields present; quarantine the rows so they never enter the warehouse. Staging: coingecko_id arrives twice or a required name arrives as null; check typed columns, required and unique ids, no joins on symbol; fail the staging build so marts keep the last good data. Marts: a column dashboards, agents and reports depend on gets renamed; dbt contract.enforced: true preflight on names and types; fail the build and ship the breaking change as a new version. Runtime: the vendor returns half the usual rows on a Sunday with no code change; check at least 10,000 rows and no more than 24 hours old; alert the owner, because CI never sees it.](/assets/images/dcc-failure-policy.svg)
 
 ## Data contracts make agents less reckless
 

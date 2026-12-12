@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How an agent uses the Graphify graph, and how the graph stays current</title>
+  <desc id="desc">Top row, the query loop. 1, the agent has a question. 2, it calls the Graphify MCP server, whose tools are query_graph, get_node, get_neighbors and shortest_path; the CLI equivalents are graphify query, graphify path and graphify explain. 3, it gets back a subgraph whose edges are tagged EXTRACTED, INFERRED or AMBIGUOUS. 4, it opens source files only to check the INFERRED or AMBIGUOUS edges it plans to act on, then loops with a follow-up question. Bottom row, upkeep. graphify-out is committed to git. On every commit, graphify hook install rebuilds the AST part with no API cost, and a git merge driver merges graph.json without conflict markers. When docs change, /graphify --update or a periodic full rebuild re-runs semantic extraction, which costs LLM calls.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Query the map, check the guesses, keep the map fresh</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent reads graph.json through tools instead of re-reading the source files on every question.</text>
+
+    <rect x="40" y="112" width="1120" height="24" rx="6" fill="#1b3350"/>
+    <text x="600" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">QUERY LOOP</text>
+
+    <g font-size="13">
+      <rect x="40" y="152" width="250" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="186" fill="#6cb6ff" font-size="26" font-weight="700">1</text>
+      <text x="58" y="216" fill="#f6f9fc" font-weight="700" font-size="15">Agent asks</text>
+      <text x="58" y="242" fill="#a9bdd0">"How does the design doc's</text>
+      <text x="58" y="262" fill="#a9bdd0">rate-limit rule reach the</text>
+      <text x="58" y="282" fill="#a9bdd0">code?"</text>
+
+      <rect x="330" y="152" width="270" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="348" y="186" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="348" y="216" fill="#f6f9fc" font-weight="700" font-size="15">MCP tool call</text>
+      <g font-family="ui-monospace,monospace" font-size="12" fill="#6cb6ff">
+        <text x="348" y="244">query_graph</text>
+        <text x="348" y="263">get_node · get_neighbors</text>
+        <text x="348" y="282">shortest_path</text>
+      </g>
+      <text x="348" y="312" fill="#6f8aa3" font-size="12">CLI: graphify query / path /</text>
+      <text x="348" y="329" fill="#6f8aa3" font-size="12">explain</text>
+
+      <rect x="640" y="152" width="250" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="658" y="186" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+      <text x="658" y="216" fill="#f6f9fc" font-weight="700" font-size="15">Tagged subgraph</text>
+      <circle cx="680" cy="262" r="8" fill="#6cb6ff"/>
+      <circle cx="760" cy="246" r="8" fill="#6cb6ff"/>
+      <circle cx="840" cy="272" r="8" fill="#6cb6ff"/>
+      <circle cx="760" cy="296" r="8" fill="#6cb6ff"/>
+      <line x1="688" y1="260" x2="752" y2="248" stroke="#f0a35e" stroke-width="2.5"/>
+      <line x1="768" y1="248" x2="832" y2="270" stroke="#c9a2ff" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <line x1="687" y1="266" x2="753" y2="292" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="2 4"/>
+      <text x="658" y="318" fill="#6f8aa3" font-size="11">solid EXTRACTED · dashed INFERRED</text>
+      <text x="658" y="333" fill="#6f8aa3" font-size="11">dotted AMBIGUOUS</text>
+
+      <rect x="930" y="152" width="230" height="190" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="948" y="186" fill="#c9a2ff" font-size="26" font-weight="700">4</text>
+      <text x="948" y="216" fill="#f6f9fc" font-weight="700" font-size="15">Verify, then act</text>
+      <text x="948" y="242" fill="#a9bdd0">open the source only for</text>
+      <text x="948" y="262" fill="#a9bdd0">INFERRED or AMBIGUOUS</text>
+      <text x="948" y="282" fill="#a9bdd0">edges it will rely on</text>
+    </g>
+    <path d="M290 247 H324" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M600 247 H634" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M890 247 H924" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M1045 342 V362 H165 V348" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="605" y="380" fill="#6f8aa3" font-size="12" text-anchor="middle">next question</text>
+
+    <rect x="40" y="400" width="1120" height="24" rx="6" fill="#3a2a1c"/>
+    <text x="600" y="417" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">UPKEEP (graphify-out/ is committed to git)</text>
+
+    <g font-size="13">
+      <rect x="40" y="440" width="545" height="100" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="470" fill="#f6f9fc" font-weight="700" font-size="15">Every commit</text>
+      <text x="58" y="494" fill="#a9bdd0"><tspan fill="#f0a35e" font-family="ui-monospace,monospace" font-size="12">graphify hook install</tspan>: rebuilds the AST part, no API cost</text>
+      <text x="58" y="518" fill="#a9bdd0">git merge driver merges graph.json without conflict markers</text>
+
+      <rect x="615" y="440" width="545" height="100" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="633" y="470" fill="#f6f9fc" font-weight="700" font-size="15">When docs or features change</text>
+      <text x="633" y="494" fill="#a9bdd0"><tspan fill="#c9a2ff" font-family="ui-monospace,monospace" font-size="12">/graphify --update</tspan> or a periodic full rebuild</text>
+      <text x="633" y="518" fill="#a9bdd0">re-runs semantic extraction, which costs LLM calls</text>
+    </g>
+
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Tool names, commands and hook behaviour from the Graphify README as of May 2026. The example question and subgraph are illustrative.</text>
+  </g>
+</svg>

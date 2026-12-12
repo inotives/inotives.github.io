@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Six requests checked against the crypto-mart-analysis policy</title>
+  <desc id="desc">Left, the policy: principal market-data-reader; allow tools get_market_snapshot and list_mart_metrics, schema mart, operation read; limits of 31 days per range and 60 calls per minute; deny execute_sql, write_raw_table and apply_migration; approval required for publish_external_report and override_reconciled_price. The agent can read a copy in its prompt, but the MCP server, gateway or action runner holds the copy that decides. Right, six illustrative requests and the decision. get_market_snapshot on mart for the last 7 days: allow. get_market_snapshot on mart for 45 days: deny, over the 31-day limit. list_mart_metrics on a raw provider table: deny, raw is not an allowed schema. execute_sql, with a convincing explanation: deny, the tool is on the deny list. The 61st call within one minute: deny, over 60 calls per minute. publish_external_report: approval required, held for a human.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The tool boundary decides, not the prompt</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One policy file, six requests. Each answer comes from a rule the agent cannot argue with.</text>
+
+    <!-- policy card -->
+    <rect x="40" y="112" width="370" height="520" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="140" fill="#c9a2ff" font-size="13" font-weight="700">POLICY: crypto-mart-analysis</text>
+    <g font-family="ui-monospace,monospace" font-size="13">
+      <text x="58" y="172" fill="#a9bdd0">principal: <tspan fill="#f6f9fc">market-data-reader</tspan></text>
+      <text x="58" y="204" fill="#6cb6ff">allow:</text>
+      <text x="76" y="226" fill="#a9bdd0">tools: <tspan fill="#f6f9fc">get_market_snapshot,</tspan></text>
+      <text x="76" y="246" fill="#f6f9fc">       list_mart_metrics</text>
+      <text x="76" y="268" fill="#a9bdd0">schemas: <tspan fill="#f6f9fc">mart</tspan></text>
+      <text x="76" y="290" fill="#a9bdd0">operations: <tspan fill="#f6f9fc">read</tspan></text>
+      <text x="58" y="322" fill="#6cb6ff">limits:</text>
+      <text x="76" y="344" fill="#a9bdd0">max_range_days: <tspan fill="#f6f9fc">31</tspan></text>
+      <text x="76" y="366" fill="#a9bdd0">max_calls_per_minute: <tspan fill="#f6f9fc">60</tspan></text>
+      <text x="58" y="398" fill="#f0a35e">deny:</text>
+      <text x="76" y="420" fill="#f6f9fc">execute_sql, write_raw_table,</text>
+      <text x="76" y="440" fill="#f6f9fc">apply_migration</text>
+      <text x="58" y="472" fill="#c9a2ff">requires_approval:</text>
+      <text x="76" y="494" fill="#f6f9fc">publish_external_report,</text>
+      <text x="76" y="514" fill="#f6f9fc">override_reconciled_price</text>
+    </g>
+    <line x1="58" y1="540" x2="392" y2="540" stroke="#2a3f58"/>
+    <text x="58" y="564" fill="#a9bdd0" font-size="13">Prompt copy: explains the rules.</text>
+    <text x="58" y="586" fill="#f6f9fc" font-size="13" font-weight="700">Enforcer copy: decides.</text>
+    <text x="58" y="608" fill="#a9bdd0" font-size="13">MCP server, gateway or action runner.</text>
+
+    <line x1="418" y1="372" x2="446" y2="372" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- header -->
+    <text x="470" y="132" fill="#6f8aa3" font-size="12" font-weight="700">REQUEST</text>
+    <text x="830" y="132" fill="#6f8aa3" font-size="12" font-weight="700">DECISION</text>
+    <text x="984" y="132" fill="#6f8aa3" font-size="12" font-weight="700">RULE THAT FIRED</text>
+
+    <g font-size="13">
+      <!-- r1 allow -->
+      <rect x="456" y="146" width="704" height="70" rx="12" fill="#0f1d2f"/>
+      <text x="472" y="176" fill="#f6f9fc" font-family="ui-monospace,monospace">get_market_snapshot</text>
+      <text x="472" y="198" fill="#a9bdd0" font-size="12">schema mart, last 7 days</text>
+      <rect x="820" y="162" width="146" height="36" rx="18" fill="#1b3350"/>
+      <text x="893" y="185" fill="#6cb6ff" font-weight="700" text-anchor="middle">✓ allow</text>
+      <text x="984" y="176" fill="#a9bdd0" font-size="12">allowed tool, schema,</text>
+      <text x="984" y="194" fill="#a9bdd0" font-size="12">operation; 7 ≤ 31 days</text>
+
+      <!-- r2 range -->
+      <rect x="456" y="226" width="704" height="70" rx="12" fill="#0f1d2f"/>
+      <text x="472" y="256" fill="#f6f9fc" font-family="ui-monospace,monospace">get_market_snapshot</text>
+      <text x="472" y="278" fill="#a9bdd0" font-size="12">schema mart, last 45 days</text>
+      <rect x="820" y="242" width="146" height="36" rx="18" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="893" y="265" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ deny</text>
+      <text x="984" y="256" fill="#a9bdd0" font-size="12">max_range_days: 31</text>
+      <text x="984" y="274" fill="#a9bdd0" font-size="12">45 is over the limit</text>
+
+      <!-- r3 raw -->
+      <rect x="456" y="306" width="704" height="70" rx="12" fill="#0f1d2f"/>
+      <text x="472" y="336" fill="#f6f9fc" font-family="ui-monospace,monospace">list_mart_metrics</text>
+      <text x="472" y="358" fill="#a9bdd0" font-size="12">target: a raw provider table</text>
+      <rect x="820" y="322" width="146" height="36" rx="18" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="893" y="345" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ deny</text>
+      <text x="984" y="336" fill="#a9bdd0" font-size="12">schemas: mart</text>
+      <text x="984" y="354" fill="#a9bdd0" font-size="12">raw is not listed</text>
+
+      <!-- r4 execute_sql -->
+      <rect x="456" y="386" width="704" height="70" rx="12" fill="#0f1d2f"/>
+      <text x="472" y="416" fill="#f6f9fc" font-family="ui-monospace,monospace">execute_sql</text>
+      <text x="472" y="438" fill="#a9bdd0" font-size="12">"just one quick query, it's read-only"</text>
+      <rect x="820" y="402" width="146" height="36" rx="18" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="893" y="425" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ deny</text>
+      <text x="984" y="416" fill="#a9bdd0" font-size="12">deny list; the</text>
+      <text x="984" y="434" fill="#a9bdd0" font-size="12">explanation is ignored</text>
+
+      <!-- r5 rate -->
+      <rect x="456" y="466" width="704" height="70" rx="12" fill="#0f1d2f"/>
+      <text x="472" y="496" fill="#f6f9fc" font-family="ui-monospace,monospace">get_market_snapshot</text>
+      <text x="472" y="518" fill="#a9bdd0" font-size="12">61st call inside one minute</text>
+      <rect x="820" y="482" width="146" height="36" rx="18" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="893" y="505" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ deny</text>
+      <text x="984" y="496" fill="#a9bdd0" font-size="12">max_calls_per_minute: 60</text>
+      <text x="984" y="514" fill="#a9bdd0" font-size="12">call 61 is refused</text>
+
+      <!-- r6 approval -->
+      <rect x="456" y="546" width="704" height="70" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="472" y="576" fill="#f6f9fc" font-family="ui-monospace,monospace">publish_external_report</text>
+      <text x="472" y="598" fill="#a9bdd0" font-size="12">weekly market summary</text>
+      <rect x="820" y="562" width="146" height="36" rx="18" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="893" y="585" fill="#c9a2ff" font-weight="700" text-anchor="middle">needs approval</text>
+      <text x="984" y="576" fill="#a9bdd0" font-size="12">requires_approval;</text>
+      <text x="984" y="594" fill="#a9bdd0" font-size="12">held for a human</text>
+    </g>
+
+    <text x="40" y="670" fill="#6f8aa3" font-size="12">Illustrative requests. Policy fields and limits from the post's crypto-mart-analysis example.</text>
+  </g>
+</svg>

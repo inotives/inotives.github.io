@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">How a Spark application runs: driver, cluster manager and executors</title>
+  <desc id="desc">A client, either a PySpark, Scala or SQL program or a Spark Connect client talking gRPC, submits work to the driver. The driver, one per application, holds the SparkSession, uses Catalyst to turn the query into a physical plan, the DAG scheduler to split each job into stages, and the task scheduler to turn stages into tasks. Step 1: the driver asks the cluster manager (YARN, Kubernetes or Spark Standalone; Mesos support was removed in Spark 4.0) for executors. Step 2: the cluster manager launches executors on worker nodes. Step 3: the driver sends tasks to the executors. Step 4: executors return results and status. The illustrative cluster has three executors with four task slots each and a memory cache for partitions. Executors exchange data with each other during a shuffle, and each task reads one partition from storage or sources such as S3, ADLS Gen2, GCS, HDFS or Kafka.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One driver plans, many executors do the work</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The cluster manager only hands out machines. Planning stays in the driver; data never passes through it unless you collect it.</text>
+
+    <!-- client -->
+    <rect x="40" y="120" width="320" height="76" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="56" y="146" fill="#a9bdd0" font-size="13" font-weight="700">CLIENT</text>
+    <text x="56" y="168" fill="#f6f9fc" font-size="13">PySpark, Scala or SQL program,</text>
+    <text x="56" y="186" fill="#f6f9fc" font-size="13">or a Spark Connect client over gRPC</text>
+    <path d="M200 198 V216" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- driver -->
+    <rect x="40" y="220" width="320" height="250" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="248" fill="#f0a35e" font-size="13" font-weight="700">DRIVER · one per application</text>
+    <g fill="#f6f9fc" font-size="13">
+      <text x="56" y="278">SparkSession</text>
+      <text x="56" y="310">Catalyst: query → physical plan</text>
+      <text x="56" y="342">DAG scheduler: job → stages</text>
+      <text x="56" y="374">Task scheduler: stage → tasks</text>
+    </g>
+    <text x="56" y="410" fill="#a9bdd0" font-size="12">Tracks which executor holds which</text>
+    <text x="56" y="428" fill="#a9bdd0" font-size="12">partition and retries failed tasks.</text>
+
+    <!-- cluster manager -->
+    <rect x="440" y="120" width="720" height="90" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="456" y="146" fill="#6cb6ff" font-size="13" font-weight="700">CLUSTER MANAGER · allocates CPU and memory</text>
+    <g font-size="13">
+      <rect x="456" y="162" width="90" height="30" rx="15" fill="#1b3350"/><text x="501" y="182" fill="#f6f9fc" text-anchor="middle">YARN</text>
+      <rect x="556" y="162" width="120" height="30" rx="15" fill="#1b3350"/><text x="616" y="182" fill="#f6f9fc" text-anchor="middle">Kubernetes</text>
+      <rect x="686" y="162" width="120" height="30" rx="15" fill="#1b3350"/><text x="746" y="182" fill="#f6f9fc" text-anchor="middle">Standalone</text>
+      <text x="822" y="182" fill="#a9bdd0" font-size="12">Mesos support was removed in Spark 4.0</text>
+    </g>
+
+    <!-- driver to cluster manager -->
+    <path d="M360 250 H400 V165 H436" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="368" y="270" fill="#a9bdd0" font-size="12">1 ask</text>
+
+    <!-- cluster manager to executors -->
+    <g stroke="#4f6780" stroke-width="2">
+      <path d="M540 212 V272" marker-end="url(#a)"/>
+      <path d="M800 212 V272" marker-end="url(#a)"/>
+      <path d="M1060 212 V272" marker-end="url(#a)"/>
+    </g>
+    <text x="548" y="246" fill="#a9bdd0" font-size="12">2 launch</text>
+
+    <!-- executors -->
+    <g font-size="12">
+      <g>
+        <rect x="440" y="276" width="200" height="194" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+        <text x="456" y="302" fill="#c9a2ff" font-size="13" font-weight="700">EXECUTOR 1</text>
+        <rect x="456" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="495" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="546" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="585" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="456" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="495" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="546" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="585" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="456" y="394" width="168" height="30" rx="6" fill="none" stroke="#2a3f58" stroke-dasharray="4 3"/><text x="540" y="414" fill="#a9bdd0" text-anchor="middle">cache: partitions in memory</text>
+        <text x="456" y="450" fill="#a9bdd0">JVM on a worker node</text>
+      </g>
+      <g>
+        <rect x="700" y="276" width="200" height="194" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+        <text x="716" y="302" fill="#c9a2ff" font-size="13" font-weight="700">EXECUTOR 2</text>
+        <rect x="716" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="755" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="806" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="845" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="716" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="755" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="806" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="845" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="716" y="394" width="168" height="30" rx="6" fill="none" stroke="#2a3f58" stroke-dasharray="4 3"/><text x="800" y="414" fill="#a9bdd0" text-anchor="middle">cache: partitions in memory</text>
+        <text x="716" y="450" fill="#a9bdd0">JVM on a worker node</text>
+      </g>
+      <g>
+        <rect x="960" y="276" width="200" height="194" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+        <text x="976" y="302" fill="#c9a2ff" font-size="13" font-weight="700">EXECUTOR 3</text>
+        <rect x="976" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="1015" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="1066" y="316" width="78" height="30" rx="6" fill="#2c2445"/><text x="1105" y="336" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="976" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="1015" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="1066" y="354" width="78" height="30" rx="6" fill="#2c2445"/><text x="1105" y="374" fill="#f6f9fc" text-anchor="middle">task</text>
+        <rect x="976" y="394" width="168" height="30" rx="6" fill="none" stroke="#2a3f58" stroke-dasharray="4 3"/><text x="1060" y="414" fill="#a9bdd0" text-anchor="middle">cache: partitions in memory</text>
+        <text x="976" y="450" fill="#a9bdd0">JVM on a worker node</text>
+      </g>
+    </g>
+
+    <!-- shuffle between executors -->
+    <g stroke="#c9a2ff" stroke-width="2" stroke-dasharray="5 4">
+      <path d="M646 370 H694" marker-start="url(#p)" marker-end="url(#p)"/>
+      <path d="M906 370 H954" marker-start="url(#p)" marker-end="url(#p)"/>
+    </g>
+    <text x="670" y="358" fill="#c9a2ff" font-size="12" text-anchor="middle">shuffle</text>
+    <text x="930" y="358" fill="#c9a2ff" font-size="12" text-anchor="middle">shuffle</text>
+
+    <!-- driver to executors -->
+    <path d="M360 320 H436" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="372" y="312" fill="#a9bdd0" font-size="12">3 tasks</text>
+    <path d="M436 410 H364" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="372" y="402" fill="#a9bdd0" font-size="12">4 results</text>
+
+    <!-- storage -->
+    <rect x="440" y="530" width="720" height="70" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="456" y="556" fill="#a9bdd0" font-size="13" font-weight="700">STORAGE AND SOURCES</text>
+    <text x="456" y="580" fill="#f6f9fc" font-size="13">S3 · ADLS Gen2 · GCS · HDFS · Kafka · JDBC</text>
+    <text x="1144" y="580" fill="#a9bdd0" font-size="12" text-anchor="end">each task reads one partition</text>
+    <g stroke="#4f6780" stroke-width="2">
+      <path d="M540 528 V474" marker-end="url(#a)"/>
+      <path d="M800 528 V474" marker-end="url(#a)"/>
+      <path d="M1060 528 V474" marker-end="url(#a)"/>
+    </g>
+
+    <text x="40" y="530" fill="#f6f9fc" font-size="14" font-weight="700">Scale out = more executors.</text>
+    <text x="40" y="552" fill="#a9bdd0" font-size="13">The driver is a single process, so</text>
+    <text x="40" y="572" fill="#a9bdd0" font-size="13">collect() on a huge result can still</text>
+    <text x="40" y="592" fill="#a9bdd0" font-size="13">run it out of memory.</text>
+
+    <text x="40" y="650" fill="#6f8aa3" font-size="12">Roles from the Spark cluster mode overview (spark.apache.org/docs/latest/cluster-overview.html) and Spark 4.0 release notes. Three executors with four task slots each are illustrative.</text>
+  </g>
+</svg>

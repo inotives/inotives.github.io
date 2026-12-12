@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Where the nine Databricks updates sit in the lakehouse</title>
+  <desc id="desc">Four layers, two updates each, plus two that cut across all of them. Ingest: Zerobus Ingest writes streamed JSON, Protocol Buffers or Arrow Flight RecordBatch data straight into tables; you still own backpressure, idempotency and producer retries. Automatic Change Data Feed computes row changes at query time; you still own keys, ordering and tombstone retention. Transform: Lakeflow Designer turns visual operators into generated code; you still own review, Git and the deploy path. ai_extract turns text or parsed documents into schema-shaped rows; you still own evaluation and a review status. AI serving: AI Search does semantic search with filters on STRUCT, MAP and other columns; you still own a retrieval evaluation set and correct metadata. Model serving puts OpenAI, Anthropic and other models behind Databricks endpoints; you still own a measured routing policy. Agents: Genie One can search the public web and cite links; you still check the sources. Genie Code scheduled tasks run a prompt on a schedule with the creator's permissions and auto-approved tools; you still limit what it may change. Across all layers on the right: Unity Catalog ABAC applies row filters and column masks from governed tags at catalog, schema or table level; you still own tag quality. Underneath everything: Databricks Runtime 19, Spark 4.2 at GA, JDK 21, about 90 bundled Python packages removed; you still test the upgrade like a release.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Nine updates, one platform, the same old decisions</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each box: what the update takes off your hands, then what it leaves with you.</text>
+
+    <!-- layer labels -->
+    <g font-size="13" font-weight="700">
+      <text x="40" y="176" fill="#f0a35e">INGEST</text>
+      <text x="40" y="301" fill="#f0a35e">TRANSFORM</text>
+      <text x="40" y="426" fill="#6cb6ff">AI SERVING</text>
+      <text x="40" y="551" fill="#c9a2ff">AGENTS</text>
+    </g>
+
+    <g font-size="13">
+      <!-- ingest -->
+      <rect x="160" y="120" width="360" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="178" y="148" fill="#f6f9fc" font-size="16" font-weight="700">9 · Zerobus Ingest</text>
+      <text x="178" y="172" fill="#a9bdd0">JSON, Protobuf or Arrow Flight straight to tables</text>
+      <text x="178" y="206" fill="#f0a35e">still yours: backpressure, idempotency, retries</text>
+
+      <rect x="540" y="120" width="360" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="558" y="148" fill="#f6f9fc" font-size="16" font-weight="700">2 · Automatic Change Data Feed</text>
+      <text x="558" y="172" fill="#a9bdd0">row changes computed at query time</text>
+      <text x="558" y="206" fill="#f0a35e">still yours: keys, ordering, tombstones</text>
+
+      <!-- transform -->
+      <rect x="160" y="245" width="360" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="178" y="273" fill="#f6f9fc" font-size="16" font-weight="700">1 · Lakeflow Designer</text>
+      <text x="178" y="297" fill="#a9bdd0">visual operators backed by generated code</text>
+      <text x="178" y="331" fill="#f0a35e">still yours: review, Git, deploy path</text>
+
+      <rect x="540" y="245" width="360" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="558" y="273" fill="#f6f9fc" font-size="16" font-weight="700">3 · ai_extract()</text>
+      <text x="558" y="297" fill="#a9bdd0">text or parsed documents to schema-shaped rows</text>
+      <text x="558" y="331" fill="#f0a35e">still yours: evaluation, review status</text>
+
+      <!-- ai serving -->
+      <rect x="160" y="370" width="360" height="110" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="178" y="398" fill="#f6f9fc" font-size="16" font-weight="700">4 · AI Search</text>
+      <text x="178" y="422" fill="#a9bdd0">semantic search plus STRUCT and MAP filters</text>
+      <text x="178" y="456" fill="#6cb6ff">still yours: retrieval evals, metadata</text>
+
+      <rect x="540" y="370" width="360" height="110" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="558" y="398" fill="#f6f9fc" font-size="16" font-weight="700">6 · Model serving</text>
+      <text x="558" y="422" fill="#a9bdd0">OpenAI, Anthropic and others behind one endpoint</text>
+      <text x="558" y="456" fill="#6cb6ff">still yours: a measured routing policy</text>
+
+      <!-- agents -->
+      <rect x="160" y="495" width="360" height="110" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="178" y="523" fill="#f6f9fc" font-size="16" font-weight="700">5a · Genie One web search</text>
+      <text x="178" y="547" fill="#a9bdd0">answers with current public sources, linked</text>
+      <text x="178" y="581" fill="#c9a2ff">still yours: checking the sources</text>
+
+      <rect x="540" y="495" width="360" height="110" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="558" y="523" fill="#f6f9fc" font-size="16" font-weight="700">5b · Genie Code scheduled tasks</text>
+      <text x="558" y="547" fill="#a9bdd0">creator's permissions, tools auto-approved</text>
+      <text x="558" y="581" fill="#c9a2ff">still yours: what a run may change</text>
+
+      <!-- ABAC band -->
+      <rect x="920" y="120" width="240" height="485" rx="12" fill="#0f1d2f" stroke="#a9bdd0" stroke-dasharray="6 5"/>
+      <text x="938" y="148" fill="#f6f9fc" font-size="16" font-weight="700">7 · Unity Catalog ABAC</text>
+      <text x="938" y="176" fill="#a9bdd0">row filters and column masks</text>
+      <text x="938" y="196" fill="#a9bdd0">applied from governed tags</text>
+      <text x="938" y="226" fill="#a9bdd0">policies attach at catalog,</text>
+      <text x="938" y="246" fill="#a9bdd0">schema or table level</text>
+      <text x="938" y="276" fill="#a9bdd0">covers every table the</text>
+      <text x="938" y="296" fill="#a9bdd0">eight boxes read or write</text>
+      <text x="938" y="560" fill="#f6f9fc">still yours: tag quality,</text>
+      <text x="938" y="580" fill="#f6f9fc">a small taxonomy, stewards</text>
+
+      <!-- runtime band -->
+      <rect x="160" y="625" width="1000" height="70" rx="12" fill="#0f1d2f" stroke="#a9bdd0" stroke-dasharray="6 5"/>
+      <text x="178" y="653" fill="#f6f9fc" font-size="16" font-weight="700">8 · Databricks Runtime 19</text>
+      <text x="178" y="677" fill="#a9bdd0">Spark 4.2 at GA, JDK 21 only, about 90 bundled Python packages removed</text>
+      <text x="1142" y="666" fill="#f6f9fc" text-anchor="end">still yours: test it like a release</text>
+      <text x="40" y="666" fill="#a9bdd0" font-weight="700">ENGINE</text>
+    </g>
+
+    <text x="40" y="732" fill="#6f8aa3" font-size="12">Numbers match the post's sections. Sources: Databricks docs for each feature and the Databricks Runtime 19 release notes.</text>
+  </g>
+</svg>

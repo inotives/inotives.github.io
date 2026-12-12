@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Fast analytical queries usually come from scanning less data, reading it in a better order, and reusing expensive results. BigQuery and ClickHouse solve this differently, so partitioning, indexing, and caching choices need to match the query shape."
 ---
 
-# Partitioning, Indexing, and Caching for Faster Crypto Queries
-
 Query speed is mostly about reading less data.
 
 That sounds too simple, but it explains most warehouse tuning work:
@@ -289,6 +287,8 @@ It is not the same as a primary index.
 
 In ClickHouse MergeTree tables, `ORDER BY` defines the physical sort order. That sort order drives the sparse primary index and has the biggest impact on query speed.
 
+![Same query, two ways to skip data, for BTC prices since 1 July 2026. Left, BigQuery with mart_crypto.daily_asset_prices partitioned by report_date and clustered by canonical_asset_id and provider: step 1, the partition filter skips the June 28, 29 and 30 partitions and reads July 1 to July 28; step 2, inside each day the storage blocks ada, bnb, btc, doge, eth and sol are sorted by the clustering columns and only the btc block is read. require_partition_filter = true rejects queries with no report_date filter. Main lever: the partition. Right, ClickHouse with prices_tick partitioned by toYYYYMM(observed_at) and ordered by canonical_asset_id, provider, observed_at: step 1, monthly partitions 202604, 202605 and 202606 are skipped and 202607 is read; step 2, the sparse primary index keeps one mark per granule of 8,192 rows, and of ten granules (marks 0 to 9: ada, ada, bnb, btc, btc, btc, eth, eth, sol, sol) it reads the contiguous btc run at marks 3 to 5. Skipping indexes come later, for filters ORDER BY doesn't cover. Main lever: ORDER BY. Illustrative layout.](/assets/images/pic-two-engines.svg)
+
 Design `ORDER BY` from your queries.
 
 For price history queried by asset and time:
@@ -390,6 +390,10 @@ group by report_date, canonical_asset_id;
 
 This makes dashboards cheap because they query pre-aggregated data.
 
+The view only sees each inserted block, so every insert adds its own partial row. SummingMergeTree folds rows with the same sort key together during background merges, and those run when ClickHouse gets to them. Dashboard queries still need `sum(volume_usd)` and `group by`.
+
+![An ingest-time rollup sums twice. Three illustrative inserts of BTC trades into trades_tick on 28 July 2026, worth $1,200,000, $800,000 and $2,000,000. mv_daily_asset_volume runs its SELECT on each inserted block only and writes one partial row per insert into daily_asset_volume (SummingMergeTree). Before a merge the table holds three rows for 2026-07-28 btc: 1,200,000, 800,000 and 2,000,000. A background merge at no fixed time combines them into one row of 4,000,000. Selecting volume_usd directly returns 1 to 3 rows depending on merges; selecting report_date, sum(volume_usd) with group by report_date returns 4,000,000 whether merged or not. The rollup stays cheap because the dashboard sums a handful of rows per day instead of every trade.](/assets/images/pic-ch-rollup.svg)
+
 Projections are useful when one table needs another physical layout for common queries. They are heavier than "just add an index", but they can avoid maintaining a separate table manually.
 
 Use materialized views when you need a derived table. Use projections when you need another query path over the same table.
@@ -405,6 +409,8 @@ latest asset price lookup  ClickHouse hot table
 report output              versioned mart table, not anonymous cache
 agent query endpoint       curated cached view with freshness metadata
 ```
+
+![Match the cache to the job. Five workloads and whether a report or pipeline can depend on their layer. Ad hoc analyst query: BigQuery result cache, needs the same query text and unchanged tables, best-effort and typically about 24 hours; no. Dashboard aggregation: materialized view or serving table, a stored aggregate refreshed automatically or on a schedule; yes. Latest asset price lookup: ClickHouse hot table refreshed every minute; yes. Report output: versioned mart table with explicit refresh by report_date, run_id and audit columns; yes. Agent query endpoint: curated cached view that exposes freshness metadata; yes. Every cached table or view exposes data_cutoff_at, refreshed_at, run_id, source_count and freshness_status.](/assets/images/pic-cache-layers.svg)
 
 For crypto dashboards:
 

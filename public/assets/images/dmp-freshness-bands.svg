@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Two freshness clocks in the post: source freshness on raw prices and freshness_status in the mart</title>
+  <desc id="desc">A lag axis from 0 to 8 hours. Top band, dbt source freshness on raw coingecko coins_markets using ingested_at: pass up to 2 hours, warn from 2 to 6 hours, error after 6 hours. Bottom band, the freshness_status rule that the post covers with a unit test: fresh up to 30 minutes, warning up to 2 hours, stale after that. Three illustrative fixture lags are marked. 10 minutes is a source pass and fresh. 45 minutes is a source pass and warning. 3 hours is a source warn and stale. The source check stops a dead loader; the mart status grades how current a price is.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two freshness clocks, two different jobs</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Source freshness catches a loader that stopped. The mart's freshness_status grades each price, and its thresholds get a unit test.</text>
+
+    <!-- gridlines: x = 160 + 120*h -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <path d="M160 120 V400"/><path d="M280 120 V400"/><path d="M400 120 V400"/><path d="M520 120 V400"/><path d="M640 120 V400"/><path d="M760 120 V400"/><path d="M880 120 V400"/><path d="M1000 120 V400"/><path d="M1120 120 V400"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <text x="160" y="424">0</text><text x="280" y="424">1 h</text><text x="400" y="424">2 h</text><text x="520" y="424">3 h</text><text x="640" y="424">4 h</text><text x="760" y="424">5 h</text><text x="880" y="424">6 h</text><text x="1000" y="424">7 h</text><text x="1120" y="424">8 h</text>
+    </g>
+    <text x="640" y="450" fill="#6f8aa3" font-size="12" text-anchor="middle">lag since the latest price was loaded</text>
+
+    <!-- source band -->
+    <text x="40" y="146" fill="#f6f9fc" font-size="13" font-weight="700">Source</text>
+    <text x="40" y="164" fill="#a9bdd0" font-size="11.5">freshness</text>
+    <text x="40" y="180" fill="#6f8aa3" font-size="11">on raw</text>
+    <rect x="160" y="132" width="240" height="56" fill="#1b3350"/>
+    <rect x="400" y="132" width="480" height="56" fill="#3a3320"/>
+    <rect x="880" y="132" width="240" height="56" fill="#3a2a1c"/>
+    <text x="325" y="166" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">pass</text>
+    <text x="640" y="160" fill="#e8c77a" font-size="14" font-weight="700" text-anchor="middle">warn</text>
+    <text x="640" y="178" fill="#a9bdd0" font-size="11.5" text-anchor="middle">warn_after: 2 hours</text>
+    <text x="1000" y="160" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">error</text>
+    <text x="1000" y="178" fill="#a9bdd0" font-size="11.5" text-anchor="middle">error_after: 6 hours</text>
+
+    <!-- mart band -->
+    <text x="40" y="270" fill="#f6f9fc" font-size="13" font-weight="700">Mart</text>
+    <text x="40" y="288" fill="#a9bdd0" font-size="11.5">freshness_</text>
+    <text x="40" y="304" fill="#a9bdd0" font-size="11.5">status</text>
+    <rect x="160" y="256" width="60" height="56" fill="#1b3350"/>
+    <rect x="220" y="256" width="180" height="56" fill="#3a3320"/>
+    <rect x="400" y="256" width="720" height="56" fill="#3a2a1c"/>
+        <text x="310" y="284" fill="#e8c77a" font-size="14" font-weight="700" text-anchor="middle">warning</text>
+    <text x="310" y="302" fill="#a9bdd0" font-size="11.5" text-anchor="middle">30 min to 2 h</text>
+    <text x="760" y="284" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">stale</text>
+    <text x="760" y="302" fill="#a9bdd0" font-size="11.5" text-anchor="middle">over 2 hours</text>
+    <text x="160" y="246" fill="#6cb6ff" font-size="12" font-weight="700">fresh <tspan fill="#a9bdd0" font-weight="400">≤ 30 min</tspan></text>
+
+    <!-- fixture markers -->
+    <g stroke="#c9a2ff" stroke-width="2" stroke-dasharray="4 4">
+      <path d="M180 166 V230"/><path d="M250 166 V230"/><path d="M520 166 V278"/>
+    </g>
+    <g fill="#c9a2ff" stroke="#0b1522" stroke-width="2"><circle cx="180" cy="160" r="6"/><circle cx="180" cy="284" r="6"/><circle cx="250" cy="160" r="6"/><circle cx="250" cy="284" r="6"/><circle cx="520" cy="160" r="6"/><circle cx="520" cy="284" r="6"/></g>
+    <g font-size="12" fill="#c9a2ff" text-anchor="middle">
+      <text x="180" y="334">10 min</text>
+      <text x="250" y="334">45 min</text>
+      <text x="520" y="334">3 h</text>
+    </g>
+    <text x="540" y="360" fill="#a9bdd0" font-size="12">at 3 h the source check only warns, but the mart already calls the price stale</text>
+
+    <rect x="40" y="470" width="1120" height="50" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="501" fill="#f6f9fc" font-size="13.5"><tspan fill="#c9a2ff" font-weight="700">Fixture rows</tspan> at 10 min, 45 min and 3 h pin one case per status, so a changed threshold fails the unit test, not the report.</text>
+
+    <text x="40" y="544" fill="#6f8aa3" font-size="12">Thresholds from the post's source YAML and freshness_status rule. Fixture lags are illustrative.</text>
+  </g>
+</svg>

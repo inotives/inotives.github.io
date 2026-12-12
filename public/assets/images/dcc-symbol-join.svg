@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">BTC exposure joined on symbol versus through a contracted provider mapping</title>
+  <desc id="desc">Illustrative. Four balance rows: venue A reports XBT 2.0, venue B reports BTC 1.5, venue C reports BTC 3.0 that is actually wrapped BTC on Ethereum, and venue D reports BTC.b 0.4, a bridged token on Avalanche. Joined on symbol to asset metadata: XBT finds no metadata row and is dropped, venue B's BTC maps to Bitcoin, venue C's wrapped BTC also maps to Bitcoin, and BTC.b finds no row and is dropped. Bitcoin exposure comes out as 4.5, with 2.4 silently missing and 3.0 of wrapped BTC counted as native. Joined through AssetProviderMapping, keyed on provider, external id, chain and validity window: venue A's XBT and venue B's BTC map to Bitcoin, venue C's token on Ethereum maps to Wrapped Bitcoin, and BTC.b has no mapping row so it goes to a quarantine table. Bitcoin exposure is 3.5, Wrapped Bitcoin 3.0 is reported separately, and 0.4 waits in quarantine for review.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same four balances, two answers for BTC exposure</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The contract can't recognise Bitcoin. It can forbid the join that makes the wrong answer look clean.</text>
+
+    <!-- left panel -->
+    <rect x="40" y="112" width="550" height="420" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="138" fill="#f0a35e" font-size="13" font-weight="700">JOIN ON symbol</text>
+    <text x="574" y="138" fill="#a9bdd0" font-size="12" text-anchor="end">no contract</text>
+    <g font-size="13">
+      <rect x="56" y="154" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="178" fill="#f6f9fc" font-weight="700">Venue A · XBT · 2.0</text>
+      <text x="70" y="197" fill="#a9bdd0" font-size="12">native Bitcoin</text>
+      <text x="558" y="187" fill="#f0a35e" text-anchor="end">no XBT row · dropped</text>
+
+      <rect x="56" y="218" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="242" fill="#f6f9fc" font-weight="700">Venue B · BTC · 1.5</text>
+      <text x="70" y="261" fill="#a9bdd0" font-size="12">native Bitcoin</text>
+      <text x="558" y="251" fill="#6cb6ff" text-anchor="end">→ Bitcoin</text>
+
+      <rect x="56" y="282" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="306" fill="#f6f9fc" font-weight="700">Venue C · BTC · 3.0</text>
+      <text x="70" y="325" fill="#a9bdd0" font-size="12">wrapped BTC on Ethereum</text>
+      <text x="558" y="315" fill="#f0a35e" text-anchor="end">→ Bitcoin (wrong asset)</text>
+
+      <rect x="56" y="346" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="370" fill="#f6f9fc" font-weight="700">Venue D · BTC.b · 0.4</text>
+      <text x="70" y="389" fill="#a9bdd0" font-size="12">bridged BTC on Avalanche</text>
+      <text x="558" y="379" fill="#f0a35e" text-anchor="end">no BTC.b row · dropped</text>
+    </g>
+    <line x1="56" y1="420" x2="574" y2="420" stroke="#2a3f58"/>
+    <text x="56" y="458" fill="#a9bdd0" font-size="13">Bitcoin exposure</text>
+    <text x="574" y="462" fill="#f0a35e" font-size="34" font-weight="700" text-anchor="end">4.5</text>
+    <text x="56" y="490" fill="#f6f9fc" font-size="12.5">1.5 + 3.0. Missing 2.4 without an error,</text>
+    <text x="56" y="510" fill="#f6f9fc" font-size="12.5">and 3.0 of wrapped BTC counted as native.</text>
+
+    <!-- right panel -->
+    <rect x="610" y="112" width="550" height="420" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="626" y="138" fill="#6cb6ff" font-size="13" font-weight="700">JOIN THROUGH AssetProviderMapping</text>
+    <text x="1144" y="138" fill="#a9bdd0" font-size="12" text-anchor="end">contract enforced</text>
+    <g font-size="13">
+      <rect x="626" y="154" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="640" y="178" fill="#f6f9fc" font-weight="700">Venue A · XBT · 2.0</text>
+      <text x="640" y="197" fill="#a9bdd0" font-size="12">mapping: venue A, XBT, bitcoin chain</text>
+      <text x="1128" y="187" fill="#6cb6ff" text-anchor="end">→ Bitcoin</text>
+
+      <rect x="626" y="218" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="640" y="242" fill="#f6f9fc" font-weight="700">Venue B · BTC · 1.5</text>
+      <text x="640" y="261" fill="#a9bdd0" font-size="12">mapping: venue B, BTC, bitcoin chain</text>
+      <text x="1128" y="251" fill="#6cb6ff" text-anchor="end">→ Bitcoin</text>
+
+      <rect x="626" y="282" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="640" y="306" fill="#f6f9fc" font-weight="700">Venue C · BTC · 3.0</text>
+      <text x="640" y="325" fill="#a9bdd0" font-size="12">mapping: venue C, token, ethereum chain</text>
+      <text x="1128" y="315" fill="#c9a2ff" text-anchor="end">→ Wrapped Bitcoin</text>
+
+      <rect x="626" y="346" width="518" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="640" y="370" fill="#f6f9fc" font-weight="700">Venue D · BTC.b · 0.4</text>
+      <text x="640" y="389" fill="#a9bdd0" font-size="12">no mapping row yet</text>
+      <text x="1128" y="379" fill="#f0a35e" text-anchor="end">→ quarantine table</text>
+    </g>
+    <line x1="626" y1="420" x2="1144" y2="420" stroke="#2a3f58"/>
+    <text x="626" y="458" fill="#a9bdd0" font-size="13">Bitcoin exposure</text>
+    <text x="1144" y="462" fill="#6cb6ff" font-size="34" font-weight="700" text-anchor="end">3.5</text>
+    <text x="626" y="490" fill="#f6f9fc" font-size="12.5">2.0 + 1.5. Wrapped Bitcoin 3.0 reported on its own line;</text>
+    <text x="626" y="510" fill="#f6f9fc" font-size="12.5">0.4 waits in quarantine until someone maps it.</text>
+
+    <text x="40" y="568" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The rules that block it:</tspan> join balances through the canonical asset id; mappings carry provider, external id,</text>
+    <text x="40" y="590" fill="#f6f9fc" font-size="14">chain and validity window; symbol is display-only; unmapped assets go to quarantine, not into the mart.</text>
+    <text x="40" y="618" fill="#6f8aa3" font-size="12">Illustrative venues and balances. Contract rules from the post's BTC exposure example.</text>
+  </g>
+</svg>

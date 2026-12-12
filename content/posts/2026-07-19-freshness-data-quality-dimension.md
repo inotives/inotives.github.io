@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Freshness is not a monitoring afterthought. For crypto pipelines, stale data can be worse than missing data because dashboards, reports, and agents will still treat it as current unless the pipeline makes age visible and enforceable."
 ---
 
-# Freshness Is a Data Quality Dimension
-
 Most teams notice data freshness only after someone asks why the dashboard looks wrong.
 
 The row count is fine. The schema is fine. The dbt tests are green. The agent can query the table. The report renders.
@@ -29,9 +27,9 @@ Freshness needs a clock, a source, and a tolerance.
 For example:
 
 ```text
-coingecko.mart__prices must include BTC and ETH prices observed within 15 minutes of the report run.
-coingecko.stg__coins_list must be loaded successfully at least once every 24 hours.
-wallet.mart__balances must expose an as_of timestamp and block client-facing use after 30 minutes.
+coingecko_mart__prices must include BTC and ETH prices observed within 15 minutes of the report run.
+coingecko_stg__coins_list must be loaded successfully at least once every 24 hours.
+wallet_mart__balances must expose an as_of timestamp and block client-facing use after 30 minutes.
 ```
 
 Those are different promises because the tables do different jobs.
@@ -39,6 +37,8 @@ Those are different promises because the tables do different jobs.
 Reference data changes slowly. Price data changes constantly. Balance data is tied to a point in time. Compliance data may need a stricter threshold than anything else in the warehouse.
 
 The mistake is treating every table as if one freshness rule fits all of them.
+
+![Three freshness contracts on a log age axis from 1 minute to 3 days. coingecko_mart__prices: clock observed_at, BTC and ETH required, stale after 15 minutes, block_publish. wallet_mart__balances: clock as_of, stale after 30 minutes, block client-facing use. coingecko_stg__coins_list: clock ingested_at, slow reference data, late after 24 hours, warn.](/assets/images/fdq-freshness-contracts.svg)
 
 ## Three timestamps, three meanings
 
@@ -57,6 +57,8 @@ If CoinGecko reports a price observed at 10:00, the collector stores it at 10:03
 Using only `updated_at` hides that distinction. It lets stale values look fresh because the row was rewritten, not because the source value changed.
 
 That is how a pipeline lies politely.
+
+![One price row, three clocks. Normal run: observed_at 10:00 when the value was true at CoinGecko (business freshness), ingested_at 10:03 when the collector stored it (pipeline freshness, +3 min), transformed_at 10:10 when dbt built the mart (build status, +7 min). Cached payload, illustrative: the API returned a price from 01:15. At a 10:15 report, against a 15 minute limit, observed_at is 9 hours old and stale, ingested_at at 10:03 is 12 minutes old and looks fresh, and transformed_at or updated_at at 10:10 is 5 minutes old and looks fresh because the row was only rewritten.](/assets/images/fdq-three-timestamps.svg)
 
 ## Where freshness fits in `market-pipe`
 
@@ -156,7 +158,7 @@ For agent-facing analytics, I would expose freshness in the tool boundary:
 
 ```json
 {
-  "dataset": "coingecko.mart__prices",
+  "dataset": "coingecko_mart__prices",
   "as_of": "2026-07-20T08:15:00Z",
   "freshness_status": "stale",
   "max_age_minutes": 15

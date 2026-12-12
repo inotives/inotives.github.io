@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">The seven-stage PDF pipeline for RAG</title>
+  <desc id="desc">Seven stages in order. 1 Ingestion: load the PDF and render each page. 2 Layout detection: find regions, classify each element, set reading order. 3 Element extraction: text through OCR or a VLM, tables through structure recognition, figures cropped and captioned, forms parsed into field-value pairs. 4 Metadata: source file and page, region type and bounding box, section heading, document type and date. 5 Chunking: semantic units, tables kept whole or split by rows, figure and caption together, form fields grouped. 6 Embedding and indexing: text chunks to text embeddings, image crops to vision embeddings, vector store with metadata. 7 Storage: RAG store (vector DB), OFS for the original PDF and intermediate output, OKF for curated concepts and docs. Stages 1 and 2 see the page, 3 and 4 pull out typed elements, 5 to 7 chunk, embed and store. Cardinal rule: keep tables whole, attach captions to figures, never split a label from its value in a form.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From PDF to retrievable chunks in seven stages</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Text is only one of four element types, and each type gets its own extractor before anything is chunked.</text>
+<rect x="40" y="108" width="12" height="12" rx="3" fill="#6cb6ff"/><text x="60" y="119" fill="#a9bdd0" font-size="13">See the page</text>
+<rect x="170" y="108" width="12" height="12" rx="3" fill="#c9a2ff"/><text x="190" y="119" fill="#a9bdd0" font-size="13">Pull out typed elements</text>
+<rect x="360" y="108" width="12" height="12" rx="3" fill="#f0a35e"/><text x="380" y="119" fill="#a9bdd0" font-size="13">Chunk, embed, store</text>
+<rect x="40" y="150" width="265" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="58" y="186" fill="#6cb6ff" font-size="24" font-weight="700">1</text>
+<text x="86" y="184" fill="#f6f9fc" font-size="16" font-weight="700">Ingestion</text>
+<text x="58" y="222" fill="#a9bdd0" font-size="13.5">Load the PDF</text>
+<text x="58" y="248" fill="#a9bdd0" font-size="13.5">Render each page</text>
+<line x1="307" y1="230" x2="323" y2="230" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="325" y="150" width="265" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="343" y="186" fill="#6cb6ff" font-size="24" font-weight="700">2</text>
+<text x="371" y="184" fill="#f6f9fc" font-size="16" font-weight="700">Layout detection</text>
+<text x="343" y="222" fill="#a9bdd0" font-size="13.5">Find regions</text>
+<text x="343" y="248" fill="#a9bdd0" font-size="13.5">Classify each element</text>
+<text x="343" y="274" fill="#a9bdd0" font-size="13.5">Set reading order</text>
+<line x1="592" y1="230" x2="608" y2="230" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="610" y="150" width="265" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+<text x="628" y="186" fill="#c9a2ff" font-size="24" font-weight="700">3</text>
+<text x="656" y="184" fill="#f6f9fc" font-size="16" font-weight="700">Element extraction</text>
+<text x="628" y="222" fill="#a9bdd0" font-size="13.5">Text → OCR / VLM</text>
+<text x="628" y="248" fill="#a9bdd0" font-size="13.5">Tables → structure recognition</text>
+<text x="628" y="274" fill="#a9bdd0" font-size="13.5">Figures → crop + caption</text>
+<text x="628" y="300" fill="#a9bdd0" font-size="13.5">Forms → field-value parsing</text>
+<line x1="877" y1="230" x2="893" y2="230" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="895" y="150" width="265" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+<text x="913" y="186" fill="#c9a2ff" font-size="24" font-weight="700">4</text>
+<text x="941" y="184" fill="#f6f9fc" font-size="16" font-weight="700">Metadata</text>
+<text x="913" y="222" fill="#a9bdd0" font-size="13.5">Source file + page</text>
+<text x="913" y="248" fill="#a9bdd0" font-size="13.5">Region type + bbox</text>
+<text x="913" y="274" fill="#a9bdd0" font-size="13.5">Section heading</text>
+<text x="913" y="300" fill="#a9bdd0" font-size="13.5">Document type + date</text>
+<rect x="40" y="390" width="265" height="160" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="58" y="426" fill="#f0a35e" font-size="24" font-weight="700">5</text>
+<text x="86" y="424" fill="#f6f9fc" font-size="16" font-weight="700">Chunking</text>
+<text x="58" y="462" fill="#a9bdd0" font-size="13.5">Semantic units</text>
+<text x="58" y="488" fill="#a9bdd0" font-size="13.5">Tables whole, or split by rows</text>
+<text x="58" y="514" fill="#a9bdd0" font-size="13.5">Figure + caption together</text>
+<text x="58" y="540" fill="#a9bdd0" font-size="13.5">Form fields grouped</text>
+<line x1="307" y1="470" x2="323" y2="470" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="325" y="390" width="265" height="160" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="343" y="426" fill="#f0a35e" font-size="24" font-weight="700">6</text>
+<text x="371" y="424" fill="#f6f9fc" font-size="16" font-weight="700">Embedding &amp; indexing</text>
+<text x="343" y="462" fill="#a9bdd0" font-size="13.5">Text chunks → text embeddings</text>
+<text x="343" y="488" fill="#a9bdd0" font-size="13.5">Image crops → vision embeddings</text>
+<text x="343" y="514" fill="#a9bdd0" font-size="13.5">Vector store with metadata</text>
+<line x1="592" y1="470" x2="608" y2="470" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="610" y="390" width="265" height="160" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="628" y="426" fill="#f0a35e" font-size="24" font-weight="700">7</text>
+<text x="656" y="424" fill="#f6f9fc" font-size="16" font-weight="700">Storage</text>
+<text x="628" y="462" fill="#a9bdd0" font-size="13.5">RAG store (vector DB)</text>
+<text x="628" y="488" fill="#a9bdd0" font-size="13.5">OFS: original PDF + intermediate</text>
+<text x="628" y="514" fill="#a9bdd0" font-size="13.5">OKF: curated concepts + docs</text>
+<path d="M1027.5 310 V350 H172.5 V386" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="895" y="390" width="265" height="160" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 5"/>
+<text x="913" y="424" fill="#f6f9fc" font-size="15" font-weight="700">The cardinal rule</text>
+<text x="913" y="456" fill="#a9bdd0" font-size="13.5">Keep tables whole.</text>
+<text x="913" y="482" fill="#a9bdd0" font-size="13.5">Attach captions to figures.</text>
+<text x="913" y="508" fill="#a9bdd0" font-size="13.5">Never split a label from</text>
+<text x="913" y="530" fill="#a9bdd0" font-size="13.5">its value in a form.</text>
+
+    <text x="40" y="592" fill="#6f8aa3" font-size="12">Stages from the post's production pipeline. RAG = vector search store, OFS = original file store, OKF = curated knowledge files.</text>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Which writes the append-only trigger lets through</title>
+  <desc id="desc">Five write attempts against raw_provider_records, which has a BEFORE UPDATE OR DELETE trigger, trg_raw_provider_records_no_update, that runs prevent_raw_mutation for each row. A scheduled pipeline run inserting a new provider payload with its hash is stored. A correction run inserting a row with record_status correction and supersedes_raw_record_id 1001 is stored. A pipeline or app running UPDATE on the payload of row 1001 is rejected with the error: raw table raw_provider_records is append-only; insert correction rows instead. An agent with database access trying to DELETE or fix a raw row gets the same error; it can instead propose a correction row, open a review task or rerun staging. Emergency maintenance goes through a privileged role, a migration and an audit note, outside the normal pipeline path.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The trigger is what keeps raw append-only</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">raw_provider_records with a BEFORE UPDATE OR DELETE trigger, FOR EACH ROW, calling prevent_raw_mutation()</text>
+
+    <!-- column headers -->
+    <g fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">
+      <text x="56" y="128">WHO WRITES</text>
+      <text x="380" y="128">STATEMENT</text>
+      <text x="760" y="128">RESULT</text>
+    </g>
+    <line x1="40" y1="140" x2="1160" y2="140" stroke="#2a3f58"/>
+
+    <!-- row 1 insert -->
+    <rect x="40" y="152" width="1120" height="70" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="182" fill="#f6f9fc" font-size="15" font-weight="700">Scheduled pipeline run</text>
+    <text x="56" y="204" fill="#a9bdd0" font-size="12.5">run_20260725_0200</text>
+    <text x="380" y="182" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">INSERT</text>
+    <text x="380" y="204" fill="#a9bdd0" font-size="12.5">new payload + payload_sha256</text>
+    <rect x="760" y="168" width="380" height="38" rx="19" fill="#1b3350"/>
+    <text x="780" y="192" fill="#6cb6ff" font-size="14" font-weight="700">✓ stored as row 1001</text>
+
+    <!-- row 2 correction -->
+    <rect x="40" y="232" width="1120" height="70" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="262" fill="#f6f9fc" font-size="15" font-weight="700">Correction run</text>
+    <text x="56" y="284" fill="#a9bdd0" font-size="12.5">run_20260725_correction_01</text>
+    <text x="380" y="262" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">INSERT</text>
+    <text x="380" y="284" fill="#a9bdd0" font-size="12.5">record_status correction, supersedes 1001</text>
+    <rect x="760" y="248" width="380" height="38" rx="19" fill="#1b3350"/>
+    <text x="780" y="272" fill="#6cb6ff" font-size="14" font-weight="700">✓ stored as a new row; 1001 untouched</text>
+
+    <!-- row 3 update -->
+    <rect x="40" y="312" width="1120" height="70" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="342" fill="#f6f9fc" font-size="15" font-weight="700">Pipeline or app "fix"</text>
+    <text x="56" y="364" fill="#a9bdd0" font-size="12.5">after the parser got smarter</text>
+    <text x="380" y="342" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">UPDATE … SET payload_text</text>
+    <text x="380" y="364" fill="#a9bdd0" font-size="12.5">where raw_record_id = 1001</text>
+    <rect x="760" y="328" width="380" height="38" rx="19" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="780" y="352" fill="#f0a35e" font-size="14" font-weight="700">✗ trigger raises an exception</text>
+
+    <!-- row 4 agent -->
+    <rect x="40" y="392" width="1120" height="70" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="422" fill="#f6f9fc" font-size="15" font-weight="700">Agent with DB access</text>
+    <text x="56" y="444" fill="#a9bdd0" font-size="12.5">tries to clean up a raw row</text>
+    <text x="380" y="422" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">DELETE or UPDATE</text>
+    <text x="380" y="444" fill="#a9bdd0" font-size="12.5">any row</text>
+    <rect x="760" y="408" width="380" height="38" rx="19" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="780" y="432" fill="#f0a35e" font-size="14" font-weight="700">✗ same exception</text>
+
+    <!-- error message -->
+    <rect x="40" y="478" width="700" height="72" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="502" fill="#f0a35e" font-size="12.5" font-weight="700" letter-spacing="1">ERROR RETURNED</text>
+    <text x="56" y="524" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace">raw table raw_provider_records is append-only;</text>
+    <text x="56" y="542" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace">insert correction rows instead</text>
+
+    <!-- agent alternative -->
+    <rect x="760" y="478" width="400" height="72" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="776" y="502" fill="#c9a2ff" font-size="12.5" font-weight="700" letter-spacing="1">WHAT THE AGENT DOES INSTEAD</text>
+    <text x="776" y="524" fill="#f6f9fc" font-size="13.5">propose a correction row, open a review</text>
+    <text x="776" y="542" fill="#f6f9fc" font-size="13.5">task, or rerun staging</text>
+
+    <text x="40" y="588" fill="#6f859c" font-size="12">Emergency maintenance stays outside this path: privileged role, migration, audit note. Statements and error text follow the post's SQL; row numbers illustrative.</text>
+  </g>
+</svg>

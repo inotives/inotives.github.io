@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">The git-conveyor kanban loop</title>
+  <desc id="desc">Five board columns from left to right: Backlog, To Do, In Progress, Review, Done. A PM agent, run interactively, decomposes a GitHub issue in Backlog into scoped tasks and moves them to To Do. A coder agent polls every 12 seconds, claims a task from To Do, which moves it to In Progress, implements and commits it, then moves it to Review. A reviewer agent polls every 15 seconds and runs the test, lint and security-checks hooks. If they pass, the task goes to Done. If they fail, the failure log is saved to .conveyor/logs, retry_count goes up by one, the task returns to To Do, and the next coder run gets the last 12 KB of that log. On the third failure (max_retries is 3) the task goes to Blocked and waits for a human. Underneath, the local state is a SQLite database in WAL mode with atomic task claiming, and a sync daemon pushes status to the same columns on a GitHub Projects V2 board.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The board is the loop</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each agent polls one column, does its job and moves the card. Failed work goes back with its failure log attached.</text>
+
+    <!-- agent pills -->
+    <g font-size="13">
+      <rect x="140" y="112" width="230" height="56" rx="14" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="255" y="135" fill="#c9a2ff" font-weight="700" text-anchor="middle">PM agent · interactive</text>
+      <text x="255" y="156" fill="#a9bdd0" font-size="12" text-anchor="middle">splits the issue into scoped tasks</text>
+      <rect x="470" y="112" width="260" height="56" rx="14" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="600" y="135" fill="#6cb6ff" font-weight="700" text-anchor="middle">Coder agent · polls every 12 s</text>
+      <text x="600" y="156" fill="#a9bdd0" font-size="12" text-anchor="middle">claims, implements, commits</text>
+      <rect x="830" y="112" width="250" height="56" rx="14" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="955" y="135" fill="#f0a35e" font-weight="700" text-anchor="middle">Reviewer agent · polls every 15 s</text>
+      <text x="955" y="156" fill="#a9bdd0" font-size="12" text-anchor="middle">runs test, lint, security-checks</text>
+    </g>
+    <g stroke="#4f6780" stroke-dasharray="3 4">
+      <line x1="255" y1="168" x2="255" y2="226"/>
+      <line x1="600" y1="168" x2="600" y2="200"/>
+      <line x1="945" y1="168" x2="945" y2="226"/>
+    </g>
+
+    <!-- columns -->
+    <g font-size="15" font-weight="700" text-anchor="middle">
+      <rect x="40" y="200" width="200" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="140" y="232" fill="#f6f9fc">Backlog</text>
+      <text x="140" y="254" fill="#a9bdd0" font-size="12" font-weight="400">GitHub issue lands</text>
+      <rect x="270" y="200" width="200" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="370" y="232" fill="#f6f9fc">To Do</text>
+      <text x="370" y="254" fill="#a9bdd0" font-size="12" font-weight="400">scoped task, waiting</text>
+      <rect x="500" y="200" width="200" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="600" y="232" fill="#f6f9fc">In Progress</text>
+      <text x="600" y="254" fill="#a9bdd0" font-size="12" font-weight="400">locked by one coder</text>
+      <rect x="730" y="200" width="200" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="830" y="232" fill="#f6f9fc">Review</text>
+      <text x="830" y="254" fill="#a9bdd0" font-size="12" font-weight="400">committed, unchecked</text>
+      <rect x="960" y="200" width="200" height="70" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1060" y="232" fill="#6cb6ff">Done</text>
+      <text x="1060" y="254" fill="#a9bdd0" font-size="12" font-weight="400">hooks passed</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ah)">
+      <line x1="242" y1="235" x2="266" y2="235"/>
+      <line x1="472" y1="235" x2="496" y2="235"/>
+      <line x1="702" y1="235" x2="726" y2="235"/>
+    </g>
+    <line x1="932" y1="235" x2="956" y2="235" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+
+    <!-- failure path -->
+    <path d="M830 272 V320 H370 V276" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="600" y="312" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">hooks fail: back to To Do</text>
+    <g font-size="12.5" fill="#f6f9fc">
+      <text x="760" y="350">1. failure log saved to .conveyor/logs/</text>
+      <text x="760" y="372">2. retry_count + 1</text>
+      <text x="760" y="394">3. next coder run gets the last 12 KB of the log</text>
+    </g>
+
+    <!-- blocked -->
+    <path d="M450 322 V436 H496" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ao)"/>
+    <text x="436" y="404" fill="#f0a35e" font-size="12.5" text-anchor="end">3rd failure</text>
+    <text x="436" y="422" fill="#a9bdd0" font-size="12" text-anchor="end">max_retries = 3</text>
+    <rect x="500" y="404" width="230" height="64" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="615" y="432" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">Blocked</text>
+    <text x="615" y="453" fill="#a9bdd0" font-size="12" text-anchor="middle">loop stops, a human steps in</text>
+
+    <!-- state band -->
+    <line x1="40" y1="508" x2="1160" y2="508" stroke="#2a3f58"/>
+    <g font-size="13">
+      <rect x="40" y="528" width="330" height="82" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="556" fill="#f6f9fc" font-weight="700">Local kanban: SQLite, WAL mode</text>
+      <text x="56" y="578" fill="#a9bdd0" font-size="12">one tasks table, six stages</text>
+      <text x="56" y="596" fill="#a9bdd0" font-size="12">atomic claim, so two coders never share a task</text>
+      <rect x="435" y="528" width="330" height="82" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="451" y="556" fill="#f6f9fc" font-weight="700">Sync daemon</text>
+      <text x="451" y="578" fill="#a9bdd0" font-size="12">pushes changed tasks to GitHub</text>
+      <text x="451" y="596" fill="#a9bdd0" font-size="12">memory lives on disk, not in the context</text>
+      <rect x="830" y="528" width="330" height="82" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="846" y="556" fill="#f6f9fc" font-weight="700">GitHub Projects V2 board</text>
+      <text x="846" y="578" fill="#a9bdd0" font-size="12">the same six columns</text>
+      <text x="846" y="596" fill="#a9bdd0" font-size="12">issues and PRs as the visible record</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ah)">
+      <line x1="374" y1="569" x2="431" y2="569"/>
+      <line x1="769" y1="569" x2="826" y2="569"/>
+    </g>
+
+    <text x="40" y="652" fill="#6f8aa3" font-size="12">Source: git-conveyor (github.com/inotives/git-conveyor): conveyor.config.js poll intervals, schema.sql max_retries, agent-runner.js failure context.</text>
+  </g>
+</svg>

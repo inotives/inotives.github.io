@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Eight systems, one customer, no shared key until someone builds one</title>
+  <desc id="desc">Left: eight systems that each hold part of one customer. Salesforce holds relationship history under an account ID. dotFile holds onboarding documents and compliance records under an entity ID. Fireblocks holds wallet operations under a vault ID. Chainalysis holds transaction risk flags under its own entity ID. Elliptic holds its own transaction risk scores. SumSub holds identity verification. Notabene holds travel rule records. Exchange APIs deliver orderbooks, OHLCV candles and trades, each with its own timestamp format and asset names. Middle: an identity resolution and normalization layer maps all of these to one customer key, C-1042 in the example, links wallet addresses, converts timestamps to UTC and maps asset names to one list. Right: the consolidated customer view an AI agent or analyst reads, with relationship context, KYC documents, wallet activity, risk scores from both KYT providers and exchange history in one record.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One customer, eight partial views</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each system keys the customer its own way. The link between them is something you build, not something a model infers.</text>
+
+    <text x="40" y="128" fill="#f0a35e" font-size="13" font-weight="700">SOURCE SYSTEMS</text>
+    <text x="500" y="128" fill="#6cb6ff" font-size="13" font-weight="700">IDENTITY RESOLUTION + NORMALIZATION</text>
+    <text x="870" y="128" fill="#c9a2ff" font-size="13" font-weight="700">WHAT THE AI READS</text>
+
+    <!-- sources -->
+    <g font-size="13">
+      <rect x="40" y="142" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="165" fill="#f6f9fc" font-weight="700">Salesforce</text><text x="404" y="165" fill="#f0a35e" font-size="12" text-anchor="end">account ID</text>
+      <text x="56" y="184" fill="#a9bdd0" font-size="12">relationship history</text>
+
+      <rect x="40" y="204" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="227" fill="#f6f9fc" font-weight="700">dotFile</text><text x="404" y="227" fill="#f0a35e" font-size="12" text-anchor="end">entity ID</text>
+      <text x="56" y="246" fill="#a9bdd0" font-size="12">onboarding documents, compliance records</text>
+
+      <rect x="40" y="266" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="289" fill="#f6f9fc" font-weight="700">Fireblocks</text><text x="404" y="289" fill="#f0a35e" font-size="12" text-anchor="end">vault ID</text>
+      <text x="56" y="308" fill="#a9bdd0" font-size="12">wallet operations</text>
+
+      <rect x="40" y="328" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="351" fill="#f6f9fc" font-weight="700">Chainalysis</text><text x="404" y="351" fill="#f0a35e" font-size="12" text-anchor="end">its own entity ID</text>
+      <text x="56" y="370" fill="#a9bdd0" font-size="12">KYT flags, its own risk scoring</text>
+
+      <rect x="40" y="390" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="413" fill="#f6f9fc" font-weight="700">Elliptic</text><text x="404" y="413" fill="#f0a35e" font-size="12" text-anchor="end">wallet address</text>
+      <text x="56" y="432" fill="#a9bdd0" font-size="12">KYT flags, a different risk scoring</text>
+
+      <rect x="40" y="452" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="475" fill="#f6f9fc" font-weight="700">SumSub</text><text x="404" y="475" fill="#f0a35e" font-size="12" text-anchor="end">local-time timestamps</text>
+      <text x="56" y="494" fill="#a9bdd0" font-size="12">identity verification</text>
+
+      <rect x="40" y="514" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="537" fill="#f6f9fc" font-weight="700">Notabene</text><text x="404" y="537" fill="#f0a35e" font-size="12" text-anchor="end">transfer records</text>
+      <text x="56" y="556" fill="#a9bdd0" font-size="12">travel rule compliance</text>
+
+      <rect x="40" y="576" width="380" height="54" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="599" fill="#f6f9fc" font-weight="700">Exchange APIs</text><text x="404" y="599" fill="#f0a35e" font-size="12" text-anchor="end">per-exchange formats</text>
+      <text x="56" y="618" fill="#a9bdd0" font-size="12">orderbooks, OHLCV, trades</text>
+    </g>
+
+    <!-- arrows into middle -->
+    <g stroke="#4f6780" stroke-width="1.5" fill="none" marker-end="url(#a)">
+      <path d="M420 169 C450 169 460 330 494 360"/>
+      <path d="M420 231 C450 231 460 340 494 364"/>
+      <path d="M420 293 C450 293 465 350 494 368"/>
+      <path d="M420 355 C450 355 470 368 494 372"/>
+      <path d="M420 417 C450 417 470 380 494 376"/>
+      <path d="M420 479 C450 479 465 392 494 380"/>
+      <path d="M420 541 C450 541 460 402 494 384"/>
+      <path d="M420 603 C450 603 460 412 494 388"/>
+    </g>
+
+    <!-- middle -->
+    <rect x="500" y="142" width="330" height="488" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="520" y="178" fill="#f6f9fc" font-size="20" font-weight="700">customer_key C-1042</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="520" y="214">Salesforce account ID</text><text x="810" y="214" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+      <text x="520" y="240">dotFile entity ID</text><text x="810" y="240" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+      <text x="520" y="266">Fireblocks vault ID</text><text x="810" y="266" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+      <text x="520" y="292">Chainalysis entity ID</text><text x="810" y="292" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+      <text x="520" y="318">SumSub applicant</text><text x="810" y="318" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+      <text x="520" y="344">wallet addresses</text><text x="810" y="344" fill="#6cb6ff" text-anchor="end">→ C-1042</text>
+    </g>
+    <line x1="520" y1="370" x2="810" y2="370" stroke="#2a3f58"/>
+    <text x="520" y="398" fill="#f6f9fc" font-size="14" font-weight="700">Normalize</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="520" y="424">timestamps → UTC</text>
+      <text x="520" y="450">asset names → one ticker list</text>
+      <text x="520" y="476">two risk scales → one documented scale</text>
+      <text x="520" y="502">exchange formats → one trade schema</text>
+    </g>
+    <line x1="520" y1="528" x2="810" y2="528" stroke="#2a3f58"/>
+    <text x="520" y="556" fill="#f6f9fc" font-size="14" font-weight="700">Keep it current</text>
+    <text x="520" y="582" fill="#a9bdd0" font-size="13">each source synced on its own schedule,</text>
+    <text x="520" y="602" fill="#a9bdd0" font-size="13">with a freshness time per field</text>
+
+    <!-- arrow to right -->
+    <path d="M830 386 L864 386" stroke="#4f6780" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+
+    <!-- right -->
+    <rect x="870" y="142" width="290" height="488" rx="14" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="890" y="178" fill="#f6f9fc" font-size="20" font-weight="700">One customer record</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="890" y="222">relationship context</text>
+      <text x="890" y="256">KYC documents</text>
+      <text x="890" y="290">wallet activity</text>
+      <text x="890" y="324">risk scores, both KYT tools</text>
+      <text x="890" y="358">travel rule records</text>
+      <text x="890" y="392">exchange history</text>
+    </g>
+    <line x1="890" y1="420" x2="1140" y2="420" stroke="#4a3d6b"/>
+    <text x="890" y="450" fill="#a9bdd0" font-size="13">An agent or analyst asks one</text>
+    <text x="890" y="470" fill="#a9bdd0" font-size="13">question and gets one answer,</text>
+    <text x="890" y="490" fill="#a9bdd0" font-size="13">instead of querying eight systems</text>
+    <text x="890" y="510" fill="#a9bdd0" font-size="13">and guessing which records match.</text>
+
+    <text x="40" y="672" fill="#6f8aa3" font-size="12">Systems and identifiers from the post. C-1042 and the mapping layout are illustrative.</text>
+  </g>
+</svg>

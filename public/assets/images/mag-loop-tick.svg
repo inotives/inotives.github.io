@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One tick of AgentRig's worker-reviewer loop</title>
+  <desc id="desc">Left, the routing rule for one loop tick, with no model choosing the next step. First, is the lock free? If not, stop, because another loop owns the queue. If it is, check for a task in status review. If there is one, the reviewer inspects it and either accepts it, making it done, or returns it to the worker. If there is none, look for a ready task whose depends_on tasks are all done. If one exists, the worker claims it, sets it to in_progress, does and verifies the work, and sets it to review. If none exists, the loop idles until the next tick. Right, an illustrative queue of five tasks: task-0041 done; task-0042 in review; task-0043 ready but depending on task-0042; task-0044 ready with no dependencies; task-0045 blocked. This tick the reviewer takes task-0042, because review comes first, even though task-0044 is ready. task-0043 is not eligible until task-0042 is done. If the reviewer accepts task-0042, both task-0043 and task-0044 are dependency-ready on the next tick.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Review first, then the next dependency-ready task</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each tick of the loop follows a fixed rule read from task metadata. No model picks the next step.</text>
+
+    <!-- flowchart -->
+    <rect x="40" y="132" width="150" height="44" rx="22" fill="#1b3350"/>
+    <text x="115" y="160" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">loop tick</text>
+
+    <g font-size="14">
+      <rect x="240" y="126" width="210" height="56" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="345" y="159" fill="#f6f9fc" text-anchor="middle">lock free?</text>
+
+      <rect x="240" y="232" width="210" height="56" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="345" y="256" fill="#f6f9fc" text-anchor="middle">any task in</text>
+      <text x="345" y="275" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="13">status: review?</text>
+
+      <rect x="240" y="358" width="210" height="72" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="345" y="384" fill="#f6f9fc" text-anchor="middle">a ready task whose</text>
+      <text x="345" y="403" fill="#f6f9fc" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="13">depends_on</text>
+      <text x="345" y="421" fill="#f6f9fc" text-anchor="middle">are all done?</text>
+
+      <rect x="240" y="490" width="210" height="44" rx="22" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="345" y="517" fill="#a9bdd0" text-anchor="middle">idle until next tick</text>
+    </g>
+
+    <!-- outcome boxes -->
+    <rect x="530" y="126" width="230" height="56" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="546" y="150" fill="#a9bdd0" font-size="13.5">stop: another loop</text>
+    <text x="546" y="170" fill="#a9bdd0" font-size="13.5">owns the queue</text>
+
+    <rect x="530" y="214" width="230" height="110" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="546" y="240" fill="#f0a35e" font-size="15" font-weight="700">reviewer inspects</text>
+    <text x="546" y="266" fill="#f6f9fc" font-size="13.5">accept → <tspan font-family="ui-monospace,Menlo,monospace" font-size="13">done</tspan></text>
+    <text x="546" y="290" fill="#f6f9fc" font-size="13.5">return → back to</text>
+    <text x="546" y="310" fill="#f6f9fc" font-size="13.5">the worker</text>
+
+    <rect x="530" y="348" width="230" height="110" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="546" y="374" fill="#c9a2ff" font-size="15" font-weight="700">worker claims it</text>
+    <text x="546" y="400" fill="#f6f9fc" font-size="13.5">sets <tspan font-family="ui-monospace,Menlo,monospace" font-size="13">in_progress</tspan></text>
+    <text x="546" y="424" fill="#f6f9fc" font-size="13.5">does and verifies the work</text>
+    <text x="546" y="448" fill="#f6f9fc" font-size="13.5">sets <tspan font-family="ui-monospace,Menlo,monospace" font-size="13">review</tspan></text>
+
+    <!-- arrows -->
+    <g stroke="#4f6780" stroke-width="2" fill="none">
+      <path d="M192 154 H236" marker-end="url(#a)"/>
+      <path d="M452 154 H526" marker-end="url(#a)"/>
+      <path d="M345 184 V228" marker-end="url(#a)"/>
+      <path d="M452 260 H526" marker-end="url(#a)"/>
+      <path d="M345 290 V354" marker-end="url(#a)"/>
+      <path d="M452 400 H526" marker-end="url(#a)"/>
+      <path d="M345 432 V486" marker-end="url(#a)"/>
+    </g>
+    <g font-size="12" fill="#a9bdd0">
+      <text x="466" y="146">no</text>
+      <text x="355" y="212">yes</text>
+      <text x="466" y="252">yes</text>
+      <text x="355" y="328">no</text>
+      <text x="466" y="392">yes</text>
+      <text x="355" y="466">no</text>
+    </g>
+
+    <!-- queue panel -->
+    <rect x="800" y="112" width="360" height="430" rx="14" fill="#0f1d2f"/>
+    <text x="820" y="142" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">QUEUE AT THIS TICK</text>
+    <g font-size="13">
+      <rect x="816" y="158" width="328" height="44" rx="8" fill="#14243a"/>
+      <text x="830" y="185" fill="#a9bdd0" font-family="ui-monospace,Menlo,monospace">task-0041</text>
+      <text x="960" y="185" fill="#a9bdd0" font-family="ui-monospace,Menlo,monospace">done</text>
+
+      <rect x="816" y="210" width="328" height="56" rx="8" fill="#2a2018" stroke="#f0a35e"/>
+      <text x="830" y="234" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-weight="700">task-0042</text>
+      <text x="960" y="234" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace">review</text>
+      <text x="830" y="255" fill="#f0a35e" font-size="12" font-weight="700">← this tick: the reviewer takes it</text>
+
+      <rect x="816" y="274" width="328" height="56" rx="8" fill="#14243a"/>
+      <text x="830" y="298" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">task-0043</text>
+      <text x="960" y="298" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace">ready</text>
+      <text x="830" y="319" fill="#a9bdd0" font-size="12">depends on task-0042: not eligible yet</text>
+
+      <rect x="816" y="338" width="328" height="56" rx="8" fill="#14243a"/>
+      <text x="830" y="362" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">task-0044</text>
+      <text x="960" y="362" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace">ready</text>
+      <text x="830" y="383" fill="#a9bdd0" font-size="12">no dependencies: waits behind review</text>
+
+      <rect x="816" y="402" width="328" height="44" rx="8" fill="#14243a"/>
+      <text x="830" y="429" fill="#a9bdd0" font-family="ui-monospace,Menlo,monospace">task-0045</text>
+      <text x="960" y="429" fill="#a9bdd0" font-family="ui-monospace,Menlo,monospace">blocked</text>
+    </g>
+    <text x="820" y="482" fill="#f6f9fc" font-size="13">If task-0042 is accepted, the next tick</text>
+    <text x="820" y="502" fill="#f6f9fc" font-size="13">finds task-0043 and task-0044 both</text>
+    <text x="820" y="522" fill="#f6f9fc" font-size="13">dependency-ready.</text>
+
+    <text x="40" y="584" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The lock keeps two loops off one queue.</tspan> Every routing choice can be read back from the task files.</text>
+    <text x="40" y="614" fill="#6f8aa3" font-size="12">Rule from the post and the AgentRig docs (docs/tasks.md, August 2026: tasks next returns ready tasks whose dependencies are done). Queue is illustrative.</text>
+  </g>
+</svg>

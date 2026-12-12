@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One feature definition, two read paths</title>
+  <desc id="desc">A version-controlled feature repo defines the wallet features once. The offline store, a warehouse such as BigQuery or Snowflake, holds features_wallet_daily with one row per feature_date and wallet_id. Materialization copies the latest values into the online store, such as Redis or DynamoDB, keyed by wallet_id. The training path reads the offline store with point-in-time joins over historical feature_date to build the training dataset for the wallet retention model. The serving path takes a wallet_id, looks up its latest features in the online store, passes them to the retention model and returns a score. Both paths read the same definitions.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One feature definition, two read paths</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Training reads history as it was on each date. Serving reads the latest value for one wallet. Both use the same definitions.</text>
+
+    <!-- feature repo -->
+    <rect x="380" y="112" width="440" height="78" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="600" y="140" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">FEATURE REPO</text>
+    <text x="600" y="164" fill="#f6f9fc" font-size="14" text-anchor="middle">version-controlled feature definitions</text>
+    <text x="600" y="181" fill="#a9bdd0" font-size="12" text-anchor="middle">wallet_7d_transfer_count, wallet_30d_volume_usd, …</text>
+
+    <g stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M480 190 L260 236"/>
+      <path d="M720 190 L940 236"/>
+      <path d="M470 296 L722 296"/>
+      <path d="M260 352 L260 420"/>
+      <path d="M940 352 L940 420"/>
+    </g>
+    <text x="600" y="284" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">materialize latest</text>
+    <text x="600" y="318" fill="#a9bdd0" font-size="12" text-anchor="middle">offline → online, on a schedule</text>
+
+    <!-- offline -->
+    <rect x="40" y="240" width="430" height="112" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="266" fill="#6cb6ff" font-size="13" font-weight="700">OFFLINE STORE</text>
+    <text x="60" y="290" fill="#f6f9fc" font-size="14">features_wallet_daily</text>
+    <text x="60" y="312" fill="#a9bdd0" font-size="12.5">one row per feature_date × wallet_id</text>
+    <text x="60" y="332" fill="#a9bdd0" font-size="12.5">warehouse: BigQuery, Snowflake, lakehouse</text>
+
+    <!-- online -->
+    <rect x="730" y="240" width="430" height="112" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="750" y="266" fill="#f0a35e" font-size="13" font-weight="700">ONLINE STORE</text>
+    <text x="750" y="290" fill="#f6f9fc" font-size="14">latest wallet features by wallet_id</text>
+    <text x="750" y="312" fill="#a9bdd0" font-size="12.5">one row per wallet_id, current values only</text>
+    <text x="750" y="332" fill="#a9bdd0" font-size="12.5">low-latency: Redis, DynamoDB</text>
+
+    <text x="276" y="392" fill="#a9bdd0" font-size="12.5">point-in-time join</text>
+    <text x="276" y="409" fill="#a9bdd0" font-size="12.5">over historical feature_date</text>
+    <text x="956" y="392" fill="#a9bdd0" font-size="12.5">lookup by entity key</text>
+    <text x="956" y="409" fill="#a9bdd0" font-size="12.5">at request time</text>
+
+    <!-- training -->
+    <rect x="40" y="424" width="430" height="130" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="450" fill="#6cb6ff" font-size="13" font-weight="700">TRAINING PATH</text>
+    <text x="60" y="476" fill="#f6f9fc" font-size="14">label date → features known on that date</text>
+    <text x="60" y="500" fill="#a9bdd0" font-size="12.5">no balance or activity from after the prediction time</text>
+    <text x="60" y="520" fill="#a9bdd0" font-size="12.5">output: training dataset for wallet_retention_30d</text>
+    <text x="60" y="540" fill="#a9bdd0" font-size="12.5">rebuildable from feature_date and run_id</text>
+
+    <!-- serving -->
+    <rect x="730" y="424" width="430" height="130" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="750" y="450" fill="#f0a35e" font-size="13" font-weight="700">SERVING PATH</text>
+    <g font-size="13.5" fill="#f6f9fc">
+      <rect x="750" y="468" width="92" height="34" rx="17" fill="#3a2a1c"/><text x="796" y="490" text-anchor="middle">wallet_id</text>
+      <rect x="862" y="468" width="120" height="34" rx="17" fill="#3a2a1c"/><text x="922" y="490" text-anchor="middle">latest features</text>
+      <rect x="1002" y="468" width="70" height="34" rx="17" fill="#3a2a1c"/><text x="1037" y="490" text-anchor="middle">model</text>
+      <rect x="1092" y="468" width="54" height="34" rx="17" fill="#3a2a1c"/><text x="1119" y="490" text-anchor="middle">score</text>
+    </g>
+    <g stroke="#4f6780" stroke-width="1.5" fill="none" marker-end="url(#a)">
+      <path d="M843 485 L860 485"/><path d="M983 485 L1000 485"/><path d="M1073 485 L1090 485"/>
+    </g>
+    <text x="750" y="530" fill="#a9bdd0" font-size="12.5">needed only for near-real-time scoring;</text>
+    <text x="750" y="548" fill="#a9bdd0" font-size="12.5">batch scores can read the offline table</text>
+
+    <text x="40" y="592" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Add the store when it hurts.</tspan> One model with batch scoring needs a versioned feature table, not Feast.</text>
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Illustrative. Store layout follows the Feast components overview (docs.feast.dev); table and feature names from the post's wallet retention example.</text>
+  </g>
+</svg>

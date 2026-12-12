@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 706" role="img" aria-labelledby="title desc">
+  <title id="title">What each node reads from and writes to the shared state</title>
+  <desc id="desc">A grid of twelve state fields against three nodes from the post's metric investigation graph. resolve_metric reads request.text and task.type, and writes metric.name, metric.definition and metric.allowed_dimensions. check_freshness reads metric.name and metric.time_window, and writes evidence.freshness_status and evidence.data_cutoff_at. query_metric reads metric.name, metric.entity_filters and metric.time_window, and writes evidence.queries, evidence.sources and evidence.rows. metric.name is written once by resolve_metric and read by both later nodes. Every field has at most one writer among these nodes. Field lists are taken from the post.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="706" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A node is a function over state</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each node reads a few fields and writes the fields it owns. Nothing else changes.</text>
+    <g font-size="13">
+      <rect x="40" y="111" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="80" y="128" fill="#6cb6ff" font-weight="700" text-anchor="middle">reads</text>
+      <text x="130" y="128" fill="#a9bdd0">input the node needs</text>
+      <rect x="300" y="111" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="340" y="128" fill="#f0a35e" font-weight="700" text-anchor="middle">writes</text>
+      <text x="390" y="128" fill="#a9bdd0">fields the node owns</text>
+    </g>
+    <text x="600" y="180" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">resolve_metric</text>
+    <text x="810" y="180" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">check_freshness</text>
+    <text x="1020" y="180" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">query_metric</text>
+    <text x="60" y="180" fill="#a9bdd0" font-size="13" font-weight="700">STATE FIELD</text>
+    <path d="M688 175 H716" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/><path d="M898 175 H926" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="40" y="201" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="222" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">request.text</text>
+    <rect x="560" y="205" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="600" y="222" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <text x="810" y="222" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="1020" y="222" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <line x1="40" y1="234" x2="1160" y2="234" stroke="#2a3f58"/>
+    <text x="60" y="256" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">task.type</text>
+    <rect x="560" y="239" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="600" y="256" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <text x="810" y="256" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="1020" y="256" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <line x1="40" y1="268" x2="1160" y2="268" stroke="#2a3f58"/>
+    <rect x="40" y="269" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="290" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">metric.name</text>
+    <rect x="560" y="273" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="600" y="290" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <rect x="770" y="273" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="810" y="290" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <rect x="980" y="273" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="1020" y="290" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <text x="60" y="324" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">metric.definition</text>
+    <rect x="560" y="307" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="600" y="324" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="810" y="324" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="1020" y="324" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="40" y="337" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="358" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">metric.allowed_dimensions</text>
+    <rect x="560" y="341" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="600" y="358" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="810" y="358" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="1020" y="358" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="60" y="392" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">metric.entity_filters</text>
+    <text x="600" y="392" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="810" y="392" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="980" y="375" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="1020" y="392" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <rect x="40" y="405" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="426" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">metric.time_window</text>
+    <text x="600" y="426" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="770" y="409" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="810" y="426" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <rect x="980" y="409" width="80" height="24" rx="12" fill="#1b3350" stroke="#6cb6ff"/><text x="1020" y="426" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">reads</text>
+    <line x1="40" y1="438" x2="1160" y2="438" stroke="#2a3f58"/>
+    <text x="60" y="460" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">evidence.freshness_status</text>
+    <text x="600" y="460" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="770" y="443" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="810" y="460" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="1020" y="460" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="40" y="473" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="494" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">evidence.data_cutoff_at</text>
+    <text x="600" y="494" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="770" y="477" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="810" y="494" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="1020" y="494" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="60" y="528" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">evidence.queries</text>
+    <text x="600" y="528" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="810" y="528" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="980" y="511" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="1020" y="528" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <rect x="40" y="541" width="1120" height="32" fill="#0f1d2f" opacity="0.6"/>
+    <text x="60" y="562" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">evidence.sources</text>
+    <text x="600" y="562" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="810" y="562" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="980" y="545" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="1020" y="562" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="60" y="596" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">evidence.rows</text>
+    <text x="600" y="596" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <text x="810" y="596" fill="#4f6780" font-size="13" text-anchor="middle">·</text>
+    <rect x="980" y="579" width="80" height="24" rx="12" fill="#3a2a1c" stroke="#f0a35e"/><text x="1020" y="596" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">writes</text>
+    <text x="40" y="648" fill="#f6f9fc" font-size="14"><tspan font-weight="700">One writer per field.</tspan> metric.name is written once and read twice, so a retry of query_metric can't pick a different metric.</text>
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Fields and nodes from the post's metric investigation example. metric.entity_filters and metric.time_window are set by an earlier step.</text>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f6780"/></marker></defs>
+</svg>

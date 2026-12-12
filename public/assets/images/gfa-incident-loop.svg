@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The incident response loop with Grafana MCP tools</title>
+  <desc id="desc">Six steps. 1, an alert rule fires and its contact point calls a webhook that starts the agent; MCP itself does not push alerts. 2, the agent runs query_prometheus to see which metric moved and when. 3, query_loki_logs and query_loki_patterns to find new error patterns around that time. 4, find_slow_requests to pull slow traces from Tempo. 5, create_annotation marks the incident time on the dashboard, and create_incident or add_activity_to_incident records the timeline. 6, the agent posts a summary and a proposed fix for a human to approve. Steps 2 to 4 are read-only; steps 5 and 6 write.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One alert, six steps, three signal types</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each step is one or two MCP tool calls. The agent reads first and writes only at the end.</text>
+
+    <!-- zones -->
+    <rect x="40" y="112" width="250" height="24" rx="6" fill="#3a2a1c"/><text x="165" y="129" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">TRIGGER</text>
+    <rect x="310" y="112" width="540" height="24" rx="6" fill="#1b3350"/><text x="580" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">READ-ONLY INVESTIGATION</text>
+    <rect x="870" y="112" width="290" height="24" rx="6" fill="#2c2445"/><text x="1015" y="129" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">WRITE</text>
+
+    <g font-size="13">
+      <!-- 1 -->
+      <rect x="40" y="156" width="250" height="190" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="190" fill="#f0a35e" font-size="26" font-weight="700">1</text>
+      <text x="58" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Alert fires</text>
+      <text x="58" y="246" fill="#a9bdd0">Alert rule → contact point</text>
+      <text x="58" y="266" fill="#a9bdd0">→ webhook starts the agent</text>
+      <text x="58" y="300" fill="#6f8aa3" font-size="12">MCP is request/response:</text>
+      <text x="58" y="318" fill="#6f8aa3" font-size="12">the alert has to reach the</text>
+      <text x="58" y="336" fill="#6f8aa3" font-size="12">agent some other way.</text>
+
+      <!-- 2-4 -->
+      <rect x="310" y="156" width="170" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="326" y="190" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="326" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Metrics</text>
+      <text x="326" y="246" fill="#a9bdd0">what moved, when</text>
+      <text x="326" y="300" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">query_prometheus</text>
+
+      <rect x="495" y="156" width="170" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="511" y="190" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+      <text x="511" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Logs</text>
+      <text x="511" y="246" fill="#a9bdd0">new error patterns</text>
+      <text x="511" y="300" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">query_loki_logs</text>
+      <text x="511" y="320" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">query_loki_patterns</text>
+
+      <rect x="680" y="156" width="170" height="190" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="696" y="190" fill="#6cb6ff" font-size="26" font-weight="700">4</text>
+      <text x="696" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Traces</text>
+      <text x="696" y="246" fill="#a9bdd0">which call is slow</text>
+      <text x="696" y="300" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">find_slow_requests</text>
+
+      <!-- 5-6 -->
+      <rect x="870" y="156" width="290" height="88" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="886" y="188" fill="#c9a2ff" font-size="22" font-weight="700">5</text>
+      <text x="914" y="187" fill="#f6f9fc" font-weight="700" font-size="15">Record</text>
+      <text x="886" y="212" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">create_annotation</text>
+      <text x="886" y="231" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">create_incident · add_activity…</text>
+
+      <rect x="870" y="258" width="290" height="88" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="886" y="290" fill="#c9a2ff" font-size="22" font-weight="700">6</text>
+      <text x="914" y="289" fill="#f6f9fc" font-weight="700" font-size="15">Summarise and propose</text>
+      <text x="886" y="314" fill="#a9bdd0">post to chat, suggest a fix,</text>
+      <text x="886" y="333" fill="#a9bdd0">a human approves it</text>
+    </g>
+
+    <path d="M290 251 H304" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M480 251 H491" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M665 251 H676" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M850 200 H866" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M1015 244 V254" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- correlation strip -->
+    <rect x="310" y="372" width="540" height="140" rx="12" fill="#0f1d2f"/>
+    <text x="330" y="400" fill="#f6f9fc" font-size="14" font-weight="700">The same incident window in each signal</text>
+    <line x1="330" y1="430" x2="830" y2="430" stroke="#2a3f58"/>
+    <line x1="330" y1="460" x2="830" y2="460" stroke="#2a3f58"/>
+    <line x1="330" y1="490" x2="830" y2="490" stroke="#2a3f58"/>
+    <rect x="590" y="414" width="90" height="88" fill="#f0a35e" opacity="0.15"/>
+    <text x="635" y="509" fill="#f0a35e" font-size="11" text-anchor="middle">incident</text>
+    <polyline points="420,430 500,428 580,426 600,418 640,416 680,428 830,430" fill="none" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="336" y="434" fill="#a9bdd0" font-size="11">metric</text>
+    <g fill="#c9a2ff"><circle cx="460" cy="460" r="3"/><circle cx="600" cy="460" r="3"/><circle cx="612" cy="460" r="3"/><circle cx="625" cy="460" r="3"/><circle cx="640" cy="460" r="3"/><circle cx="660" cy="460" r="3"/><circle cx="760" cy="460" r="3"/></g>
+    <text x="336" y="464" fill="#a9bdd0" font-size="11">errors</text>
+    <rect x="440" y="485" width="30" height="10" rx="3" fill="#4f6780"/><rect x="605" y="485" width="70" height="10" rx="3" fill="#f0a35e"/><rect x="740" y="485" width="28" height="10" rx="3" fill="#4f6780"/>
+    <text x="336" y="494" fill="#a9bdd0" font-size="11">traces</text>
+
+    <text x="40" y="560" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The writes are cheap to undo.</tspan> An annotation or an incident note can be deleted; a rollback is a human's call.</text>
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Tool names from the mcp-grafana README, May 2026. Signal strip is illustrative.</text>
+  </g>
+</svg>

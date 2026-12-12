@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Crypto symbols are display labels, not durable identifiers. If a pipeline joins on BTC, ETH, USDT, or any other ticker, it is one token migration, chain collision, or provider mismatch away from producing clean-looking bad data."
 ---
 
-# Crypto Symbols Are Not IDs
-
 The fastest way to make a crypto data pipeline lie is to join on `symbol`.
 
 It feels harmless at first. The source gives you `BTC`, `ETH`, `SOL`, `USDT`. Your balance table has the same values. Your price table has the same values. The join works. The chart loads.
@@ -36,6 +34,8 @@ canonical_asset_id = internal identity your pipeline controls
 ```
 
 Those fields can point to the same economic asset, but they are not the same field.
+
+![USDC as four kinds of identifier. Display symbol USDC is the same label on all three chains. On-chain tokens: Ethereum, chain_id 1, contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48; Base, chain_id 8453, contract 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913; Solana, non-EVM with no numeric chain id, mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v. Provider ids, valid inside one source: coingecko usd-coin and coinmarketcap 3408. The three token rows roll up to the canonical asset id asset_usdc, and the provider ids map to it via asset_provider_mappings. Marts join on asset_usdc; rolling up is easy, splitting back by chain is not. Ids and addresses from the CoinGecko API and CoinMarketCap, December 2026; asset_usdc is illustrative.](/assets/images/csi-identity-layers.svg)
 
 ## Provider IDs are better, but still not final
 
@@ -104,6 +104,8 @@ effective_to
 ```
 
 When a token migrates, do not overwrite the old mapping. Close it with `effective_to` and add the new one. Historical queries should use the mapping that was valid at the observation time.
+
+![Illustrative timeline from 2024-01 to 2026-01 with a token migration on 2025-06-01. Mapping row 1: abc, symbol ABC, 2024-01-01 to effective_to 2025-06-01. Mapping row 2: xyz, symbol XYZ, from 2025-06-01 with effective_to null. Observation A on 2025-03-15 is sent as abc; observation B on 2025-09-10 is sent as xyz. Joining on the mapping valid at observed_at gives A row 1, asset_abc shown as ABC, and B row 2, asset_abc shown as XYZ. Joining on today's table only, with row 1 overwritten, shows both A and B as XYZ, so A gets a symbol that did not exist on 2025-03-15.](/assets/images/csi-temporal-mapping.svg)
 
 This matters for agent workflows too. If an agent asks "what happened to this asset last quarter?", it should not silently use today's metadata to explain last quarter's data.
 

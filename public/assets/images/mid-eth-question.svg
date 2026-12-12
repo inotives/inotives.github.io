@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways an agent answers why ETH exposure changed between reports</title>
+  <desc id="desc">The question: why did ETH exposure change between yesterday's report and today's report? With SQL access, the agent hunts through five tables: raw_balances, stg_exchange_balances, asset_prices, asset_map and portfolio_report_final. Four things can go wrong: it compares the wrong report versions, uses today's asset mapping for yesterday's rows, ignores quarantined balances, or misses that today's price run was stale. With a curated MCP layer, it makes five calls in order: get_report_versions(portfolio_id, date_range), compare_portfolio_exposure(report_id_a, report_id_b), get_report_lineage(report_id), list_quality_issues(run_id) and check_freshness("agent__portfolio_exposure"). The answer: ETH exposure increased because wallet balances rose by 2.4 ETH between report versions. The price input was fresh for both reports. One Arbitrum balance row was quarantined and excluded from today's mart because its asset mapping was missing. Illustrative example from the post.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">"Why did ETH exposure change since yesterday's report?"</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same question, same database. What changes is what the agent is allowed to reach for.</text>
+
+    <!-- left lane -->
+    <rect x="40" y="112" width="540" height="370" rx="16" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="64" y="144" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="1">SQL ACCESS: HUNT THROUGH TABLES</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f6f9fc">
+      <rect x="64" y="162" width="204" height="30" rx="8" fill="#1a2c44"/><text x="76" y="182">raw_balances</text>
+      <rect x="64" y="200" width="204" height="30" rx="8" fill="#1a2c44"/><text x="76" y="220">stg_exchange_balances</text>
+      <rect x="64" y="238" width="204" height="30" rx="8" fill="#1a2c44"/><text x="76" y="258">asset_prices</text>
+      <rect x="64" y="276" width="204" height="30" rx="8" fill="#1a2c44"/><text x="76" y="296">asset_map</text>
+      <rect x="64" y="314" width="204" height="30" rx="8" fill="#1a2c44"/><text x="76" y="334">portfolio_report_final</text>
+    </g>
+    <text x="290" y="182" fill="#a9bdd0" font-size="13" font-weight="700">It might…</text>
+    <g fill="#f0a35e" font-size="14">
+      <text x="290" y="216">✗ compare the wrong report versions</text>
+      <text x="290" y="250">✗ use today's asset mapping</text>
+      <text x="310" y="270">for yesterday's rows</text>
+      <text x="290" y="304">✗ ignore quarantined balances</text>
+      <text x="290" y="338">✗ miss that today's price run</text>
+      <text x="310" y="358">was stale</text>
+    </g>
+    <text x="64" y="420" fill="#a9bdd0" font-size="14">Each table looks plausible. The SQL can be</text>
+    <text x="64" y="442" fill="#a9bdd0" font-size="14">correct and the answer still wrong.</text>
+
+    <!-- right lane -->
+    <rect x="620" y="112" width="540" height="370" rx="16" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="644" y="144" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">CURATED MCP LAYER: FIVE CALLS</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f6f9fc">
+      <rect x="644" y="162" width="492" height="34" rx="8" fill="#1b3350"/>
+      <text x="656" y="184"><tspan fill="#6cb6ff">1</tspan>  get_report_versions(portfolio_id, date_range)</text>
+      <rect x="644" y="222" width="492" height="34" rx="8" fill="#1b3350"/>
+      <text x="656" y="244"><tspan fill="#6cb6ff">2</tspan>  compare_portfolio_exposure(report_id_a, report_id_b)</text>
+      <rect x="644" y="282" width="492" height="34" rx="8" fill="#1b3350"/>
+      <text x="656" y="304"><tspan fill="#6cb6ff">3</tspan>  get_report_lineage(report_id)</text>
+      <rect x="644" y="342" width="492" height="34" rx="8" fill="#1b3350"/>
+      <text x="656" y="364"><tspan fill="#6cb6ff">4</tspan>  list_quality_issues(run_id)</text>
+      <rect x="644" y="402" width="492" height="34" rx="8" fill="#1b3350"/>
+      <text x="656" y="424"><tspan fill="#6cb6ff">5</tspan>  check_freshness("agent__portfolio_exposure")</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="1.5">
+      <line x1="890" y1="196" x2="890" y2="218" marker-end="url(#ar)"/>
+      <line x1="890" y1="256" x2="890" y2="278" marker-end="url(#ar)"/>
+      <line x1="890" y1="316" x2="890" y2="338" marker-end="url(#ar)"/>
+      <line x1="890" y1="376" x2="890" y2="398" marker-end="url(#ar)"/>
+    </g>
+    <line x1="890" y1="436" x2="890" y2="504" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- answer -->
+    <rect x="40" y="508" width="1120" height="134" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="64" y="538" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">ANSWER WITH CONTEXT</text>
+    <g fill="#f6f9fc" font-size="15">
+      <text x="64" y="568">ETH exposure increased because wallet balances rose by 2.4 ETH between report versions.</text>
+      <text x="64" y="594">The price input was fresh for both reports.</text>
+      <text x="64" y="620">One Arbitrum balance row was quarantined and excluded from today's mart because its asset mapping was missing.</text>
+    </g>
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Table names, tool calls and answer from the post's crypto example. Illustrative.</text>
+  </g>
+</svg>

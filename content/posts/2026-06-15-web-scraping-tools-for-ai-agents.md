@@ -5,8 +5,6 @@ tags: [web-scraping, ai-agents, playwright, firecrawl, crawl4ai, browser-use, sc
 summary: "Base LLMs have knowledge cutoffs. For live data, agents need the web. But standard websearch and webfetch tools fail constantly — rate limits, JavaScript rendering, anti-bot walls, CAPTCHAs. Here's the tooling stack that actually works, from Playwright at the foundation to Firecrawl, Crawl4AI, and Browser Use at the agent layer."
 ---
 
-## Web Scraping for AI Agents: Why Your webfetch Keeps Failing and What to Use Instead
-
 Every agent I build eventually hits the same wall: it needs something from the web *right now*. A price, a news article, a government regulation change, a competitor's feature list. The instinct is to reach for `websearch` and `webfetch` — the two tools that feel like they should just work.
 
 They don't. Not reliably. Not for anything interesting.
@@ -23,7 +21,7 @@ And yet, the web is the single most important data source for agents that need t
 
 Here's what goes wrong:
 
-**Rate limits kill research tasks.** Google's free search API gives you 100 queries per day. Bing gives you 1,000 per month. An agent doing a proper research sweep by comparing five sources, cross-referencing that burns through that in minutes. Direct `webfetch` has no built-in throttling, which means your IP gets blocked instead.
+**Rate limits kill research tasks.** Google's free search API gives you 100 queries per day. Bing's free tier gave you 1,000 per month until Microsoft retired the Bing Search APIs in August 2025. An agent doing a proper research sweep by comparing five sources, cross-referencing that burns through that in minutes. Direct `webfetch` has no built-in throttling, which means your IP gets blocked instead.
 
 **JavaScript rendering is table stakes now.** Over 60% of modern websites are single-page applications. React, Vue, Angular -> they render content client-side. A plain HTTP fetch gets you the loading skeleton, not the actual content. Your agent thinks it extracted an article, but it got "Loading...".
 
@@ -34,6 +32,8 @@ Here's what goes wrong:
 **Paywalls and login walls** cut off news sites (NYT, WSJ, Bloomberg), academic papers (IEEE, ACM), social media (LinkedIn, X), and government databases. Your agent has no way to authenticate.
 
 **Content extraction from raw HTML** is its own problem. A fetched page has navigation, ads, sidebars, footers, cookie banners, and JavaScript injection -> all mixed in with the actual content. Extracting what matters requires parsing logic that standard tools don't provide.
+
+![Six cards, one per wall. 1 Rate limits: webfetch gets an exhausted quota (Google: 100/day), then a blocked IP; Firecrawl gets through with proxy rotation and throttling, Browser Use Cloud with proxy rotation. 2 JavaScript rendering: webfetch gets an empty div and "Loading..." from a React or Vue app; Firecrawl and Crawl4AI render then extract, Browser Use drives a real browser. 3 Anti-bot systems: webfetch is flagged by Cloudflare, Akamai, DataDome on the first request; Firecrawl and Scrapling have it built in, Crawl4AI and Browser Use Cloud have stealth modes. 4 CAPTCHAs: webfetch gets a reCAPTCHA, hCaptcha or Turnstile challenge page; Scrapling handles Cloudflare Turnstile, Browser Use Cloud handles CAPTCHAs. 5 Paywalls and logins: webfetch gets the teaser paragraph and has no credentials; partly solved by Crawl4AI reusing saved login profiles and Browser Use filling login forms, but you still need your own account. 6 Extraction noise: webfetch gets the article buried in nav, ads, sidebars and cookie banners; Jina, Firecrawl and Crawl4AI return clean markdown, ScrapeGraphAI extracts fields from a prompt.](/assets/images/wsc-six-walls.svg)
 
 The pattern: standard tools work for the easy 20% of the web. The other 80% requires real tooling.
 
@@ -48,6 +48,8 @@ The web scraping ecosystem for AI agents splits into two distinct layers:
 **The AI-Agent Layer** — Firecrawl, Browser Use, Crawl4AI, Scrapling, ScrapeGraphAI, Jina Reader -> wraps those engines in agent-friendly interfaces. LLM-ready output, MCP integration, anti-bot handling, natural language extraction.
 
 If you're building an agent, you almost never reach for Playwright directly. You reach for the tools on top of it. But understanding the foundation helps you debug when things go wrong.
+
+![Three tiers. Your agent calls tools over MCP or HTTP. The AI-agent layer (LLM-ready output, MCP servers, anti-bot, natural-language extraction) holds Jina Reader (r.jina.ai/ URL prefix, markdown back, hosted, zero setup), Firecrawl (markdown or JSON, agent endpoint, API, AGPL self-host), Crawl4AI (markdown for RAG, saved login profiles, self-hosted, Apache 2.0), Scrapling (adaptive selectors, Turnstile bypass, Python spider plus MCP), ScrapeGraphAI (describe the fields, an LLM extracts them, works with Ollama) and Browser Use (clicks, types, fills forms; acts, not just reads). Firecrawl, Crawl4AI, Scrapling and Browser Use connect down to Playwright. The foundation layer (browser automation, HTTP crawling, JavaScript execution) holds Playwright (Chromium, Firefox, WebKit, auto-wait, @playwright/mcp), Puppeteer (Chrome DevTools Protocol, Chrome only) and Scrapy (async HTTP crawling, no JavaScript).](/assets/images/wsc-two-layers.svg)
 
 ---
 
@@ -83,7 +85,7 @@ The key features for agents:
 - **Batch scraping**: Hit multiple pages in parallel
 - **Self-hostable**: AGPL-3.0, Docker deployment
 
-The tradeoff: cloud pricing starts at $16/month. Self-hosting requires PostgreSQL, Redis, and Playwright. The API has many endpoints (scrape, crawl, map, agent, interact) that take time to learn.
+The tradeoff: cloud pricing starts at $16/month billed yearly ($19 billed monthly). Self-hosting requires PostgreSQL, Redis, and Playwright. The API has many endpoints (scrape, crawl, map, agent, interact) that take time to learn.
 
 **When I reach for it:** Production agents that need reliable web data at scale. The agent endpoint is especially useful when you don't know exactly which URL has the answer — you describe the information need and it finds and extracts it.
 
@@ -173,6 +175,8 @@ Here's how I choose between these tools:
 | Extract data with prompts | ScrapeGraphAI | Natural language extraction |
 | Anti-bot scraping (Cloudflare) | Scrapling | Built-in Turnstile bypass |
 | MCP integration | Firecrawl, Crawl4AI, or Scrapling | All have MCP servers |
+
+![A ladder of five yes or no questions asked in order; the first yes picks the tool. 1 Does the task need clicks, typing or forms? Yes: Browser Use, multi-step browser tasks. 2 Is the site behind Cloudflare Turnstile? Yes: Scrapling, built-in Turnstile bypass. 3 Do you want to describe the fields, not code selectors? Yes: ScrapeGraphAI, LLM extracts from a prompt. 4 Must it be self-hosted with no API bill? Yes: Crawl4AI, Apache 2.0, no keys. 5 Production volume, needs to be reliable? Yes: Firecrawl, API, agent endpoint, MCP. All no, a quick read of one URL or a prototype: Jina Reader, prepend r.jina.ai/ and get markdown.](/assets/images/wsc-decision-ladder.svg)
 
 The pattern: start with Jina Reader for quick reads. Graduate to Firecrawl when you need reliability at scale. Use Crawl4AI when API costs or self-hosting matter. Reach for Browser Use when you need interaction, not just reading. Scrapling for anti-bot walls. ScrapeGraphAI when you want to describe what to extract rather than code it.
 

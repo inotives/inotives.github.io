@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">CoinEx wind-down timetable and when each kind of data stops</title>
+  <desc id="desc">CoinEx's published timetable, with the axis not to scale. 14 September 2026: notice published. 15 September: new registrations stop and futures move to reduce-only. 22 September: all non-spot services cease and on-chain deposits end, except CET until 29 September. 29 September: all spot trading ends and CoinEx Smart Chain and OneSwap cease. 22 December 2026 at 02:00 UTC: the withdrawal period ends and the platform ceases operations. Below the timeline, four data lanes. Futures market data runs normally until 15 September, thins under reduce-only until 22 September, then stops. Spot trades, order books and candles run until 29 September, then stop. Account login, statements and withdrawals stay open until 22 December at 02:00 UTC. The public API has no shutdown date in the notice. The capture window starts at the announcement, not at the final withdrawal date.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <linearGradient id="fade" x1="0" x2="1"><stop stop-color="#c9a2ff" stop-opacity="0.75"/><stop offset="1" stop-color="#c9a2ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The data goes dark well before the last withdrawal</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">CoinEx's published timetable, and what each step does to the data a downstream user depends on.</text>
+
+    <!-- capture window -->
+    <rect x="200" y="108" width="960" height="494" rx="10" fill="#f0a35e" fill-opacity="0.06" stroke="#f0a35e" stroke-opacity="0.35" stroke-dasharray="5 5"/>
+    <text x="214" y="128" fill="#f0a35e" font-size="12" font-weight="700">CAPTURE WINDOW STARTS AT THE ANNOUNCEMENT</text>
+
+    <!-- axis -->
+    <line x1="200" y1="300" x2="820" y2="300" stroke="#4f6780" stroke-width="2"/>
+    <line x1="880" y1="300" x2="1120" y2="300" stroke="#4f6780" stroke-width="2"/>
+    <text x="850" y="306" fill="#6f8aa3" font-size="18" text-anchor="middle">//</text>
+    <text x="850" y="330" fill="#6f8aa3" font-size="11" text-anchor="middle">~12 weeks</text>
+
+    <!-- event markers -->
+    <g font-size="12.5">
+      <circle cx="230" cy="300" r="7" fill="#f0a35e"/>
+      <line x1="230" y1="293" x2="230" y2="152" stroke="#2a3f58"/>
+      <text x="216" y="166" fill="#f6f9fc" font-weight="700" font-size="14">14 Sep</text>
+      <text x="216" y="186" fill="#a9bdd0">notice published</text>
+
+      <circle cx="400" cy="300" r="7" fill="#6cb6ff"/>
+      <line x1="400" y1="293" x2="400" y2="152" stroke="#2a3f58"/>
+      <text x="386" y="166" fill="#f6f9fc" font-weight="700" font-size="14">15 Sep</text>
+      <text x="386" y="186" fill="#a9bdd0">registrations stop</text>
+      <text x="386" y="204" fill="#a9bdd0">futures reduce-only</text>
+
+      <circle cx="580" cy="300" r="7" fill="#6cb6ff"/>
+      <line x1="580" y1="293" x2="580" y2="152" stroke="#2a3f58"/>
+      <text x="566" y="166" fill="#f6f9fc" font-weight="700" font-size="14">22 Sep</text>
+      <text x="566" y="186" fill="#a9bdd0">non-spot services end</text>
+      <text x="566" y="204" fill="#a9bdd0">on-chain deposits end</text>
+      <text x="566" y="222" fill="#6f8aa3" font-size="11.5">(CET deposits to 29 Sep)</text>
+
+      <circle cx="760" cy="300" r="7" fill="#6cb6ff"/>
+      <line x1="760" y1="293" x2="760" y2="236" stroke="#2a3f58"/>
+      <text x="746" y="250" fill="#f6f9fc" font-weight="700" font-size="14">29 Sep</text>
+      <text x="746" y="270" fill="#a9bdd0">spot trading ends</text>
+
+      <circle cx="1090" cy="300" r="7" fill="#f0a35e"/>
+      <line x1="1090" y1="293" x2="1090" y2="152" stroke="#2a3f58"/>
+      <text x="1104" y="166" fill="#f6f9fc" font-weight="700" font-size="14" text-anchor="end">22 Dec</text>
+      <text x="1104" y="186" fill="#a9bdd0" text-anchor="end">02:00 UTC</text>
+      <text x="1104" y="204" fill="#a9bdd0" text-anchor="end">withdrawals end,</text>
+      <text x="1104" y="222" fill="#a9bdd0" text-anchor="end">platform closes</text>
+    </g>
+
+    <!-- data lanes -->
+    <g font-size="13">
+      <text x="40" y="378" fill="#f6f9fc" font-weight="700">Futures data</text>
+      <text x="40" y="396" fill="#a9bdd0" font-size="11.5">trades, funding, OI</text>
+      <rect x="200" y="368" width="200" height="22" rx="4" fill="#6cb6ff"/>
+      <rect x="400" y="374" width="180" height="10" rx="3" fill="#6cb6ff" fill-opacity="0.45"/>
+      <text x="410" y="408" fill="#a9bdd0" font-size="11.5">thins: closing trades only</text>
+      <text x="596" y="384" fill="#f0a35e" font-size="12" font-weight="700">stops</text>
+
+      <text x="40" y="448" fill="#f6f9fc" font-weight="700">Spot data</text>
+      <text x="40" y="466" fill="#a9bdd0" font-size="11.5">trades, books, candles</text>
+      <rect x="200" y="438" width="560" height="22" rx="4" fill="#6cb6ff"/>
+      <text x="776" y="454" fill="#f0a35e" font-size="12" font-weight="700">stops</text>
+
+      <text x="40" y="518" fill="#f6f9fc" font-weight="700">Account records</text>
+      <text x="40" y="536" fill="#a9bdd0" font-size="11.5">login, statements</text>
+      <rect x="200" y="508" width="890" height="22" rx="4" fill="#c9a2ff" fill-opacity="0.75"/>
+      <text x="830" y="524" fill="#142337" font-size="12" font-weight="700" text-anchor="middle">open until 22 Dec 02:00 UTC</text>
+
+      <text x="40" y="582" fill="#f6f9fc" font-weight="700">Public API</text>
+      <rect x="200" y="570" width="520" height="16" rx="4" fill="url(#fade)"/>
+      <text x="736" y="583" fill="#a9bdd0" font-size="12">no shutdown date in the notice</text>
+    </g>
+
+    <text x="40" y="634" fill="#6f8aa3" font-size="12">Source: CoinEx, "Notice regarding orderly cessation of operations", published 14 Sep 2026. Axis not to scale. Lane shading is an interpretation of the timetable.</text>
+  </g>
+</svg>

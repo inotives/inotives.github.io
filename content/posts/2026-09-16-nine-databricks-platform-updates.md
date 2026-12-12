@@ -12,9 +12,11 @@ That can reduce operational overhead. It can also hide important choices behind 
 
 Here is how I would read the nine updates.
 
+![Map of the nine updates by layer, each with what it leaves to the team. Ingest: 9 Zerobus Ingest, JSON, Protobuf or Arrow Flight straight to tables, still yours: backpressure, idempotency, retries; 2 Automatic Change Data Feed, row changes computed at query time, still yours: keys, ordering, tombstones. Transform: 1 Lakeflow Designer, visual operators backed by generated code, still yours: review, Git, deploy path; 3 ai_extract(), text or parsed documents to schema-shaped rows, still yours: evaluation, review status. AI serving: 4 AI Search, semantic search plus STRUCT and MAP filters, still yours: retrieval evals, metadata; 6 Model serving, OpenAI, Anthropic and others behind one endpoint, still yours: a measured routing policy. Agents: 5a Genie One web search, answers with current public sources, linked, still yours: checking the sources; 5b Genie Code scheduled tasks, creator's permissions, tools auto-approved, still yours: what a run may change. Across all layers: 7 Unity Catalog ABAC, row filters and column masks applied from governed tags, policies at catalog, schema or table level, still yours: tag quality, a small taxonomy, stewards. Engine underneath: 8 Databricks Runtime 19, Spark 4.2 at GA, JDK 21 only, about 90 bundled Python packages removed, still yours: test it like a release.](/assets/images/dbu-stack-map.svg)
+
 ## 1. Lakeflow Designer: visual work that does not have to become notebook sprawl
 
-Lakeflow Designer is a visual, no-code canvas for data preparation and basic automation. Users drag operators for filtering, joins, aggregation, and reshaping, then inspect the generated code behind each step. Databricks positions the output as production-ready code governed by Unity Catalog, rather than a disposable analyst workflow.
+Lakeflow Designer is a visual, no-code canvas for data preparation and basic automation. Users drag operators for filtering, joins, aggregation, and reshaping, then inspect the generated code behind each step. Databricks positions the output as production-ready code rather than a disposable analyst workflow.
 
 This matters when analysts understand a transformation but should not need to assemble a Spark project to try it. A finance analyst can shape an invoice feed, preview the result, and hand an engineer a versionable implementation rather than a screenshot of spreadsheet formulas.
 
@@ -22,9 +24,11 @@ The engineering control is familiar: generated code must enter source control, h
 
 ## 2. Automatic Change Data Feed: fewer write-time CDC decisions
 
-Automatic Change Data Feed (Auto CDF) is generally available in Databricks Runtime 19. It computes row-level changes at query time rather than requiring change-data-feed configuration on every source table at write time. It works with Delta tables that have row tracking and with supported Apache Iceberg v3 tables registered in Unity Catalog.
+Automatic Change Data Feed (Auto CDF) is generally available in Databricks Runtime 19. (Databricks' English and Japanese docs disagree on the minimum runtime it needs, so check the version you run.) It computes row-level changes at query time rather than requiring change-data-feed configuration on every source table at write time. It works with Delta tables that have row tracking and with supported Apache Iceberg v3 tables registered in Unity Catalog.
 
 For a lakehouse with customer records or exchange account balances, that means a downstream process can consume inserts, updates, and deletes without adding legacy CDF configuration table by table. Databricks says Auto CDF uses the same `table_changes()` and `readChangeFeed` APIs, so consumers do not need a new query pattern.
+
+![Two lanes of three steps. Legacy CDF: 1, set delta.enableChangeDataFeed on every source table; 2, every MERGE or UPDATE also writes change files, more write work and more storage; 3, table_changes() or readChangeFeed returns the files written in step 2. Automatic CDF, GA in Databricks Runtime 19: 1, a Delta table with row tracking or an Iceberg v3 table qualifies with no setting; 2, MERGE and UPDATE write no change files; 3, the same table_changes() or readChangeFeed derives the changes from row IDs at query time. Legacy and automatic feeds cannot both run on one table, and external Iceberg readers cannot read the automatic feed. Still your design either way: stable key, ordering rule, tombstone retention, retry behaviour, what a schema rename means downstream.](/assets/images/dbu-auto-cdf.svg)
 
 Do not read this as "CDC is solved." A CDC design still needs a stable key, an ordering rule, tombstone retention, retry behaviour, and a decision about what a schema rename means downstream. Auto CDF has limitations around non-additive schema changes and does not make an external consumer understand Iceberg's change semantics. It removes setup and write-time overhead; it does not remove data modelling.
 
@@ -38,7 +42,7 @@ The advantage is that the extraction runs next to the table and can be expressed
 
 ## 4. AI Search: RAG is becoming less allergic to real data shapes
 
-Databricks AI Search now supports structured types such as `STRUCT` and `MAP`, alongside metadata filtering and filter-only queries. That helps with a common RAG failure: turning every useful field into a blob of text because the vector index cannot otherwise use it.
+Databricks AI Search now supports structured types such as `STRUCT` and `MAP`, alongside metadata filtering. That helps with a common RAG failure: turning every useful field into a blob of text because the vector index cannot otherwise use it.
 
 Consider an internal incident assistant. The semantic question may be "why did funding ingestion stop?" The hard constraints are `venue = 'coinex'`, `environment = 'prod'`, and an incident date range. A useful retrieval system needs both. It should search incident narratives semantically while applying structured filters to the operational facts.
 
@@ -70,7 +74,9 @@ ABAC does not replace baseline permissions and ownership. It adds a scalable fin
 
 ## 8. Databricks Runtime 19: Spark 4.2 needs a migration plan
 
-Databricks Runtime 19 is generally available and is powered by Apache Spark 4.2.0. It brings new engine capabilities, including support for Auto CDF, but runtime upgrades are never only about new features.
+Databricks Runtime 19 is generally available and is powered by Apache Spark 4.2.0.
+
+> **Update, December 2026:** on 13 November 2026 Databricks moved Runtime 19 to Apache Spark 4.3.0. The migration advice below applies to that bump too. It brings new engine capabilities, including support for Auto CDF, but runtime upgrades are never only about new features.
 
 Runtime 19 moves to JDK 21 and removes a large set of previously bundled Python packages. Standard-access mode also tightens some environment variable and Spark configuration behaviour. A pipeline that has quietly relied on a preinstalled package or a permissive cluster option can fail after an upgrade.
 

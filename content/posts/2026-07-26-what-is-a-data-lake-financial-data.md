@@ -6,8 +6,6 @@ series: data-engineering
 summary: "A data lake is a durable raw storage layer for files, payloads, snapshots, and replicated operational data. For financial and crypto pipelines, it preserves evidence, supports replay, and keeps analytics workloads away from production databases."
 ---
 
-# What Is a Data Lake, and Why Financial Pipelines Need One
-
 A data lake is where you store source data before you decide exactly how it should be modeled.
 
 That definition is plain, but it matters.
@@ -149,6 +147,8 @@ Can we replay the report with the corrected mapping?
 
 That is the difference between a lake and a pile of current tables.
 
+![Five questions asked after a daily crypto NAV report changes, compared with latest tables only (stg_prices, stg_balances, mart_portfolio_nav) and with a lake. Did CoinGecko send the old price or did our parser change it: latest tables hold the parsed value only; the lake has the raw CoinGecko response for each run. Did the exchange export include the duplicate balance: latest tables are already deduplicated; the lake has the raw exchange CSV file. Did the product database show the account as active at report time: latest tables show current state only; the lake has the replicated product database snapshot. Which raw files fed the filed report: latest tables have no file trail; the lake has the report snapshot and line items. Can we replay the report with the corrected mapping: latest tables have the inputs overwritten; the lake has the asset mapping version table plus every raw input. The raw on-chain balance response by block is also landed. Illustrative.](/assets/images/dlk-nav-evidence.svg)
+
 ## Why ingest from a replicated production database?
 
 Some data comes from external providers. Some data comes from your own product database.
@@ -183,6 +183,8 @@ production database
 ```
 
 The replica acts as a buffer between production workloads and analytical workloads.
+
+![Flow from the production database (checkout, trading, wallet sync, user login, API traffic; no analytics credentials) to a read replica or CDC stream (large scheduled scans, wide joins, backfills; read-only access), then the data lake (raw snapshots with run ID, timestamps, hash), staging, marts that expose freshness, and reports and agents. Each lake snapshot records replica_source, snapshot_at 2026-07-26T00:00:00Z, replication_lag_seconds 12, source_database_lsn, extracted_at, source_run_id and a file hash. Marts expose latest_product_snapshot_at, replication_lag_seconds and freshness_status. Same lag, different verdict: a 30-second lag at midnight is fine for a monthly regulatory report if the snapshot boundary is documented, and may be too stale for real-time risk. A bad analytics query can slow the replica but cannot take checkout down. Illustrative.](/assets/images/dlk-replica-buffer.svg)
 
 ## What issues does replication solve?
 

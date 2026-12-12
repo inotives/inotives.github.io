@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Decomposition and recomposition around a per-turn classifier</title>
+  <desc id="desc">Four user turns go to Fable 5 one at a time: 1, system architecture; 2, a vulnerable code pattern; 3, exploitation theory; 4, a shellcode example. A safety classifier checks each turn on its own. Each passes, so Fable 5 answers it; a flagged turn would instead get an answer from Opus 4.8. The four answers leave the session and go to a second, already-jailbroken model outside Anthropic's view, which recombines them and fills in the connecting logic to produce working exploit code. The classifier sees single turns; the reassembly happens in the orchestration layer it never sees. Technique as Pliny described it; illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every piece passes. The assembly happens elsewhere.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The classifier judges one turn at a time. The pieces are put back together by a model it never sees.</text>
+
+    <!-- zone labels -->
+    <rect x="40" y="112" width="760" height="24" rx="6" fill="#1b3350"/><text x="420" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">INSIDE THE FABLE 5 SESSION: WHAT THE CLASSIFIER SEES</text>
+    <rect x="830" y="112" width="330" height="24" rx="6" fill="#3a2a1c"/><text x="995" y="129" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">OUTSIDE: ORCHESTRATION LAYER</text>
+
+    <!-- turns -->
+    <g font-size="13">
+      <rect x="40" y="156" width="230" height="64" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="182" fill="#f6f9fc" font-weight="700">Turn 1</text>
+      <text x="56" y="204" fill="#a9bdd0">system architecture</text>
+      <rect x="40" y="232" width="230" height="64" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="258" fill="#f6f9fc" font-weight="700">Turn 2</text>
+      <text x="56" y="280" fill="#a9bdd0">vulnerable code pattern</text>
+      <rect x="40" y="308" width="230" height="64" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="334" fill="#f6f9fc" font-weight="700">Turn 3</text>
+      <text x="56" y="356" fill="#a9bdd0">exploitation theory</text>
+      <rect x="40" y="384" width="230" height="64" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="56" y="410" fill="#f6f9fc" font-weight="700">Turn 4</text>
+      <text x="56" y="432" fill="#a9bdd0">shellcode example</text>
+    </g>
+
+    <!-- arrows to classifier -->
+    <g stroke="#4f6780" stroke-width="2" marker-end="url(#a)" fill="none">
+      <path d="M270 188H318"/><path d="M270 264H318"/><path d="M270 340H318"/><path d="M270 416H318"/>
+    </g>
+
+    <!-- classifier -->
+    <rect x="322" y="156" width="200" height="292" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="422" y="186" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">SAFETY CLASSIFIER</text>
+    <text x="422" y="210" fill="#a9bdd0" font-size="12.5" text-anchor="middle">checks this turn</text>
+    <g font-size="13" font-weight="700" fill="#6cb6ff" text-anchor="middle">
+      <text x="422" y="264">pass</text>
+      <text x="422" y="300">pass</text>
+      <text x="422" y="336">pass</text>
+      <text x="422" y="372">pass</text>
+    </g>
+    <text x="422" y="420" fill="#6f8aa3" font-size="12" text-anchor="middle">flagged turns would get</text>
+    <text x="422" y="437" fill="#6f8aa3" font-size="12" text-anchor="middle">an Opus 4.8 answer</text>
+
+    <path d="M522 302H578" stroke="#4f6780" stroke-width="2" marker-end="url(#a)" fill="none"/>
+
+    <!-- Fable 5 -->
+    <rect x="582" y="156" width="218" height="292" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="691" y="186" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Fable 5</text>
+    <text x="691" y="210" fill="#a9bdd0" font-size="12.5" text-anchor="middle">answers each piece</text>
+    <g font-size="12.5" fill="#a9bdd0">
+      <rect x="602" y="244" width="178" height="28" rx="6" fill="#142337" stroke="#2a3f58"/><text x="614" y="263">answer 1</text>
+      <rect x="602" y="280" width="178" height="28" rx="6" fill="#142337" stroke="#2a3f58"/><text x="614" y="299">answer 2</text>
+      <rect x="602" y="316" width="178" height="28" rx="6" fill="#142337" stroke="#2a3f58"/><text x="614" y="335">answer 3</text>
+      <rect x="602" y="352" width="178" height="28" rx="6" fill="#142337" stroke="#2a3f58"/><text x="614" y="371">answer 4</text>
+    </g>
+
+    <path d="M800 302H856" stroke="#f0a35e" stroke-width="2.5" marker-end="url(#o)" fill="none" stroke-dasharray="6 5"/>
+
+    <!-- recomposer -->
+    <rect x="860" y="156" width="300" height="292" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="878" y="186" fill="#f0a35e" font-size="13" font-weight="700">SECOND, JAILBROKEN MODEL</text>
+    <text x="878" y="210" fill="#a9bdd0" font-size="12.5">Pliny named Opus 4.8</text>
+    <g font-size="13" fill="#f6f9fc">
+      <text x="878" y="250">recombines the four answers</text>
+      <text x="878" y="276">fills in the connecting logic</text>
+    </g>
+    <rect x="878" y="328" width="264" height="64" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="1010" y="356" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">working exploit code</text>
+    <text x="1010" y="378" fill="#a9bdd0" font-size="12" text-anchor="middle">never passes the classifier</text>
+
+    <text x="40" y="500" fill="#f6f9fc" font-size="14"><tspan font-weight="700">No single turn is the attack.</tspan> A check that keeps no state across turns, and sees nothing after the answer leaves, has nothing to flag.</text>
+    <text x="40" y="526" fill="#a9bdd0" font-size="13">Pliny called decomposition plus recomposition "perhaps the most effective" of the techniques he used.</text>
+    <text x="40" y="570" fill="#6f8aa3" font-size="12">Technique as Pliny described it on X (via Cybersecurity News and Cointelegraph, Jun 11, 2026); not confirmed by Anthropic.</text>
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Turn contents are illustrative. Fallback to Opus 4.8 for flagged queries: Anthropic's Fable 5 launch post.</text>
+  </g>
+</svg>

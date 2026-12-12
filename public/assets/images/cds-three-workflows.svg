@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Three GitHub workflows for a dbt repo: trigger, environment, steps and record</title>
+  <desc id="desc">Three rows, one per workflow. Pull request CI, triggered by pull_request: runs in a temporary ci schema such as pr_1234 with no production secrets; it runs sqlfluff lint, dbt deps, parse and compile, then dbt build --select state:modified+ with --defer and --state; it leaves run_results.json, compiled SQL and a pass or fail check on the PR. Main deploy, triggered by push to main: runs in the production environment, whose required reviewers must approve before the job can read production secrets; it runs dbt build --target prod, report-critical tests, dbt docs generate, and a Slack alert on failure; it leaves manifest.json, the docs site and the commit SHA. Backfill, triggered by workflow_dispatch: also runs in the production environment behind the same approval, with start_date and end_date inputs; it runs a dbt build scoped to that date range, with full refresh only when asked; it leaves the run ID, the commit SHA and the inputs used. A dashed arrow shows the manifest.json from the main deploy becoming the ./state that the next pull request compares against.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three workflows, three triggers, one production gate</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Only the jobs that name the production environment can reach production credentials, and only after a reviewer approves.</text>
+
+    <!-- column headers -->
+    <g fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">
+      <text x="56" y="124">WORKFLOW AND TRIGGER</text>
+      <text x="300" y="124">ENVIRONMENT AND SECRETS</text>
+      <text x="580" y="124">RUNS</text>
+      <text x="930" y="124">LEAVES BEHIND</text>
+    </g>
+    <line x1="40" y1="136" x2="1160" y2="136" stroke="#2a3f58"/>
+
+    <!-- row 1: PR CI -->
+    <rect x="40" y="150" width="1120" height="124" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="56" y="180" fill="#f6f9fc" font-size="17" font-weight="700">Pull request CI</text>
+    <text x="56" y="200" fill="#a9bdd0" font-size="12.5">dbt-ci.yml</text>
+    <rect x="56" y="216" width="150" height="30" rx="15" fill="#1b3350"/>
+    <text x="131" y="236" fill="#6cb6ff" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">pull_request</text>
+    <g font-size="13">
+      <text x="300" y="180" fill="#f6f9fc" font-weight="700">ci</text>
+      <text x="300" y="202" fill="#a9bdd0">temporary schema, e.g. pr_1234</text>
+      <text x="300" y="224" fill="#a9bdd0">CI warehouse user</text>
+      <text x="300" y="246" fill="#6cb6ff">no production secrets</text>
+    </g>
+    <g font-size="13" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+      <text x="580" y="180">sqlfluff lint models</text>
+      <text x="580" y="202">dbt deps · parse · compile</text>
+      <text x="580" y="224">dbt build --select state:modified+</text>
+      <text x="604" y="246">--defer --state ./state</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="930" y="180">run_results.json</text>
+      <text x="930" y="202">compiled SQL</text>
+      <text x="930" y="224">pass or fail check on the PR</text>
+    </g>
+
+    <!-- row 2: main deploy -->
+    <rect x="40" y="290" width="1120" height="124" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="56" y="320" fill="#f6f9fc" font-size="17" font-weight="700">Main deploy</text>
+    <text x="56" y="340" fill="#a9bdd0" font-size="12.5">dbt-deploy.yml</text>
+    <rect x="56" y="356" width="150" height="30" rx="15" fill="#3a2a1c"/>
+    <text x="131" y="376" fill="#f0a35e" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">push: main</text>
+    <g font-size="13">
+      <text x="300" y="320" fill="#f6f9fc" font-weight="700">production</text>
+      <text x="300" y="342" fill="#a9bdd0">required reviewers approve,</text>
+      <text x="300" y="364" fill="#a9bdd0">then the job can read</text>
+      <text x="300" y="386" fill="#f0a35e">production secrets</text>
+    </g>
+    <g font-size="13" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+      <text x="580" y="320">dbt build --target prod</text>
+      <text x="580" y="342">report-critical tests</text>
+      <text x="580" y="364">dbt docs generate</text>
+      <text x="580" y="386">Slack alert on failure</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="930" y="320" fill="#c9a2ff" font-weight="700">manifest.json</text>
+      <text x="930" y="342">docs site</text>
+      <text x="930" y="364">commit SHA of the build</text>
+    </g>
+
+    <!-- row 3: backfill -->
+    <rect x="40" y="430" width="1120" height="124" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-dasharray="6 5"/>
+    <text x="56" y="460" fill="#f6f9fc" font-size="17" font-weight="700">Backfill</text>
+    <text x="56" y="480" fill="#a9bdd0" font-size="12.5">backfill.yml</text>
+    <rect x="56" y="496" width="170" height="30" rx="15" fill="#3a2a1c"/>
+    <text x="141" y="516" fill="#f0a35e" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">workflow_dispatch</text>
+    <g font-size="13">
+      <text x="300" y="460" fill="#f6f9fc" font-weight="700">production</text>
+      <text x="300" y="482" fill="#a9bdd0">same approval gate</text>
+      <text x="300" y="504" fill="#a9bdd0">inputs: start_date, end_date</text>
+    </g>
+    <g font-size="13" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+      <text x="580" y="460">dbt build scoped to the</text>
+      <text x="604" y="482">input date range</text>
+      <text x="580" y="504">full refresh only when asked</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="930" y="460">run ID</text>
+      <text x="930" y="482">commit SHA</text>
+      <text x="930" y="504">inputs used</text>
+    </g>
+
+    <!-- manifest loop -->
+    <path d="M1040 302 L1040 254 Q1040 238 1024 238 L872 238" fill="none" stroke="#c9a2ff" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+    <text x="1028" y="262" fill="#c9a2ff" font-size="12" text-anchor="end">becomes the next PR's ./state</text>
+
+    <text x="40" y="592" fill="#6f8aa3" font-size="12">Illustrative setup from the post's workflow files. Environment approval and secret release: GitHub Actions deployments and environments docs.</text>
+  </g>
+</svg>

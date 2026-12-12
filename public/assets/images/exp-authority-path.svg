@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">The authority path around an agent</title>
+  <desc id="desc">A user or workflow trigger goes to a policy engine, which mints a short-lived grant: actor, purpose, resource, actions, constraints and an expiry, for example 15 minutes. The agent holds the grant and calls an action gateway, never the sensitive system directly; a direct path from the agent to the refund API, cloud API or database is crossed out. The gateway checks caller, grant ID, expiry, resource, action, constraints and idempotency key, plus an approval ID for high-risk actions. If every check passes, it calls the refund API, cloud API or database. Every allowed or denied decision is written to an audit log with agent version, policy version, evidence IDs, approver and result.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agent holds a grant, not a key</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A policy engine mints narrow, expiring authority. A gateway checks it on every call before anything sensitive happens.</text>
+
+    <g font-size="13">
+      <!-- trigger -->
+      <rect x="40" y="130" width="170" height="90" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="125" y="168" fill="#f6f9fc" font-weight="700" font-size="15" text-anchor="middle">Trigger</text>
+      <text x="125" y="192" fill="#a9bdd0" text-anchor="middle">user or workflow</text>
+      <line x1="210" y1="175" x2="256" y2="175" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- policy engine -->
+      <rect x="260" y="130" width="190" height="90" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="355" y="168" fill="#c9a2ff" font-weight="700" font-size="15" text-anchor="middle">Policy engine</text>
+      <text x="355" y="192" fill="#a9bdd0" text-anchor="middle">or human approver</text>
+      <line x1="355" y1="220" x2="355" y2="256" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- grant card -->
+      <rect x="240" y="260" width="230" height="210" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="258" y="288" fill="#c9a2ff" font-weight="700" font-size="13">SHORT-LIVED GRANT</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="258" y="316">actor: who asks</text>
+        <text x="258" y="340">purpose: why</text>
+        <text x="258" y="364">resource: one run, one invoice</text>
+        <text x="258" y="388">actions: what may happen</text>
+        <text x="258" y="412">constraints: caps, approvals</text>
+        <text x="258" y="436" fill="#f0a35e" font-weight="700">expires_at: e.g. +15 min</text>
+      </g>
+      <line x1="470" y1="365" x2="516" y2="365" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- agent -->
+      <rect x="520" y="310" width="150" height="110" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="595" y="358" fill="#f0a35e" font-weight="700" font-size="17" text-anchor="middle">Agent</text>
+      <text x="595" y="384" fill="#a9bdd0" text-anchor="middle">proposes, calls tools</text>
+      <line x1="670" y1="365" x2="716" y2="365" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- blocked direct path -->
+      <path d="M595 310 L595 160 L1000 160" fill="none" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.7"/>
+      <g stroke="#f0a35e" stroke-width="3"><line x1="884" y1="148" x2="908" y2="172"/><line x1="908" y1="148" x2="884" y2="172"/></g>
+      <text x="620" y="150" fill="#f0a35e" font-size="12">no direct password or admin key</text>
+
+      <!-- gateway -->
+      <rect x="720" y="230" width="230" height="270" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="738" y="258" fill="#6cb6ff" font-weight="700" font-size="13">ACTION GATEWAY CHECKS</text>
+      <g fill="#f6f9fc" font-size="12.5">
+        <text x="738" y="286">✓ caller identity</text>
+        <text x="738" y="310">✓ grant ID</text>
+        <text x="738" y="334">✓ not expired</text>
+        <text x="738" y="358">✓ resource in scope</text>
+        <text x="738" y="382">✓ action allowed</text>
+        <text x="738" y="406">✓ constraints (caps, counts)</text>
+        <text x="738" y="430">✓ idempotency key unused</text>
+        <text x="738" y="454" fill="#c9a2ff">✓ approval ID, if high risk</text>
+      </g>
+      <text x="738" y="484" fill="#6f8aa3" font-size="12">any ✗ → denied, logged</text>
+      <line x1="950" y1="365" x2="996" y2="365" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- downstream -->
+      <rect x="1000" y="130" width="160" height="370" rx="12" fill="#0f1d2f" stroke="#4f6780"/>
+      <text x="1080" y="196" fill="#a9bdd0" font-weight="700" font-size="12" text-anchor="middle">SENSITIVE SYSTEMS</text>
+      <rect x="1016" y="250" width="128" height="40" rx="20" fill="#1b3350"/>
+      <text x="1080" y="275" fill="#f6f9fc" text-anchor="middle">refund API</text>
+      <rect x="1016" y="310" width="128" height="40" rx="20" fill="#1b3350"/>
+      <text x="1080" y="335" fill="#f6f9fc" text-anchor="middle">cloud API</text>
+      <rect x="1016" y="370" width="128" height="40" rx="20" fill="#1b3350"/>
+      <text x="1080" y="395" fill="#f6f9fc" text-anchor="middle">database</text>
+
+      <!-- audit -->
+      <line x1="835" y1="500" x2="835" y2="526" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="520" y="530" width="640" height="40" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="538" y="555" fill="#f6f9fc" font-size="12.5"><tspan font-weight="700">Audit log, allow or deny:</tspan> agent and policy version, evidence IDs, approver, result</text>
+    </g>
+
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Illustrative architecture, following the post's grant format and gateway checks.</text>
+  </g>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How a comment on this site reaches GitHub Discussions</title>
+  <desc id="desc">Four stages left to right. 1, a reader opens a note page such as /notes/2026-06-05-giscus-comments-discussions-to-issues. 2, the Note page's React effect clears the comments div and injects giscus client.js with data-repo inotives/inotives.github.io, data-category General, data-mapping url and data-strict 0. 3, client.js loads the giscus iframe from giscus.app, which searches the repo's Discussions for one whose title contains the page URL. 4, the GitHub Discussion in the General category holds the comments. If a match is found, the iframe renders the thread. If none is found, the widget shows an empty state, and the giscus bot creates the discussion, titled with the URL, the first time someone comments or reacts. The reader signs in with GitHub to post, and the comment is stored as a Discussion comment.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From note page to GitHub Discussion</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The site stores nothing. The page URL is the only key that ties a note to its comment thread.</text>
+
+    <g font-size="13">
+      <!-- 1 reader -->
+      <rect x="40" y="120" width="250" height="210" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="154" fill="#f0a35e" font-size="26" font-weight="700">1</text>
+      <text x="58" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Reader opens a note</text>
+      <text x="58" y="210" fill="#a9bdd0">React route /notes/:slug</text>
+      <text x="58" y="246" fill="#6f8aa3" font-size="12">page URL, e.g.</text>
+      <text x="58" y="266" fill="#f0a35e" font-size="11.5" font-family="ui-monospace,monospace">inotives.github.io/notes/</text>
+      <text x="58" y="284" fill="#f0a35e" font-size="11.5" font-family="ui-monospace,monospace">2026-06-05-giscus-…</text>
+
+      <!-- 2 Note.jsx -->
+      <rect x="310" y="120" width="270" height="210" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="328" y="154" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="328" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Note.jsx injects client.js</text>
+      <text x="328" y="210" fill="#a9bdd0">on every slug change</text>
+      <g fill="#6cb6ff" font-size="11.5" font-family="ui-monospace,monospace">
+        <text x="328" y="244">data-repo=inotives/…github.io</text>
+        <text x="328" y="263">data-category=General</text>
+        <text x="328" y="282">data-mapping=url</text>
+        <text x="328" y="301">data-strict=0</text>
+      </g>
+
+      <!-- 3 iframe -->
+      <rect x="600" y="120" width="270" height="210" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="618" y="154" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+      <text x="618" y="184" fill="#f6f9fc" font-weight="700" font-size="15">giscus iframe</text>
+      <text x="618" y="210" fill="#a9bdd0">served from giscus.app</text>
+      <text x="618" y="244" fill="#a9bdd0">searches Discussions for a</text>
+      <text x="618" y="263" fill="#a9bdd0">title containing the page URL</text>
+      <text x="618" y="297" fill="#6f8aa3" font-size="12">strict=0: fuzzy title search,</text>
+      <text x="618" y="315" fill="#6f8aa3" font-size="12">no hash check</text>
+
+      <!-- 4 discussion -->
+      <rect x="890" y="120" width="270" height="210" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="908" y="154" fill="#c9a2ff" font-size="26" font-weight="700">4</text>
+      <text x="908" y="184" fill="#f6f9fc" font-weight="700" font-size="15">GitHub Discussion</text>
+      <text x="908" y="210" fill="#a9bdd0">category General</text>
+      <text x="908" y="244" fill="#a9bdd0">one discussion per page URL</text>
+      <text x="908" y="263" fill="#a9bdd0">comments and reactions live</text>
+      <text x="908" y="282" fill="#a9bdd0">here, not on the site</text>
+    </g>
+
+    <path d="M290 225 H304" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M580 225 H594" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M870 225 H884" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- branch -->
+    <path d="M735 330 V364" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="560" y="370" width="350" height="44" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="735" y="398" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Matching discussion found?</text>
+
+    <path d="M560 392 H420 V438" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="490" y="384" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">yes</text>
+    <rect x="240" y="444" width="360" height="98" rx="12" fill="#1b3350"/>
+    <text x="260" y="474" fill="#f6f9fc" font-size="15" font-weight="700">Render the thread</text>
+    <text x="260" y="498" fill="#a9bdd0" font-size="13">comments and reactions load in the iframe;</text>
+    <text x="260" y="518" fill="#a9bdd0" font-size="13">reader signs in with GitHub to reply</text>
+
+    <path d="M910 392 H1040 V438" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="975" y="384" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">no</text>
+    <rect x="800" y="444" width="360" height="98" rx="12" fill="#2c2445"/>
+    <text x="820" y="474" fill="#f6f9fc" font-size="15" font-weight="700">Empty widget, nothing created yet</text>
+    <text x="820" y="498" fill="#a9bdd0" font-size="13">first comment or reaction: the giscus bot</text>
+    <text x="820" y="518" fill="#a9bdd0" font-size="13">creates the discussion, titled with the URL</text>
+
+    <text x="40" y="578" fill="#6f8aa3" font-size="12">Sources: src/pages/Note.jsx on this site; giscus.app configuration docs.</text>
+  </g>
+</svg>

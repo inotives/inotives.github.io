@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Cumulative input tokens over a 20-turn agent loop: the naive estimate against what the API bills</title>
+  <desc id="desc">Illustrative line chart. Assumptions: a 5K-token prefix of system prompt and tool definitions, and 2K tokens added per exchange. Every turn re-sends the prefix plus all earlier exchanges, so total input tokens are N times 5K plus 2K times N(N+1)/2. A naive estimate that counts each turn once at 7K grows in a straight line to 140K tokens by turn 20. The billed total curves upward: 55K at turn 5, 160K at turn 10, 315K at turn 15 and 520K at turn 20, about 3.7 times the naive estimate. Capping the loop at 10 turns halves the turns but cuts billed input tokens from 520K to 160K, 69 percent less.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each turn re-sends everything before it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Cumulative input tokens for a 20-turn loop. Prefix 5K tokens, each exchange adds 2K. Total = N × 5K + 2K × N(N+1)/2.</text>
+
+    <!-- grid -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="100" y1="580" x2="1140" y2="580"/>
+      <line x1="100" y1="510" x2="1140" y2="510"/>
+      <line x1="100" y1="440" x2="1140" y2="440"/>
+      <line x1="100" y1="370" x2="1140" y2="370"/>
+      <line x1="100" y1="300" x2="1140" y2="300"/>
+      <line x1="100" y1="230" x2="1140" y2="230"/>
+      <line x1="100" y1="160" x2="1140" y2="160"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="end">
+      <text x="88" y="585">0</text>
+      <text x="88" y="515">100K</text>
+      <text x="88" y="445">200K</text>
+      <text x="88" y="375">300K</text>
+      <text x="88" y="305">400K</text>
+      <text x="88" y="235">500K</text>
+      <text x="88" y="165">600K</text>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <text x="100" y="604">0</text>
+      <text x="360" y="604">5</text>
+      <text x="620" y="604">10</text>
+      <text x="880" y="604">15</text>
+      <text x="1140" y="604">20</text>
+      <text x="620" y="630">turn</text>
+    </g>
+
+    <!-- turn cap -->
+    <line x1="620" y1="160" x2="620" y2="580" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="632" y="184" fill="#c9a2ff" font-size="14" font-weight="700">10-turn cap</text>
+    <text x="632" y="204" fill="#a9bdd0" font-size="13">half the turns, 160K instead of 520K:</text>
+    <text x="632" y="222" fill="#a9bdd0" font-size="13">69% fewer input tokens</text>
+
+    <!-- naive -->
+    <polyline points="100,580 1140,482" fill="none" stroke="#6cb6ff" stroke-width="3"/>
+    <text x="1130" y="532" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="end">naive estimate, 7K per turn: 140K</text>
+
+    <!-- actual -->
+    <polyline points="100,580.0 152,575.1 204,568.8 256,561.1 308,552.0 360,541.5 412,529.6 464,516.3 516,501.6 568,485.5 620,468.0 672,449.1 724,428.8 776,407.1 828,384.0 880,359.5 932,333.6 984,306.3 1036,277.6 1088,247.5 1140,216.0" fill="none" stroke="#f0a35e" stroke-width="4"/>
+    <g fill="#f0a35e">
+      <circle cx="360" cy="541.5" r="5"/>
+      <circle cx="620" cy="468" r="6"/>
+      <circle cx="880" cy="359.5" r="5"/>
+      <circle cx="1140" cy="216" r="6"/>
+    </g>
+    <g fill="#f6f9fc" font-size="13" text-anchor="end">
+      <text x="352" y="528">55K</text>
+      <text x="610" y="456">160K</text>
+      <text x="870" y="348">315K</text>
+    </g>
+    <text x="1128" y="198" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="end">billed: 520K, 3.7× the estimate</text>
+
+    <text x="40" y="664" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The API is stateless.</tspan> Turn 20 pays for the prefix and all 19 earlier exchanges again, so cost grows with the square of the turn count.</text>
+    <text x="40" y="692" fill="#6f8aa3" font-size="12">Illustrative numbers. Formula from Pan, "The Token Economy of Multi-Turn Tool Use" (2026); output tokens and prompt caching left out.</text>
+  </g>
+</svg>

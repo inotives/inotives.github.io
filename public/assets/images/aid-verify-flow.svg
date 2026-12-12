@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How one agent checks another agent's on-chain identity</title>
+  <desc id="desc">An illustrative five-step check when a vendor's agent sends my agent an invoice. Step 1, the request arrives carrying a message, a signature and the sender's DID. Step 2, my agent resolves the DID with one chain read, which returns the registered public key and owner, with no central authority asked. Step 3, it checks the signature against that key, which proves the sender controls the registered key. Step 4, it reads attestations attached to the identity, such as a KYC or company-registration credential from an issuer like Civic or Sumsub, which shows who stands behind the agent. Step 5, it decides: pay within its limits, or refuse. Steps 2 to 4 answer three of the post's questions: is it real, is the owner who they claim, and who is accountable. The question of whether the key has been revoked is a separate check, covered in the follow-up post on revocation.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A stranger's agent sends an invoice</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">My agent checks who it is with chain reads and a signature check. Nobody gets a phone call.</text>
+
+    <g font-size="13">
+      <!-- 1 -->
+      <rect x="40" y="120" width="204" height="230" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="154" fill="#f0a35e" font-size="26" font-weight="700">1</text>
+      <text x="58" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Request arrives</text>
+      <text x="58" y="210" fill="#a9bdd0">invoice message</text>
+      <text x="58" y="230" fill="#a9bdd0">+ signature</text>
+      <text x="58" y="250" fill="#a9bdd0">+ sender's DID</text>
+      <text x="58" y="300" fill="#f0a35e" font-size="11" font-family="ui-monospace,monospace">did:aip:7xKp…:</text>
+      <text x="58" y="316" fill="#f0a35e" font-size="11" font-family="ui-monospace,monospace">vendor-billing</text>
+
+      <!-- 2 -->
+      <rect x="268" y="120" width="204" height="230" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="286" y="154" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="286" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Resolve the DID</text>
+      <text x="286" y="210" fill="#a9bdd0">one chain read returns</text>
+      <text x="286" y="230" fill="#a9bdd0">the registered public</text>
+      <text x="286" y="250" fill="#a9bdd0">key and owner</text>
+      <text x="286" y="300" fill="#6cb6ff" font-size="12">Layer 2: on-chain anchor</text>
+
+      <!-- 3 -->
+      <rect x="496" y="120" width="204" height="230" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="514" y="154" fill="#6cb6ff" font-size="26" font-weight="700">3</text>
+      <text x="514" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Check signature</text>
+      <text x="514" y="210" fill="#a9bdd0">signature matches the</text>
+      <text x="514" y="230" fill="#a9bdd0">key: the sender holds</text>
+      <text x="514" y="250" fill="#a9bdd0">the registered key</text>
+      <text x="514" y="300" fill="#6cb6ff" font-size="12">Layer 1: keypair</text>
+
+      <!-- 4 -->
+      <rect x="724" y="120" width="204" height="230" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="742" y="154" fill="#c9a2ff" font-size="26" font-weight="700">4</text>
+      <text x="742" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Read attestations</text>
+      <text x="742" y="210" fill="#a9bdd0">KYC or company</text>
+      <text x="742" y="230" fill="#a9bdd0">registration, signed by</text>
+      <text x="742" y="250" fill="#a9bdd0">an issuer (Civic, Sumsub)</text>
+      <text x="742" y="300" fill="#c9a2ff" font-size="12">Layer 3: attestations</text>
+
+      <!-- 5 -->
+      <rect x="952" y="120" width="208" height="230" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="970" y="154" fill="#f0a35e" font-size="26" font-weight="700">5</text>
+      <text x="970" y="184" fill="#f6f9fc" font-weight="700" font-size="15">Decide</text>
+      <text x="970" y="214" fill="#6cb6ff">✓ all pass: pay, within</text>
+      <text x="970" y="234" fill="#6cb6ff">   my spending limits</text>
+      <text x="970" y="266" fill="#f0a35e">✗ any fails: refuse</text>
+      <text x="970" y="286" fill="#f0a35e">   and log it</text>
+      <text x="970" y="320" fill="#c9a2ff" font-size="12">Layer 4: commerce</text>
+    </g>
+
+    <path d="M244 235 H264" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M472 235 H492" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M700 235 H720" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M928 235 H948" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- questions strip -->
+    <rect x="40" y="378" width="1120" height="164" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="406" fill="#f6f9fc" font-size="14" font-weight="700">The post's trust questions, and which step answers them</text>
+    <line x1="60" y1="420" x2="1140" y2="420" stroke="#2a3f58"/>
+    <g font-size="13">
+      <text x="60" y="446" fill="#a9bdd0">Is this agent real, or a sock puppet?</text>
+      <text x="520" y="446" fill="#6cb6ff">Steps 2 and 3: a registered key, and the sender holds it</text>
+      <text x="60" y="472" fill="#a9bdd0">Is the person behind it who they claim to be?</text>
+      <text x="520" y="472" fill="#c9a2ff">Step 4: an issuer vouches for the owner</text>
+      <text x="60" y="498" fill="#a9bdd0">If it takes my money and fails, who is accountable?</text>
+      <text x="520" y="498" fill="#c9a2ff">Step 4: the sponsor named in the attestation</text>
+      <text x="60" y="526" fill="#6f8aa3" font-size="12">Has it been revoked or compromised? A separate status check, not shown here.</text>
+    </g>
+
+    <text x="40" y="574" fill="#6f8aa3" font-size="12">Illustrative flow; the DID is made up. Steps follow the post's description of resolving a DID and checking attestations.</text>
+  </g>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" role="img" aria-labelledby="title desc">
+  <title id="title">Degradation symptoms by context fill</title>
+  <desc id="desc">Illustrative bar of context fill from 0% to 100%, with token marks for a 128K model: 32K at 25%, 64K at 50%, 96K at 75%, 128K at 100%. From 0 to 40% the agent is sharp: targeted edits, the right tool for each step, follows the session's rules, remembers what it already did. From 40 to 60% are early warning signs: full-file rewrites instead of targeted edits, confirmation requests before trivial steps, the wrong tool or re-searching content it already has, defensive code nobody asked for. From 60% up is the late stage: undoing its own earlier edits, hallucinated file paths such as Modal.jsx for ModalPopup.jsx, dropped rules where stdlib only becomes import pandas, and the same proposal repeated in new words. A bracket marks 40 to 50% as the point to compact or reset, and a tick at about 43% marks the post's 55K danger zone for a 128K model.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="580" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What the agent does as the window fills</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The early signs are easy to miss. Compact or reset before the late-stage ones show up.</text>
+
+    <!-- compact bracket -->
+    <path d="M492 146 V136 H600 V146" fill="none" stroke="#f6f9fc" stroke-width="1.5"/>
+    <text x="546" y="126" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">compact or reset here (40–50%)</text>
+
+    <!-- bar -->
+    <rect x="60" y="152" width="432" height="44" fill="#6cb6ff" opacity="0.85"/>
+    <rect x="492" y="152" width="216" height="44" fill="#f0a35e" opacity="0.9"/>
+    <rect x="708" y="152" width="432" height="44" fill="#c9a2ff" opacity="0.85"/>
+    <text x="276" y="180" fill="#0b1522" font-size="15" font-weight="700" text-anchor="middle">sharp</text>
+    <text x="600" y="180" fill="#0b1522" font-size="15" font-weight="700" text-anchor="middle">early warning</text>
+    <text x="924" y="180" fill="#0b1522" font-size="15" font-weight="700" text-anchor="middle">late stage</text>
+
+    <!-- 55K tick -->
+    <line x1="524" y1="148" x2="524" y2="200" stroke="#f6f9fc" stroke-width="2" stroke-dasharray="3 3"/>
+
+    <!-- scale -->
+    <g fill="#a9bdd0" font-size="12.5" text-anchor="middle">
+      <text x="60" y="218">0%</text>
+      <text x="492" y="218">40%</text>
+      <text x="708" y="218">60%</text>
+      <text x="1140" y="218" text-anchor="end">100%</text>
+      <text x="330" y="238">128K model: 32K at 25%</text>
+      <text x="600" y="238">64K at 50%</text>
+      <text x="870" y="238">96K at 75%</text>
+      <text x="1140" y="238" text-anchor="end">128K</text>
+    </g>
+    <text x="530" y="258" fill="#f6f9fc" font-size="12.5">dashed tick: the post's ~55K danger zone (≈43%)</text>
+
+    <!-- columns -->
+    <g font-size="14">
+      <rect x="60" y="282" width="345" height="236" rx="14" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="80" y="314" fill="#6cb6ff" font-size="15" font-weight="700">0–40% · SHARP</text>
+      <g fill="#f6f9fc">
+        <text x="80" y="350">• Targeted edits</text>
+        <text x="80" y="386">• The right tool for each step</text>
+        <text x="80" y="422">• Follows the session's rules</text>
+        <text x="80" y="458">• Remembers what it already did</text>
+      </g>
+
+      <rect x="427" y="282" width="345" height="236" rx="14" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="447" y="314" fill="#f0a35e" font-size="15" font-weight="700">40–60% · EARLY WARNING</text>
+      <g fill="#f6f9fc">
+        <text x="447" y="350">• Full-file rewrites instead of</text>
+        <text x="461" y="370">targeted edits</text>
+        <text x="447" y="404">• Asks to confirm trivial steps</text>
+        <text x="447" y="438">• Wrong tool; re-searches content</text>
+        <text x="461" y="458">it already has</text>
+        <text x="447" y="492">• Defensive code nobody asked for</text>
+      </g>
+
+      <rect x="794" y="282" width="346" height="236" rx="14" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="814" y="314" fill="#c9a2ff" font-size="15" font-weight="700">60%+ · LATE STAGE</text>
+      <g fill="#f6f9fc">
+        <text x="814" y="350">• Undoes its own earlier edits</text>
+        <text x="814" y="384">• Hallucinated paths: Modal.jsx</text>
+        <text x="828" y="404">for ModalPopup.jsx</text>
+        <text x="814" y="438">• Drops rules: "stdlib only"</text>
+        <text x="828" y="458">becomes import pandas</text>
+        <text x="814" y="492">• Same proposal, new words</text>
+      </g>
+    </g>
+
+    <text x="40" y="556" fill="#6f859c" font-size="12">Illustrative. Thresholds are the post's rules of thumb from its own sessions, not measured values; the 128K token marks are arithmetic.</text>
+  </g>
+</svg>

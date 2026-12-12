@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Natural-language analytics can work when the LLM is connected to curated, read-only data through a guarded MCP server. A production ClickHouse setup needs strict access boundaries, query limits, audit logs, semantic metadata, and clear refusal rules."
 ---
 
-# AI-Assisted Analytics with MCP and ClickHouse
-
 Natural-language analytics sounds simple:
 
 ```text
@@ -221,6 +219,8 @@ kill
 
 Do both. Database permissions are the hard boundary. MCP validation gives friendlier errors and better audit logs.
 
+![Five illustrative requests checked by MCP validation and the ClickHouse read-only role. DROP TABLE marts.daily_exchange_volume: MCP rejects the blocked verb drop, with readonly = 1 as backstop. SELECT * from a raw payload table: MCP rejects it as not in marts.*, with no grant outside marts as backstop. "What changed recently?" on trade ticks with no observed_at filter: MCP rejects the missing time filter, with 100M rows / 5 GB read as backstop. Heavy GROUP BY over two years of a daily mart with a report_date filter: MCP passes it and adds LIMIT 100, and ClickHouse kills it at 2 GB or 30 s. BTC volume by exchange last week on a 7-day window: MCP passes and audits it, and ClickHouse returns rows plus freshness.](/assets/images/amc-who-stops-what.svg)
+
 ## Put query limits in the MCP tool
 
 The MCP `run_readonly_query` tool should not execute arbitrary SQL as-is.
@@ -251,6 +251,8 @@ MCP rejects query if no time filter on large tables
 MCP runs query with read-only ClickHouse user
 MCP returns rows plus freshness metadata
 ```
+
+![The question "Show BTC volume by exchange last week" goes from the stakeholder to Claude Code, which holds no database credentials and calls only MCP tools (describe_table, explain_metric, get_freshness_status, run_readonly_query) and maps "volume" to daily executed volume in USD. The MCP server's run_readonly_query checks only marts.* tables, no insert, alter, drop or system, and a report_date filter, then adds LIMIT 100 if missing and writes an audit log entry. ClickHouse runs it as llm_analytics_user with select on marts.* only, readonly 1, max_execution_time 30 s, max_memory_usage 2 GB, max_rows_to_read 100M, max_bytes_to_read 5 GB and max_threads 4. The answer returns with provenance: source marts.daily_exchange_volume, window 2026-07-21 to 2026-07-27, freshness current as of 2026-07-28 08:03 UTC, rows read 48,210, query ID ch_query_9be2.](/assets/images/amc-request-path.svg)
 
 For large crypto tables, require a time filter:
 

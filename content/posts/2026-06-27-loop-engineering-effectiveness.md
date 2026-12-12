@@ -5,8 +5,6 @@ tags: [agent-loop, loop-engineering, token-cost, react, human-in-the-loop]
 summary: "Agent loops look efficient until you see the token bill. The O(N²) cost curve, the ambiguity tax, and the gap between what loops promise and what they deliver in practice."
 ---
 
-# The Effectiveness of Loop Engineering: When Autonomy Burns More Than It Builds
-
 I've been running agent loops for about a month now. The pitch is compelling: give the agent a goal, let it plan, code, test, iterate, and ship. But after watching token bills climb and reviewing loop outputs that took 20 minutes to produce what I could have done in 2, I started questioning the premise.
 
 Loop engineering — designing, budgeting, and constraining agent iteration cycles — turns out to be less about making loops smarter and more about knowing when to stop them.
@@ -40,12 +38,14 @@ Every turn in a ReAct loop re-sends the entire conversation history to the API. 
 The formula is roughly:
 
 ```
-Total tokens = N × (prefix + N × average_exchange_size)
+Total tokens = N × prefix + average_exchange_size × N(N+1)/2
 ```
 
 Where N is the number of turns. For a 20-turn agent, the context growth isn't 20x — it's closer to 200x in accumulated token exposure. One analysis found that a moderate-complexity agent with 3-5 tools typically costs 5-10x more than naive estimates suggest. Multi-agent systems hit 20-50x.
 
 This is structural. The API is stateless. Every call needs the full context. There's no "remember what we discussed" shortcut — you pay to re-send it every time.
+
+![Illustrative line chart of cumulative input tokens over a 20-turn loop with a 5K-token prefix and 2K tokens per exchange. A naive estimate of 7K per turn reaches 140K by turn 20. The billed total is 55K at turn 5, 160K at turn 10, 315K at turn 15 and 520K at turn 20, 3.7 times the estimate. A 10-turn cap halves the turns and cuts input tokens from 520K to 160K, 69% fewer.](/assets/images/lee-quadratic-cost.svg)
 
 ## The Ambiguity Tax
 
@@ -74,12 +74,16 @@ Loops aren't universally bad. They work when the goal is precise and verifiable 
 
 In all these cases, the key is that the agent isn't figuring out *what* to build. It's building what was specified. The loop is execution, not exploration.
 
+![Decision flow. Question 1: is the goal precise, could you write the spec in two minutes? If no, write the spec first, because three correction rounds cost more than two minutes of spec. Question 2: can success be checked in a few turns, such as tests passing or a failing test going green? If no, keep a human in the loop: one objective per call, reject wrong turns at plan or diff review, ship the 70% solution over the 95% one that costs 3x the tokens. If both are yes, run a tight loop. Good fits: boilerplate such as a CRUD endpoint, migration script or test scaffold; bounded bug hunts; known playbooks. Caps: 5 to 10 turns, a token cap, a runtime cap, low single-digit parallel agents scaled to review speed. Footer: in failed full-loop runs about 80% of tokens went to self-correction.](/assets/images/lee-when-to-loop.svg)
+
 ## The Turn-Control Sweet Spot
 
 Recent research on SWE-bench found a practical answer to "how many turns should a loop run":
 
 - **Fixed-turn limits** at the 75th percentile of baseline usage reduce costs by 24-68% with minimal impact on solve rates
 - **Dynamic allocation** (granting extensions on-demand) beats fixed limits by an additional 12-24% while maintaining comparable solve rates
+
+![Bar chart from Gao and Peng, total cost for 100 SWE-bench Verified tasks. Claude 4 Sonnet: no turn limit $585 and 75% solved, fixed cap at the 75th percentile $447 and 71% (24% cheaper), dynamic 50th to 75th $387 and 70% (13% cheaper than fixed). Gemini 2.5 Pro: $408 and 63%, $129 and 65% (68% cheaper), $98 and 64% (24% cheaper than fixed). GPT-4.1: $322 and 62%, $198 and 57% (38% cheaper), $174 and 59% (12% cheaper than fixed). The 75th-percentile caps were about 45 to 66 turns. Solve rates moved between minus 5 and plus 2 points.](/assets/images/lee-turn-control.svg)
 
 The insight is simple: most tasks don't need as many turns as the agent wants to take. A hard budget forces the agent to be efficient. Without one, it chases perfection that nobody asked for.
 
@@ -91,7 +95,7 @@ The ReAct loop itself is small — thought, action, observation, repeat. What ma
 
 **Context management.** Compaction (summarizing old turns to save space) triggers at 80-95% of the context window. Tool result clearing — replacing old outputs with summaries — is the safest, lightest touch. Sub-agents spin up with fresh context and return condensed summaries of 1,000-2,000 tokens from 10,000+ tokens of internal work.
 
-**Tool definitions.** Every available tool gets serialized into context for every call, whether the model uses it or not. One team reduced tool-definition overhead from 134K to 8,700 tokens — an 85% reduction — by switching from always-on to dynamic loading. Another analysis found Playwright MCP dumps 21 tool definitions at ~13.7K tokens before you even start working.
+**Tool definitions.** Every available tool gets serialized into context for every call, whether the model uses it or not. One team reduced tool-definition overhead from about 77K to 8,700 tokens — an 85% reduction — by switching from always-on to dynamic loading. Another analysis found Playwright MCP dumps 21 tool definitions at ~13.7K tokens before you even start working.
 
 **Retry logic.** Failed tool calls don't disappear from context. A 10% failure rate per step, compounded across 10 steps, silently multiplies costs. Adding clear terminal states (SUCCESS/FAILED) to tool responses reduced per-task tool calls from 14 to 2 in one case.
 

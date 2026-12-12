@@ -5,8 +5,6 @@ tags: [agent-knowledge, karpathy-wiki, ai-agents, persistent-memory, claude-code
 summary: "How I built agent-knowledge — a CLI + session hooks system inspired by Andrej Karpathy's LLM Wiki pattern. Agent-agnostic, works across Claude Code, Codex, and OpenCode, stores everything as plain markdown compatible with Obsidian, and uses GitHub private repos for sync instead of Obsidian Sync subscription."
 ---
 
-## agent-knowledge: Persistent Memory for AI Agents
-
 Agent sessions are ephemeral. When you close the terminal, the agent forgets everything it learned — decisions made, context established, insights uncovered, workarounds discovered. The next session starts from zero.
 
 I built [agent-knowledge](https://github.com/inotives/agent-knowledge) to solve this. It is a CLI (`akw`) plus session hooks that give AI agents persistent memory across sessions, agents, and machines.
@@ -40,6 +38,8 @@ Turns & Sessions → Drafts → Knowledge → Skills & Workflows
 
 The CLI captures sessions. Humans curate the knowledge. Agents propose; people decide.
 
+![Four stages from left to right. Turns and sessions are raw and not stored turn by turn. Tier 1, Drafts, in 1_drafts/sessions/, is proposed and written by the agent with akw session close and akw memory create. Tier 2, Knowledge, in 2_knowledges/, holds curated entities, concepts and patterns, with new project pages under entities/projects/. Tier 3, Intelligences, in 3_intelligences/skills/ and 3_intelligences/agents/, holds skills and agent personas loaded on demand. A human curator writes tiers 2 and 3. akw search runs BM25 over drafts and curated knowledge; akw skill search and akw agent search cover tier 3; akw archive moves drafts to 1_drafts/_archived/, which no search returns. akw memory create refuses any path under 0_configs/, 2_knowledges/, 3_intelligences/ or 1_drafts/_archived/.](/assets/images/akp-tiers.svg)
+
 ## CLI + Session Hooks Architecture
 
 The system ships as a Python CLI (`akw`) plus session hooks. The lifecycle is intentionally simple — two hooks, not four:
@@ -47,13 +47,15 @@ The system ships as a Python CLI (`akw`) plus session hooks. The lifecycle is in
 | Hook | What it does |
 |---|---|
 | `SessionStart` | Opens a session, persists `AKW_SESSION_ID`, returns recent project summaries |
-| `SessionEnd` | Blocks exit or `/new` until the agent saves a summary with `akw session close` |
+| `SessionEnd` | Checks for a saved summary and reminds the agent to write one with `akw session close` |
 
 There is no turn-level capture. No buffering prompts and responses. The agent writes one durable markdown summary at session close using `akw session close --content-file summary.md`. This is simpler, more reliable, and avoids the complexity of incremental turn assembly.
 
 When a session starts with `--json`, it returns the latest five saved summaries for the resolved project — full markdown content, newest first, excluding the current session. The agent starts each session already knowing what happened recently.
 
 Projects auto-register on first use. An unknown working directory is automatically added to the project registry and gets a project entity page under `2_knowledges/entities/projects/`.
+
+![Two sessions on one project: Session A in Claude Code on Monday, Session B in Codex on Tuesday. Each starts with the SessionStart hook running akw session start --json, which opens a session, persists AKW_SESSION_ID and returns the latest 5 project summaries, newest first, excluding the current one. In the middle nothing is captured per turn; the agent calls akw search or akw memory read when it needs to. Each ends with the SessionEnd hook checking for a saved summary, which the agent writes with akw session close --content-file summary.md into 1_drafts/sessions/my-project/ in the shared ~/.agent-knowledge/memory folder. Session B's startup list shows Session A's summary as number 1 and older summaries as 2 to 5. Days and file name are illustrative.](/assets/images/akp-session-lifecycle.svg)
 
 ## Cross-Agent Knowledge Sharing
 
@@ -78,6 +80,8 @@ From there I use Obsidian to read drafts, follow cross-references, and make note
 The entire memory folder is a git repository. I push it to a private GitHub repo for syncing across machines. This replaces Obsidian Sync (which costs a subscription) with a standard `git push` workflow. The structure works the same either way — Obsidian reads local markdown files regardless of how they are synced.
 
 The savings are real. Obsidian Sync is $5/month for the basic plan. GitHub private repos are free. And I get proper version history, branching, and CI on top.
+
+![Three agents, Claude Code at work and Codex and OpenCode at home, each with the same SessionStart and SessionEnd hooks, call the akw CLI (Python 3.12+, click, uv). akw writes to three stores under ~/.agent-knowledge/: SQLite for sessions, a DuckDB BM25 search index, and the memory/ folder of markdown with YAML frontmatter, which is a git repository. Obsidian opens that folder as a vault with graph view, backlinks and Dataview. git push sends it to a private GitHub repo, and another machine pulls it. Sync cost per month: Obsidian Sync $5, GitHub private $0.](/assets/images/akp-components.svg)
 
 ## What the CLI Looks Like
 
@@ -125,7 +129,7 @@ The CLI approach has zero context overhead. The agent only calls `akw` when it n
 Piping is another advantage. CLI output with `--json` streams directly into `jq`, `grep`, or the next tool in a chain — no parsing MCP response envelopes, no extracting values from nested JSON-RPC payloads. A session summary can flow into a search, then into a draft, then into a skill, all in one line:
 
 ```bash
-akw session start --json | jq -r '.latest_summaries[0].content' | akw memory create --path "1_drafts/..." --title "Chained summary" --content-file -
+akw memory create --path "1_drafts/..." --title "Chained summary" --content "$(akw session start --json | jq -r '.latest_summaries[0].content')"
 ```
 
 The audience boundary is also cleaner:
@@ -153,7 +157,7 @@ The old `akw group` commands are deprecated aliases. `akw group end` now fails w
 
 The three-tier system maps to how knowledge actually matures:
 
-1. **Close every session with a summary** — the `SessionEnd` hook refuses to let you exit or open a new session until the agent saves a summary with `akw session close`
+1. **Close every session with a summary**: the `SessionEnd` hook reminds the agent to save one with `akw session close`. In Claude Code the hook can't stop the session from ending, so the summary still depends on the agent acting on the reminder; Codex and OpenCode hooks may behave differently
 2. **Start every session with context** — `akw session start --json` returns the latest project summaries so the agent knows what happened recently
 3. **Curate intentionally** — review drafts in Obsidian, synthesize into knowledge pages, promote patterns to skills
 4. **Reuse across sessions** — skills load on demand, search returns relevant knowledge, project summaries compound

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">The two layers of agent web scraping</title>
+  <desc id="desc">Three tiers. At the top, the agent, which calls tools through MCP or an API. In the middle, the AI-agent layer: Jina Reader (URL prefix, markdown), Firecrawl (API, markdown or JSON, agent endpoint), Crawl4AI (self-hosted, markdown), Scrapling (adaptive selectors, Turnstile), ScrapeGraphAI (prompt-based extraction) and Browser Use (clicks, forms, multi-step tasks). At the bottom, the foundation layer: Playwright (Chromium, Firefox, WebKit), Puppeteer (Chrome DevTools Protocol, Chrome only) and Scrapy (async HTTP, no JavaScript). Firecrawl, Crawl4AI, Scrapling and Browser Use are drawn as built on Playwright. The agent layer adds markdown output, MCP servers, anti-bot handling and natural-language extraction; the foundation layer supplies browser automation, HTTP crawling and JavaScript execution.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Agents call the top layer; the bottom layer does the browsing</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Most agent-layer tools wrap Playwright and add what an agent needs: markdown, MCP, anti-bot handling.</text>
+
+    <!-- agent -->
+    <rect x="440" y="110" width="320" height="56" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="600" y="137" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Your agent</text>
+    <text x="600" y="156" fill="#a9bdd0" font-size="12" text-anchor="middle">calls tools over MCP or HTTP</text>
+    <path d="M600 166 V192" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- agent layer -->
+    <rect x="40" y="198" width="1120" height="178" rx="16" fill="#1b3350" opacity="0.5"/>
+    <text x="60" y="226" fill="#6cb6ff" font-size="12" font-weight="700" letter-spacing="1">AI-AGENT LAYER</text>
+    <text x="1140" y="226" fill="#a9bdd0" font-size="12" text-anchor="end">LLM-ready output · MCP servers · anti-bot · natural-language extraction</text>
+    <g font-size="12">
+      <rect x="60" y="244" width="170" height="112" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="76" y="272" fill="#f6f9fc" font-size="15" font-weight="700">Jina Reader</text>
+      <text x="76" y="296" fill="#a9bdd0">r.jina.ai/ URL prefix</text>
+      <text x="76" y="315" fill="#a9bdd0">markdown back</text>
+      <text x="76" y="340" fill="#6f8aa3">hosted, zero setup</text>
+
+      <rect x="246" y="244" width="170" height="112" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="262" y="272" fill="#f6f9fc" font-size="15" font-weight="700">Firecrawl</text>
+      <text x="262" y="296" fill="#a9bdd0">markdown or JSON</text>
+      <text x="262" y="315" fill="#a9bdd0">agent endpoint</text>
+      <text x="262" y="340" fill="#6f8aa3">API, AGPL self-host</text>
+
+      <rect x="432" y="244" width="170" height="112" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="448" y="272" fill="#f6f9fc" font-size="15" font-weight="700">Crawl4AI</text>
+      <text x="448" y="296" fill="#a9bdd0">markdown for RAG</text>
+      <text x="448" y="315" fill="#a9bdd0">saved login profiles</text>
+      <text x="448" y="340" fill="#6f8aa3">self-hosted, Apache 2.0</text>
+
+      <rect x="618" y="244" width="170" height="112" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="634" y="272" fill="#f6f9fc" font-size="15" font-weight="700">Scrapling</text>
+      <text x="634" y="296" fill="#a9bdd0">adaptive selectors</text>
+      <text x="634" y="315" fill="#a9bdd0">Turnstile bypass</text>
+      <text x="634" y="340" fill="#6f8aa3">Python spider + MCP</text>
+
+      <rect x="804" y="244" width="170" height="112" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="820" y="272" fill="#f6f9fc" font-size="15" font-weight="700">ScrapeGraphAI</text>
+      <text x="820" y="296" fill="#a9bdd0">describe the fields,</text>
+      <text x="820" y="315" fill="#a9bdd0">an LLM extracts them</text>
+      <text x="820" y="340" fill="#6f8aa3">works with Ollama</text>
+
+      <rect x="990" y="244" width="150" height="112" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="1006" y="272" fill="#f6f9fc" font-size="15" font-weight="700">Browser Use</text>
+      <text x="1006" y="296" fill="#a9bdd0">clicks, types,</text>
+      <text x="1006" y="315" fill="#a9bdd0">fills forms</text>
+      <text x="1006" y="340" fill="#c9a2ff">acts, not just reads</text>
+    </g>
+
+    <!-- links to Playwright -->
+    <g stroke="#f0a35e" stroke-width="2" fill="none">
+      <path d="M331 356 V414 M517 356 V414 M703 356 V414 M1065 356 V414"/>
+      <path d="M331 414 H1065"/>
+      <path d="M331 414 V484" marker-end="url(#o)"/>
+    </g>
+    <g fill="#f0a35e"><circle cx="331" cy="414" r="4"/><circle cx="517" cy="414" r="4"/><circle cx="703" cy="414" r="4"/><circle cx="1065" cy="414" r="4"/></g>
+    <text x="348" y="436" fill="#f0a35e" font-size="12">Firecrawl, Crawl4AI, Scrapling and Browser Use run on Playwright</text>
+
+    <!-- foundation -->
+    <rect x="40" y="452" width="1120" height="110" rx="16" fill="#3a2a1c" opacity="0.45"/>
+    <text x="1140" y="476" fill="#a9bdd0" font-size="12" text-anchor="end">browser automation · HTTP crawling · JavaScript execution</text>
+    <g font-size="12">
+      <rect x="60" y="486" width="400" height="60" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="76" y="512" fill="#f6f9fc" font-size="15" font-weight="700">Playwright</text>
+      <text x="76" y="533" fill="#a9bdd0">Chromium, Firefox, WebKit · auto-wait · @playwright/mcp</text>
+      <rect x="476" y="486" width="330" height="60" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="492" y="512" fill="#f6f9fc" font-size="15" font-weight="700">Puppeteer</text>
+      <text x="492" y="533" fill="#a9bdd0">Chrome DevTools Protocol, Chrome only</text>
+      <rect x="822" y="486" width="318" height="60" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="838" y="512" fill="#f6f9fc" font-size="15" font-weight="700">Scrapy</text>
+      <text x="838" y="533" fill="#a9bdd0">async HTTP crawling, no JavaScript</text>
+    </g>
+    <text x="60" y="476" fill="#f0a35e" font-size="12" font-weight="700" letter-spacing="1">FOUNDATION LAYER</text>
+
+    <text x="40" y="594" fill="#6f8aa3" font-size="12">Layer split and Playwright dependencies as described in the post. Licences from each project's GitHub repository.</text>
+  </g>
+</svg>

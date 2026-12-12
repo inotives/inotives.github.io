@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The agent-knowledge tiers, who writes each one, and which search reads it</title>
+  <desc id="desc">Four stages from left to right. Turns and sessions are raw and are not stored turn by turn. Tier 1, Drafts, in 1_drafts/sessions/, is proposed: the agent writes here with akw session close and akw memory create. Tier 2, Knowledge, in 2_knowledges/, is curated: entities, concepts and patterns, including project pages under entities/projects/. Tier 3, Intelligences, in 3_intelligences/skills/ and 3_intelligences/agents/, is actionable. A human curator writes tiers 2 and 3, in Obsidian or with an LLM opened in the memory folder, following 0_configs/rules/knowledge-management.md; akw memory create refuses paths under 0_configs, 2_knowledges, 3_intelligences and 1_drafts/_archived. akw search runs BM25 over tiers 1 and 2. akw skill search and akw agent search cover tier 3. akw archive moves a draft to 1_drafts/_archived/, which no search reads.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Agents propose, people decide</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent can only write drafts. Everything to the right of tier 1 is a human edit in the memory folder.</text>
+
+    <!-- who writes bands -->
+    <rect x="300" y="112" width="250" height="26" rx="6" fill="#3a2a1c"/>
+    <text x="425" y="130" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">AGENT WRITES</text>
+    <rect x="570" y="112" width="590" height="26" rx="6" fill="#2c2445"/>
+    <text x="865" y="130" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">HUMAN CURATOR WRITES</text>
+
+    <!-- columns -->
+    <rect x="40" y="154" width="230" height="230" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="58" y="184" fill="#a9bdd0" font-size="12" font-weight="700">RAW</text>
+    <text x="58" y="210" fill="#f6f9fc" font-size="17" font-weight="700">Turns &amp; sessions</text>
+    <text x="58" y="240" fill="#a9bdd0" font-size="13">Prompts, replies, tool</text>
+    <text x="58" y="258" fill="#a9bdd0" font-size="13">calls. Not stored turn by</text>
+    <text x="58" y="276" fill="#a9bdd0" font-size="13">turn: the agent condenses</text>
+    <text x="58" y="294" fill="#a9bdd0" font-size="13">the session into one</text>
+    <text x="58" y="312" fill="#a9bdd0" font-size="13">summary at close.</text>
+
+    <rect x="300" y="154" width="250" height="230" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="318" y="184" fill="#f0a35e" font-size="12" font-weight="700">TIER 1 · PROPOSED</text>
+    <text x="318" y="210" fill="#f6f9fc" font-size="17" font-weight="700">Drafts</text>
+    <text x="318" y="236" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">1_drafts/sessions/</text>
+    <text x="318" y="264" fill="#a9bdd0" font-size="13">One summary per session,</text>
+    <text x="318" y="282" fill="#a9bdd0" font-size="13">in a folder per project.</text>
+    <text x="318" y="312" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">akw session close</text>
+    <text x="318" y="332" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">akw memory create</text>
+
+    <rect x="570" y="154" width="280" height="230" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="588" y="184" fill="#c9a2ff" font-size="12" font-weight="700">TIER 2 · CURATED</text>
+    <text x="588" y="210" fill="#f6f9fc" font-size="17" font-weight="700">Knowledge</text>
+    <text x="588" y="236" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">2_knowledges/</text>
+    <text x="588" y="264" fill="#a9bdd0" font-size="13">Entities, concepts, patterns.</text>
+    <text x="588" y="282" fill="#a9bdd0" font-size="13">New projects get a page in</text>
+    <text x="588" y="300" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">entities/projects/</text>
+    <text x="588" y="330" fill="#a9bdd0" font-size="13">Synthesized from drafts by a</text>
+    <text x="588" y="348" fill="#a9bdd0" font-size="13">human, in Obsidian or with an</text>
+    <text x="588" y="366" fill="#a9bdd0" font-size="13">LLM opened in the folder.</text>
+
+    <rect x="870" y="154" width="290" height="230" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="888" y="184" fill="#c9a2ff" font-size="12" font-weight="700">TIER 3 · ACTIONABLE</text>
+    <text x="888" y="210" fill="#f6f9fc" font-size="17" font-weight="700">Intelligences</text>
+    <text x="888" y="236" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">3_intelligences/skills/</text>
+    <text x="888" y="254" fill="#c9a2ff" font-size="12" font-family="ui-monospace,monospace">3_intelligences/agents/</text>
+    <text x="888" y="282" fill="#a9bdd0" font-size="13">Skills and agent personas,</text>
+    <text x="888" y="300" fill="#a9bdd0" font-size="13">promoted from patterns that</text>
+    <text x="888" y="318" fill="#a9bdd0" font-size="13">keep coming back. Loaded</text>
+    <text x="888" y="336" fill="#a9bdd0" font-size="13">on demand.</text>
+
+    <path d="M270 269 H294" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M550 269 H564" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M850 269 H864" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- search coverage -->
+    <text x="40" y="424" fill="#f6f9fc" font-size="15" font-weight="700">What each search reads</text>
+    <rect x="300" y="440" width="550" height="34" rx="8" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="318" y="462" fill="#6cb6ff" font-size="13" font-family="ui-monospace,monospace">akw search</text>
+    <text x="420" y="462" fill="#a9bdd0" font-size="13">BM25 over drafts and curated knowledge</text>
+    <rect x="870" y="440" width="290" height="34" rx="8" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="888" y="462" fill="#6cb6ff" font-size="13" font-family="ui-monospace,monospace">akw skill / agent search</text>
+    <rect x="300" y="488" width="270" height="34" rx="8" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="4 4"/>
+    <text x="318" y="510" fill="#a9bdd0" font-size="13"><tspan fill="#6cb6ff" font-family="ui-monospace,monospace">akw archive</tspan> → 1_drafts/_archived/</text>
+    <text x="590" y="510" fill="#6f8aa3" font-size="13">Kept as source material; no search returns them.</text>
+
+    <text x="40" y="564" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The boundary is enforced by the CLI.</tspan> <tspan fill="#a9bdd0"><tspan font-family="ui-monospace,monospace" font-size="13">akw memory create</tspan> refuses any path under 0_configs/, 2_knowledges/,</tspan></text>
+    <text x="40" y="584" fill="#a9bdd0" font-size="14">3_intelligences/ or 1_drafts/_archived/. Curation follows the rules in 0_configs/rules/knowledge-management.md.</text>
+
+    <text x="40" y="614" fill="#6f8aa3" font-size="12">Folders, commands and search scope from the agent-knowledge v0.2.0 README.</text>
+  </g>
+</svg>

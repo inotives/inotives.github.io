@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Which kind of dbt test to write for a rule</title>
+  <desc id="desc">Four kinds of test, matched to the kind of rule. A standard column rule such as not_null, unique, relationships to dim_assets or accepted_values fresh, warning, stale is a built-in generic test declared in YAML. A rule repeated across models, such as prices above zero or report dates not in the future, is a custom generic test written once as a test block, positive_value or not_future_date, and reused in YAML. One business rule spanning models, such as daily NAV reconciling to priced positions within 0.01, is a singular test: one SQL file under tests that returns the rows that break the rule. Logic that must be right before real data arrives, such as freshness status thresholds, CASE statements or fee tiers, is a unit test run on small fixture inputs. The first three are data tests that query real model outputs and pass when they return zero rows. By layer: staging tests cover keys, types and basic not-null checks; intermediate tests cover mapping completeness and dedupe assumptions; mart tests cover business grain, reconciliation and report blockers.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Pick the test by the shape of the rule</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Data tests query real model outputs and pass on zero rows. Unit tests check the SQL logic against fixtures.</text>
+
+    <g font-size="12" fill="#6f8aa3" font-weight="700">
+      <text x="56" y="124">THE RULE LOOKS LIKE</text>
+      <text x="476" y="124">WRITE A</text>
+      <text x="776" y="124">EXAMPLE FROM THE POST</text>
+    </g>
+
+    <!-- row 1 -->
+    <rect x="40" y="136" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="168" fill="#f6f9fc" font-size="15" font-weight="700">A standard column rule</text>
+    <text x="56" y="192" fill="#a9bdd0" font-size="13">not null, unique, exists in another</text>
+    <text x="56" y="210" fill="#a9bdd0" font-size="13">model, one of a fixed list</text>
+    <rect x="476" y="160" width="270" height="44" rx="22" fill="#1b3350"/>
+    <text x="611" y="187" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">Built-in generic test</text>
+    <text x="776" y="168" fill="#f6f9fc" font-size="13">not_null on canonical_asset_id</text>
+    <text x="776" y="190" fill="#f6f9fc" font-size="13">relationships to dim_assets</text>
+    <text x="776" y="212" fill="#f6f9fc" font-size="13">accepted_values: fresh, warning, stale</text>
+
+    <!-- row 2 -->
+    <rect x="40" y="240" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="272" fill="#f6f9fc" font-size="15" font-weight="700">The same rule on many models</text>
+    <text x="56" y="296" fill="#a9bdd0" font-size="13">a check you'd otherwise copy</text>
+    <text x="56" y="314" fill="#a9bdd0" font-size="13">into several SQL files</text>
+    <rect x="476" y="264" width="270" height="44" rx="22" fill="#1b3350"/>
+    <text x="611" y="291" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">Custom generic test</text>
+    <text x="776" y="272" fill="#f6f9fc" font-size="13">positive_value: price above zero</text>
+    <text x="776" y="294" fill="#f6f9fc" font-size="13">not_future_date: report date ≤ today</text>
+    <text x="776" y="316" fill="#6f8aa3" font-size="12">one {% test %} block, used from YAML</text>
+
+    <!-- row 3 -->
+    <rect x="40" y="344" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="376" fill="#f6f9fc" font-size="15" font-weight="700">One business rule across models</text>
+    <text x="56" y="400" fill="#a9bdd0" font-size="13">too specific to reuse, too important</text>
+    <text x="56" y="418" fill="#a9bdd0" font-size="13">to leave to a dashboard</text>
+    <rect x="476" y="368" width="270" height="44" rx="22" fill="#2c2445"/>
+    <text x="611" y="395" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">Singular test</text>
+    <text x="776" y="376" fill="#f6f9fc" font-size="13">daily NAV reconciles to priced</text>
+    <text x="776" y="398" fill="#f6f9fc" font-size="13">positions within 0.01</text>
+    <text x="776" y="420" fill="#6f8aa3" font-size="12">one SQL file that returns the bad rows</text>
+
+    <!-- row 4 -->
+    <rect x="40" y="448" width="1120" height="92" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-dasharray="5 5"/>
+    <text x="56" y="480" fill="#f6f9fc" font-size="15" font-weight="700">Logic that's easy to break</text>
+    <text x="56" y="504" fill="#a9bdd0" font-size="13">CASE statements, classifications,</text>
+    <text x="56" y="522" fill="#a9bdd0" font-size="13">fee tiers, status derivation</text>
+    <rect x="476" y="472" width="270" height="44" rx="22" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="611" y="499" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">Unit test</text>
+    <text x="776" y="480" fill="#f6f9fc" font-size="13">freshness_status: fresh ≤ 30 min,</text>
+    <text x="776" y="502" fill="#f6f9fc" font-size="13">warning ≤ 2 h, stale after that</text>
+    <text x="776" y="524" fill="#6f8aa3" font-size="12">small fixtures, no production data</text>
+
+    <!-- layers -->
+    <text x="40" y="578" fill="#f6f9fc" font-size="15" font-weight="700">What each layer's tests protect</text>
+    <rect x="40" y="594" width="360" height="66" rx="12" fill="#1a2c44"/>
+    <text x="56" y="620" fill="#6cb6ff" font-size="13" font-weight="700">STAGING</text>
+    <text x="56" y="644" fill="#f6f9fc" font-size="13">keys, types, basic not-null</text>
+    <rect x="420" y="594" width="360" height="66" rx="12" fill="#1a2c44"/>
+    <text x="436" y="620" fill="#c9a2ff" font-size="13" font-weight="700">INTERMEDIATE</text>
+    <text x="436" y="644" fill="#f6f9fc" font-size="13">mapping completeness, dedupe assumptions</text>
+    <rect x="800" y="594" width="360" height="66" rx="12" fill="#1a2c44"/>
+    <text x="816" y="620" fill="#f0a35e" font-size="13" font-weight="700">MARTS</text>
+    <text x="816" y="644" fill="#f6f9fc" font-size="13">business grain, reconciliation, report blockers</text>
+
+    <text x="40" y="694" fill="#6f8aa3" font-size="12">Test kinds from docs.getdbt.com/docs/build/data-tests and /unit-tests. Examples and thresholds from the post.</text>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The five axes of an agent harness, arranged around the model</title>
+  <desc id="desc">OpenHarness defines a harness as Tools plus Knowledge plus Observation plus Action plus Permissions. The model sits in the middle of the harness. Two inputs feed it: Tools, what the agent can use, such as shell, file, web and MCP servers; and Knowledge, what the agent knows, such as memory, documents and graph data. The model then acts. Every Action, such as code execution, tool calls and sub-agent delegation, passes through Permissions: sandboxing, approval gates and confinement. The result comes back as Observation, what the agent sees, such as tool outputs, file contents and environment state, which goes back into the model for the next step.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What a harness wraps around the model</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">OpenHarness: Harness = Tools + Knowledge + Observation + Action + Permissions</text>
+
+    <rect x="40" y="112" width="1120" height="468" rx="18" fill="none" stroke="#2a3f58" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="60" y="138" fill="#6f8aa3" font-size="13" font-weight="700" letter-spacing="1">HARNESS</text>
+
+    <!-- arrows (drawn first, the gate covers them) -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none">
+      <path d="M370 240 L470 300" marker-end="url(#a)"/>
+      <path d="M370 440 L470 380" marker-end="url(#a)"/>
+      <path d="M648 300 L826 240" marker-end="url(#a)"/>
+      <path d="M826 440 L652 375" marker-end="url(#a)"/>
+    </g>
+    <text x="650" y="264" fill="#a9bdd0" font-size="12.5">acts</text>
+    <text x="646" y="420" fill="#a9bdd0" font-size="12.5">result</text>
+
+    <!-- inputs -->
+    <rect x="70" y="160" width="300" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="90" y="190" fill="#6cb6ff" font-size="14" font-weight="700">TOOLS</text>
+    <text x="90" y="216" fill="#f6f9fc" font-size="14">what the agent can use</text>
+    <g fill="#a9bdd0" font-size="13"><text x="90" y="250">shell, files, web</text><text x="90" y="272">MCP servers</text></g>
+
+    <rect x="70" y="360" width="300" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="90" y="390" fill="#6cb6ff" font-size="14" font-weight="700">KNOWLEDGE</text>
+    <text x="90" y="416" fill="#f6f9fc" font-size="14">what the agent knows</text>
+    <g fill="#a9bdd0" font-size="13"><text x="90" y="450">memory, documents</text><text x="90" y="472">graph data</text></g>
+
+    <!-- model -->
+    <circle cx="560" cy="340" r="88" fill="#0f1d2f" stroke="#f6f9fc" stroke-width="2"/>
+    <text x="560" y="336" fill="#f6f9fc" font-size="22" font-weight="700" text-anchor="middle">Model</text>
+    <text x="560" y="360" fill="#a9bdd0" font-size="12.5" text-anchor="middle">text in, text out</text>
+
+    <!-- permissions gate -->
+    <rect x="690" y="160" width="110" height="360" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="745" y="196" fill="#f0a35e" font-size="12.5" font-weight="700" text-anchor="middle">PERMISSIONS</text>
+    <g fill="#f6f9fc" font-size="12.5" text-anchor="middle">
+      <text x="745" y="222">what it may do</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12.5" text-anchor="middle">
+      <text x="745" y="320">sandboxing</text>
+      <text x="745" y="342">approval</text>
+      <text x="745" y="360">gates</text>
+      <text x="745" y="382">confinement</text>
+    </g>
+
+    <!-- loop -->
+    <rect x="830" y="160" width="300" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="850" y="190" fill="#c9a2ff" font-size="14" font-weight="700">ACTION</text>
+    <text x="850" y="216" fill="#f6f9fc" font-size="14">what the agent does</text>
+    <g fill="#a9bdd0" font-size="13"><text x="850" y="250">code execution, tool calls</text><text x="850" y="272">sub-agent delegation</text></g>
+
+    <rect x="830" y="360" width="300" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="850" y="390" fill="#c9a2ff" font-size="14" font-weight="700">OBSERVATION</text>
+    <text x="850" y="416" fill="#f6f9fc" font-size="14">what the agent sees</text>
+    <g fill="#a9bdd0" font-size="13"><text x="850" y="450">tool outputs, file contents</text><text x="850" y="472">environment state</text></g>
+    <path d="M980 320 L980 358" stroke="#6f8aa3" stroke-width="2" marker-end="url(#a)"/>
+
+    <text x="70" y="556" fill="#a9bdd0" font-size="13">Every action crosses the permission gate; its output comes back as the next observation.</text>
+    <text x="40" y="614" fill="#6f8aa3" font-size="12">Five axes from the OpenHarness README (github.com/HKUDS/OpenHarness). Examples per axis from this post.</text>
+  </g>
+</svg>

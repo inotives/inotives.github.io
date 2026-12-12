@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Overwrite versus append when a second update reaches the same state field</title>
+  <desc id="desc">Illustrative example. The state's evidence.queries field holds one query, query_ch_123. A second node update arrives with query_ch_124. With no reducer, the update overwrites the field and the result is only query_ch_124: the first query is gone. With an append reducer, the result is both, query_ch_123 and query_ch_124. Below, the post's split of fields by merge rule. Append: evidence.sources, evidence.queries, evidence.tool_calls, evidence.warnings. Overwrite: task.status and output.final, single truth values where the latest write wins. Needs review: approval.status, which a human writes after the agent writes a proposal. In LangGraph each state key has its own reducer, and a key with no reducer is overwritten.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every field needs a merge rule</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two updates land on evidence.queries. The rule on that field decides whether the first one survives.</text>
+
+    <g font-size="13">
+      <!-- inputs -->
+      <rect x="40" y="120" width="300" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="58" y="146" fill="#a9bdd0" font-size="12" font-weight="700">STATE BEFORE</text>
+      <text x="58" y="172" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">queries: [query_ch_123]</text>
+      <rect x="40" y="206" width="300" height="70" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="58" y="232" fill="#a9bdd0" font-size="12" font-weight="700">NEXT NODE RETURNS</text>
+      <text x="58" y="258" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">queries: [query_ch_124]</text>
+
+      <path d="M342 155 H370 V241 H342 M370 198 H392" stroke="#4f6780" stroke-width="2" fill="none"/>
+      <circle cx="392" cy="198" r="4" fill="#4f6780"/>
+      <path d="M392 198 L436 156" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+      <path d="M392 198 L436 240" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+      <!-- overwrite -->
+      <rect x="440" y="120" width="720" height="70" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="458" y="146" fill="#f0a35e" font-size="12" font-weight="700">NO REDUCER: OVERWRITE</text>
+      <text x="458" y="172" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">queries: [query_ch_124]</text>
+      <text x="720" y="172" fill="#f0a35e">query_ch_123 is gone, and so is the evidence it held</text>
+
+      <!-- append -->
+      <rect x="440" y="206" width="720" height="70" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="458" y="232" fill="#6cb6ff" font-size="12" font-weight="700">APPEND REDUCER</text>
+      <text x="458" y="258" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">queries: [query_ch_123, query_ch_124]</text>
+      <text x="800" y="258" fill="#6cb6ff">both kept, in order</text>
+    </g>
+
+    <line x1="40" y1="314" x2="1160" y2="314" stroke="#2a3f58"/>
+    <text x="40" y="350" fill="#f6f9fc" font-size="18" font-weight="700">Decide the rule per field before the graph runs</text>
+
+    <g font-size="13">
+      <rect x="40" y="372" width="356" height="180" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="60" y="402" fill="#6cb6ff" font-weight="700">APPEND</text>
+      <text x="60" y="424" fill="#a9bdd0">accumulations, written by many nodes</text>
+      <g fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+        <text x="60" y="458">evidence.sources</text>
+        <text x="60" y="482">evidence.queries</text>
+        <text x="60" y="506">evidence.tool_calls</text>
+        <text x="60" y="530">evidence.warnings</text>
+      </g>
+
+      <rect x="422" y="372" width="356" height="180" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="442" y="402" fill="#f0a35e" font-weight="700">OVERWRITE</text>
+      <text x="442" y="424" fill="#a9bdd0">single truth values, latest write wins</text>
+      <g fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+        <text x="442" y="458">task.status</text>
+        <text x="442" y="482">output.final</text>
+      </g>
+
+      <rect x="804" y="372" width="356" height="180" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="824" y="402" fill="#c9a2ff" font-weight="700">NEEDS REVIEW</text>
+      <text x="824" y="424" fill="#a9bdd0">no node writes it on its own</text>
+      <g fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+        <text x="824" y="458">approval.status</text>
+      </g>
+      <text x="824" y="492" fill="#a9bdd0">the agent writes a proposal,</text>
+      <text x="824" y="512" fill="#a9bdd0">a human writes the approval</text>
+    </g>
+
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Query IDs are illustrative. Field lists from the post. In LangGraph each state key has its own reducer; a key with no reducer is overwritten.</text>
+  </g>
+</svg>

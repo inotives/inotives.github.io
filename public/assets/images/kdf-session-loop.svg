@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">An agent session reads the docs in order at the start and writes a handoff back at the end</title>
+  <desc id="desc">Three stages left to right. Session start: AGENTS.md lists the reading order: 1 the assigned task in .agent-rig/_shared/tasks/, 2 docs/project_specs.md, 3 docs/architecture.md, 4 the active phase doc under docs/phases/, 5 related ADRs under docs/adr/, 6 any relevant runbook under docs/runbooks/. Work: the agent changes code, keeps documented decisions, and stays inside its slice, for example sources/coingecko/. Session end: the agent updates a small doc that answers four questions: what changed, what command verifies it, what decision was made, and what follow-up remains; the example entry for 2026-07-25 lists pytest tests/unit/sources/coingecko and dbt parse. The note is committed with the code, and the next agent or session reads it as part of step 1 to 6.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a9bdd0"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Read in order, then write back</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">AGENTS.md sets the reading order. The handoff note the agent leaves is what the next session reads.</text>
+
+    <!-- start -->
+    <rect x="40" y="116" width="400" height="380" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="146" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">SESSION START: READ</text>
+    <text x="60" y="170" fill="#a9bdd0" font-size="13">order set by AGENTS.md</text>
+    <g font-size="14" fill="#f6f9fc">
+      <g font-family="ui-monospace,Menlo,monospace" font-size="13">
+        <circle cx="72" cy="207" r="12" fill="#1b3350"/><text x="72" y="212" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">1</text>
+        <text x="94" y="212">.agent-rig/_shared/tasks/</text>
+        <circle cx="72" cy="255" r="12" fill="#1b3350"/><text x="72" y="260" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">2</text>
+        <text x="94" y="260">docs/project_specs.md</text>
+        <circle cx="72" cy="303" r="12" fill="#1b3350"/><text x="72" y="308" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">3</text>
+        <text x="94" y="308">docs/architecture.md</text>
+        <circle cx="72" cy="351" r="12" fill="#1b3350"/><text x="72" y="356" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">4</text>
+        <text x="94" y="356">docs/phases/ (active)</text>
+        <circle cx="72" cy="399" r="12" fill="#1b3350"/><text x="72" y="404" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">5</text>
+        <text x="94" y="404">docs/adr/ (related)</text>
+        <circle cx="72" cy="447" r="12" fill="#1b3350"/><text x="72" y="452" fill="#6cb6ff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">6</text>
+        <text x="94" y="452">docs/runbooks/ (relevant)</text>
+      </g>
+      <text x="94" y="228" fill="#a9bdd0" font-size="12">the assigned task</text>
+      <text x="94" y="276" fill="#a9bdd0" font-size="12">what the project is for</text>
+      <text x="94" y="324" fill="#a9bdd0" font-size="12">how it is shaped</text>
+      <text x="94" y="372" fill="#a9bdd0" font-size="12">scope and acceptance criteria</text>
+      <text x="94" y="420" fill="#a9bdd0" font-size="12">decisions already settled</text>
+      <text x="94" y="468" fill="#a9bdd0" font-size="12">how to operate it</text>
+    </g>
+
+    <!-- work -->
+    <path d="M444 300 H 482" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+    <rect x="488" y="196" width="224" height="208" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="508" y="226" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="1">WORK</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="508" y="262">Change the code</text>
+      <text x="508" y="300">Keep documented</text>
+      <text x="508" y="320">decisions</text>
+      <text x="508" y="358">Stay inside the slice</text>
+      <text x="508" y="380" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace">sources/coingecko/</text>
+    </g>
+
+    <!-- end -->
+    <path d="M716 300 H 754" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+    <rect x="760" y="116" width="400" height="380" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="780" y="146" fill="#c9a2ff" font-size="13" font-weight="700" letter-spacing="1">SESSION END: WRITE BACK</text>
+    <text x="780" y="170" fill="#a9bdd0" font-size="13">a few lines in a small doc</text>
+    <g font-size="14" fill="#f6f9fc">
+      <text x="780" y="208">What changed?</text>
+      <text x="780" y="228" fill="#a9bdd0" font-size="12">Added CoinGecko asset platforms ingestion</text>
+      <text x="780" y="262">What command verifies it?</text>
+      <text x="780" y="282" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace">pytest tests/unit/sources/coingecko</text>
+      <text x="780" y="300" fill="#a9bdd0" font-size="12" font-family="ui-monospace,Menlo,monospace">dbt parse</text>
+      <text x="780" y="334">What decision was made?</text>
+      <text x="780" y="354" fill="#a9bdd0" font-size="12">Provider id stored as provider_platform_id</text>
+      <text x="780" y="388">What follow-up remains?</text>
+      <text x="780" y="408" fill="#a9bdd0" font-size="12">No schedule yet; run manually until live</text>
+      <text x="780" y="424" fill="#a9bdd0" font-size="12">validation passes</text>
+      <rect x="780" y="446" width="360" height="34" rx="17" fill="#2c2445"/>
+      <text x="960" y="468" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">committed in the same change as the code</text>
+    </g>
+
+    <!-- loop back -->
+    <path d="M960 500 V 548 H 240 V 504" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ahb)"/>
+    <rect x="410" y="532" width="380" height="32" rx="16" fill="#0b1522"/>
+    <text x="600" y="553" fill="#c9a2ff" font-size="14" text-anchor="middle">next agent, next session, fresh checkout</text>
+
+    <text x="40" y="614" fill="#6f8aa3" font-size="12">Reading order and handoff example (2026-07-25 entry) from the post's felts example. Code paths are from that repo.</text>
+  </g>
+</svg>

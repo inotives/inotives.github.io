@@ -2,14 +2,12 @@
 title: "RTK: The Token Killer for Agentic Workflows"
 date: 2026-05-19
 tags: [rtk, token-optimization, cli, ai-agents, workflow, developer-tools]
-summary: "Evaluating RTK — a CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies, hooks into 13 AI coding tools."
+summary: "Evaluating RTK — a CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies, hooks into 12 AI coding tools."
 ---
-
-## RTK: The Token Killer for Agentic Workflows
 
 RTK (Rust Token Killer) is a CLI proxy that sits between your AI agent and the shell. Every command the agent runs — `git status`, `cargo test`, `ls -la`, `grep` — passes through RTK first, which filters, groups, truncates, and deduplicates the output before it reaches the LLM context window.
 
-The result: a measured 60-90% reduction in token consumption on common developer commands. Single Rust binary, zero runtime dependencies, sub-10ms overhead per command.
+The result, by the project's own estimates: a 60-90% reduction in token consumption on common developer commands. Single Rust binary, zero runtime dependencies, sub-10ms overhead per command.
 
 ## How It Works
 
@@ -20,14 +18,7 @@ RTK intercepts shell commands at the harness level via hooks. When your agent ru
 3. **Truncation** — keeps relevant context, cuts redundant lines
 4. **Deduplication** — collapses repeated log lines with counts
 
-```
-Without RTK:                          With RTK:
-
-Agent  --git status-->  shell         Agent  --git status-->  RTK  -->  git
-  ^                           |         ^                      |         |
-  |    ~2,000 tokens (raw)    |         |    ~200 tokens        | filter  |
-  +---------------------------+         +-------+ (filtered) ---+---------+
-```
+![Flow diagram. The agent's Bash tool call, git status, goes to a PreToolUse hook installed by rtk init -g, which rewrites it to rtk git status. RTK, a single Rust binary with under 10 ms overhead, runs the real git command and gets about 2,000 tokens of raw output. Four strategies cut it down: smart filtering of comments, whitespace and boilerplate; grouping files by directory and errors by type; truncation of redundant lines; deduplication of repeated log lines with counts. About 200 tokens reach the agent's context instead of about 2,000. When a command fails, tee saves the full output to a file and puts its path in the result. Claude Code's built-in Read, Grep and Glob tools are not Bash calls, so RTK never sees their output. Source: rtk-ai/rtk README, May 2026.](/assets/images/rtk-pipeline.svg)
 
 The overhead is negligible — Rust binary, no runtime, sub-10ms per invocation.
 
@@ -46,14 +37,17 @@ RTK publishes a benchmark table for a 30-minute Claude Code session on a medium-
 | `git add/commit/push` | 8x | 1,600 | 120 | -92% |
 | `cargo test` / `npm test` | 5x | 25,000 | 2,500 | -90% |
 | `ruff check` / `pytest` | 7x | 11,000 | 1,400 | -87% |
+| `go test` | 3x | 6,000 | 600 | -90% |
 | `docker ps` | 3x | 900 | 180 | -80% |
-| **Total** | **~81x** | **~118,000** | **~23,900** | **-80%** |
+| **Total** | **~84x** | **~118,000** | **~23,900** | **-80%** |
 
-The critical number is not the per-command saving but the aggregate: ~94,000 tokens saved per 30-minute session. At API pricing, that is approximately $1-3 saved per session depending on model, but the more important effect is that your agent stays within context limits longer and thinks less about noise.
+![Bar chart of tokens per 30-minute Claude Code session, without RTK then with RTK: ls / tree 10x, 2,000 to 400, -80%; cat / read 20x, 40,000 to 12,000, -70%; grep / rg 8x, 16,000 to 3,200, -80%; git status 10x, 3,000 to 600, -80%; git diff 5x, 10,000 to 2,500, -75%; git log 5x, 2,500 to 500, -80%; git add/commit/push 8x, 1,600 to 120, -92%; cargo test / npm test 5x, 25,000 to 2,500, -90%; ruff check 3x, 3,000 to 600, -80%; pytest 4x, 8,000 to 800, -90%; go test 3x, 6,000 to 600, -90%; docker ps 3x, 900 to 180, -80%. Session total about 118,000 to about 23,900, -80%, about 94,000 tokens saved. Source: rtk-ai/rtk README, May 2026, the project's own estimates for medium-sized TypeScript/Rust projects.](/assets/images/rtk-session-savings.svg)
+
+The critical number is not the per-command saving but the aggregate: ~94,000 tokens saved per 30-minute session. At $3-15 per million tokens, that is roughly $0.30-1.40 saved per session, but the more important effect is that your agent stays within context limits longer and thinks less about noise.
 
 ## What It Covers
 
-RTK supports 13 AI tools (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot, Windsurf, Cline, OpenClaw, Hermes, Kilo Code, Mistral Vibe, Google Antigravity) and filters output for:
+RTK supports 12 AI tools (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot, Windsurf, Cline, OpenClaw, Hermes, Kilo Code, Google Antigravity), with Mistral Vibe listed as planned, and filters output for:
 
 - **Files**: `ls`, `read`, `find`, `grep`, `diff`, `smart` (2-line code summaries)
 - **Git**: `status`, `log`, `diff`, `add`, `commit`, `push`, `pull` — most git ops return "ok" or a single line
@@ -84,7 +78,7 @@ This is especially relevant given the MCP-vs-CLI analysis from earlier. The CLI 
 
 ## The Good
 
-**Real, measured savings.** The numbers are published per-command with a methodology note. Independent benchmarks (the Mornati CLI-vs-MCP study cited in the MCP-vs-CLI analysis) corroborate the order of magnitude.
+**Published per-command savings.** The numbers come with a methodology note, though the README labels them estimates for medium-sized projects, not measurements. Independent benchmarks (the Mornati CLI-vs-MCP study cited in the MCP-vs-CLI analysis) corroborate the order of magnitude.
 
 **Zero-dependency Rust binary.** Single file, no runtime, no Python/Node/Ruby. Install with `brew install rtk` or `curl | sh`. The <10ms overhead is consistent with a compiled binary doing string manipulation.
 
@@ -92,9 +86,9 @@ This is especially relevant given the MCP-vs-CLI analysis from earlier. The CLI 
 
 **Tee mode for failed commands.** When a command fails, RTK saves the full unfiltered output to a file and includes a reference in the filtered output. The agent can read the full output only when needed. This is the right trade-off — compress success, preserve failure detail.
 
-**13-platform support.** Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot, Windsurf, Cline, OpenClaw, Hermes, Kilo Code, Mistral Vibe, Google Antigravity. The integration varies per platform (hook, plugin, or instruction file), but coverage is broad.
+**12-platform support.** Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot, Windsurf, Cline, OpenClaw, Hermes, Kilo Code, Google Antigravity. The integration varies per platform (hook, plugin, or instruction file), but coverage is broad.
 
-**Ultra-compact mode.** The `--ultra-compact` flag uses ASCII icons and inline format for additional savings. Combined with the `/caveman` skill, this creates a high-compression pipeline for token-sensitive sessions.
+**Ultra-compact mode.** The `--ultra-compact` flag uses ASCII icons and inline format for additional savings. Combined with `/caveman`, a separate skill from another project, this creates a high-compression pipeline for token-sensitive sessions.
 
 **Smart test output.** The test runners show failures only. Instead of 200 lines of `cargo test` output with "ok" lines, you get "FAILED: 2/15 tests" and the two failure messages. For data engineering (pytest on dbt tests, for example), this is the dominant pattern.
 
@@ -108,7 +102,7 @@ This is especially relevant given the MCP-vs-CLI analysis from earlier. The CLI 
 
 **Name collision.** Another project called "rtk" (Rust Type Kit) exists on crates.io. If you `cargo install rtk`, you get the wrong package. The project recommends the `--git` install path or Homebrew to avoid this.
 
-**Telemetry is opt-in but the data collected is extensive.** The telemetry disclosure lists 14 categories of data: device hash, OS, version, command counts per category, parse failure rates, filter quality metrics, retention, adoption, configuration, feature usage, and estimated USD savings. All aggregated and anonymized, and disabled by default — but the list is thorough enough that privacy-conscious teams should review it before enabling.
+**Telemetry is opt-in but the data collected is extensive.** The telemetry disclosure lists ten categories of data, covering device hash, OS, version, command counts per category, parse failure rates, filter quality metrics, retention, adoption, configuration, feature usage, and estimated USD savings. All aggregated and anonymized, and disabled by default — but the list is thorough enough that privacy-conscious teams should review it before enabling.
 
 ## Practical Workflow
 
@@ -134,7 +128,7 @@ For anyone running agentic coding sessions regularly, RTK is an easy recommendat
 
 The only reason not to use it is if your agent rarely runs shell commands (e.g., you use native `Read`/`Grep` tools exclusively) or if you are on native Windows without WSL, where the hook does not work.
 
-## Sources
+## References
 
 - RTK repository: https://github.com/rtk-ai/rtk
 - RTK website: https://www.rtk-ai.app

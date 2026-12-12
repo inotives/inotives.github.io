@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" role="img" aria-labelledby="title desc">
+  <title id="title">A singular dbt test returns the rows that broke the rule</title>
+  <desc id="desc">Illustrative. Five rows from coingecko_mart__prices, all observed at 2026-07-18 09:00 UTC from provider coingecko: btc, BTC, 97,250.10; eth, ETH, 3,412.55; sol, SOL, 168.20; usdc, USDC, 1.00; pepe, PEPE, -0.0000121. The singular test selects asset_id, provider, symbol, price_usd and observed_at where price_usd is below 0. On this batch it returns one row, pepe at -0.0000121, so the test fails and the failing row is the debugging artifact. On a clean batch the same query returns 0 rows and the test passes.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="570" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The test result is the broken row itself</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A singular dbt test is a query for failing rows. Zero rows back means pass. Anything else fails and shows you what broke.</text>
+
+    <!-- table -->
+    <text x="40" y="132" fill="#6cb6ff" font-size="13" font-weight="700">COINGECKO_MART__PRICES, TODAY'S BATCH</text>
+    <rect x="40" y="146" width="560" height="270" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <g font-size="13" fill="#a9bdd0" font-weight="700">
+      <text x="58" y="176">asset_id</text>
+      <text x="158" y="176">provider</text>
+      <text x="268" y="176">symbol</text>
+      <text x="460" y="176" text-anchor="end">price_usd</text>
+      <text x="484" y="176">observed_at</text>
+    </g>
+    <line x1="52" y1="188" x2="588" y2="188" stroke="#2a3f58"/>
+    <g font-size="13.5" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+      <text x="58" y="218">btc</text><text x="158" y="218">coingecko</text><text x="268" y="218">BTC</text><text x="460" y="218" text-anchor="end">97,250.10</text><text x="484" y="218">09:00</text>
+      <text x="58" y="258">eth</text><text x="158" y="258">coingecko</text><text x="268" y="258">ETH</text><text x="460" y="258" text-anchor="end">3,412.55</text><text x="484" y="258">09:00</text>
+      <text x="58" y="298">sol</text><text x="158" y="298">coingecko</text><text x="268" y="298">SOL</text><text x="460" y="298" text-anchor="end">168.20</text><text x="484" y="298">09:00</text>
+      <text x="58" y="338">usdc</text><text x="158" y="338">coingecko</text><text x="268" y="338">USDC</text><text x="460" y="338" text-anchor="end">1.00</text><text x="484" y="338">09:00</text>
+    </g>
+    <rect x="50" y="356" width="540" height="40" rx="8" fill="#3a2a1c" stroke="#f0a35e"/>
+    <g font-size="13.5" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-weight="700">
+      <text x="58" y="381">pepe</text><text x="158" y="381">coingecko</text><text x="268" y="381">PEPE</text><text x="460" y="381" text-anchor="end">-0.0000121</text><text x="484" y="381">09:00</text>
+    </g>
+    <text x="40" y="440" fill="#a9bdd0" font-size="13">observed_at is 2026-07-18, UTC, for every row</text>
+
+    <!-- arrow -->
+    <path d="M612 280 H648" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+    <path d="M648 272 L660 280 L648 288 Z" fill="#6cb6ff"/>
+
+    <!-- query -->
+    <text x="672" y="132" fill="#c9a2ff" font-size="13" font-weight="700">SINGULAR TEST</text>
+    <rect x="672" y="146" width="488" height="140" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <g font-size="14" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">
+      <text x="690" y="178">select asset_id, provider, symbol,</text>
+      <text x="754" y="200">price_usd, observed_at</text>
+      <text x="690" y="222">from {{ ref('coingecko_mart__prices') }}</text>
+      <text x="690" y="252"><tspan fill="#c9a2ff">where</tspan> price_usd &lt; 0</text>
+    </g>
+
+    <!-- outcomes -->
+    <rect x="672" y="306" width="488" height="110" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="690" y="336" fill="#f0a35e" font-size="16" font-weight="700">This batch: 1 row returned, test fails</text>
+    <text x="690" y="362" fill="#f6f9fc" font-size="13.5" font-family="ui-monospace,Menlo,monospace">pepe · coingecko · PEPE · -0.0000121 · 09:00</text>
+    <text x="690" y="392" fill="#a9bdd0" font-size="13">The asset, price and timestamp to debug, not a score.</text>
+
+    <rect x="672" y="436" width="488" height="80" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="690" y="466" fill="#6cb6ff" font-size="16" font-weight="700">Clean batch: 0 rows returned, test passes</text>
+    <text x="690" y="494" fill="#a9bdd0" font-size="13">Same query, nothing to show.</text>
+
+    <text x="40" y="548" fill="#7f93a8" font-size="12">Illustrative rows. Test shape from the post; pass/fail rule from the dbt data tests docs.</text>
+  </g>
+</svg>

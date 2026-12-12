@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">How much of a dashboard each Grafana MCP tool puts into context</title>
+  <desc id="desc">Illustrative sizes for one 20-panel dashboard whose full JSON is about 40,000 tokens. get_dashboard_by_uid returns the full JSON, 100 percent. get_dashboard_panel_queries returns titles, queries and datasources, about 6,000 tokens or 15 percent. get_dashboard_summary returns title, panel count and types, and variables, about 1,200 tokens or 3 percent. get_dashboard_property with one JSONPath returns about 200 tokens or under 1 percent. To change a title, update_dashboard in patch mode sends one operation instead of sending the full JSON back.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Ask for the part of the dashboard you need</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Tokens returned for one 20-panel dashboard, by tool (illustrative).</text>
+
+    <g stroke="#2a3f58">
+      <line x1="380" y1="120" x2="380" y2="420"/><line x1="575" y1="120" x2="575" y2="420"/><line x1="770" y1="120" x2="770" y2="420"/><line x1="965" y1="120" x2="965" y2="420"/><line x1="1160" y1="120" x2="1160" y2="420"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="380" y="440">0</text><text x="575" y="440">10k</text><text x="770" y="440">20k</text><text x="965" y="440">30k</text><text x="1160" y="440">40k</text>
+    </g>
+
+    <g font-size="14">
+      <text x="40" y="153" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="13">get_dashboard_by_uid</text>
+      <text x="40" y="172" fill="#a9bdd0" font-size="12">full JSON</text>
+      <rect x="380" y="140" width="780" height="34" rx="6" fill="#f0a35e"/>
+      <text x="1146" y="162" fill="#142337" font-weight="700" text-anchor="end">~40,000 · 100%</text>
+
+      <text x="40" y="223" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="13">get_dashboard_panel_queries</text>
+      <text x="40" y="242" fill="#a9bdd0" font-size="12">titles, queries, datasources</text>
+      <rect x="380" y="210" width="117" height="34" rx="6" fill="#6cb6ff"/>
+      <text x="507" y="232" fill="#f6f9fc" font-weight="700">~6,000 · 15%</text>
+
+      <text x="40" y="293" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="13">get_dashboard_summary</text>
+      <text x="40" y="312" fill="#a9bdd0" font-size="12">title, panel count and types, variables</text>
+      <rect x="380" y="280" width="23" height="34" rx="6" fill="#6cb6ff"/>
+      <text x="413" y="302" fill="#f6f9fc" font-weight="700">~1,200 · 3%</text>
+
+      <text x="40" y="363" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="13">get_dashboard_property</text>
+      <text x="40" y="382" fill="#a9bdd0" font-size="12">one JSONPath, e.g. $.title</text>
+      <rect x="380" y="350" width="4" height="34" rx="2" fill="#c9a2ff"/>
+      <text x="394" y="372" fill="#f6f9fc" font-weight="700">~200 · under 1%</text>
+    </g>
+
+    <rect x="40" y="462" width="1120" height="50" rx="10" fill="#0f1d2f"/>
+    <text x="60" y="493" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Writes too:</tspan> <tspan font-family="ui-monospace,monospace" font-size="13">update_dashboard</tspan> in patch mode sends one operation for a title fix, not the 40k-token JSON back.</text>
+    <text x="40" y="538" fill="#6f8aa3" font-size="12">Illustrative token counts; real sizes depend on panel count and query length. Tools from the mcp-grafana README.</text>
+  </g>
+</svg>

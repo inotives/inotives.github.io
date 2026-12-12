@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">The four-layer agent identity stack</title>
+  <desc id="desc">Four layers, built bottom up. Layer 1, keypair: every agent has an Ed25519 keypair its operator controls; it proves this agent signed this message. Layer 2, on-chain anchor: the public key is registered on a blockchain as a deterministic record, such as a Solana PDA with SAID or did:aip, or an Ethereum-family DID such as did:ethr on Base with EtereCitizen; it proves the key belongs to a registered agent that anyone can look up. Layer 3, attestations: verifiable credentials such as KYC, company registration or reputation are attached to the on-chain identity through services like the Solana Attestation Service with Civic and Sumsub, or AIS-1 sponsor bonds; they prove who stands behind the agent. Layer 4, commerce: payment networks such as Mastercard Agent Pay, Visa Trusted Agent Protocol and Google AP2 mandates authorise spending on top of the same identity. A Hermes agent needs layers 1 and 2 to be recognised, and layers 3 and 4 once it starts transacting.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">An agent passport, built in four layers</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each layer answers one more question about the agent. Read bottom up.</text>
+
+    <g font-size="13">
+      <text x="230" y="128" fill="#6f8aa3" font-size="12" font-weight="700">LAYER</text>
+      <text x="520" y="128" fill="#6f8aa3" font-size="12" font-weight="700">WHAT IT PROVES</text>
+      <text x="800" y="128" fill="#6f8aa3" font-size="12" font-weight="700">EXAMPLES FROM THE POST</text>
+
+      <!-- Layer 4 -->
+      <rect x="200" y="140" width="960" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="222" y="178" fill="#c9a2ff" font-size="26" font-weight="700">4</text>
+      <text x="256" y="176" fill="#f6f9fc" font-size="17" font-weight="700">Commerce</text>
+      <text x="256" y="200" fill="#a9bdd0">payment authorisation on</text>
+      <text x="256" y="218" fill="#a9bdd0">top of the same identity</text>
+      <text x="520" y="190" fill="#f6f9fc">The agent may spend</text>
+      <text x="520" y="210" fill="#f6f9fc">this much, on this cart</text>
+      <text x="800" y="180" fill="#c9a2ff">Mastercard Agent Pay</text>
+      <text x="800" y="200" fill="#c9a2ff">Visa Trusted Agent Protocol</text>
+      <text x="800" y="220" fill="#c9a2ff">Google AP2 intent + cart mandates</text>
+
+      <!-- Layer 3 -->
+      <rect x="200" y="250" width="960" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="222" y="288" fill="#c9a2ff" font-size="26" font-weight="700">3</text>
+      <text x="256" y="286" fill="#f6f9fc" font-size="17" font-weight="700">Attestations</text>
+      <text x="256" y="310" fill="#a9bdd0">KYC, company registration,</text>
+      <text x="256" y="328" fill="#a9bdd0">reputation credentials</text>
+      <text x="520" y="300" fill="#f6f9fc">A known person or company</text>
+      <text x="520" y="320" fill="#f6f9fc">stands behind the agent</text>
+      <text x="800" y="290" fill="#c9a2ff">Solana Attestation Service</text>
+      <text x="800" y="310" fill="#c9a2ff">  (Civic, Sumsub issuers)</text>
+      <text x="800" y="330" fill="#c9a2ff">AIS-1 agent-to-sponsor bonds</text>
+
+      <!-- Layer 2 -->
+      <rect x="200" y="360" width="960" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="222" y="398" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="256" y="396" fill="#f6f9fc" font-size="17" font-weight="700">On-chain anchor</text>
+      <text x="256" y="420" fill="#a9bdd0">public key registered as a</text>
+      <text x="256" y="438" fill="#a9bdd0">deterministic chain record</text>
+      <text x="520" y="410" fill="#f6f9fc">The key is a registered agent</text>
+      <text x="520" y="430" fill="#f6f9fc">that anyone can look up</text>
+      <text x="800" y="400" fill="#6cb6ff">SAID, did:aip (Solana PDAs)</text>
+      <text x="800" y="420" fill="#6cb6ff">did:ethr on Base (EtereCitizen)</text>
+
+      <!-- Layer 1 -->
+      <rect x="200" y="470" width="960" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="222" y="508" fill="#6cb6ff" font-size="26" font-weight="700">1</text>
+      <text x="256" y="506" fill="#f6f9fc" font-size="17" font-weight="700">Keypair</text>
+      <text x="256" y="530" fill="#a9bdd0">Ed25519 keypair the</text>
+      <text x="256" y="548" fill="#a9bdd0">operator controls</text>
+      <text x="520" y="520" fill="#f6f9fc">This agent signed</text>
+      <text x="520" y="540" fill="#f6f9fc">this message</text>
+      <text x="800" y="510" fill="#6cb6ff">Any wallet keypair; hardware-backed</text>
+      <text x="800" y="530" fill="#6cb6ff">keys (TPM 2.0, YubiKey) in IETF AIR</text>
+    </g>
+
+    <!-- brackets -->
+    <path d="M180 362 H168 V564 H180" fill="none" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="40" y="455" fill="#6cb6ff" font-size="14" font-weight="700">Needed now</text>
+    <text x="40" y="474" fill="#a9bdd0" font-size="12">to be recognised</text>
+    <text x="40" y="238" fill="#c9a2ff" font-size="14" font-weight="700">Needed later</text>
+    <text x="40" y="257" fill="#a9bdd0" font-size="12">once it transacts</text>
+    <path d="M180 142 H168 V344 H180" fill="none" stroke="#c9a2ff" stroke-width="2"/>
+
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Layers and examples from the post. Ed25519 is Solana's key type; Ethereum-family chains use secp256k1.</text>
+  </g>
+</svg>

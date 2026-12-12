@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Generic names versus domain names when an agent searches a pipeline</title>
+  <desc id="desc">The same question, what writes the run record, asked of two versions of one pipeline. With generic names, the search finds four candidates: run() in ingest/index.ts, run() in transform/index.ts, process() in publish/index.ts and handle() in utils/log.ts. None of the names says what it does, so the agent opens all four. With domain names, the search lands on writeRunRecord.ts, and the call path reads as the answer: ingestCoinGeckoCoins() in coingeckoCoinsSource.ts calls writeRunRecord() in writeRunRecord.ts, which appends to logs/runs.jsonl. renderCronSchedule.ts is not on the path and can be skipped from its name alone. Illustrative layout; file and function names from the post.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Names are an index the agent can search</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same pipeline, same question: <tspan fill="#f6f9fc" font-weight="700">what writes the run record?</tspan></text>
+
+    <rect x="40" y="112" width="545" height="24" rx="6" fill="#3a2a1c"/><text x="56" y="129" fill="#f0a35e" font-size="12" font-weight="700">GENERIC NAMES: FOUR CANDIDATES</text>
+    <rect x="615" y="112" width="545" height="24" rx="6" fill="#1b3350"/><text x="631" y="129" fill="#6cb6ff" font-size="12" font-weight="700">DOMAIN NAMES: ONE PATH</text>
+    <rect x="40" y="160" width="265" height="80" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="188" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">ingest/index.ts</text>
+    <text x="56" y="214" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">run()</text>
+    <text x="280" y="212" fill="#f0a35e" font-size="22" font-weight="700" text-anchor="end">?</text>
+    <rect x="320" y="160" width="265" height="80" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="336" y="188" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">transform/index.ts</text>
+    <text x="336" y="214" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">run()</text>
+    <text x="560" y="212" fill="#f0a35e" font-size="22" font-weight="700" text-anchor="end">?</text>
+    <rect x="40" y="260" width="265" height="80" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="288" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">publish/index.ts</text>
+    <text x="56" y="314" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">process()</text>
+    <text x="280" y="312" fill="#f0a35e" font-size="22" font-weight="700" text-anchor="end">?</text>
+    <rect x="320" y="260" width="265" height="80" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="336" y="288" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">utils/log.ts</text>
+    <text x="336" y="314" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">handle()</text>
+    <text x="560" y="312" fill="#f0a35e" font-size="22" font-weight="700" text-anchor="end">?</text>
+    <text x="40" y="396" fill="#f6f9fc" font-size="14" font-weight="700">The agent opens all four.</text>
+    <text x="40" y="420" fill="#a9bdd0" font-size="13">Each name says how it is called, not what it does. A call graph</text>
+    <text x="40" y="440" fill="#a9bdd0" font-size="13">of run() → process() → handle() is accurate and still tells</text>
+    <text x="40" y="460" fill="#a9bdd0" font-size="13">the agent nothing about CoinGecko or run records.</text>
+    <rect x="615" y="160" width="320" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="631" y="188" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">coingeckoCoinsSource.ts</text>
+    <text x="631" y="214" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">ingestCoinGeckoCoins()</text>
+    <line x1="775" y1="240" x2="775" y2="272" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+    <text x="787" y="262" fill="#a9bdd0" font-size="12">calls</text>
+    <rect x="615" y="276" width="320" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="631" y="304" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">writeRunRecord.ts</text>
+    <text x="631" y="330" fill="#6cb6ff" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">writeRunRecord()</text>
+    <line x1="775" y1="356" x2="775" y2="388" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+    <text x="787" y="378" fill="#a9bdd0" font-size="12">appends to</text>
+    <rect x="615" y="392" width="320" height="44" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="631" y="420" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">logs/runs.jsonl</text>
+    <rect x="960" y="276" width="200" height="80" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 4"/>
+    <text x="976" y="304" fill="#6f8aa3" font-size="12.5" font-family="ui-monospace,Menlo,monospace">renderCronSchedule.ts</text>
+    <text x="976" y="330" fill="#6f8aa3" font-size="12.5">not on this path:</text>
+    <text x="976" y="346" fill="#6f8aa3" font-size="12.5">skipped by name alone</text>
+    <text x="615" y="476" fill="#f6f9fc" font-size="14" font-weight="700">The search hit is the answer.</text>
+    <text x="615" y="500" fill="#a9bdd0" font-size="13">The file name matches the question, and the call path from the</text>
+    <text x="615" y="520" fill="#a9bdd0" font-size="13">CoinGecko source reads like a sentence.</text>
+
+    <line x1="40" y1="552" x2="1160" y2="552" stroke="#2a3f58"/>
+    <text x="40" y="582" fill="#6f8aa3" font-size="12">Illustrative layout. File and function names from the post; the generic files are invented for contrast.</text>
+  </g>
+</svg>

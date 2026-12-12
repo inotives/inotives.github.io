@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">How BigQuery and ClickHouse skip data for the same query</title>
+  <desc id="desc">Illustrative layout for one query: BTC prices since 1 July 2026. Left, BigQuery, with mart_crypto.daily_asset_prices partitioned by report_date and clustered by canonical_asset_id and provider. Step 1, the partition filter prunes daily partitions: June 28, 29 and 30 are skipped, July 1 to July 28 are read. Step 2, inside each kept partition, storage blocks are sorted by the clustering columns, so of six blocks (ada, bnb, btc, doge, eth, sol) only the btc block is read. require_partition_filter = true rejects any query without a report_date filter. In BigQuery the partition is the main lever and clustering the second. Right, ClickHouse, with prices_tick partitioned by toYYYYMM(observed_at) and ordered by canonical_asset_id, provider, observed_at. Step 1, monthly partitions: 202604, 202605 and 202606 are skipped, 202607 is read. Step 2, inside each part rows are sorted by the ORDER BY key and the sparse primary index keeps one mark per granule of 8,192 rows. Of ten granules, marks 0 to 9, holding ada, ada, bnb, btc, btc, btc, eth, eth, sol, sol, the index finds the contiguous btc range at marks 3 to 5 and reads those three. Skipping indexes come after, for filters the ORDER BY does not cover. In ClickHouse ORDER BY is the main lever and partitions are mostly for managing data.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="650" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same query, two ways to skip data</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">BTC prices since 1 July 2026. Both engines avoid reading most of the table, but they lean on different levers.</text>
+
+    <rect x="40" y="110" width="550" height="420" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="64" y="142" fill="#6cb6ff" font-size="14" font-weight="700">BIGQUERY</text>
+    <text x="64" y="166" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">partition by report_date</text>
+    <text x="64" y="184" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">cluster by canonical_asset_id, provider</text>
+    <text x="64" y="220" fill="#f6f9fc" font-size="14" font-weight="700">1. Partition filter skips whole days</text>
+    <rect x="64" y="232" width="57" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="92.5" y="254.0" fill="#4f6780" font-size="12" text-anchor="middle">Jun 28</text>
+      <rect x="127" y="232" width="57" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="155.5" y="254.0" fill="#4f6780" font-size="12" text-anchor="middle">Jun 29</text>
+      <rect x="190" y="232" width="57" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="218.5" y="254.0" fill="#4f6780" font-size="12" text-anchor="middle">Jun 30</text>
+      <rect x="253" y="232" width="57" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="281.5" y="254.0" fill="#6cb6ff" font-size="12" text-anchor="middle">Jul 1</text>
+      <rect x="316" y="232" width="57" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="344.5" y="254.0" fill="#6cb6ff" font-size="12" text-anchor="middle">Jul 2</text>
+      <rect x="379" y="232" width="57" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="407.5" y="254.0" fill="#6cb6ff" font-size="12" text-anchor="middle">…</text>
+      <rect x="442" y="232" width="57" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="470.5" y="254.0" fill="#6cb6ff" font-size="12" text-anchor="middle">Jul 27</text>
+      <rect x="505" y="232" width="57" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="533.5" y="254.0" fill="#6cb6ff" font-size="12" text-anchor="middle">Jul 28</text>
+    <text x="64" y="290" fill="#a9bdd0" font-size="12.5">June partitions are never opened. Bytes scanned come from July only.</text>
+    <path d="M315 300 V322" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="64" y="370" fill="#f6f9fc" font-size="14" font-weight="700">2. Clustering skips blocks inside each day</text>
+    <rect x="64" y="382" width="79" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="103.5" y="404.0" fill="#4f6780" font-size="13" text-anchor="middle">ada</text>
+      <rect x="149" y="382" width="79" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="188.5" y="404.0" fill="#4f6780" font-size="13" text-anchor="middle">bnb</text>
+      <rect x="234" y="382" width="79" height="36" rx="6" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="273.5" y="404.0" fill="#6cb6ff" font-size="13" text-anchor="middle">btc</text>
+      <rect x="319" y="382" width="79" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="358.5" y="404.0" fill="#4f6780" font-size="13" text-anchor="middle">doge</text>
+      <rect x="404" y="382" width="79" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="443.5" y="404.0" fill="#4f6780" font-size="13" text-anchor="middle">eth</text>
+      <rect x="489" y="382" width="79" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="528.5" y="404.0" fill="#4f6780" font-size="13" text-anchor="middle">sol</text>
+    <text x="64" y="440" fill="#a9bdd0" font-size="12.5">Blocks are sorted by canonical_asset_id, then provider.</text>
+    <text x="64" y="460" fill="#a9bdd0" font-size="12.5">Only the btc block is read.</text>
+    <text x="64" y="500" fill="#6cb6ff" font-size="13" font-weight="700">Main lever: the partition.</text>
+    <text x="64" y="518" fill="#a9bdd0" font-size="12.5">require_partition_filter = true rejects queries with no report_date filter.</text>
+
+    <rect x="610" y="110" width="550" height="420" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="634" y="142" fill="#f0a35e" font-size="14" font-weight="700">CLICKHOUSE</text>
+    <text x="634" y="166" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">partition by toYYYYMM(observed_at)</text>
+    <text x="634" y="184" fill="#a9bdd0" font-size="12.5" font-family="ui-monospace,Menlo,monospace">order by (canonical_asset_id, provider, observed_at)</text>
+    <text x="634" y="220" fill="#f6f9fc" font-size="14" font-weight="700">1. Coarse monthly partitions</text>
+    <rect x="634" y="232" width="120" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="694.0" y="254.0" fill="#4f6780" font-size="13" text-anchor="middle">202604</text>
+      <rect x="760" y="232" width="120" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="820.0" y="254.0" fill="#4f6780" font-size="13" text-anchor="middle">202605</text>
+      <rect x="886" y="232" width="120" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="946.0" y="254.0" fill="#4f6780" font-size="13" text-anchor="middle">202606</text>
+      <rect x="1012" y="232" width="120" height="36" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="1072.0" y="254.0" fill="#f0a35e" font-size="13" text-anchor="middle">202607</text>
+    <text x="634" y="290" fill="#a9bdd0" font-size="12.5">Helps broad time ranges. Mostly a boundary for drops and backfills.</text>
+    <path d="M885 300 V322" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="634" y="350" fill="#f6f9fc" font-size="14" font-weight="700">2. Sparse primary index finds the btc range</text>
+    <text x="657" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">0</text>
+      <text x="707" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">1</text>
+      <text x="757" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">2</text>
+      <text x="807" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">3</text>
+      <text x="857" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">4</text>
+      <text x="907" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">5</text>
+      <text x="957" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">6</text>
+      <text x="1007" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">7</text>
+      <text x="1057" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">8</text>
+      <text x="1107" y="374" fill="#6f8aa3" font-size="10.5" text-anchor="middle">9</text>
+    <rect x="634" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="657.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">ada</text>
+      <rect x="684" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="707.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">ada</text>
+      <rect x="734" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="757.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">bnb</text>
+      <rect x="784" y="382" width="46" height="36" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="807.0" y="404.0" fill="#f0a35e" font-size="12" text-anchor="middle">btc</text>
+      <rect x="834" y="382" width="46" height="36" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="857.0" y="404.0" fill="#f0a35e" font-size="12" text-anchor="middle">btc</text>
+      <rect x="884" y="382" width="46" height="36" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="907.0" y="404.0" fill="#f0a35e" font-size="12" text-anchor="middle">btc</text>
+      <rect x="934" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="957.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">eth</text>
+      <rect x="984" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="1007.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">eth</text>
+      <rect x="1034" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="1057.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">sol</text>
+      <rect x="1084" y="382" width="46" height="36" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="1107.0" y="404.0" fill="#4f6780" font-size="12" text-anchor="middle">sol</text>
+    <text x="634" y="440" fill="#a9bdd0" font-size="12.5">One mark per granule of 8,192 rows, in ORDER BY order.</text>
+    <text x="634" y="460" fill="#a9bdd0" font-size="12.5">btc sits in one contiguous run: marks 3 to 5.</text>
+    <text x="634" y="500" fill="#f0a35e" font-size="13" font-weight="700">Main lever: ORDER BY.</text>
+    <text x="634" y="518" fill="#a9bdd0" font-size="12.5">Skipping indexes come later, for filters ORDER BY doesn't cover.</text>
+
+    <text x="40" y="572" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Same goal, different first move.</tspan> Pick the BigQuery partition column first; pick the ClickHouse sort key first.</text>
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Illustrative layout. Table designs from the post. 8,192 rows per granule is ClickHouse's default index_granularity (MergeTree docs).</text>
+  </g>
+</svg>

@@ -6,8 +6,6 @@ series: data-engineering
 summary: "dbt works best when ELT projects use clear modeling layers, small reusable macros, and tests that protect the business meaning of marts. The goal is not clever SQL, but repeatable transformations that analysts, agents, and reports can trust."
 ---
 
-# dbt Modeling Patterns, Macros, and Tests in ELT
-
 dbt is easy to start with.
 
 Put SQL in a model, run `dbt build`, get a table.
@@ -474,6 +472,8 @@ intermediate tests  mapping completeness, dedupe assumptions
 mart tests          business grain, reconciliation, report blockers
 ```
 
+![Which kind of dbt test to write. A standard column rule (not null, unique, exists in another model, one of a fixed list) is a built-in generic test: not_null on canonical_asset_id, relationships to dim_assets, accepted_values fresh, warning, stale. The same rule on many models is a custom generic test, one test block used from YAML: positive_value for prices above zero, not_future_date for report date on or before today. One business rule across models is a singular test, one SQL file returning the bad rows: daily NAV reconciles to priced positions within 0.01. Logic that is easy to break (CASE statements, classifications, fee tiers, status derivation) is a unit test on small fixtures with no production data: freshness_status is fresh up to 30 minutes, warning up to 2 hours, stale after that. Data tests query real model outputs and pass on zero rows. By layer, staging tests protect keys, types and basic not-null; intermediate tests protect mapping completeness and dedupe assumptions; mart tests protect business grain, reconciliation and report blockers.](/assets/images/dmp-which-test.svg)
+
 ## Custom generic tests
 
 When a rule repeats, make it a custom generic test.
@@ -602,6 +602,10 @@ otherwise, status is stale
 
 This kind of logic should not need a production dataset to test. Small fixtures are enough.
 
+![Two freshness clocks on a lag axis from 0 to 8 hours. Source freshness on the raw table passes up to 2 hours, warns from 2 to 6 hours (warn_after: 2 hours) and errors after 6 hours (error_after: 6 hours). The mart's freshness_status is fresh up to 30 minutes, warning from 30 minutes to 2 hours, and stale over 2 hours. Three illustrative fixture lags: 10 minutes is a source pass and fresh; 45 minutes is a source pass and warning; 3 hours is a source warn but already stale in the mart. One fixture row per status means a changed threshold fails the unit test, not the report.](/assets/images/dmp-freshness-bands.svg)
+
+The two clocks answer different questions. Source freshness asks whether the loader is still running. `freshness_status` asks whether a price is current enough to report, and at 3 hours the answers already disagree.
+
 ## How dbt fits in ELT
 
 In ELT, dbt should own transformations and quality gates after raw data lands.
@@ -641,6 +645,8 @@ orchestrator reads dbt artifacts
 Slack alert fires for report blockers
 reports publish only after mart tests pass
 ```
+
+![Who owns what in a crypto ELT run. The orchestrator, Prefect or Dagster, extracts CoinGecko and exchange data and loads append-only raw tables, and also owns schedules, retries, backfills and alerts. dbt build runs staging, intermediate and mart models with their tests, and dbt also owns source definitions, macros, docs and lineage. The orchestrator reads the dbt artifacts. If all tests pass, the report publishes. If a test warns, such as a delisted asset with no fresh price today or a reference table older than expected, the report still publishes and the warning shows in run logs, dashboards or Slack. If a test fails, such as a missing BTC price for the report date, a null canonical asset ID in the portfolio mart or a daily NAV that does not reconcile, a Slack alert fires for the report blocker and the report is blocked. Severity is set per test with config: severity: warn; the default is error.](/assets/images/dmp-elt-gate.svg)
 
 This split keeps extraction code out of dbt and business SQL out of orchestration scripts.
 

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">A duplicate ETH balance, deleted versus marked ignored</title>
+  <desc id="desc">An exchange CSV for account main contains the same row twice: ETH, balance 12.5, as of 2026-07-26 00:00 UTC. Counting both gives 25.0 ETH, which is wrong. Left, deleting one copy: the raw table keeps one row, raw_record_id 2208 is gone, there is no decision record, and the mart shows 12.5 ETH. Asked why the file had two rows but raw has one, the table has no answer. Right, marking one ignored: the raw table keeps both rows, the first copy and raw_record_id 2208. staging_record_decisions holds 2208 with decision_status ignored and decision_reason duplicate exchange balance within same source file, plus decided_at and decided_by. The mart excludes ignored rows and shows 12.5 ETH. The same question is answered by the decision row. Both paths give the mart the same 12.5 ETH; only the second keeps the evidence.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same mart number, different evidence</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One exchange file holds the same ETH balance twice. Deleting and ignoring both fix the total.</text>
+
+    <!-- source file -->
+    <rect x="40" y="110" width="1120" height="70" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="136" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">SOURCE FILE</text>
+    <g font-family="ui-monospace,monospace" font-size="12.5" fill="#f6f9fc">
+      <text x="56" y="158">main, ETH, 12.5, 2026-07-26T00:00:00Z</text>
+      <text x="420" y="158">main, ETH, 12.5, 2026-07-26T00:00:00Z</text>
+    </g>
+    <text x="800" y="140" fill="#a9bdd0" font-size="13">Count both and the mart says</text>
+    <text x="800" y="164" fill="#f0a35e" font-size="20" font-weight="700">25.0 ETH  <tspan fill="#a9bdd0" font-size="13" font-weight="400">wrong</tspan></text>
+
+    <line x1="320" y1="184" x2="320" y2="206" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="880" y1="184" x2="880" y2="206" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+    <!-- left: delete -->
+    <rect x="40" y="212" width="550" height="330" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="60" y="242" fill="#f0a35e" font-size="16" font-weight="700">Delete one copy</text>
+
+    <text x="60" y="276" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">RAW</text>
+    <rect x="160" y="262" width="200" height="26" rx="6" fill="#0f1d2f"/>
+    <text x="172" y="280" fill="#f6f9fc" font-size="12.5">first copy</text>
+    <rect x="370" y="262" width="200" height="26" rx="6" fill="none" stroke="#4f6780" stroke-dasharray="4 4"/>
+    <text x="382" y="280" fill="#4f6780" font-size="12.5">2208 deleted</text>
+
+    <text x="60" y="326" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">DECISION</text>
+    <text x="160" y="326" fill="#4f6780" font-size="12.5">nothing recorded</text>
+
+    <text x="60" y="376" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">MART</text>
+    <text x="160" y="378" fill="#f6f9fc" font-size="20" font-weight="700">12.5 ETH</text>
+
+    <line x1="60" y1="408" x2="570" y2="408" stroke="#2a3f58"/>
+    <text x="60" y="438" fill="#a9bdd0" font-size="13">Audit: "The file had two rows. Raw has one. Why?"</text>
+    <text x="60" y="470" fill="#f0a35e" font-size="14" font-weight="700">No row can answer.</text>
+    <text x="60" y="496" fill="#a9bdd0" font-size="13">A dropped duplicate looks the same as a lost row,</text>
+    <text x="60" y="516" fill="#a9bdd0" font-size="13">and raw no longer matches what the exchange sent.</text>
+
+    <!-- right: ignore -->
+    <rect x="610" y="212" width="550" height="330" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="630" y="242" fill="#6cb6ff" font-size="16" font-weight="700">Mark one ignored</text>
+
+    <text x="630" y="276" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">RAW</text>
+    <rect x="730" y="262" width="200" height="26" rx="6" fill="#0f1d2f"/>
+    <text x="742" y="280" fill="#f6f9fc" font-size="12.5">first copy</text>
+    <rect x="940" y="262" width="200" height="26" rx="6" fill="#0f1d2f"/>
+    <text x="952" y="280" fill="#f6f9fc" font-size="12.5">2208</text>
+
+    <text x="630" y="326" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">DECISION</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#a9bdd0">
+      <text x="730" y="312"><tspan fill="#f6f9fc">2208</tspan>  ignored</text>
+      <text x="730" y="330">duplicate exchange balance</text>
+      <text x="730" y="348">within same source file</text>
+    </g>
+
+    <text x="630" y="376" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="0.5">MART</text>
+    <text x="730" y="378" fill="#f6f9fc" font-size="20" font-weight="700">12.5 ETH</text>
+    <text x="840" y="378" fill="#a9bdd0" font-size="12.5">ignored rows excluded</text>
+
+    <line x1="630" y1="408" x2="1140" y2="408" stroke="#2a3f58"/>
+    <text x="630" y="438" fill="#a9bdd0" font-size="13">Audit: "The file had two rows. Why does the mart use one?"</text>
+    <text x="630" y="470" fill="#6cb6ff" font-size="14" font-weight="700">The decision row answers.</text>
+    <text x="630" y="496" fill="#a9bdd0" font-size="13">It names the row, the reason, when and who.</text>
+    <text x="630" y="516" fill="#a9bdd0" font-size="13">Raw still matches the file, row for row.</text>
+
+    <text x="40" y="574" fill="#6f8aa3" font-size="12">Illustrative, from the post's duplicate exchange balance example. The first copy's raw_record_id is not given in the post.</text>
+  </g>
+</svg>

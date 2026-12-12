@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">What agent-knowledge loads and saves across two sessions</title>
+  <desc id="desc">Two sessions on the same project, one in Claude Code and the next in Codex. At the start of each session the SessionStart hook runs akw session start --json, which opens a session, persists AKW_SESSION_ID and returns the latest five saved summaries for the project, newest first, with full markdown, excluding the current session. During the session nothing is captured per turn; the agent calls akw search or akw memory read only when it needs to. At the end, the SessionEnd hook checks for a saved summary, and the agent writes one with akw session close --content-file, which lands in 1_drafts/sessions/ under the project folder. That summary becomes summary number 1 in the next session's startup context, whichever agent runs it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two hooks, one summary per session</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each session starts with the project's recent summaries and ends by writing its own. Between the hooks, nothing is captured.</text>
+
+    <!-- session lanes -->
+    <text x="40" y="136" fill="#f6f9fc" font-size="15" font-weight="700">Session A</text>
+    <text x="40" y="156" fill="#a9bdd0" font-size="13">Claude Code, Monday</text>
+    <text x="40" y="426" fill="#f6f9fc" font-size="15" font-weight="700">Session B</text>
+    <text x="40" y="446" fill="#a9bdd0" font-size="13">Codex, Tuesday</text>
+
+    <line x1="190" y1="190" x2="1160" y2="190" stroke="#2a3f58" stroke-width="2"/>
+    <line x1="190" y1="480" x2="1160" y2="480" stroke="#2a3f58" stroke-width="2"/>
+
+    <!-- A start -->
+    <rect x="190" y="118" width="290" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="208" y="146" fill="#6cb6ff" font-size="12" font-weight="700">SESSIONSTART HOOK</text>
+    <text x="208" y="170" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">akw session start --json</text>
+    <text x="208" y="198" fill="#a9bdd0" font-size="13">opens a session, persists</text>
+    <text x="208" y="216" fill="#a9bdd0" font-size="13"><tspan font-family="ui-monospace,monospace" font-size="12">AKW_SESSION_ID</tspan>, returns the</text>
+    <text x="208" y="234" fill="#a9bdd0" font-size="13">latest 5 project summaries</text>
+    <text x="208" y="254" fill="#6f8aa3" font-size="12">newest first, current one excluded</text>
+
+    <!-- A middle -->
+    <rect x="510" y="118" width="300" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="528" y="146" fill="#a9bdd0" font-size="12" font-weight="700">THE WORK ITSELF</text>
+    <text x="528" y="172" fill="#a9bdd0" font-size="13">No turn-level capture, no</text>
+    <text x="528" y="190" fill="#a9bdd0" font-size="13">buffered prompts. The agent</text>
+    <text x="528" y="208" fill="#a9bdd0" font-size="13">shells out only when it needs to:</text>
+    <text x="528" y="234" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">akw search "…" --json</text>
+    <text x="528" y="254" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">akw memory read &lt;path&gt;</text>
+
+    <!-- A end -->
+    <rect x="840" y="118" width="320" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="858" y="146" fill="#f0a35e" font-size="12" font-weight="700">SESSIONEND HOOK</text>
+    <text x="858" y="170" fill="#a9bdd0" font-size="13">checks for a saved summary;</text>
+    <text x="858" y="188" fill="#a9bdd0" font-size="13">the agent writes one with</text>
+    <text x="858" y="212" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">akw session close \</text>
+    <text x="858" y="230" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">  --content-file summary.md</text>
+    <text x="858" y="254" fill="#6f8aa3" font-size="12">one durable markdown file</text>
+
+    <path d="M480 193 H504" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M810 193 H834" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- store -->
+    <rect x="510" y="296" width="650" height="70" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="528" y="322" fill="#c9a2ff" font-size="12" font-weight="700">~/.agent-knowledge/memory  (shared by every agent)</text>
+    <text x="528" y="348" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">1_drafts/sessions/my-project/abc123-20260512T1530.md</text>
+
+    <path d="M1000 268 V290" stroke="#f0a35e" stroke-width="2" marker-end="url(#o)"/>
+    <text x="1012" y="284" fill="#f0a35e" font-size="12">writes</text>
+    <path d="M510 331 H335 V400" stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#o)"/>
+    <text x="345" y="322" fill="#f0a35e" font-size="12">read back at</text><text x="345" y="358" fill="#f0a35e" font-size="12">the next start</text>
+
+    <!-- B start -->
+    <rect x="190" y="408" width="290" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="208" y="436" fill="#6cb6ff" font-size="12" font-weight="700">SESSIONSTART HOOK</text>
+    <text x="208" y="460" fill="#a9bdd0" font-size="13">latest_summaries:</text>
+    <rect x="208" y="470" width="254" height="22" rx="5" fill="#3a2a1c"/>
+    <text x="218" y="486" fill="#f0a35e" font-size="12">1  Session A's summary (Monday)</text>
+    <text x="218" y="510" fill="#a9bdd0" font-size="12">2–5  older summaries, newest first</text>
+    <text x="208" y="534" fill="#6f8aa3" font-size="12">full markdown, not just titles</text>
+
+    <rect x="510" y="430" width="300" height="106" rx="12" fill="#0f1d2f" stroke="#2a3f58" stroke-dasharray="5 5"/>
+    <text x="528" y="458" fill="#a9bdd0" font-size="12" font-weight="700">THE WORK ITSELF</text>
+    <text x="528" y="484" fill="#a9bdd0" font-size="13">Codex starts already knowing</text>
+    <text x="528" y="502" fill="#a9bdd0" font-size="13">what Claude Code did yesterday.</text>
+
+    <rect x="840" y="430" width="320" height="106" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="858" y="458" fill="#f0a35e" font-size="12" font-weight="700">SESSIONEND HOOK</text>
+    <text x="858" y="484" fill="#a9bdd0" font-size="13">same rule: save a summary</text>
+    <text x="858" y="502" fill="#a9bdd0" font-size="13">before exit or /new</text>
+
+    <path d="M480 483 H504" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M810 483 H834" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <text x="40" y="604" fill="#6f8aa3" font-size="12">Commands, paths and the five-summary cap from the agent-knowledge v0.2.0 README. Session days and file name are illustrative.</text>
+  </g>
+</svg>

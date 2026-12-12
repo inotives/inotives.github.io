@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Grafana's two roles in an agent system</title>
+  <desc id="desc">A loop with two directions. Write path: the agent, its LLM calls and its MCP tool servers are instrumented with OpenLIT, which emits OpenTelemetry spans and metrics. Traces go to Tempo, metrics to Prometheus and logs to Loki, and pre-built dashboards cover GenAI, AI agents, MCP, vector databases and GPUs. Read path: the agent calls the Grafana MCP server, mcp-grafana self-hosted or the hosted Cloud server at mcp.grafana.com/mcp, to search dashboards, run PromQL and LogQL, manage alerts, annotations and incidents. The same telemetry the agent writes is what it later reads back.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Grafana sits on both sides of the agent</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent writes telemetry into Grafana, then reads it back through MCP when it needs to investigate.</text>
+
+    <!-- agent -->
+    <rect x="40" y="200" width="300" height="230" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="60" y="232" fill="#c9a2ff" font-size="13" font-weight="700">AGENT SYSTEM</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="60" y="264">planner and agent turns</text>
+      <text x="60" y="290">LLM calls (tokens, cost)</text>
+      <text x="60" y="316">MCP tool servers</text>
+      <text x="60" y="342">vector DB retrieval</text>
+    </g>
+    <rect x="60" y="368" width="260" height="42" rx="10" fill="#0f1d2f"/>
+    <text x="190" y="394" fill="#a9bdd0" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">openlit.init()</text>
+
+    <!-- grafana -->
+    <rect x="820" y="140" width="340" height="350" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="840" y="172" fill="#6cb6ff" font-size="13" font-weight="700">GRAFANA (CLOUD OR SELF-HOSTED)</text>
+    <g font-size="14">
+      <rect x="840" y="190" width="300" height="40" rx="8" fill="#0f1d2f"/><text x="856" y="215" fill="#f6f9fc"><tspan font-weight="700">Tempo</tspan><tspan fill="#a9bdd0">  traces: turns, tool calls</tspan></text>
+      <rect x="840" y="240" width="300" height="40" rx="8" fill="#0f1d2f"/><text x="856" y="265" fill="#f6f9fc"><tspan font-weight="700">Prometheus</tspan><tspan fill="#a9bdd0">  tokens, latency, cost</tspan></text>
+      <rect x="840" y="290" width="300" height="40" rx="8" fill="#0f1d2f"/><text x="856" y="315" fill="#f6f9fc"><tspan font-weight="700">Loki</tspan><tspan fill="#a9bdd0">  logs and errors</tspan></text>
+    </g>
+    <text x="840" y="362" fill="#a9bdd0" font-size="13">Pre-built dashboards:</text>
+    <text x="840" y="384" fill="#f6f9fc" font-size="13">GenAI · AI agents · MCP</text>
+    <text x="840" y="404" fill="#f6f9fc" font-size="13">vector DB · GPU</text>
+    <text x="840" y="440" fill="#a9bdd0" font-size="13">plus alerts, annotations, incidents</text>
+
+    <!-- write path -->
+    <path d="M340 250 H810" stroke="#f0a35e" stroke-width="3" fill="none" marker-end="url(#ao)"/>
+    <text x="575" y="222" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">1  Emit: OpenTelemetry spans and metrics</text>
+    <text x="575" y="242" fill="#a9bdd0" font-size="12.5" text-anchor="middle">every LLM call, tool call and turn is a span in one trace</text>
+
+    <!-- read path -->
+    <path d="M810 390 H350" stroke="#6cb6ff" stroke-width="3" fill="none" marker-end="url(#ab)"/>
+    <text x="575" y="362" fill="#6cb6ff" font-size="14" font-weight="700" text-anchor="middle">2  Read and act: Grafana MCP server</text>
+    <text x="575" y="418" fill="#a9bdd0" font-size="12.5" text-anchor="middle">search dashboards · PromQL / LogQL · alerts · annotations · incidents</text>
+
+    <!-- mcp box -->
+    <rect x="440" y="450" width="270" height="60" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="575" y="475" fill="#f6f9fc" font-size="13" text-anchor="middle">mcp-grafana (self-hosted, stdio/HTTP)</text>
+    <text x="575" y="496" fill="#f6f9fc" font-size="13" text-anchor="middle">or Cloud: mcp.grafana.com/mcp</text>
+
+    <text x="40" y="560" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Without step 1, step 2 has nothing to read.</tspan> An agent can only investigate what it, or something else, already recorded.</text>
+    <text x="40" y="590" fill="#6f8aa3" font-size="12">Components from Grafana's AI Observability and mcp-grafana docs, May 2026.</text>
+  </g>
+</svg>

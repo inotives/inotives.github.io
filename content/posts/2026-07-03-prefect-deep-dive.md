@@ -6,11 +6,9 @@ series: data-engineering
 summary: "Prefect turns Python functions into orchestrated workflows with @flow and @task decorators. No DAGs, no YAML, no DSLs. Created by a former Airflow PMC member, it trades Airflow's scale for Python-native simplicity. Best for small-to-medium teams with 20-50 flows. Breaks down at 500+ flows with complex dependencies."
 ---
 
-# Prefect: Python-Native Orchestration That Feels Like Writing Plain Python
-
 Prefect is a Python-native workflow orchestration framework created in 2018 by Jeremiah Lowin, a former Apache Airflow PMC member. The core insight: workflow orchestration should feel like writing plain Python, not learning a DSL or YAML schema. Prefect uses Python decorators (`@flow`, `@task`) to turn functions into orchestrated workflows with automatic state tracking, retries, caching, and observability.
 
-22,740 GitHub stars, 2,355 forks, Apache 2.0 license, primarily Python (23M lines) with TypeScript (5.7M) for the UI. Latest release: Prefect 3.7.7 (July 2026). Prefect 3.0 (2024) added event-driven automations, open-sourced the events backend, and improved runtime performance by 90%.
+22,740 GitHub stars, 2,355 forks, Apache 2.0 license, primarily Python (23 MB of source) with TypeScript (5.7 MB) for the UI. Latest release: Prefect 3.7.7 (July 2026). Prefect 3.0 (2024) added event-driven automations, open-sourced the events backend, and improved runtime performance by 90%.
 
 ## How Prefect works
 
@@ -40,6 +38,8 @@ if __name__ == "__main__":
 
 Run it with `python my_pipeline.py`. No infrastructure required. No DAG definition. No Airflow webserver. Just Python.
 
+![A flow run starts from my_pipeline.py with @task and @flow functions. Run directly with python my_pipeline.py, it runs in your own process and reports states to the API, and Prefect starts a temporary local server if no API URL is set. Deployed, it becomes a deployment on Prefect server or Prefect Cloud, which holds the REST API and UI (localhost:4200 when self-hosted), a database (SQLite by default, PostgreSQL for production), deployments (flow, schedule, parameters, work pool), a scheduler that turns schedules into Scheduled flow runs, events and automations, and the run history of states and logs. Scheduled runs go to a work pool typed as process, Docker, Kubernetes, ECS or others. A worker of the same type polls the pool and starts each flow run in a process, container or pod, where tasks run through a task runner and states flow back to the server. Push work pools, Prefect Cloud only, send runs straight to ECS, Cloud Run, Azure Container Instances or Modal with no worker.](/assets/images/pft-architecture.svg)
+
 **Core concepts:**
 
 | Concept | Description |
@@ -50,6 +50,10 @@ Run it with `python my_pipeline.py`. No infrastructure required. No DAG definiti
 | Work Pool | Infrastructure template for running deployments (Docker, K8s, serverless) |
 | Worker | Client-side process that executes deployments on infrastructure |
 | Automation | Rules that react to events (trigger flows, send notifications) |
+
+Every flow run and task run carries a state, and the state type decides what Prefect does next. A worker that never shows up leaves the run Late. Retries send it back to the SCHEDULED type as AwaitingRetry.
+
+![State types with the names the UI shows. SCHEDULED: Scheduled, Late, AwaitingRetry, AwaitingConcurrencySlot; created by a schedule, a manual run or an automation, and Late means no worker picked it up in time. PENDING: Pending, while a worker starts the infrastructure. RUNNING: Running, Retrying, while the flow code executes. From RUNNING a run can go to PAUSED (Paused, Suspended) and resume, or on cancel to CANCELLING for infrastructure cleanup and then CANCELLED. An exception with retries left sends it to AwaitingRetry and it runs again as Retrying. Terminal states: COMPLETED (Completed, Cached) when it returned without error, FAILED (Failed, TimedOut) when the code raised with no retries left, CRASHED when the infrastructure died, for example OOM or an evicted pod, and CANCELLED.](/assets/images/pft-states.svg)
 
 ## Prefect vs Airflow
 
@@ -63,6 +67,8 @@ Run it with `python my_pipeline.py`. No infrastructure required. No DAG definiti
 | Testing | Test DAGs with Airflow test framework | Test like normal Python (pytest) |
 
 Airflow requires learning a framework. Prefect requires learning two decorators.
+
+![The same pipeline, extract then transform if there are records or else send a notice, in both tools. Airflow 3 TaskFlow imports dag and task from airflow.sdk, sets schedule="@daily", catchup=False and a start_date in the @dag decorator, adds a @task.branch function has_rows that returns "transform" or "notify_empty", wires has_rows(data) >> [transform(data), notify_empty()], and calls my_pipeline() at module level. Prefect 3 uses a plain if data["records"] / else inside the @flow function and runs under if __name__ == "__main__". Graph: Airflow's scheduler parses the file and builds it before any run, both branches are tasks and the one not taken is skipped; Prefect has no graph until the flow runs and only tasks that execute become task runs. Run locally: airflow dags test my_pipeline versus python my_pipeline.py. Schedule: in the @dag decorator versus on the deployment, for example my_pipeline.serve(cron="0 0 * * *").](/assets/images/pft-authoring.svg)
 
 ## Scalability
 
@@ -83,10 +89,10 @@ Five scaling mechanisms: work pools + workers (add more workers to increase conc
 
 | Dimension | Prefect OSS (Self-Hosted) | Prefect Cloud (SaaS) |
 |-----------|--------------------------|---------------------|
-| Cost | Free | Free Hobby tier; paid Starter/Team/Pro/Enterprise |
+| Cost | Free | Free Hobby tier; paid Starter/Team/Enterprise |
 | Users | No user management (open API) | 2 (Hobby) to unlimited (paid) |
-| Auth | None | Basic auth (Hobby), SSO (paid) |
-| RBAC | No | Yes (paid) |
+| Auth | None by default; optional basic auth (`server.api.auth_string`) | Individual user accounts (all tiers), SSO (Enterprise) |
+| RBAC | No | Yes (Enterprise) |
 | Deployments | Unlimited | 5 (Hobby), unlimited (paid) |
 | SLA | None | Uptime SLA (paid) |
 
@@ -97,17 +103,18 @@ Five scaling mechanisms: work pools + workers (add more workers to increase conc
 | Hobby | 2 | 5 | Free |
 | Starter | More | More | Paid |
 | Team | More | More | Paid |
-| Pro | More | More | Paid |
 | Enterprise | Unlimited | Unlimited | Contact Sales |
+
+> **Update, December 2026:** the tiers are now Hobby, Starter, Team and Enterprise, with no Pro tier, and SSO and RBAC are Enterprise-only. I've corrected the tables above; check Prefect's pricing page for current limits.
 
 The self-hosted setup is two commands:
 ```
 pip install prefect
 prefect server start
 ```
-API at `http://localhost:4200`. No user authentication, no RBAC, no SSO. Anyone with the API URL gets full access. The API is open by design — meant for machine-to-machine communication, not human multi-user collaboration.
+API at `http://localhost:4200`. No user accounts, no RBAC, no SSO. Basic auth is off by default, and turning it on (`server.api.auth_string`) gives everyone one shared login. Without it, anyone with the API URL gets full access. The API is open by design — meant for machine-to-machine communication, not human multi-user collaboration.
 
-Prefect Cloud's free Hobby tier (2 users, 5 deployments) is the cheapest path to real multi-user with SSO. Every open-source orchestrator lacks proper multi-user governance out of the box.
+Prefect Cloud's free Hobby tier (2 users, 5 deployments) is the cheapest path to real user accounts; SSO and RBAC need Enterprise. Every open-source orchestrator lacks proper multi-user governance out of the box.
 
 ## Integrations
 
@@ -123,19 +130,19 @@ Prefect Cloud's free Hobby tier (2 users, 5 deployments) is the cheapest path to
 | Notifications | Slack, Email, PagerDuty, Microsoft Teams |
 | ML | MLflow, Weights & Biases, Hugging Face |
 
-Task runners extend concurrency: ConcurrentTaskRunner (default, asyncio-based), DaskTaskRunner (distributed via Dask), RayTaskRunner (distributed via Ray).
+Task runners extend concurrency: ThreadPoolTaskRunner (default, thread-based; `ConcurrentTaskRunner` is now an alias for it), DaskTaskRunner (distributed via Dask), RayTaskRunner (distributed via Ray).
 
 ## Prefect 3.x changes
 
 | Feature | Prefect 2.x | Prefect 3.x |
 |---------|-------------|-------------|
 | Events system | Limited | First-class events + automations |
-| Runtime overhead | Baseline | 90% improvement |
-| Deployment model | Work queues | Work pools (unified) |
+| Runtime overhead | Baseline | Up to 90% lower |
+| Deployment model | Agents and work queues; work pools and workers added in 2.x | Work pools and workers (agents removed) |
 | Dynamic workflows | Task mapping | Full Python control flow |
-| Serverless push pools | No | Yes (ECS, Cloud Run, ACI) |
+| Serverless push pools | Yes, from late 2023 (Cloud) | Yes (ECS, Cloud Run, ACI; Cloud) |
 
-The big changes: event-driven automations (react to S3 uploads, webhooks, schedules with flow triggers and notifications), push work pools (serverless execution without workers), and a 90% reduction in runtime overhead.
+The big changes: event-driven automations (react to S3 uploads, webhooks, schedules with flow triggers and notifications) and up to a 90% reduction in runtime overhead. Push work pools (serverless execution without workers) arrived late in 2.x and carry over. They run only on Prefect Cloud, not on a self-hosted server.
 
 ## Where Prefect fits in the modern data stack
 
@@ -149,7 +156,7 @@ Prefect orchestrates dbt runs with event-driven triggers. It coordinates Fivetra
 | Rapid iteration | `python flow.py` just works |
 | Dynamic workflows | Create tasks at runtime |
 | Small teams (20-50 flows) | Simple, minimal overhead |
-| Serverless execution | Push work pools (ECS, Cloud Run) |
+| Serverless execution | Push work pools (ECS, Cloud Run; Prefect Cloud only) |
 
 **Where Prefect falls short:**
 
@@ -168,11 +175,11 @@ Prefect orchestrates dbt runs with event-driven triggers. It coordinates Fivetra
 | Language | Python only | Python only | Any | Python only |
 | DAG required | No | Yes | Yes | Yes |
 | Dynamic workflows | First-class | Limited | Limited | First-class |
-| Serverless | Push work pools | Not native | Not native | Not native |
+| Serverless | Push work pools (Cloud only) | Not native | Not native | Not native |
 | Event-driven | Automations (3.0) | Asset Watchers (3.x) | Native at core | Asset observations |
 | Enterprise | Cloud (SaaS) | MWAA/Composer/Astronomer | Enterprise Edition | Dagster Cloud |
 
-**Choose Prefect when:** Python-only team wanting minimal boilerplate, small to medium team (20-50 flows), want fast local iteration, need dynamic workflows, want serverless execution.
+**Choose Prefect when:** Python-only team wanting minimal boilerplate, small to medium team (20-50 flows), want fast local iteration, need dynamic workflows, want serverless execution (on Prefect Cloud).
 
 **Choose something else when:** multi-language team (Kestra), need managed service at scale (Airflow MWAA/Composer), building modern data stack with dbt (Dagster), non-Python users need to author workflows (Kestra/n8n).
 

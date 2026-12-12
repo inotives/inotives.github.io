@@ -25,6 +25,8 @@ minus liquidity incentives + infrastructure + security + compliance + people
 
 Volume can fall fast. The costs of custody controls, sanctions screening, security operations, market surveillance, customer support, and legal work do not shrink at the same speed. A venue can lower fees to attract activity, but that makes the margin problem worse. It can pay market makers for tighter spreads, but that creates another recurring cost.
 
+![Illustrative line chart over eight quarters, indexed to Q1 fee revenue of 100. Fee revenue follows trading volume down: 100, 92, 80, 70, 62, 55, 50, 46. Fixed operating cost for compliance, security, custody, surveillance, support and people rises from 68 to 70, 72, 74, 76, 77, 79 and 80. The lines cross between Q3 and Q4, and the gap the venue has to fund reaches 34 by Q8. Cutting fees to win volume pushes the revenue line lower; paying market makers for tighter spreads raises the cost line. Illustrative numbers, not CoinEx financials.](/assets/images/xcl-margin-squeeze.svg)
+
 This is why liquidity is more than a dashboard metric. A deep venue gives traders better execution. Better execution attracts volume. More volume makes it easier for market makers to quote. That feedback loop is difficult for a mid-tier exchange to break into, especially during a quiet market.
 
 ## Funding rate is a clue, not a revenue line
@@ -50,13 +52,15 @@ Funding can help explain the trading environment. It does not tell you whether a
 
 Traditional finance is not the sole reason a crypto venue closes, and CoinEx has not said that it is. But the competitive set has changed.
 
-Buy-and-hold investors can now get crypto exposure through ETFs, brokers, banks, and wealth platforms where they already hold assets. The derivatives side is moving as well. Singapore Exchange is scheduled to launch Bitcoin and Ether perpetual futures on 24 November for institutional, accredited, and expert investors. Its product will not replace every offshore perpetual venue, but it gives eligible institutions another regulated route for a product once associated mainly with crypto-native exchanges.
+Buy-and-hold investors can now get crypto exposure through ETFs, brokers, banks, and wealth platforms where they already hold assets. The derivatives side is moving as well. Singapore Exchange has listed Bitcoin and Ether perpetual futures for institutional, accredited, and expert investors since 24 November 2025, and in September 2026 it won CFTC approval to offer them to US institutions. Its product will not replace every offshore perpetual venue, but it gives eligible institutions another regulated route for a product once associated mainly with crypto-native exchanges.
 
 Large crypto exchanges have their own advantages: established liquidity, product breadth, and teams that can absorb regulatory work. A smaller venue sits between those two poles. It has to compete with the largest offshore books for active traders and with regulated incumbents for customers who value familiar market infrastructure.
 
 ## Treat a wind-down as a data incident
 
 The first operational mistake is waiting for the final withdrawal date. That date protects customer assets. It does not guarantee that every API, downloadable report, instrument page, or market-data endpoint remains available until then.
+
+![CoinEx's wind-down timetable, axis not to scale. 14 September 2026: notice published. 15 September: registrations stop and futures move to reduce-only. 22 September: non-spot services end and on-chain deposits end, with CET deposits open to 29 September. 29 September: spot trading ends. 22 December, 02:00 UTC: withdrawals end and the platform closes. Data lanes below: futures data (trades, funding, open interest) runs normally to 15 September, thins to closing trades only, and stops on 22 September. Spot trades, books and candles stop on 29 September. Account login and statements stay open until 22 December 02:00 UTC. The public API has no shutdown date in the notice. The capture window starts at the announcement. Source: CoinEx cessation notice.](/assets/images/xcl-wind-down-timeline.svg)
 
 For a firm that uses a venue's data, the trigger should be the public wind-down announcement. Open a data-preservation incident, assign an owner, and write down the exact deadline and scope.
 
@@ -94,6 +98,8 @@ The exact endpoint will differ by venue. That is the point. Do not normalize awa
 
 For an AWS and Databricks setup, land those raw objects in an S3 evidence prefix, ingest them through Auto Loader into a Bronze Delta table, and retain the manifest with each batch. Silver models can map symbols and timestamps into a common schema. Gold models can calculate cross-venue funding, basis, liquidity, and exposure measures. Keep `venue`, `instrument_id`, `captured_at`, and `source_url` available in every downstream model.
 
+![Three-column flow. First 48 hours, capture four groups: instrument metadata (symbols, tick and lot size, multiplier, settlement asset, listing and delisting dates, funding interval, fee schedule); account records (statements, fills, orders, positions, transfers, funding payments); public market data (trades, order-book snapshots, candles, funding history, open interest, index constituents, mark prices, liquidations); API documentation (endpoints, rate limits, response examples, version notes, field definitions). These land in immutable object storage as the provider sent them, with one manifest per dataset listing venue, dataset, captured_at, source_endpoint, request_parameters, timezone, raw_object, sha256 and methodology_note. Normalized layers follow: Bronze keeps raw rows with the manifest per batch, Silver maps symbols and timestamps to a common schema, Gold calculates cross-venue funding, basis, liquidity and exposure. venue, instrument_id, captured_at and source_url are kept in every layer. Illustrative pipeline.](/assets/images/xcl-preservation-flow.svg)
+
 ## Rebuild the decisions, not only the tables
 
 The difficult questions after a closure are usually historical:
@@ -118,6 +124,6 @@ The exchange market will keep changing. Some venues will consolidate. Others wil
 ## References
 
 - [CoinEx: Notice regarding orderly cessation of operations](https://www.coinex.com/ru/announcements/detail/53539656293908)
-- [BitMEX: Closure announcement](https://blog.bitmex.com/bitmex-closure/)
+- [BitMEX: Closure announcement](https://www.bitmex.com/blog/bitmex-closure)
 - [BitMart: Notice regarding orderly cessation of operations](https://affiliate.bitmart.com/en-US/support/articles/7922665245339/39162120325403/53544595916059)
 - [The Business Times: SGX to offer crypto perpetual futures to US institutions](https://www.businesstimes.com.sg/wealth/crypto-alternative-assets/sgx-offer-crypto-perpetual-futures-us-institutions-regulated-exchanges-join-race)

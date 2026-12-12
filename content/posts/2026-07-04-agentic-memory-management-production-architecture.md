@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "Production agent memory is not a single vector store. It is a layered cognitive system with working memory, episodic memory, semantic memory, and archival storage. Retrieval uses composite scoring (similarity + recency + importance). Forgetting is essential — time-decay and consolidation prevent stale data from polluting responses. The key accuracy insight: structured typed memory beats unstructured vector search for high-stakes domains."
 ---
 
-# Agentic Memory Management: How Production Agents Remember, Retrieve, and Forget
-
 Production agent memory is not a database. It is cognitive infrastructure. The 2026 research consensus converges on a 3-4 tier memory architecture inspired by human cognition: working memory (current context), episodic memory (recent sessions), and semantic memory (durable facts and structured knowledge). Each tier has different storage mechanisms, retrieval strategies, and decay profiles.
 
 The critical insight for production: accuracy comes from structured retrieval, not larger context windows. Vector similarity search alone is insufficient for high-stakes domains. It must be combined with typed schemas, entity-scoped filtering, and importance-weighted decay. The Governed Memory paper achieved 99.6% fact recall using a dual memory model (atomic facts + schema-enforced typed properties). Memori achieved 81.95% accuracy using only 5% of full context by structuring memories as semantic triples.
@@ -116,10 +114,12 @@ Query: "What's Alice's risk tolerance?"
 
 2. Episodic: "Alice asked about aggressive altcoin strategy" (3 days ago)
    similarity: 0.7, recency: 0.37, importance: 0.4
-   final: 0.4×0.7 + 0.3×0.37 + 0.3×0.4 = 0.501
+   final: 0.4×0.7 + 0.3×0.37 + 0.3×0.4 = 0.511
 
 Winner: Candidate 1 — correct, authoritative answer.
 ```
+
+![Stacked bars for the query "What's Alice's risk tolerance?", scored as 0.4 × similarity + 0.3 × recency + 0.3 × importance. Candidate 1, the semantic fact risk_tolerance "moderate" written 2 hours ago: 0.38 from similarity 0.95, 0.276 from recency 0.92, 0.27 from importance 0.9, total 0.926. Candidate 2, the episodic note "asked about aggressive altcoin strategy" from 3 days ago: 0.28 from similarity 0.7, 0.111 from recency 0.37, 0.12 from importance 0.4, total 0.511. The similarity parts differ by 0.10; recency and importance add another 0.315, so the gap ends at 0.415. Illustrative numbers.](/assets/images/amm-composite-score.svg)
 
 ## Forgetting is essential
 
@@ -132,6 +132,8 @@ Production memory systems that never forget degrade in quality over time. Three 
 | Capacity limits | On write | When buffer full, evict lowest-scoring memories |
 
 Decay rates by tier: Working memory dies at session end. Episodic (recent) half-life is 1-3 days. Episodic (mid-term) is 7-14 days. Semantic is months-years. Archival is indefinite with importance filtering.
+
+![Line chart of recency = e^(−λ × days since last access) over 14 days. Episodic memory at λ = 0.5 per day has a half-life of 1.39 days and crosses the 0.05 pre-filter cutoff on day 6.0, where it is dropped. Semantic memory at λ = 0.01 per day has a half-life of about 69 days and still scores 0.87 on day 14. Computed from the post's formula, with λ read as per day.](/assets/images/amm-decay-curves.svg)
 
 **What to keep and what to forget:**
 
@@ -166,6 +168,8 @@ Never forget (archival):
 5. Apply time-decay to all remaining memories
 6. Soft delete memories with decay score < threshold
 ```
+
+![Flow of the consolidation job, run hourly or daily over all episodic memories (session summaries and recent interactions, 72h to 7d). Each memory gets a utility score. Above HIGH: promote to semantic as a typed, schema-enforced fact and remove from episodic. Below LOW: prune. In between: keep and apply decay, recency = e^(−λt) with λ = 0.5 per day; if the decay score falls below 0.05 it is soft deleted, then hard deleted after the retention period, otherwise it stays for the next run. Archival records such as trade history and audit logs never enter the loop. Illustrative flow.](/assets/images/amm-consolidation.svg)
 
 ## Hallucination prevention: structured vs unstructured retrieval
 

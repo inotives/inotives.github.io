@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One run of the market close summary, from time check to entity bump</title>
+  <desc id="desc">Four steps left to right. Step 1, entry check: is it after 16:00 ET for the session being analysed? 16:00 ET is 04:00 SGT during US daylight time and 05:00 SGT during US standard time. If it is too early, the skill warns and asks whether to proceed with intraday data, marking the close [partial-corroboration]. Step 2, a general-purpose sub-agent with WebSearch and WebFetch: verdict first, close cross-checked on at least 2 sources, numbered citations [1], [2] with URLs and access date, unverifiable claims marked [could-not-corroborate], about 1500 to 2200 words. Its sources are Yahoo Finance, CNBC, Google Finance, Bloomberg, MarketWatch, Reuters, WSJ, Seeking Alpha, the company IR site and SEC EDGAR. Step 3, the 11-section brief is written to 2_knowledges/researches/daily/{ticker}/{date}.md. Step 4, entity bump on 2_knowledges/entities/stocks/{ticker}.md: updated_at bumped, the brief path added to sources, and an Update {date} block appended with close, primary driver and next-session triggers. Inputs: ticker (required), analysis_date (default today US/Eastern), wiki_root.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f8aa3"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One ticker, one run, two files touched</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Inputs: ticker (required), analysis_date (default: today US/Eastern), wiki_root.</text>
+
+    <!-- step 1 -->
+    <rect x="40" y="120" width="250" height="250" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="146" fill="#f0a35e" font-size="13" font-weight="700">1 · ENTRY CHECK</text>
+    <text x="56" y="176" fill="#f6f9fc" font-size="16" font-weight="700">After 16:00 ET?</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="56" y="206">US close, in Singapore time:</text>
+      <text x="56" y="230"><tspan fill="#f6f9fc" font-weight="700">04:00 SGT</tspan> US daylight time</text>
+      <text x="56" y="252"><tspan fill="#f6f9fc" font-weight="700">05:00 SGT</tspan> US standard time</text>
+      <text x="56" y="290">Session date defaults to</text>
+      <text x="56" y="310">today in US/Eastern: on an SGT</text>
+      <text x="56" y="330">morning, that is yesterday.</text>
+    </g>
+
+    <!-- step 2 -->
+    <rect x="330" y="120" width="270" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="346" y="146" fill="#6cb6ff" font-size="13" font-weight="700">2 · RESEARCH SUB-AGENT</text>
+    <text x="346" y="176" fill="#f6f9fc" font-size="16" font-weight="700">WebSearch + WebFetch</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="346" y="206">verdict before any data</text>
+      <text x="346" y="230">close checked on ≥ 2 sources</text>
+      <text x="346" y="254">citations [1], [2] with URL</text>
+      <text x="346" y="272">and access date</text>
+      <text x="346" y="296">[could-not-corroborate] on</text>
+      <text x="346" y="314">anything unverified</text>
+      <text x="346" y="338">~1500–2200 words</text>
+    </g>
+
+    <!-- step 3 -->
+    <rect x="640" y="120" width="250" height="250" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="656" y="146" fill="#c9a2ff" font-size="13" font-weight="700">3 · WRITE THE BRIEF</text>
+    <text x="656" y="176" fill="#f6f9fc" font-size="16" font-weight="700">11 sections</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="656" y="206">verdict, tape, macro, news,</text>
+      <text x="656" y="226">options, flow, sentiment,</text>
+      <text x="656" y="246">sell-side, peers, next-session</text>
+      <text x="656" y="266">setup, risks</text>
+    </g>
+    <g fill="#f6f9fc" font-size="12" font-family="ui-monospace,Menlo,monospace">
+      <text x="656" y="306">2_knowledges/researches/</text>
+      <text x="656" y="324">daily/{ticker}/{date}.md</text>
+    </g>
+
+    <!-- step 4 -->
+    <rect x="930" y="120" width="230" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="946" y="146" fill="#6cb6ff" font-size="13" font-weight="700">4 · ENTITY BUMP</text>
+    <g fill="#f6f9fc" font-size="12" font-family="ui-monospace,Menlo,monospace">
+      <text x="946" y="174">2_knowledges/entities/</text>
+      <text x="946" y="192">stocks/{ticker}.md</text>
+    </g>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="946" y="226">updated_at bumped</text>
+      <text x="946" y="250">brief path added to</text>
+      <text x="946" y="268">sources:</text>
+      <text x="946" y="292">"Update {date}" block:</text>
+      <text x="946" y="310">close, primary driver,</text>
+      <text x="946" y="328">next-session triggers</text>
+    </g>
+
+    <!-- arrows -->
+    <line x1="292" y1="245" x2="326" y2="245" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="602" y1="245" x2="636" y2="245" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="892" y1="245" x2="926" y2="245" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- too-early branch -->
+    <line x1="165" y1="372" x2="165" y2="410" stroke="#f0a35e" stroke-width="2" marker-end="url(#arO)"/>
+    <rect x="40" y="414" width="250" height="98" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="56" y="440" fill="#f0a35e" font-size="13" font-weight="700">TOO EARLY</text>
+    <g fill="#f6f9fc" font-size="13">
+      <text x="56" y="464">warn, ask to go on with</text>
+      <text x="56" y="482">intraday data; close marked</text>
+      <text x="56" y="500">[partial-corroboration]</text>
+    </g>
+
+    <!-- sources -->
+    <line x1="465" y1="410" x2="465" y2="374" stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="330" y="414" width="830" height="98" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="346" y="440" fill="#a9bdd0" font-size="13" font-weight="700">PRIMARY SOURCES</text>
+    <g fill="#f6f9fc" font-size="13">
+      <text x="346" y="466">Yahoo Finance · CNBC · Google Finance · Bloomberg · MarketWatch · Reuters · WSJ</text>
+      <text x="346" y="490">Seeking Alpha · company IR site · SEC EDGAR</text>
+    </g>
+
+    <text x="40" y="560" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Step 4 updates the stock's page,</tspan> so it doesn't keep quoting a stale close, the wiki's most-cited failure.</text>
+    <text x="40" y="600" fill="#6f8aa3" font-size="12">Steps, sources and paths from the skill as described in this post. NYSE closes 16:00 ET; ET is UTC−4 in daylight time and UTC−5 otherwise, SGT is UTC+8.</text>
+  </g>
+</svg>

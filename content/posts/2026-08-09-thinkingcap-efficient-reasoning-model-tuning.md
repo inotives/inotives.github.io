@@ -12,9 +12,11 @@ Reasoning models have learned an awkward habit: they can spend thousands of toke
 
 The important claim is not that thinking is bad. The claim is that a good reasoning model should know when it has enough evidence to stop.
 
+> **Update, December 2026:** BottleCap has since released ThinkingCap-Qwen3.8-27B. This post covers the Qwen3.6-27B version and its published numbers.
+
 ## What the numbers actually say
 
-BottleCap reports two different summaries, which are often compressed into a single “58% fewer tokens” headline:
+The model card's headline says ThinkingCap thinks about 50% less. Behind that, BottleCap reports two different summaries:
 
 | Evaluation set | Accuracy: base → ThinkingCap | Mean matched thinking-token reduction |
 | --- | --- | --- |
@@ -24,6 +26,10 @@ BottleCap reports two different summaries, which are often compressed into a sin
 The in-domain set uses held-out test splits from datasets whose training splits were part of the fine-tuning mix. It is useful evidence that the intended behaviour was learned, but it is not evidence of broad generalisation. The out-of-domain result is the more relevant baseline for a new workload: nearly half the thinking tokens removed, with a 0.7 percentage-point macro accuracy difference in BottleCap's evaluation.
 
 The reduction is not uniform. On SuperGPQA, the model card reports 8,246 mean thinking tokens for Qwen3.6-27B and 3,384 for ThinkingCap, a 58.4% reduction with essentially unchanged accuracy. On GPQA-Diamond, it reports 10,777 down to 3,351 tokens, but accuracy falls from 85.5% to 83.8%. Hard math also gives up some ground: HMMT moves from 88.0% to 84.7% while using 38% fewer thinking tokens.
+
+![Bar chart of BottleCap's out-of-domain results for Qwen3.6-27B base versus ThinkingCap, each pair read base to ThinkingCap. Matched thinking-token reduction, mean thinking tokens and accuracy: GPQA-Diamond 67.8%, 10,777 to 3,351, 85.5 to 83.8; SuperGPQA 58.4%, 8,246 to 3,384, 64.0 to 64.0; MMLU-Pro 53.7%, 3,455 to 1,290, 85.9 to 85.4; MMLU-Redux 44.8%, 947 to 406, 93.9 to 93.9; C-Eval 47.1%, 1,279 to 663, 90.6 to 90.3; HMMT (Nov 2025) 38.0%, 39,277 to 27,388, 88.0 to 84.7; LiveCodeBench 41.1%, 15,744 to 10,158, 80.7 to 84.3; LongBench v2 39.1%, 1,765 to 1,091, 62.6 to 60.2; RealWorldQA 48.5%, 2,959 to 913, 82.4 to 81.9; AA-LCR 45.5%, 2,455 to 1,337, 76.2 to 74.2; system-prompt adherence 40.0%, 1,737 to 976, 80.6 to 81.5; Claw-Eval think/task 25.2%, 919 to 689 per task, 87.0 to 84.4. Macro average: 45.8% fewer thinking tokens, accuracy 81.5 to 80.7.](/assets/images/tcp-out-of-domain.svg)
+
+Every out-of-domain benchmark gets cheaper, from 25.2% on Claw-Eval to 67.8% on GPQA-Diamond. Mean accuracy is lower on eight of the twelve, unchanged on two, and rises on LiveCodeBench and system-prompt adherence.
 
 That is the honest shape of the result. ThinkingCap is not a free intelligence upgrade. It is a promising cost-quality trade, with individual tasks that improve, hold steady, or decline.
 
@@ -55,6 +61,8 @@ A blunt `max_tokens` limit is easy to deploy and usually wrong. It treats a one-
 ThinkingCap points toward a different behaviour. The model should spend little when a task is routine, continue when uncertainty remains, and terminate once the decisive work is done. Token efficiency is learned as a policy, not imposed as a fixed ceiling.
 
 This has a second-order benefit. BottleCap reports out-of-domain truncation falling from 2.9% to 0.4%. Fewer unfinished traces matter more than a prettier average token count: an agent that stops after it has solved the task is useful; an agent that hits its cap while still thinking is a failed run.
+
+![Illustrative diagram of three tasks under two budgets. Fixed ceiling of max_tokens 6,000: a one-step unit conversion needs about 600 tokens and spends 3,000 re-checking; a concurrency bug needs about 4,000 and pads to 6,000; an olympiad problem hits the 6,000 cap mid-proof and gives no answer. Learned stopping: the conversion stops at about 600, the bug at about 4,000 once checked, and the olympiad problem spends about 20,000 and finishes. Footer: across BottleCap's out-of-domain runs, truncation fell from 2.9% for the base model to 0.4% for ThinkingCap.](/assets/images/tcp-cap-vs-policy.svg)
 
 The training target also has to defend against a bad shortcut: the model can become shorter by skipping checks, not by removing waste. That is why quality, safety, instruction following, and agent behaviour need to be evaluated as separate constraints. BottleCap includes system-prompt, safety, coding, multi-turn, and agentic evaluations, but its Claw-Eval think/task score does decline from 87.0% to 84.4%. Any deployment should treat that as a reason to run a local workload evaluation, not a reason to ignore the model.
 

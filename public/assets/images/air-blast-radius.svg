@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Scope of the refund incident, split by action-ledger state</title>
+  <desc id="desc">The running refund scenario. 173 cases used the candidate release. 125 of them made no refund request and 48 requested refunds. Of the 48 refund requests, 31 are completed with a provider receipt, 7 are pending confirmation after a timeout or ambiguous response, 10 are not attempted because containment stopped them, and 0 are confirmed failed. Next steps: for the 31 completed, reconcile eligibility and decide compensation or communication; for the 7 pending, query the provider by idempotency key or request ID before doing anything else; for the 10 not attempted, reprocess only after the release is safe. The numbers are illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">173 cases in scope, 7 still unknown</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The incident scope is a count per ledger state, not "the agent sometimes over-refunded".</text>
+
+    <!-- row 1: 173 cases. scale: 1040px / 173 = 6.0116 px per case -->
+    <text x="40" y="134" fill="#f6f9fc" font-size="14" font-weight="700">Cases on the candidate release</text>
+    <rect x="40" y="146" width="751.4" height="44" rx="6" fill="#2a3f58"/>
+    <rect x="791.4" y="146" width="288.6" height="44" rx="6" fill="#6cb6ff" opacity="0.85"/>
+    <text x="60" y="174" fill="#f6f9fc" font-size="14"><tspan font-weight="700">125</tspan> no refund request</text>
+    <text x="808" y="174" fill="#0b1522" font-size="14"><tspan font-weight="700">48</tspan> requested refunds</text>
+    <text x="1092" y="174" fill="#f6f9fc" font-size="20" font-weight="700">173</text>
+
+    <!-- zoom lines -->
+    <path d="M791.4 192 L40 226 M1080 192 L1080 226" stroke="#4f6780" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+
+    <!-- row 2: 48 refunds, scaled to 1040px: 21.667 px each -->
+    <text x="40" y="244" fill="#f6f9fc" font-size="14" font-weight="700">The 48 refund requests, by action-ledger state</text>
+    <rect x="40" y="256" width="671.7" height="56" rx="6" fill="#f0a35e"/>
+    <rect x="711.7" y="256" width="151.7" height="56" rx="6" fill="#c9a2ff"/>
+    <rect x="863.4" y="256" width="216.6" height="56" rx="6" fill="#4f6780"/>
+    <text x="60" y="290" fill="#0b1522" font-size="15"><tspan font-weight="700" font-size="20">31</tspan>  completed</text>
+    <text x="726" y="290" fill="#0b1522" font-size="15"><tspan font-weight="700" font-size="20">7</tspan>  pending</text>
+    <text x="878" y="290" fill="#f6f9fc" font-size="15"><tspan font-weight="700" font-size="20">10</tspan>  not attempted</text>
+    <text x="1092" y="290" fill="#f6f9fc" font-size="20" font-weight="700">48</text>
+
+    <!-- next steps -->
+    <line x1="40" y1="350" x2="1160" y2="350" stroke="#2a3f58"/>
+    <g font-size="13.5">
+      <rect x="40" y="370" width="355" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="398" fill="#f0a35e" font-size="12" font-weight="700" font-family="ui-monospace,monospace">completed · 31</text>
+      <text x="58" y="424" fill="#f6f9fc" font-weight="700">Provider returned a receipt</text>
+      <text x="58" y="452" fill="#a9bdd0">Reconcile eligibility, then decide</text>
+      <text x="58" y="472" fill="#a9bdd0">compensation or communication</text>
+      <text x="58" y="492" fill="#a9bdd0">with finance and support.</text>
+
+      <rect x="422" y="370" width="355" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="440" y="398" fill="#c9a2ff" font-size="12" font-weight="700" font-family="ui-monospace,monospace">pending_confirmation · 7</text>
+      <text x="440" y="424" fill="#f6f9fc" font-weight="700">Timed out; may have happened</text>
+      <text x="440" y="452" fill="#a9bdd0">Query the provider by idempotency</text>
+      <text x="440" y="472" fill="#a9bdd0">key or request ID. No retry and no</text>
+      <text x="440" y="492" fill="#a9bdd0">compensating charge until it resolves.</text>
+
+      <rect x="805" y="370" width="355" height="150" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="823" y="398" fill="#a9bdd0" font-size="12" font-weight="700" font-family="ui-monospace,monospace">not_attempted · 10</text>
+      <text x="823" y="424" fill="#f6f9fc" font-weight="700">Stopped by containment</text>
+      <text x="823" y="452" fill="#a9bdd0">Reprocess only after the release</text>
+      <text x="823" y="472" fill="#a9bdd0">is safe. failed: 0 in this case.</text>
+    </g>
+
+    <text x="40" y="572" fill="#6f8aa3" font-size="12">Numbers from the post's running refund scenario; illustrative. 31 + 7 + 10 = 48. Bars drawn to scale within each row.</text>
+  </g>
+</svg>

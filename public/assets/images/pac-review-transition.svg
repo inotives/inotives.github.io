@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">A status transition that requires evidence</title>
+  <desc id="desc">A task moves from in_progress to review only through a gate that requires four things: changed_files, verification_command, verification_exit_code equal to 0, and an implementation_note. A direct status edit without evidence is forbidden. Three illustrative attempts. Attempt A, the worker says "tests pass, moving to review" and attaches nothing: blocked, the task stays in_progress, missing changed_files, verification_command, exit code and note. Attempt B, the worker attaches 3 changed files, the command pytest tests/test_ticker.py, an implementation note, but the exit code is 1: blocked, stays in_progress, the exit code must be 0. Attempt C, the worker attaches 3 changed files, the same command with exit code 0 and an implementation note: the task moves to review, and the reviewer sees the evidence instead of reconstructing it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">"Tests passed" is a claim. Exit code 0 is evidence.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The workflow, not the worker, decides whether a task may move to review.</text>
+
+    <!-- states and gate -->
+    <rect x="40" y="116" width="200" height="64" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="140" y="154" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">in_progress</text>
+    <line x1="246" y1="148" x2="356" y2="148" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="364" y="108" width="472" height="80" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="382" y="132" fill="#c9a2ff" font-size="13" font-weight="700">GATE: requires</text>
+    <g font-family="ui-monospace,monospace" font-size="13" fill="#f6f9fc">
+      <text x="382" y="156">changed_files</text>
+      <text x="382" y="176">verification_command</text>
+      <text x="604" y="156">verification_exit_code: 0</text>
+      <text x="604" y="176">implementation_note</text>
+    </g>
+    <line x1="842" y1="148" x2="952" y2="148" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="960" y="116" width="200" height="64" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="1060" y="154" fill="#6cb6ff" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">review</text>
+    <text x="600" y="212" fill="#6f8aa3" font-size="12" text-anchor="middle">forbid: direct_status_edit_without_evidence</text>
+
+    <!-- columns -->
+    <text x="56" y="252" fill="#6f8aa3" font-size="12" font-weight="700">ATTEMPT</text>
+    <text x="364" y="252" fill="#6f8aa3" font-size="12" font-weight="700">EVIDENCE ATTACHED</text>
+    <text x="920" y="252" fill="#6f8aa3" font-size="12" font-weight="700">RESULT</text>
+
+    <g font-size="13">
+      <!-- A -->
+      <rect x="40" y="264" width="1120" height="88" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="294" fill="#f6f9fc" font-weight="700">A. Says it's done</text>
+      <text x="56" y="316" fill="#a9bdd0" font-size="12">"tests pass, moving</text>
+      <text x="56" y="334" fill="#a9bdd0" font-size="12">to review"</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5" fill="#f0a35e">
+        <text x="364" y="300">✗ changed_files</text>
+        <text x="364" y="324">✗ verification_command</text>
+        <text x="604" y="300">✗ exit code</text>
+        <text x="604" y="324">✗ implementation_note</text>
+      </g>
+      <rect x="904" y="288" width="240" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="1024" y="313" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ stays in_progress</text>
+
+      <!-- B -->
+      <rect x="40" y="364" width="1120" height="88" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="394" fill="#f6f9fc" font-weight="700">B. Ran the tests,</text>
+      <text x="56" y="414" fill="#f6f9fc" font-weight="700">they failed</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5">
+        <text x="364" y="400" fill="#6cb6ff">✓ 3 files</text>
+        <text x="364" y="424" fill="#6cb6ff">✓ pytest tests/test_ticker.py</text>
+        <text x="604" y="400" fill="#f0a35e" font-weight="700">✗ exit code 1</text>
+        <text x="604" y="424" fill="#6cb6ff">✓ note attached</text>
+      </g>
+      <rect x="904" y="388" width="240" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="1024" y="413" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ stays in_progress</text>
+
+      <!-- C -->
+      <rect x="40" y="464" width="1120" height="88" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="56" y="494" fill="#f6f9fc" font-weight="700">C. Ran the tests,</text>
+      <text x="56" y="514" fill="#f6f9fc" font-weight="700">they passed</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5" fill="#6cb6ff">
+        <text x="364" y="500">✓ 3 files</text>
+        <text x="364" y="524">✓ pytest tests/test_ticker.py</text>
+        <text x="604" y="500" font-weight="700">✓ exit code 0</text>
+        <text x="604" y="524">✓ note attached</text>
+      </g>
+      <rect x="904" y="488" width="240" height="40" rx="20" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="1024" y="513" fill="#6cb6ff" font-weight="700" text-anchor="middle">✓ moves to review</text>
+    </g>
+
+    <text x="40" y="580" fill="#6f8aa3" font-size="12">Illustrative attempts. Transition rule from the post's in_progress → review example; file count and test command are made up.</text>
+  </g>
+</svg>

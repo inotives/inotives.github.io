@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
+  <title id="title">Why 10 TiB of data is planned as 25 TiB of S3</title>
+  <desc id="desc">Two bars at an assumed S3 Standard price of $0.023 per GiB-month in us-east-1. 10 TiB of active logical data, or 10,240 GiB, costs $235.52 a month. The planning footprint applies a 2.5x multiplier for Bronze, Silver and Gold copies, Delta table history, temporary compaction files and retained landing files: 25 TiB, or 25,600 GiB, costing $588.80 a month. Parquet compression pulls the real number down; retention pushes it up. Replace the multiplier with measured S3 Storage Lens or billing data after the first month.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="480" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">10 TiB of data, 25 TiB on the S3 bill</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The 2.5x multiplier is a planning assumption that states the retention model. Measure it after month one.</text>
+
+    <!-- grid: 0..30 TiB over x 300..1100 => 26.67 px/TiB -->
+    <g stroke="#2a3f58">
+      <path d="M300 120V330"/><path d="M433 120V330"/><path d="M567 120V330"/><path d="M700 120V330"/><path d="M833 120V330"/><path d="M967 120V330"/><path d="M1100 120V330"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="300" y="350">0</text><text x="433" y="350">5</text><text x="567" y="350">10</text><text x="700" y="350">15</text><text x="833" y="350">20</text><text x="967" y="350">25</text><text x="1100" y="350">30 TiB</text>
+    </g>
+
+    <g font-size="14">
+      <text x="40" y="170" fill="#f6f9fc" font-weight="700">Active logical data</text>
+      <text x="40" y="190" fill="#a9bdd0" font-size="13">10 TiB = 10,240 GiB</text>
+      <rect x="300" y="146" width="267" height="52" rx="6" fill="#6cb6ff"/>
+      <text x="580" y="178" fill="#f6f9fc" font-weight="700">$235.52 / month</text>
+
+      <text x="40" y="256" fill="#f6f9fc" font-weight="700">Planning footprint</text>
+      <text x="40" y="276" fill="#a9bdd0" font-size="13">2.5x = 25 TiB = 25,600 GiB</text>
+      <rect x="300" y="232" width="267" height="52" rx="6" fill="#6cb6ff" opacity="0.5"/>
+      <rect x="567" y="232" width="400" height="52" rx="6" fill="#f0a35e"/>
+      <text x="580" y="263" fill="#142337" font-size="13" font-weight="700">layers, Delta history, compaction, raw copies</text>
+      <text x="980" y="263" fill="#f6f9fc" font-weight="700">$588.80 / month</text>
+    </g>
+
+    <g font-size="13">
+      <rect x="40" y="376" width="540" height="40" rx="8" fill="#1b3350"/>
+      <text x="56" y="401" fill="#6cb6ff">Pulls it down: Parquet compression</text>
+      <rect x="600" y="376" width="560" height="40" rx="8" fill="#3a2a1c"/>
+      <text x="616" y="401" fill="#f0a35e">Pushes it up: Bronze/Silver/Gold copies, 30-day history, landing files</text>
+    </g>
+
+    <text x="40" y="452" fill="#6f8aa3" font-size="12">Assumed S3 Standard price $0.023 per GiB-month, us-east-1 (aws.amazon.com/s3/pricing). 2.5x multiplier is the post's planning assumption.</text>
+  </g>
+</svg>

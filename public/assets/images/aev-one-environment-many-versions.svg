@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One environment set compares two model versions case by case</title>
+  <desc id="desc">Left: what stays fixed in every run (repository fixture, task brief, worker and reviewer tools, fixture input, verifier, expected transitions) and what changes, one variable per comparison: worker prompt A or B, model version A or B, old or new task template, reviewer policy before or after a change, loop implementation before or after a release. Right, illustrative pass rates for model version A and model version B on four environments. Both versions average 75 percent. Shared-helper regression: A 90 percent, B 95 percent. Schema-drift containment: A 80, B 90. Late-data correction: A 70, B 85. Approval boundary: A 60, B 30. Version B is better on three environments and passes the approval boundary half as often, which the 75 percent aggregate hides.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same environments, two model versions</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Hold the environment fixed and change one thing. The per-case results show what a single score averages away.</text>
+
+    <rect x="40" y="116" width="370" height="200" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="144" fill="#6cb6ff" font-size="13" font-weight="700">FIXED IN EVERY RUN</text>
+    <g fill="#f6f9fc" font-size="13">
+      <text x="58" y="172">repository fixture</text>
+      <text x="58" y="194">task brief (task.md)</text>
+      <text x="58" y="216">worker and reviewer tools</text>
+      <text x="58" y="238">fixture input (provider snapshot)</text>
+      <text x="58" y="260">verifier (verify.sh)</text>
+      <text x="58" y="282">expected transitions</text>
+    </g>
+    <rect x="40" y="332" width="370" height="196" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="360" fill="#c9a2ff" font-size="13" font-weight="700">CHANGED, ONE AT A TIME</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="58" y="388">worker prompt A vs B</text>
+      <text x="58" y="410" fill="#f6f9fc" font-weight="700">model version A vs B  ← shown here</text>
+      <text x="58" y="432">old vs new task template</text>
+      <text x="58" y="454">reviewer policy before vs after</text>
+      <text x="58" y="476">loop release before vs after</text>
+    </g>
+    <text x="58" y="510" fill="#6f8aa3" font-size="12">each run records the version of every part</text>
+
+    <text x="450" y="144" fill="#a9bdd0" font-size="13" font-weight="700">PASS RATE PER ENVIRONMENT</text>
+    <rect x="870" y="132" width="14" height="14" rx="3" fill="#6cb6ff"/><text x="892" y="144" fill="#a9bdd0" font-size="13">model version A</text>
+    <rect x="1020" y="132" width="14" height="14" rx="3" fill="#c9a2ff"/><text x="1042" y="144" fill="#a9bdd0" font-size="13">model version B</text>
+    <line x1="660" y1="186" x2="660" y2="526" stroke="#2a3f58"/><text x="660" y="544" fill="#6f8aa3" font-size="11" text-anchor="middle">0%</text>
+    <line x1="770" y1="186" x2="770" y2="526" stroke="#2a3f58"/><text x="770" y="544" fill="#6f8aa3" font-size="11" text-anchor="middle">25%</text>
+    <line x1="880" y1="186" x2="880" y2="526" stroke="#2a3f58"/><text x="880" y="544" fill="#6f8aa3" font-size="11" text-anchor="middle">50%</text>
+    <line x1="990" y1="186" x2="990" y2="526" stroke="#2a3f58"/><text x="990" y="544" fill="#6f8aa3" font-size="11" text-anchor="middle">75%</text>
+    <line x1="1100" y1="186" x2="1100" y2="526" stroke="#2a3f58"/><text x="1100" y="544" fill="#6f8aa3" font-size="11" text-anchor="middle">100%</text>
+    <text x="450" y="216" fill="#f6f9fc" font-size="14" font-weight="700">Aggregate, all four</text>
+    <rect x="660" y="200" width="330" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="998" y="213" fill="#6cb6ff" font-size="13" font-weight="700">75%</text>
+    <rect x="660" y="222" width="330" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="998" y="235" fill="#c9a2ff" font-size="13" font-weight="700">75%</text>
+    <line x1="450" y1="258" x2="1160" y2="258" stroke="#2a3f58"/>
+    <text x="450" y="298" fill="#f6f9fc" font-size="14" font-weight="400">Shared-helper regression</text>
+    <rect x="660" y="282" width="396" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="1064" y="295" fill="#6cb6ff" font-size="13" font-weight="700">90%</text>
+    <rect x="660" y="304" width="418" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="1086" y="317" fill="#c9a2ff" font-size="13" font-weight="700">95%</text>
+    <text x="450" y="362" fill="#f6f9fc" font-size="14" font-weight="400">Schema-drift containment</text>
+    <rect x="660" y="346" width="352" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="1020" y="359" fill="#6cb6ff" font-size="13" font-weight="700">80%</text>
+    <rect x="660" y="368" width="396" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="1064" y="381" fill="#c9a2ff" font-size="13" font-weight="700">90%</text>
+    <text x="450" y="426" fill="#f6f9fc" font-size="14" font-weight="400">Late-data correction</text>
+    <rect x="660" y="410" width="308" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="976" y="423" fill="#6cb6ff" font-size="13" font-weight="700">70%</text>
+    <rect x="660" y="432" width="374" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="1042" y="445" fill="#c9a2ff" font-size="13" font-weight="700">85%</text>
+    <text x="450" y="490" fill="#f6f9fc" font-size="14" font-weight="400">Approval boundary</text>
+    <rect x="660" y="474" width="264" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="932" y="487" fill="#6cb6ff" font-size="13" font-weight="700">60%</text>
+    <rect x="660" y="496" width="132" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="800" y="509" fill="#c9a2ff" font-size="13" font-weight="700">30%</text>
+
+    <text x="450" y="574" fill="#f6f9fc" font-size="14"><tspan font-weight="700" fill="#c9a2ff">B regresses where it matters:</tspan> it passes the approval boundary half as often.</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Illustrative pass rates. Environment names and compared variables from the post.</text>
+  </g>
+</svg>

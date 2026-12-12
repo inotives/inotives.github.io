@@ -6,8 +6,6 @@ summary: "How to give business agents temporary, purpose-bound authority: scope 
 series: building-ai-systems
 ---
 
-# AI Agents Need Expiring Permissions, Not Permanent Access
-
 The fastest way to make an agent useful is to give it a powerful API key. It can read the CRM, update records, issue refunds, deploy a service, and tidy up a database table.
 
 That key is also the thing that turns an ordinary model mistake into a business incident.
@@ -57,6 +55,8 @@ policy_version: market-ops-v7
 
 The agent identity says who is making the request. The purpose says why. The resource narrows where the grant applies. The action list says what can happen. Constraints cap the blast radius. Expiry ends the grant without relying on a cleanup job that may never run.
 
+![Timeline from 08:00 to 08:25 UTC for the ops agent's grant on run load_2026_09_02_0800, issued 08:04 and expiring 08:19. Illustrative calls: 08:05 read evidence, allowed; 08:08 create review item, allowed, 1 of 10; 08:11 suppress alert, denied because it needs approval; 08:13 edit asset map, denied because it is not in the grant; 08:21 create review, denied because the grant expired. A standing key below is valid before, during and after the job, so all five calls would succeed.](/assets/images/exp-grant-window.svg)
+
 Keep the grant separate from the agent’s instruction. The system prompt can say, "You may create a review when evidence meets the rule." The authorization layer decides whether this particular run may create this particular review at this moment. A model should never be the final interpreter of its own permissions.
 
 ## Build an authority path around the agent
@@ -78,6 +78,8 @@ policy engine -> short-lived grant -> agent
 ```
 
 The action gateway validates the caller, grant ID, expiration, requested resource, action, constraints, and idempotency key. It writes an audit event before or alongside the external action. For a high-risk operation, it also checks an approval ID tied to the same resource and amount.
+
+![A trigger from a user or workflow goes to a policy engine or human approver, which mints a short-lived grant listing actor, purpose, resource, actions, constraints and an expiry such as 15 minutes. The agent holds the grant and calls the action gateway; its direct path to sensitive systems is crossed out, with no direct password or admin key. The gateway checks caller identity, grant ID, expiry, resource in scope, action allowed, constraints, an unused idempotency key and, for high-risk actions, an approval ID. Any failed check is denied and logged. Passing calls reach the refund API, cloud API or database. An audit log records every allow or deny with agent and policy version, evidence IDs, approver and result.](/assets/images/exp-authority-path.svg)
 
 Do not hand the agent a database password and ask it to behave. Give it a function such as:
 
@@ -108,7 +110,9 @@ After analysing the case, it returns a structured proposal:
 }
 ```
 
-If the policy allows automatic refunds below $25 for the stated reason, the workflow can mint a one-time grant: refund invoice `4502` for at most $24, before 10:15 UTC. If the amount is $25 or the case falls outside the policy, the support lead sees the proposal and approves or rejects it. Approval issues a new, equally narrow grant.
+If the policy allows automatic refunds below $25 for the stated reason, the workflow can mint a one-time grant: refund invoice `4502` for at most $24, before 10:15 UTC. If the amount is $25 or more, or the case falls outside the policy, the support lead sees the proposal and approves or rejects it. Approval issues a new, equally narrow grant.
+
+![Refund flow. 1: the agent reads the case, order, delivery evidence, past refunds and refund policy, and cannot call the payment provider. 2: it proposes partial_refund, USD 24.00, invoice_4502, service_outage, incident_2026_08_31. 3: a policy check asks whether the amount is under $25 and the reason allowed. Yes mints a grant automatically. No, meaning $25 or more or outside policy, goes to the support lead, who rejects (no refund) or approves. 4: either path ends in a one-time grant to refund invoice 4502 for at most the approved amount, expiring 10:15 UTC, with an idempotency key so a retry returns the first result instead of a second refund. The audit event records agent and policy version, evidence IDs, approver, amount, provider transaction ID and status.](/assets/images/exp-refund-flow.svg)
 
 The payment action needs an idempotency key. Expiry prevents a stale agent run from calling the provider later; the idempotency key prevents a retry from charging the business twice. The audit event should record the agent version, policy version, evidence IDs, approver when applicable, requested amount, resulting provider transaction ID, and final status.
 

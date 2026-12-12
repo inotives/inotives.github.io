@@ -6,8 +6,6 @@ series: data-engineering
 summary: "A semantic layer gives crypto analytics one governed place for metric definitions, entities, dimensions, freshness rules, and access controls. It keeps dashboards, notebooks, reports, and AI agents from reinventing volume, revenue, exposure, and active wallet logic on every query."
 ---
 
-# Semantic Layers for Crypto Analytics
-
 A clean mart is not always enough.
 
 You can have a good `mart__daily_exchange_volume` table and still get three different answers to the same question:
@@ -34,6 +32,8 @@ access rules
 ```
 
 Then dashboards, notebooks, APIs, spreadsheets, and agents use the same definitions.
+
+![Two panels answering "What was ETH volume yesterday?" from the same mart. Without a semantic layer, each consumer writes its own logic: an analyst notebook sums executed volume in base units and gets 412,000 ETH; an analyst SQL query adds up quote volume and gets $1.34B; a dashboard uses USD notional from an old report query and gets $1.21B; an AI agent on raw tables joins on the symbol ETH, picks up a provider-specific token row and gets $2.02B. Four answers. With a semantic layer, one metric, daily_exchange_volume_usd (calculation: sum executed trade notional, USD at execution time; time dimension report_date; entities exchange and base_asset; dimensions venue_type and quote_asset; freshness daily by 08:00 UTC; owner data-platform), feeds a dashboard, a notebook, a spreadsheet or API and an AI agent over MCP, and all four show $1.21B, current through 08:03 UTC. Numbers are illustrative.](/assets/images/sem-one-definition.svg)
 
 For crypto analytics, this matters because the domain is full of ambiguity:
 
@@ -169,6 +169,7 @@ semantic_models:
   - name: exchange_volume
     description: "Daily executed crypto volume by exchange and asset."
     model: ref('mart__daily_exchange_volume')
+    primary_entity: exchange_volume_day
     defaults:
       agg_time_dimension: report_date
     entities:
@@ -204,7 +205,11 @@ metrics:
       measure: volume_usd
 ```
 
+These examples use the `semantic_models` and `measures` spec that MetricFlow has used since dbt 1.6. Newer dbt releases lay semantic models out differently, so check the spec for the version you run.
+
 The value is not only the YAML. The value is that the definition lives next to dbt code, gets reviewed, and can be reused by tools.
+
+![How MetricFlow turns a metric request into SQL, in four steps. 1, request: metric daily_exchange_volume_usd, group by metric_time__day and exchange, where {{ Entity('base_asset') }} = 'eth'; it names a metric and dimensions, with no table, join or SUM, and can come from a BI tool, the dbt sl CLI or an agent's query_metric tool. 2, resolve through the YAML: metric daily_exchange_volume_usd (type simple) points to measure volume_usd (agg sum), which lives in semantic model exchange_volume, built on ref('mart__daily_exchange_volume') with agg_time_dimension report_date, exchange mapped to exchange_id and base_asset mapped to base_asset_id. 3, generated SQL, simplified: select report_date as metric_time__day, exchange_id as exchange, sum(volume_usd) as daily_exchange_volume_usd from mart__daily_exchange_volume where base_asset_id = 'eth' group by 1, 2. 4, the warehouse (Snowflake, BigQuery, Databricks and others) runs it and returns one row per day and exchange; the same request from any tool gives the same SQL and the same number. Change the definition once in the YAML and every consumer's next query picks it up. MetricFlow's real SQL nests subqueries and uses its own aliases.](/assets/images/sem-compile-path.svg)
 
 ## Metric definitions should be boring
 
@@ -246,9 +251,30 @@ freshness SLA
 known caveats
 ```
 
-Example:
+Example, with the semantic model that supplies its measure:
 
 ```yaml
+semantic_models:
+  - name: wallet_trades
+    description: "One row per executed trade, with the wallet that placed it."
+    model: ref('mart__wallet_trades')
+    primary_entity: wallet_trade
+    defaults:
+      agg_time_dimension: trade_date
+    entities:
+      - name: wallet
+        type: foreign
+        expr: wallet_id
+    dimensions:
+      - name: trade_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: trading_wallet_count
+        agg: count_distinct
+        expr: wallet_id
+
 metrics:
   - name: active_trading_wallets
     description: "Count of wallets with at least one executed trade during the selected time period."
@@ -593,7 +619,7 @@ Then let dashboards, notebooks, reports, and agents reuse the same truth.
 - [dbt metrics](https://docs.getdbt.com/docs/build/metrics-overview)
 - [MetricFlow](https://github.com/dbt-labs/metricflow)
 - [Cube documentation](https://docs.cube.dev/docs/introduction)
-- [Lightdash open semantic layer](https://www.lightdash.com/blogpost/why-were-building-an-open-semantic-layer)
+- [Lightdash open semantic layer](https://www.lightdash.com/blog/why-were-building-an-open-semantic-layer)
 - [AI-Assisted Analytics with MCP and ClickHouse](/notes/2026-07-28-ai-assisted-analytics-mcp-clickhouse)
 - [What Makes a Mart Agent-Safe](/notes/2026-07-23-what-makes-a-mart-agent-safe)
 - [Crypto Symbols Are Not IDs](/notes/2026-07-20-crypto-symbols-are-not-ids)

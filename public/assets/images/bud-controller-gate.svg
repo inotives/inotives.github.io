@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The budget controller sits between the model and every call</title>
+  <desc id="desc">Flow. The task starts, and the controller loads the budget policy and reserves a task ID. The model proposes a model call or a tool call from its allowed set. Before the call, the controller checks the task ledger: time, model calls, token and cost allowance, total and per-tool calls, retries and the deadline. Within budget, the call runs and the controller records actual usage and evidence gained, then the loop returns to the model. At a limit, the controller cancels pending work and emits the configured terminal state. Five terminal states: complete, evidence meets the rule and output is valid; review_required, a human must resolve an ambiguity or approve an action; incomplete_evidence, a deadline or budget ended investigation before confidence was sufficient; retry_later, a transient dependency failed within a bounded retry policy; blocked, access, input or policy prevents progress. A new budget needs an explicit event: a human request, material new data, or a scheduled retry.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The model proposes, the controller decides</text>
+    <text x="40" y="84" fill="#a9bdd0" font-size="15">Every model and tool call passes a deterministic check against the task ledger before it runs.</text>
+
+    <g font-size="13">
+      <!-- start -->
+      <rect x="40" y="130" width="210" height="110" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="58" y="160" fill="#f6f9fc" font-size="15" font-weight="700">Task starts</text>
+      <text x="58" y="186" fill="#a9bdd0">load budget policy</text>
+      <text x="58" y="206" fill="#a9bdd0">reserve task ID</text>
+      <text x="58" y="226" fill="#a9bdd0">open the ledger</text>
+
+      <!-- model -->
+      <rect x="300" y="130" width="230" height="110" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="318" y="160" fill="#c9a2ff" font-size="15" font-weight="700">Model</text>
+      <text x="318" y="186" fill="#f6f9fc">proposes the next call</text>
+      <text x="318" y="206" fill="#a9bdd0">model or tool, from its</text>
+      <text x="318" y="226" fill="#a9bdd0">allowed set only</text>
+
+      <!-- controller -->
+      <rect x="580" y="120" width="290" height="250" rx="12" fill="#3a2a1c" stroke="#f0a35e" stroke-width="2"/>
+      <text x="598" y="150" fill="#f0a35e" font-size="15" font-weight="700">Budget controller</text>
+      <text x="598" y="172" fill="#a9bdd0" font-size="12">outside the model, checks first</text>
+      <g fill="#f6f9fc">
+        <text x="598" y="202">time left before the deadline</text>
+        <text x="598" y="224">model calls, tokens, cost</text>
+        <text x="598" y="246">total and per-tool calls</text>
+        <text x="598" y="268">retries per error class</text>
+        <text x="598" y="290">retrieval items, context size</text>
+        <text x="598" y="312">planner depth, delegation</text>
+      </g>
+      <text x="598" y="346" fill="#a9bdd0" font-size="12">after each call: record actual</text>
+      <text x="598" y="362" fill="#a9bdd0" font-size="12">usage and evidence gained</text>
+
+      <!-- call runs -->
+      <rect x="920" y="130" width="240" height="110" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="938" y="160" fill="#6cb6ff" font-size="15" font-weight="700">Within budget</text>
+      <text x="938" y="186" fill="#f6f9fc">the call runs</text>
+      <text x="938" y="206" fill="#a9bdd0">result goes back to the</text>
+      <text x="938" y="226" fill="#a9bdd0">model for the next step</text>
+
+      <!-- arrows -->
+      <path d="M250 185H296" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M530 185H576" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M870 185H916" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M1040 130V114Q1040 106 1032 106H423Q415 106 415 114V126" stroke="#6cb6ff" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#a)"/>
+      <rect x="690" y="97" width="80" height="18" fill="#132236"/>
+      <text x="730" y="110" fill="#6cb6ff" font-size="12" text-anchor="middle">next step</text>
+      <path d="M725 370V418" stroke="#f0a35e" stroke-width="2" marker-end="url(#a)"/>
+      <text x="740" y="400" fill="#f0a35e" font-size="13" font-weight="700">at a limit: cancel pending work</text>
+    </g>
+
+    <!-- terminal states -->
+    <text x="40" y="446" fill="#f6f9fc" font-size="15" font-weight="700">Emit one configured terminal state</text>
+    <g font-size="13">
+      <rect x="40" y="462" width="212" height="88" rx="12" fill="#1b3350"/>
+      <text x="56" y="488" fill="#6cb6ff" font-weight="700">complete</text>
+      <text x="56" y="510" fill="#a9bdd0" font-size="12">evidence meets the rule,</text>
+      <text x="56" y="528" fill="#a9bdd0" font-size="12">output is valid</text>
+
+      <rect x="267" y="462" width="212" height="88" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="283" y="488" fill="#c9a2ff" font-weight="700">review_required</text>
+      <text x="283" y="510" fill="#a9bdd0" font-size="12">a human resolves the</text>
+      <text x="283" y="528" fill="#a9bdd0" font-size="12">ambiguity or approves</text>
+
+      <rect x="494" y="462" width="212" height="88" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="510" y="488" fill="#f0a35e" font-weight="700">incomplete_evidence</text>
+      <text x="510" y="510" fill="#a9bdd0" font-size="12">deadline or budget ended</text>
+      <text x="510" y="528" fill="#a9bdd0" font-size="12">it before confidence</text>
+
+      <rect x="721" y="462" width="212" height="88" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="737" y="488" fill="#f6f9fc" font-weight="700">retry_later</text>
+      <text x="737" y="510" fill="#a9bdd0" font-size="12">transient dependency failure,</text>
+      <text x="737" y="528" fill="#a9bdd0" font-size="12">bounded retry policy</text>
+
+      <rect x="948" y="462" width="212" height="88" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="964" y="488" fill="#f6f9fc" font-weight="700">blocked</text>
+      <text x="964" y="510" fill="#a9bdd0" font-size="12">access, input or policy</text>
+      <text x="964" y="528" fill="#a9bdd0" font-size="12">prevents progress</text>
+    </g>
+
+    <text x="40" y="588" fill="#f6f9fc" font-size="14"><tspan font-weight="700">No silent restart.</tspan> A fresh budget needs a human request, material new data, or a scheduled retry.</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Flow and terminal states from the post's controller outline.</text>
+  </g>
+</svg>

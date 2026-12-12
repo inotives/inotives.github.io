@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">OpenLocalAgent ToolCaller benchmark: threshold and distractor effects</title>
+  <desc id="desc">OpenLocalAgent's published ToolCaller benchmark on 18 realistic multi-argument tools, in three settings. With 18 tools and no threshold: full-call accuracy 72%, tool at rank 1 86%, arguments exact 84%. With 18 tools and min_score 0.12: full-call 69%, tool at 1 83%, arguments exact 83%, and 75% of irrelevant queries declined. With 18 tools plus 1,000 distractor tools: full-call 58%, tool at 1 72%, arguments exact 81%. Full-call means the correct tool and every argument exact. Distractors cost 14 points of tool at 1 but only 3 points of argument accuracy.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Distractors hurt selection more than arguments</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">OpenLocalAgent ToolCaller on 18 multi-argument tools. Full-call = correct tool and every argument exact.</text>
+
+    <!-- legend -->
+    <g font-size="13" fill="#f6f9fc">
+      <rect x="80" y="112" width="14" height="14" rx="3" fill="#6cb6ff"/><text x="100" y="124">18 tools</text>
+      <rect x="190" y="112" width="14" height="14" rx="3" fill="#c9a2ff"/><text x="210" y="124">18 tools, min_score 0.12</text>
+      <rect x="390" y="112" width="14" height="14" rx="3" fill="#f0a35e"/><text x="410" y="124">18 + 1,000 distractors</text>
+    </g>
+
+    <!-- axes: y=500 is 0%, y=180 is 100% (3.2 px per point) -->
+    <g stroke="#2a3f58">
+      <line x1="80" y1="180" x2="820" y2="180"/>
+      <line x1="80" y1="260" x2="820" y2="260"/>
+      <line x1="80" y1="340" x2="820" y2="340"/>
+      <line x1="80" y1="420" x2="820" y2="420"/>
+      <line x1="80" y1="500" x2="820" y2="500" stroke="#4f6780"/>
+    </g>
+    <g font-size="12" fill="#6f8aa3" text-anchor="end">
+      <text x="70" y="184">100%</text>
+      <text x="70" y="264">75%</text>
+      <text x="70" y="344">50%</text>
+      <text x="70" y="424">25%</text>
+      <text x="70" y="504">0%</text>
+    </g>
+
+    <!-- full-call: 72 69 58 -->
+    <rect x="120" y="269.6" width="60" height="230.4" fill="#6cb6ff"/>
+    <rect x="186" y="279.2" width="60" height="220.8" fill="#c9a2ff"/>
+    <rect x="252" y="314.4" width="60" height="185.6" fill="#f0a35e"/>
+    <!-- tool@1: 86 83 72 -->
+    <rect x="360" y="224.8" width="60" height="275.2" fill="#6cb6ff"/>
+    <rect x="426" y="234.4" width="60" height="265.6" fill="#c9a2ff"/>
+    <rect x="492" y="269.6" width="60" height="230.4" fill="#f0a35e"/>
+    <!-- args-exact: 84 83 81 -->
+    <rect x="600" y="231.2" width="60" height="268.8" fill="#6cb6ff"/>
+    <rect x="666" y="234.4" width="60" height="265.6" fill="#c9a2ff"/>
+    <rect x="732" y="240.8" width="60" height="259.2" fill="#f0a35e"/>
+
+    <g font-size="14" font-weight="700" fill="#f6f9fc" text-anchor="middle">
+      <text x="150" y="262">72%</text><text x="216" y="272">69%</text><text x="282" y="307">58%</text>
+      <text x="390" y="217">86%</text><text x="456" y="227">83%</text><text x="522" y="262">72%</text>
+      <text x="630" y="224">84%</text><text x="696" y="227">83%</text><text x="762" y="234">81%</text>
+    </g>
+    <g font-size="14" fill="#f6f9fc" text-anchor="middle" font-weight="700">
+      <text x="216" y="528">full-call</text>
+      <text x="456" y="528">tool@1</text>
+      <text x="696" y="528">args exact</text>
+    </g>
+    <g font-size="12" fill="#a9bdd0" text-anchor="middle">
+      <text x="216" y="548">−14 pts with distractors</text>
+      <text x="456" y="548">−14 pts with distractors</text>
+      <text x="696" y="548">−3 pts with distractors</text>
+    </g>
+
+    <!-- abstention callout -->
+    <rect x="860" y="180" width="300" height="320" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="880" y="212" fill="#c9a2ff" font-size="13" font-weight="700">ABSTENTION</text>
+    <text x="880" y="290" fill="#f6f9fc" font-size="56" font-weight="700">75%</text>
+    <text x="880" y="322" fill="#a9bdd0" font-size="13.5">of irrelevant queries declined</text>
+    <text x="880" y="342" fill="#a9bdd0" font-size="13.5">with min_score 0.12</text>
+    <line x1="880" y1="370" x2="1140" y2="370" stroke="#2a3f58"/>
+    <text x="880" y="398" fill="#f6f9fc" font-size="13.5">Price: full-call 72% → 69%</text>
+    <text x="880" y="426" fill="#a9bdd0" font-size="13">The benchmark reports abstention</text>
+    <text x="880" y="446" fill="#a9bdd0" font-size="13">only for the threshold run.</text>
+
+    <text x="40" y="592" fill="#6f8aa3" font-size="12">Source: OpenLocalAgent docs/TOOL_CALLING.md benchmark table (scripts/eval_toolcall.py). Implementation-specific numbers.</text>
+  </g>
+</svg>

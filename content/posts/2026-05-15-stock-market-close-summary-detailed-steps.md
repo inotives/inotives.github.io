@@ -5,9 +5,9 @@ tags: [trading, automation, analysis, market-close]
 summary: "The full 11-section post-close analysis workflow for a single equity ticker — entry conditions, sub-agent dispatch, technical metrics, options derivatives, and entity bump."
 ---
 
-## Stock Market Close Summary: Detailed Steps
-
 The market close summary runs after 16:00 ET for a single ticker and produces a verdict-first analysis anchored by today's close. It covers options and derivatives, order flow, sentiment, peer and sector relative strength, catalyst timeline, RSI and EMA technical indicators, and explicit trigger lines for the next session.
+
+![One run in four steps. 1, entry check: after 16:00 ET, which is 04:00 SGT in US daylight time and 05:00 SGT in US standard time; too early means a warning, intraday data and a [partial-corroboration] close. 2, a research sub-agent with WebSearch and WebFetch: verdict first, close checked on at least 2 sources, citations [1], [2] with URL and access date, [could-not-corroborate] on unverified claims, about 1500 to 2200 words, drawing on Yahoo Finance, CNBC, Google Finance, Bloomberg, MarketWatch, Reuters, WSJ, Seeking Alpha, the company IR site and SEC EDGAR. 3, the 11-section brief written to 2_knowledges/researches/daily/{ticker}/{date}.md. 4, entity bump on 2_knowledges/entities/stocks/{ticker}.md: updated_at, sources, and an Update {date} block with close, primary driver and next-session triggers.](/assets/images/mcs-run-flow.svg)
 
 ### Entry Conditions
 
@@ -35,6 +35,8 @@ A `general-purpose` sub-agent with WebSearch and WebFetch is dispatched with a d
 
 ### The 11 Sections
 
+![The 11 sections in four groups. The call: 1 TL;DR / Verdict. What happened: 2 Today's tape, 3 Cross-tape and macro, 4 News flow over the last 48 hours. Who is positioned how: 5 Options and derivatives, 6 Order flow, 7 Sentiment and positioning, 8 Sell-side snapshot, 9 Peers and sector. What comes next: 10 Next-session setup, which feeds the pre-open prediction, and 11 Risk factors. Target length about 1500 to 2200 words.](/assets/images/mcs-brief-sections.svg)
+
 #### 1. TL;DR / Verdict
 
 This is the most important section — traders read top-down. It contains:
@@ -51,8 +53,10 @@ Bear 55% | Base 30% | Bull 15%
 
 - Bull trigger: Reclaim $221 (VWAP) → $226 (daily R1) → ATH $236.54
 - Bear trigger: Clean close below $214 (20 EMA) → $208 → $195.95 (50-day MA)
-- R:R on short: ~1:3 from $215 to $195 vs $215 to $226
+- R:R on short: ~1:1.8 from $215 to $195 vs $215 to $226
 ```
+
+![The example verdict on a price ladder from $190 to $240. Probabilities Bear 55%, Base 30%, Bull 15%. Levels: ATH $236.54; $226 daily R1 and short stop; $221 VWAP and bull trigger; $215 short entry; $214 20 EMA and bear trigger; $208 first bear target; $195.95 50-day MA; short target $195. The short risks $11 for $20 of reward, R:R about 1 to 1.8. A stop at the $221 VWAP would risk $6 for $20, about 1 to 3.3. Illustrative.](/assets/images/mcs-verdict-levels.svg)
 
 #### 2. Today's Tape
 
@@ -99,7 +103,7 @@ Earnings, guidance, M&A, regulatory, executive moves, product launches, partners
 |---|---|
 | IV level + IV Rank / Percentile | Cost of options; where IV sits in its 1-year range |
 | Put-call skew / risk reversal | Directional bias priced into the options market |
-| Max pain (weekly + monthly) | Strike where options expire worthless — acts as gamma magnet near expiry |
+| Max pain (weekly + monthly) | Strike where the most option value expires worthless — acts as gamma magnet near expiry |
 | Gamma exposure / gamma flip | Where dealer hedging flips from stabilizing to amplifying |
 | Expected move (1d / 1w) | ATM straddle price — the options market's expected range |
 | Largest OI strikes | Open interest concentrations that can pin price |
@@ -115,11 +119,11 @@ Short interest level + 30-day delta + days-to-cover + cost-to-borrow, ETF flows,
 
 #### 8. Sell-Side Snapshot
 
-Table of recent analyst actions:
+Table of recent analyst actions (example row, illustrative):
 
 | Firm | Action | New PT | Old PT | Rating | Date |
 |---|---|---|---|---|---|
-| Evercore | Raise | $413 | — | Outperform | May 21 |
+| Evercore | Raise | $413 | — | Outperform | May 14 |
 
 Plus consensus PT vs spot, upgrade/downgrade ratio over 30/60/90 days, and beat/miss cadence.
 
@@ -172,3 +176,10 @@ This entity bump prevents the snapshot anchor from going stale — the most-cite
 | No after-hours data | Skips AH section with `[could-not-corroborate]` |
 | Weekend gap (Fri to Mon) | Explicitly flags 48h of weekend headline risk |
 | Earnings night | Earnings print overrides normal technical triggers for next session |
+
+## References
+
+- [Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills](/notes/2026-06-04-skill-chaining-stock-trading-pipeline)
+- [SEC EDGAR company search](https://www.sec.gov/edgar/search/), the primary source for filings the brief cites
+- [Yahoo Finance](https://finance.yahoo.com/), [CNBC Markets](https://www.cnbc.com/markets/), [Google Finance](https://www.google.com/finance/), [MarketWatch](https://www.marketwatch.com/) and [Reuters Markets](https://www.reuters.com/markets/), the free sources the sub-agent checks the close against
+- [NYSE trading hours](https://www.nyse.com/markets/hours-calendars), for the 16:00 ET close the entry check uses

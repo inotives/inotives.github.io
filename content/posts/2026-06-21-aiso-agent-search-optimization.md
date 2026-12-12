@@ -5,8 +5,6 @@ tags: [aiso, agent-seo, agent-discovery, mcp, a2a-protocol, agent-market, api-fi
 summary: "SEO made websites discoverable by Google. AISO makes applications discoverable by AI agents. The A2A market is in the land grab phase — the first companies to master AISO will capture the agent economy. Here's how it works and how to implement it."
 ---
 
-# AISO: The New SEO for the Agent Era
-
 Remember when SEO was optional? When you could build a great product and just hope people found it?
 
 That's where we are with AISO (Agent Search Optimization). The difference: the "search engine" isn't indexing pages. It's choosing which tools to use, which services to call, and which companies to pay.
@@ -20,6 +18,8 @@ AISO makes your application discoverable, understandable, and usable by AI agent
 **AISO**: Optimize for agent discovery → rank higher in Agent Card registries → agents connect to your MCP server → revenue.
 
 SEO optimizes for a search algorithm that indexes web pages. AISO optimizes for agents that consume structured capabilities.
+
+![Two rows of four steps. SEO, for human search: 1 Index, a crawler fetches and indexes HTML pages; 2 Rank, by keywords, backlinks and page authority; 3 Choose, a person scans the results and clicks a link; 4 Convert, visit, sign-up, monthly plan. AISO, for agent discovery: 1 Find, the agent queries a registry or fetches an Agent Card; 2 Match, skills, tags and schemas against its task; 3 Connect, it opens the MCP server with no click and no visit; 4 Call, tool calls priced per call times volume. SEO is read by a crawler and then a human; AISO by an agent end to end. Illustrative.](/assets/images/aso-two-funnels.svg)
 
 ## The AISO Funnel
 
@@ -59,6 +59,10 @@ Same structure. Different consumer. Different optimization strategy.
 | **Conversion path** | Click → page → action | Discover → evaluate → connect → use |
 | **Competition** | Millions of websites | Thousands of MCP servers |
 
+The "discovery mechanism" row covers more than one file. An agent can read four things at known addresses without ever rendering a page:
+
+![Four discovery surfaces from finding a service to using it. 1 llms.txt at /llms.txt: Markdown with an H1 name, a short summary and lists of links to docs, read by LLMs reading the site's documentation; proposed September 2024. 2 MCP Registry at registry.modelcontextprotocol.io: self-reported metadata about public MCP servers, read by sub-registries and MCP clients; in preview since 8 September 2025. 3 A2A Agent Card at /.well-known/agent-card.json: JSON with name, description, skills (id, tags, examples) and securitySchemes, read by A2A client agents picking who to delegate to; A2A spec section 8.2. 4 MCP tools/list on a connected server: each tool's name, description and inputSchema, read by the model choosing which tool to call. The first three are read before connecting, the fourth after. Sources: llmstxt.org, MCP Registry preview announcement, A2A specification, MCP specification.](/assets/images/aso-where-agents-look.svg)
+
 ## How AISO Works: A Real Example
 
 Say an agent needs to process payments. Here's what happens:
@@ -66,10 +70,10 @@ Say an agent needs to process payments. Here's what happens:
 ```
 Agent needs to process payments
   → Queries Agent Registry for "payment processing"
-  → Finds: Stripe Agent Card, PayPal Agent Card, Square Agent Card
+  → Finds: Agent Cards from three payment providers
   → Matches capabilities to requirements
   → Evaluates: pricing, reliability, features
-  → Selects: Stripe (best fit)
+  → Selects: the best fit
   → Connects via MCP server
   → Starts processing payments
   → Agent uses tool regularly → revenue
@@ -94,38 +98,48 @@ The Agent Card is your application's "homepage" for agents. Treat it like a land
 
 This is the agent equivalent of a homepage that says "We do stuff." No agent will connect to this.
 
-**Good Agent Card**:
+**Good Agent Card** (an illustrative provider, with fields named as in the A2A specification):
 ```json
 {
-  "name": "Stripe Payment Processing Agent",
-  "description": "Process credit card payments, manage subscriptions, handle refunds, and create invoices for your business. Supports 135+ currencies, 45+ countries, and PCI DSS Level 1 compliance.",
+  "name": "Acme Payments Agent",
+  "description": "Process card payments, manage subscriptions, handle refunds, and create invoices. Supports 135+ currencies and PCI DSS Level 1 compliance.",
+  "url": "https://agents.acme-pay.example/a2a",
+  "version": "1.0.0",
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"],
   "skills": [
     {
       "id": "process-payment",
       "name": "Process Payment",
-      "description": "Charge a credit card for a given amount with optional metadata. Returns payment status, charge ID, and receipt URL.",
+      "description": "Charge a card for a given amount with optional metadata. Returns payment status, charge ID, and receipt URL.",
       "tags": ["payment", "billing", "charge", "credit-card", "transaction"],
-      "inputModes": ["application/json"],
-      "outputModes": ["application/json"],
       "examples": [
-        {
-          "input": {"amount": 2999, "currency": "usd", "description": "Order #12345"},
-          "output": {"status": "succeeded", "chargeId": "ch_3N2x8e2eZvKYlo2C0B1b8b4g"}
-        }
+        "Charge $29.99 in USD for order #12345",
+        "Refund charge ch_3N2x8e in full"
       ]
     }
   ],
-  "authentication": {
-    "schemes": ["oauth2"],
-    "oauth2": {
-      "authorizationUrl": "https://dashboard.stripe.com/oauth/authorize",
-      "tokenUrl": "https://dashboard.stripe.com/oauth/token"
+  "securitySchemes": {
+    "oauth": {
+      "type": "oauth2",
+      "flows": {
+        "authorizationCode": {
+          "authorizationUrl": "https://auth.acme-pay.example/oauth/authorize",
+          "tokenUrl": "https://auth.acme-pay.example/oauth/token",
+          "scopes": { "payments:write": "Create charges and refunds" }
+        }
+      }
     }
-  }
+  },
+  "securityRequirements": [{ "oauth": ["payments:write"] }]
 }
 ```
 
+Skill `examples` are plain strings: sample requests an agent might send. Authentication is declared in `securitySchemes` and required through `securityRequirements`. The A2A spec has renamed fields between versions, so check the version you target.
+
 This is the agent equivalent of a landing page with clear value proposition, feature list, pricing, and signup flow.
+
+![An agent searches for "payment processing" and checks three illustrative Agent Cards in four steps. 1 Search reads name, description and tags. 2 Skill match reads skill description and input/output modes. 3 Trust the shape reads skill examples. 4 Connect reads the auth block, then the MCP server. Card A, rich (clear description, tagged skill, example call, OAuth declared): tagged "payment", JSON in and JSON out, sample request, connected. Card B, partial (clear description, skills with no examples): found, skill fits, loses to Card A at step 3, not chosen. Card C, "pay" ("handles payments", skills: []): nothing to match at step 1, never reaches steps 2 to 4. Pricing and reliability come last. Illustrative cards, not real registry results.](/assets/images/aso-card-filter.svg)
 
 ## MCP Server Optimization: Your New API Docs
 
@@ -136,7 +150,7 @@ Your MCP server is your application's "API" for agents. Optimize it for agent co
 - **Schema completeness**: Full JSON Schema for all inputs/outputs
 - **Error messages**: Structured error responses (not just HTTP status codes)
 - **Idempotency**: Safe to retry on failure
-- **Performance**: <100ms response time for simple operations
+- **Performance**: fast, predictable responses for simple operations (I'd aim for under 100ms)
 - **Rate limiting**: Clear rate limits documented
 - **Versioning**: Semantic versioning for API stability
 
@@ -195,21 +209,24 @@ Context tags:
 
 | Company | AISO Strategy | Status |
 |---------|---------------|--------|
-| Stripe | Agent Card + MCP server + comprehensive docs | Mature |
+| Stripe | API + MCP server + agent toolkit + comprehensive docs | Mature |
 | Twilio | API-first design + MCP server + CLI | Mature |
-| GitHub | CLI + API + MCP + Agent Cards | Mature |
+| GitHub | CLI + API + MCP server | Mature |
 | Notion | API + MCP server + semantic search | Growing |
 | Linear | API + MCP server + webhooks | Growing |
 | Figma | API + MCP server + design tokens | Growing |
 
+None of them publishes an A2A Agent Card that I could find; MCP servers and good docs are what they share.
+
 **What they have in common**:
-1. Complete Agent Cards with rich descriptions and examples
-2. MCP servers with well-documented tools
-3. Semantic tags for capability matching
-4. Comprehensive documentation for agent integration
-5. Reliable infrastructure with high uptime
+1. MCP servers with well-documented tools
+2. Clear capability descriptions that agents can match against
+3. Comprehensive documentation for agent integration
+4. Reliable infrastructure with high uptime
 
 ## AISO Metrics: How to Measure Success
+
+The targets are my own starting points, not industry benchmarks.
 
 | Metric | What It Measures | Target |
 |--------|------------------|--------|
@@ -231,14 +248,13 @@ Agent-to-Agent:
   Agent discovers app → Integrates via MCP → Uses app per API call
   Revenue: $Y/API call × volume
 
-Example:
-  Stripe processes $1B in payments/year
+Illustrative example:
+  A payments provider processes $1B in payments/year
   If 10% comes via agent integrations: $100M/year
-  At 2.9% fee: $2.9M/year in agent-originated revenue
-  Growing 40% YoY as agent adoption increases
+  At a 2.9% fee: $2.9M/year in agent-originated revenue
 ```
 
-## The Timeline
+## The Timeline (My Guess)
 
 **Near-term (1-2 years)**:
 - Agent Card registries emerge (GitHub-like for agents)
@@ -272,3 +288,5 @@ Build your Agent Card. Optimize your MCP server. Start doing AISO.
 - [A2A Protocol Specification](https://a2a-protocol.org/latest/specification/) — Agent-to-agent communication standard
 - [Model Context Protocol](https://modelcontextprotocol.io/introduction) — Standardized agent-tool integration
 - [MCP Servers Repository](https://github.com/modelcontextprotocol/servers) — Official MCP server implementations
+- [The /llms.txt file](https://llmstxt.org/) — Proposal for a Markdown index that language models can read
+- [Introducing the MCP Registry](https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/) — Preview launch of the official registry at registry.modelcontextprotocol.io

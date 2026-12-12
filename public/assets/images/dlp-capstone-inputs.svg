@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">What each stage of the route adds to the day 30 capstone</title>
+  <desc id="desc">The capstone pipeline has five layers, left to right: raw provider responses, standardised price records, disagreement checks, a daily price mart and a quality report. Raw provider responses draw on days 3–4 (files and formats), days 8–10 (Python, keep the raw payload) and days 11–12 (idempotent retries). Standardised price records draw on days 1–2 (schemas and keys), days 13–15 (staging models) and day 28 (a data contract). Disagreement checks draw on days 5–7 (SQL joins and window functions) and days 23–24 (record the disagreement, do not pick the convenient value). The daily price mart draws on days 13–15 (marts) and days 21–22 (grain and query cost). The quality report draws on days 18–20 (data tests) and days 23–24 (freshness, row counts and null rates). Under all five layers: days 16–17 dbt models with ref(), days 18–20 a schedule with retries, and days 25–26 version control, CI and lineage. After the capstone, four directions: analytics engineering builds on days 5–7 and 13–17; platform engineering on days 18–26; streaming on day 27; AI data engineering on days 28–29.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="740" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where each day shows up in the capstone</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The day 30 build ingests prices from two providers. Every layer of it uses something from an earlier stage.</text>
+
+    <!-- legend -->
+    <g font-size="12" fill="#a9bdd0">
+      <rect x="40" y="108" width="12" height="12" rx="3" fill="#6cb6ff"/><text x="58" y="119">Beginner 1–10</text>
+      <rect x="160" y="108" width="12" height="12" rx="3" fill="#c9a2ff"/><text x="178" y="119">Builder 11–20</text>
+      <rect x="282" y="108" width="12" height="12" rx="3" fill="#f0a35e"/><text x="300" y="119">Advanced 21–26</text>
+      <rect x="414" y="108" width="12" height="12" rx="3" fill="#f6f9fc"/><text x="432" y="119">Mastery direction 27–30</text>
+    </g>
+
+    <!-- chips: column 1 raw -->
+    <g font-size="12">
+      <rect x="40" y="140" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="52" y="159" fill="#6cb6ff" font-weight="700">DAYS 3–4</text>
+      <text x="52" y="178" fill="#a9bdd0">files and formats</text>
+      <rect x="40" y="196" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="52" y="215" fill="#6cb6ff" font-weight="700">DAYS 8–10</text>
+      <text x="52" y="234" fill="#a9bdd0">Python, keep the raw payload</text>
+      <rect x="40" y="252" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="52" y="271" fill="#c9a2ff" font-weight="700">DAYS 11–12</text>
+      <text x="52" y="290" fill="#a9bdd0">idempotent retries</text>
+
+      <!-- column 2 standardised -->
+      <rect x="270" y="140" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="282" y="159" fill="#6cb6ff" font-weight="700">DAYS 1–2</text>
+      <text x="282" y="178" fill="#a9bdd0">schemas and keys</text>
+      <rect x="270" y="196" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="282" y="215" fill="#c9a2ff" font-weight="700">DAYS 13–15</text>
+      <text x="282" y="234" fill="#a9bdd0">staging models</text>
+      <rect x="270" y="252" width="200" height="48" rx="8" fill="#1a2c44" stroke="#f6f9fc"/>
+      <text x="282" y="271" fill="#f6f9fc" font-weight="700">DAY 28</text>
+      <text x="282" y="290" fill="#a9bdd0">a data contract</text>
+
+      <!-- column 3 disagreement -->
+      <rect x="500" y="196" width="200" height="48" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="512" y="215" fill="#6cb6ff" font-weight="700">DAYS 5–7</text>
+      <text x="512" y="234" fill="#a9bdd0">SQL joins, window functions</text>
+      <rect x="500" y="252" width="200" height="48" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="512" y="271" fill="#f0a35e" font-weight="700">DAYS 23–24</text>
+      <text x="512" y="290" fill="#a9bdd0">record it, don't pick one</text>
+
+      <!-- column 4 mart -->
+      <rect x="730" y="196" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="742" y="215" fill="#c9a2ff" font-weight="700">DAYS 13–15</text>
+      <text x="742" y="234" fill="#a9bdd0">marts for consumers</text>
+      <rect x="730" y="252" width="200" height="48" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="742" y="271" fill="#f0a35e" font-weight="700">DAYS 21–22</text>
+      <text x="742" y="290" fill="#a9bdd0">grain and query cost</text>
+
+      <!-- column 5 quality -->
+      <rect x="960" y="196" width="200" height="48" rx="8" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="972" y="215" fill="#c9a2ff" font-weight="700">DAYS 18–20</text>
+      <text x="972" y="234" fill="#a9bdd0">data tests</text>
+      <rect x="960" y="252" width="200" height="48" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="972" y="271" fill="#f0a35e" font-weight="700">DAYS 23–24</text>
+      <text x="972" y="290" fill="#a9bdd0">freshness, row counts, nulls</text>
+    </g>
+
+    <!-- connectors chips to layers -->
+    <g stroke="#2a3f58" stroke-width="2">
+      <line x1="140" y1="300" x2="140" y2="326"/>
+      <line x1="370" y1="300" x2="370" y2="326"/>
+      <line x1="600" y1="300" x2="600" y2="326"/>
+      <line x1="830" y1="300" x2="830" y2="326"/>
+      <line x1="1060" y1="300" x2="1060" y2="326"/>
+    </g>
+
+    <!-- capstone layers -->
+    <g font-size="15" font-weight="700" fill="#f6f9fc" text-anchor="middle">
+      <rect x="40" y="326" width="200" height="76" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="140" y="358">Raw provider</text><text x="140" y="378">responses</text>
+      <rect x="270" y="326" width="200" height="76" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="370" y="358">Standardised</text><text x="370" y="378">price records</text>
+      <rect x="500" y="326" width="200" height="76" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="600" y="358">Disagreement</text><text x="600" y="378">checks</text>
+      <rect x="730" y="326" width="200" height="76" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="830" y="358">Daily price</text><text x="830" y="378">mart</text>
+      <rect x="960" y="326" width="200" height="76" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-width="1.5"/>
+      <text x="1060" y="358">Quality</text><text x="1060" y="378">report</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ar)">
+      <line x1="242" y1="364" x2="267" y2="364"/>
+      <line x1="472" y1="364" x2="497" y2="364"/>
+      <line x1="702" y1="364" x2="727" y2="364"/>
+      <line x1="932" y1="364" x2="957" y2="364"/>
+    </g>
+
+    <!-- foundation band -->
+    <rect x="40" y="420" width="1120" height="64" rx="12" fill="#1a2c44"/>
+    <text x="56" y="446" fill="#f6f9fc" font-size="13" font-weight="700">UNDER EVERY LAYER</text>
+    <g font-size="13">
+      <text x="56" y="468" fill="#c9a2ff" font-weight="700">Days 16–17</text><text x="150" y="468" fill="#a9bdd0">dbt models with ref()</text>
+      <text x="380" y="468" fill="#c9a2ff" font-weight="700">Days 18–20</text><text x="474" y="468" fill="#a9bdd0">a schedule that retries safely</text>
+      <text x="740" y="468" fill="#f0a35e" font-weight="700">Days 25–26</text><text x="834" y="468" fill="#a9bdd0">version control, CI, lineage</text>
+    </g>
+
+    <!-- directions -->
+    <text x="40" y="530" fill="#f6f9fc" font-size="17" font-weight="700">Then choose a direction</text>
+    <g font-size="13">
+      <rect x="40" y="548" width="265" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="576" fill="#f6f9fc" font-size="15" font-weight="700">Analytics engineering</text>
+      <text x="56" y="600" fill="#a9bdd0">SQL, dbt, semantic models,</text>
+      <text x="56" y="618" fill="#a9bdd0">stakeholder-facing marts</text>
+      <text x="56" y="648" font-weight="700"><tspan fill="#6cb6ff">Days 5–7</tspan><tspan fill="#a9bdd0">, </tspan><tspan fill="#c9a2ff">13–17</tspan></text>
+
+      <rect x="325" y="548" width="265" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="341" y="576" fill="#f6f9fc" font-size="15" font-weight="700">Platform engineering</text>
+      <text x="341" y="600" fill="#a9bdd0">orchestration, infrastructure,</text>
+      <text x="341" y="618" fill="#a9bdd0">reliability, cost control</text>
+      <text x="341" y="648" font-weight="700"><tspan fill="#c9a2ff">Days 18–20</tspan><tspan fill="#a9bdd0">, </tspan><tspan fill="#f0a35e">21–26</tspan></text>
+
+      <rect x="610" y="548" width="265" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="626" y="576" fill="#f6f9fc" font-size="15" font-weight="700">Streaming</text>
+      <text x="626" y="600" fill="#a9bdd0">event systems, stateful</text>
+      <text x="626" y="618" fill="#a9bdd0">processing, low latency</text>
+      <text x="626" y="648" fill="#f6f9fc" font-weight="700">Day 27</text>
+
+      <rect x="895" y="548" width="265" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="911" y="576" fill="#f6f9fc" font-size="15" font-weight="700">AI data engineering</text>
+      <text x="911" y="600" fill="#a9bdd0">retrieval pipelines, eval data,</text>
+      <text x="911" y="618" fill="#a9bdd0">tool contracts, agent observability</text>
+      <text x="911" y="648" fill="#f6f9fc" font-weight="700">Days 28–29</text>
+    </g>
+
+    <text x="40" y="712" fill="#6f8399" font-size="12">Layers from the day 30 capstone post; day-to-layer links drawn from this overview's day sections.</text>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Fixing a wrong ETH mapping: overwrite versus supersede</title>
+  <desc id="desc">Two ways to fix an exchange symbol ETH that mapped to the wrong canonical asset through a stale provider ID. Left, the bad path: update the mapping row in place, rerun the report, delete the old report, tell everyone it is fixed; afterwards nothing records what was wrong. Right, the better path leaves records in three tables. asset_provider_mappings: row 1, ETH to the stale provider ID, gets a valid_to and superseded_by 2; row 2, ETH to the correct ID, has a valid_from and a reason. data_corrections: one row with bad_run_id run_2026_07_28_090000, a correction_run_id, a reason, proposed_by and approved_by. Reports: daily_nav_2026_07_28_v1 kept with status superseded; daily_nav_2026_07_28_v2 current, linked to the correction. With these records the team can answer which mapping was wrong, which reports used it, which commit built them, which correction replaced them, who approved it, and which report version is current. Row values are illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The wrong ETH mapping, fixed two ways</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Both end with a correct report. Only one can still explain the wrong one.</text>
+
+    <!-- bad path -->
+    <rect x="40" y="112" width="300" height="400" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="58" y="140" fill="#a9bdd0" font-size="13" font-weight="700">UPDATE IN PLACE</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="58" y="178">1  update mapping row in place</text>
+      <text x="58" y="210">2  rerun report</text>
+      <text x="58" y="242">3  delete the old report</text>
+      <text x="58" y="274">4  tell everyone it is fixed</text>
+    </g>
+    <line x1="58" y1="300" x2="322" y2="300" stroke="#2a3f58"/>
+    <text x="58" y="328" fill="#a9bdd0" font-size="12">LEFT BEHIND</text>
+    <rect x="58" y="342" width="264" height="34" rx="6" fill="#0f1c2c" stroke="#2a3f58"/>
+    <text x="70" y="364" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">ETH → correct id</text>
+    <rect x="58" y="386" width="264" height="34" rx="6" fill="#0f1c2c" stroke="#2a3f58"/>
+    <text x="70" y="408" fill="#f6f9fc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">daily_nav_2026_07_28</text>
+    <text x="58" y="452" fill="#f0a35e" font-size="13">No record of the old mapping,</text>
+    <text x="58" y="472" fill="#f0a35e" font-size="13">the bad run, or the first report.</text>
+
+    <!-- good path -->
+    <rect x="370" y="112" width="790" height="400" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="388" y="140" fill="#6cb6ff" font-size="13" font-weight="700">SUPERSEDE AND REPUBLISH</text>
+
+    <g font-family="ui-monospace,Menlo,monospace" font-size="12.5">
+      <!-- mappings -->
+      <text x="388" y="174" fill="#c9a2ff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">asset_provider_mappings</text>
+      <rect x="388" y="184" width="360" height="54" rx="6" fill="#0f1c2c" stroke="#4f6780"/>
+      <text x="400" y="205" fill="#a9bdd0">1  ETH → stale provider id</text>
+      <text x="400" y="226" fill="#a9bdd0">   valid_to set, superseded_by 2</text>
+      <rect x="388" y="246" width="360" height="54" rx="6" fill="#0f1c2c" stroke="#c9a2ff"/>
+      <text x="400" y="267" fill="#f6f9fc">2  ETH → correct provider id</text>
+      <text x="400" y="288" fill="#f6f9fc">   valid_from, reason</text>
+
+      <!-- corrections -->
+      <text x="388" y="334" fill="#f0a35e" font-family="system-ui,sans-serif" font-size="12" font-weight="700">data_corrections</text>
+      <rect x="388" y="344" width="360" height="96" rx="6" fill="#0f1c2c" stroke="#f0a35e"/>
+      <text x="400" y="366" fill="#f6f9fc">bad_run_id  run_2026_07_28_090000</text>
+      <text x="400" y="387" fill="#f6f9fc">correction_run_id, reason</text>
+      <text x="400" y="408" fill="#f6f9fc">proposed_by</text>
+      <text x="400" y="429" fill="#f6f9fc">approved_by, approved_at</text>
+
+      <!-- reports -->
+      <text x="790" y="174" fill="#6cb6ff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">reports</text>
+      <rect x="790" y="184" width="350" height="54" rx="6" fill="#0f1c2c" stroke="#4f6780"/>
+      <text x="802" y="205" fill="#a9bdd0">daily_nav_2026_07_28_v1</text>
+      <text x="802" y="226" fill="#a9bdd0">status superseded, kept</text>
+      <rect x="790" y="246" width="350" height="54" rx="6" fill="#0f1c2c" stroke="#6cb6ff"/>
+      <text x="802" y="267" fill="#f6f9fc">daily_nav_2026_07_28_v2</text>
+      <text x="802" y="288" fill="#f6f9fc">current, built by correction run</text>
+    </g>
+    <!-- links -->
+    <g stroke="#6cb6ff" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M748 392 C 800 392, 830 350, 860 304"/>
+      <path d="M752 211 L 786 211"/>
+    </g>
+    <text x="769" y="194" fill="#a9bdd0" font-size="10" text-anchor="middle">used</text>
+    <text x="842" y="372" fill="#a9bdd0" font-size="11">replaces v1</text>
+
+    <text x="790" y="430" fill="#a9bdd0" font-size="12">Each run also logs its git_sha,</text>
+    <text x="790" y="448" fill="#a9bdd0" font-size="12">so v1 and v2 both point to the</text>
+    <text x="790" y="466" fill="#a9bdd0" font-size="12">commit that built them.</text>
+
+    <!-- questions -->
+    <text x="40" y="550" fill="#f6f9fc" font-size="14" font-weight="700">Questions the right-hand path can still answer</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="40" y="580">which mapping was wrong</text>
+      <text x="300" y="580">which reports used it</text>
+      <text x="540" y="580">which commit built them</text>
+      <text x="800" y="580">which correction replaced them</text>
+      <text x="40" y="604">who approved the correction</text>
+      <text x="300" y="604">which report version is current</text>
+    </g>
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Steps and table columns from the post's schemas. Row values are illustrative.</text>
+  </g>
+</svg>

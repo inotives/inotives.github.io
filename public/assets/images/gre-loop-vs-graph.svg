@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One open loop versus a graph with a loop inside one node</title>
+  <desc id="desc">Left, the loop: planner, tool call, observation, back to planner, repeated until the agent decides it is done. It leaves open where the agent can go next, when it stops, where a human approves, what state survives a crash and which path caused a bad output. Right, the same work as a graph. Nodes: receive request, classify task, gather context, choose path, run specialist agent, validate output, human review, publish. Edges: choose path routes to the specialist agent or to other routes. Validate output goes to publish when it passes and the task is safe, to human review when it is risky, and back to the specialist agent to revise when it fails. Human review approves to publish or sends the work back to revise. The specialist agent node contains the original planner, tool, observation loop. A state object of request, task type, context, draft, validation result and approval status moves through every node and is saved at each step so the workflow can resume.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The loop moves inside a node</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same agent work. On the right, the graph decides where it may run and what happens before and after.</text>
+
+    <!-- left panel: loop -->
+    <rect x="40" y="112" width="340" height="440" rx="14" fill="#0f1d2f"/>
+    <text x="60" y="142" fill="#f0a35e" font-size="12" font-weight="700" letter-spacing="1">LOOP ENGINEERING</text>
+    <circle cx="210" cy="262" r="78" fill="none" stroke="#2a3f58" stroke-width="2" stroke-dasharray="5 5"/>
+    <g font-size="13" text-anchor="middle">
+      <rect x="160" y="168" width="100" height="34" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="210" y="190" fill="#f6f9fc">planner</text>
+      <rect x="248" y="290" width="104" height="34" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="300" y="312" fill="#f6f9fc">tool call</text>
+      <rect x="66" y="290" width="112" height="34" rx="8" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="122" y="312" fill="#f6f9fc">observation</text>
+    </g>
+    <path d="M262 198 Q292 228 296 284" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <path d="M246 330 Q210 350 182 324" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <path d="M120 288 Q124 228 158 198" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="210" y="372" fill="#a9bdd0" font-size="13" text-anchor="middle">repeat until the agent says done</text>
+    <line x1="60" y1="394" x2="360" y2="394" stroke="#2a3f58"/>
+    <text x="60" y="420" fill="#f6f9fc" font-size="13" font-weight="700">Left to the model:</text>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="60" y="444">where can it go next?</text>
+      <text x="60" y="466">when should it stop?</text>
+      <text x="60" y="488">where does a human approve?</text>
+      <text x="60" y="510">what survives a crash?</text>
+      <text x="60" y="532">which path caused the bad output?</text>
+    </g>
+
+    <!-- right panel: graph -->
+    <rect x="400" y="112" width="760" height="440" rx="14" fill="#0f1d2f"/>
+    <text x="420" y="142" fill="#6cb6ff" font-size="12" font-weight="700" letter-spacing="1">GRAPH ENGINEERING</text>
+
+    <g font-size="13" text-anchor="middle">
+      <!-- row 1 -->
+      <rect x="420" y="160" width="160" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="500" y="185" fill="#f6f9fc">receive request</text>
+      <rect x="606" y="160" width="160" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="686" y="185" fill="#f6f9fc">classify task</text>
+      <rect x="792" y="160" width="160" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="872" y="185" fill="#f6f9fc">gather context</text>
+      <rect x="978" y="160" width="160" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1058" y="185" fill="#f6f9fc">choose path</text>
+
+      <!-- row 2 -->
+      <rect x="420" y="270" width="250" height="150" rx="10" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="545" y="294" fill="#f6f9fc" font-weight="700">run specialist agent</text>
+      <rect x="700" y="320" width="140" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="770" y="345" fill="#f6f9fc">validate output</text>
+      <rect x="880" y="410" width="130" height="40" rx="8" fill="#2c2445" stroke="#c9a2ff" stroke-dasharray="5 3"/>
+      <text x="945" y="435" fill="#f6f9fc">human review</text>
+      <rect x="1040" y="320" width="100" height="40" rx="8" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="1090" y="345" fill="#f6f9fc">publish</text>
+    </g>
+
+    <!-- mini loop inside specialist node -->
+    <g font-size="11" text-anchor="middle">
+      <rect x="436" y="306" width="218" height="100" rx="8" fill="#0f1d2f"/>
+      <rect x="505" y="314" width="80" height="24" rx="6" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="545" y="330" fill="#f6f9fc">planner</text>
+      <rect x="568" y="372" width="78" height="24" rx="6" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="607" y="388" fill="#f6f9fc">tool call</text>
+      <rect x="444" y="372" width="84" height="24" rx="6" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="486" y="388" fill="#f6f9fc">observation</text>
+    </g>
+    <path d="M585 330 Q604 340 606 366" fill="none" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#ao)"/>
+    <path d="M566 384 H534" fill="none" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#ao)"/>
+    <path d="M484 370 Q486 336 501 328" fill="none" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#ao)"/>
+
+    <!-- edges row 1 -->
+    <path d="M580 180 H600" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M766 180 H786" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M952 180 H972" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <!-- choose path -> specialist -->
+    <path d="M1058 200 V232 H545 V264" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M1100 200 V250" fill="none" stroke="#4f6780" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="1092" y="252" fill="#6f8aa3" font-size="11" text-anchor="end">other routes</text>
+    <!-- specialist -> validate -->
+    <path d="M670 340 H694" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <!-- validate -> publish -->
+    <path d="M840 340 H1034" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="937" y="332" fill="#a9bdd0" font-size="11" text-anchor="middle">passes, low risk</text>
+    <!-- validate -> human review -->
+    <path d="M800 360 V430 H874" fill="none" stroke="#c9a2ff" stroke-width="2" marker-end="url(#ap)"/>
+    <text x="808" y="400" fill="#c9a2ff" font-size="11">risky</text>
+    <!-- human review -> publish -->
+    <path d="M1010 430 H1090 V366" fill="none" stroke="#c9a2ff" stroke-width="2" marker-end="url(#ap)"/>
+    <text x="1050" y="422" fill="#c9a2ff" font-size="11" text-anchor="middle">approve</text>
+    <!-- validate fails -> revise back -->
+    <path d="M740 360 V470 H580 V426" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="660" y="463" fill="#f0a35e" font-size="11" text-anchor="middle">fails: revise</text>
+    <!-- human rejects -> revise -->
+    <path d="M945 450 V490 H520 V426" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+    <text x="840" y="484" fill="#f0a35e" font-size="11" text-anchor="middle">reject: revise</text>
+
+    <!-- state bar -->
+    <rect x="420" y="506" width="720" height="32" rx="8" fill="#13263b" stroke="#2a3f58"/>
+    <text x="436" y="527" fill="#6cb6ff" font-size="12" font-weight="700">STATE</text>
+    <text x="486" y="527" fill="#a9bdd0" font-size="12">request · task type · context · draft · validation · approval, saved after each node</text>
+
+    <text x="40" y="582" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Graphs outside, loops inside nodes.</tspan> Edges carry the policy; the agent still reasons inside its node.</text>
+    <text x="40" y="610" fill="#6f8aa3" font-size="12">Nodes follow the post's example graph. Illustrative, not a specific framework's API.</text>
+  </g>
+</svg>

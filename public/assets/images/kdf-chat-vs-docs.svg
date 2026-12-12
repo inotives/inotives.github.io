@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">What happens to a project rule kept in chat memory versus in a committed doc</title>
+  <desc id="desc">Six events, each with the outcome for a rule held only in chat memory and for the same rule in a committed doc under docs/. The chat is deleted or the session ends: chat memory loses it; the doc is still in the repo. The context is compacted: chat memory keeps a summary and details can drop; the doc is re-read in full from the file. The team switches agent tools: chat memory stays with the old tool; any tool can read the file. A different agent joins tomorrow: it never saw the chat; AGENTS.md points it to the doc. A fresh checkout on another machine: nothing from the chat comes with it; the doc is in every checkout. The decision turns out wrong: with chat memory you hunt for the conversation that held the reasoning; with the doc you update it in a new commit and the history shows what changed and when.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where a project rule survives</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The same rule, "raw tables are append-only", kept in chat memory or committed under docs/.</text>
+
+    <text x="56" y="130" fill="#6f8aa3" font-size="12" font-weight="700" letter-spacing="1">EVENT</text>
+    <text x="420" y="130" fill="#f0a35e" font-size="12" font-weight="700" letter-spacing="1">CHAT MEMORY</text>
+    <text x="800" y="130" fill="#6cb6ff" font-size="12" font-weight="700" letter-spacing="1">COMMITTED DOC</text>
+
+    <g font-size="15">
+      <rect x="40" y="144" width="1120" height="54" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="177" fill="#f6f9fc" font-weight="700">Chat deleted, session ends</text>
+      <text x="420" y="177" fill="#f0a35e">✗ gone</text>
+      <text x="800" y="177" fill="#6cb6ff">✓ still in the repo</text>
+
+      <rect x="40" y="206" width="1120" height="54" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="239" fill="#f6f9fc" font-weight="700">Context compacted</text>
+      <text x="420" y="239" fill="#f0a35e">~ summarised, details can drop</text>
+      <text x="800" y="239" fill="#6cb6ff">✓ re-read in full from the file</text>
+
+      <rect x="40" y="268" width="1120" height="54" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="301" fill="#f6f9fc" font-weight="700">Switch agent tools</text>
+      <text x="420" y="301" fill="#f0a35e">✗ stays with the old tool</text>
+      <text x="800" y="301" fill="#6cb6ff">✓ any tool reads the file</text>
+
+      <rect x="40" y="330" width="1120" height="54" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="363" fill="#f6f9fc" font-weight="700">Different agent joins tomorrow</text>
+      <text x="420" y="363" fill="#f0a35e">✗ never saw the chat</text>
+      <text x="800" y="363" fill="#6cb6ff">✓ AGENTS.md points it there</text>
+
+      <rect x="40" y="392" width="1120" height="54" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="425" fill="#f6f9fc" font-weight="700">Fresh checkout elsewhere</text>
+      <text x="420" y="425" fill="#f0a35e">✗ nothing comes with it</text>
+      <text x="800" y="425" fill="#6cb6ff">✓ in every checkout</text>
+
+      <rect x="40" y="454" width="1120" height="74" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="487" fill="#f6f9fc" font-weight="700">Decision turns out wrong</text>
+      <text x="420" y="487" fill="#f0a35e">✗ hunt for the conversation</text>
+      <text x="420" y="508" fill="#a9bdd0" font-size="13">that held the reasoning</text>
+      <text x="800" y="487" fill="#6cb6ff">✓ update it in a new commit</text>
+      <text x="800" y="508" fill="#a9bdd0" font-size="13">history shows what changed and when</text>
+    </g>
+
+    <text x="40" y="560" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Chat memory helps during a session.</tspan> Committed docs carry the rule to the next one.</text>
+    <text x="40" y="584" fill="#6f8aa3" font-size="12">Illustrative comparison. Events and outcomes from the post's handoff section.</text>
+  </g>
+</svg>

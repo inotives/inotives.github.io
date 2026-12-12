@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Five places an agent should stay out of, and what to give it instead</title>
+  <desc id="desc">Five no-go zones from the post. One: write access to production data. What goes wrong: a wrong mutation changes real state, and "the model probably will not run delete" is not a control. Give instead: drafted SQL, a migration or a pull request; execute only inside a workflow with approval, audit, rollback and idempotency. Two: secrets, credentials, session tokens, private keys, auth tables, password hashes and integration tokens. Reading the table is already the breach, so read-only does not help. Give instead: nothing; keep them out of scope. Three: broad customer PII tables. The workflow needed a name or an email, but the table holds every other field too. Give instead: a view with only the fields the workflow needs. Four: trading, compliance or financial reporting tables without freshness and lineage metadata. Stale data still looks like a number. Give instead: curated marts that carry freshness and lineage. Five: raw vendor payloads for user-facing answers. Raw data may be incomplete, duplicated, unmapped, stale or semantically odd. Give instead: marts with canonical asset ids; raw stays source truth.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where the agent stays out</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Five no-go zones. In most of them a read-only role would not have helped.</text>
+
+    <g font-size="13" font-weight="700">
+      <text x="56" y="128" fill="#f0a35e">KEEP THE AGENT OUT OF</text>
+      <text x="440" y="128" fill="#c9a2ff">WHAT GOES WRONG</text>
+      <text x="820" y="128" fill="#6cb6ff">GIVE IT INSTEAD</text>
+    </g>
+
+    <g font-size="13.5">
+      <!-- row 1 -->
+      <rect x="40" y="142" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="172" fill="#f6f9fc" font-weight="700">Writes to production data</text>
+      <text x="56" y="194" fill="#a9bdd0" font-size="12.5">create, update, delete</text>
+      <text x="440" y="172" fill="#f6f9fc">A wrong mutation changes real state.</text>
+      <text x="440" y="194" fill="#a9bdd0" font-size="12.5">"It probably won't run delete" is not a control.</text>
+      <text x="820" y="172" fill="#f6f9fc">Drafted SQL, a migration or a PR</text>
+      <text x="820" y="194" fill="#a9bdd0" font-size="12.5">executed only with approval, audit,</text>
+      <text x="820" y="212" fill="#a9bdd0" font-size="12.5">rollback and idempotency</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="234" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="264" fill="#f6f9fc" font-weight="700">Secrets and auth tables</text>
+      <text x="56" y="286" fill="#a9bdd0" font-size="12.5">credentials, session tokens, private keys,</text>
+      <text x="56" y="304" fill="#a9bdd0" font-size="12.5">password hashes, integration tokens</text>
+      <text x="440" y="264" fill="#f6f9fc">Reading the table is already the breach.</text>
+      <text x="440" y="286" fill="#a9bdd0" font-size="12.5">Read-only changes nothing here.</text>
+      <text x="820" y="264" fill="#f6f9fc">Nothing</text>
+      <text x="820" y="286" fill="#a9bdd0" font-size="12.5">kept out of scope entirely</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="326" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="356" fill="#f6f9fc" font-weight="700">Broad customer PII</text>
+      <text x="56" y="378" fill="#a9bdd0" font-size="12.5">whole customer tables "just in case"</text>
+      <text x="440" y="356" fill="#f6f9fc">The workflow needed a name or email.</text>
+      <text x="440" y="378" fill="#a9bdd0" font-size="12.5">The table hands over every other field too.</text>
+      <text x="820" y="356" fill="#f6f9fc">A view with only the needed fields</text>
+      <text x="820" y="378" fill="#a9bdd0" font-size="12.5">not the table they happen to live in</text>
+
+      <!-- row 4 -->
+      <rect x="40" y="418" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="448" fill="#f6f9fc" font-weight="700">Trading, compliance, reporting</text>
+      <text x="56" y="470" fill="#a9bdd0" font-size="12.5">tables with no freshness or</text>
+      <text x="56" y="488" fill="#a9bdd0" font-size="12.5">lineage metadata</text>
+      <text x="440" y="448" fill="#f6f9fc">Stale data still looks like a number.</text>
+      <text x="440" y="470" fill="#a9bdd0" font-size="12.5">In crypto it can be worse than missing data.</text>
+      <text x="820" y="448" fill="#f6f9fc">Curated marts that carry</text>
+      <text x="820" y="470" fill="#a9bdd0" font-size="12.5">freshness status and lineage</text>
+
+      <!-- row 5 -->
+      <rect x="40" y="510" width="1120" height="82" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="540" fill="#f6f9fc" font-weight="700">Raw vendor payloads</text>
+      <text x="56" y="562" fill="#a9bdd0" font-size="12.5">for user-facing answers</text>
+      <text x="440" y="540" fill="#f6f9fc">Source truth, not consumer truth.</text>
+      <text x="440" y="562" fill="#a9bdd0" font-size="12.5">Incomplete, duplicated, unmapped, stale, odd.</text>
+      <text x="820" y="540" fill="#f6f9fc">Marts with canonical asset ids</text>
+      <text x="820" y="562" fill="#a9bdd0" font-size="12.5">raw stays raw, behind staging</text>
+    </g>
+
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Zones and alternatives from the post's list. Not exhaustive.</text>
+  </g>
+</svg>

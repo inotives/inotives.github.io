@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+  <title id="title">Why agent-pipe needs a deterministic local_id</title>
+  <desc id="desc">Illustrative. The same batch of three CoinGecko records, coins/bitcoin, coins/ethereum and coins/solana, is ingested into agent-pipe's SQLite store and then rerun. Left, local_id is a fresh random UUID on every write: the rerun inserts three new ids, the store holds 6 rows for 3 records, and the problem surfaces later as a failing unique test in market-pipe, far from where it started. Right, local_id is a hash of project_id, entity and the source key: the rerun produces the same three ids, the write is an upsert, and the store still holds 3 rows. The check belongs at ingestion: a rerun must not change the row count.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="610" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same batch, run twice</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Three CoinGecko records land in agent-pipe's SQLite store, then the run is retried. How local_id is made decides what the retry does.</text>
+
+    <rect x="40" y="112" width="520" height="420" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="60" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Random local_id</text>
+    <text x="60" y="174" fill="#a9bdd0" font-size="14" font-family="ui-monospace,Menlo,monospace">local_id = uuid4()</text>
+    <text x="60" y="202" fill="#a9bdd0" font-size="13">Every write gets a new id, so the rerun inserts.</text>
+    <text x="60" y="222" fill="#a9bdd0" font-size="13">Rows from the rerun are highlighted.</text>
+    <text x="60" y="250" fill="#f0a35e" font-size="13" font-weight="700">AFTER RUN 1 AND A RERUN: 6 ROWS</text>
+    <rect x="60" y="264" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="72" y="283" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">7f3a…e1</text>
+    <text x="250" y="283" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/bitcoin</text>
+    <rect x="60" y="298" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="72" y="317" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">c09b…42</text>
+    <text x="250" y="317" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/ethereum</text>
+    <rect x="60" y="332" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="72" y="351" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">1d6e…9a</text>
+    <text x="250" y="351" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/solana</text>
+    <rect x="60" y="366" width="480" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="72" y="385" fill="#f0a35e" font-size="13" font-family="ui-monospace,Menlo,monospace">a85c…07</text>
+    <text x="250" y="385" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/bitcoin</text>
+    <rect x="60" y="400" width="480" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="72" y="419" fill="#f0a35e" font-size="13" font-family="ui-monospace,Menlo,monospace">3be1…d5</text>
+    <text x="250" y="419" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/ethereum</text>
+    <rect x="60" y="434" width="480" height="28" rx="6" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="72" y="453" fill="#f0a35e" font-size="13" font-family="ui-monospace,Menlo,monospace">f472…6c</text>
+    <text x="250" y="453" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/solana</text>
+    <text x="60" y="490" fill="#f0a35e" font-size="14" font-weight="700">Found later: unique test fails in market-pipe</text>
+    <text x="60" y="512" fill="#a9bdd0" font-size="13">The symptom shows up in another system, after dbt runs.</text>
+
+    <rect x="640" y="112" width="520" height="420" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="660" y="146" fill="#f6f9fc" font-size="18" font-weight="700">Deterministic local_id</text>
+    <text x="660" y="174" fill="#a9bdd0" font-size="14" font-family="ui-monospace,Menlo,monospace">local_id = hash(project_id, entity, source key)</text>
+    <text x="660" y="202" fill="#a9bdd0" font-size="13">The rerun computes the same ids, so it upserts.</text>
+    <text x="660" y="222" fill="#a9bdd0" font-size="13">Payload and metadata are replaced in place.</text>
+    <text x="660" y="250" fill="#6cb6ff" font-size="13" font-weight="700">AFTER RUN 1 AND A RERUN: 3 ROWS</text>
+    <rect x="660" y="264" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="672" y="283" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">e4c1…b0</text>
+    <text x="850" y="283" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/bitcoin</text>
+    <rect x="660" y="298" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="672" y="317" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">92af…3d</text>
+    <text x="850" y="317" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/ethereum</text>
+    <rect x="660" y="332" width="480" height="28" rx="6" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="672" y="351" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">5b07…f8</text>
+    <text x="850" y="351" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">coins/solana</text>
+    <text x="660" y="490" fill="#6cb6ff" font-size="14" font-weight="700">Checked at ingestion: a rerun leaves 3 rows</text>
+    <text x="660" y="512" fill="#a9bdd0" font-size="13">The invariant sits where the identity is created.</text>
+
+    <text x="40" y="576" fill="#7f93a8" font-size="12">Illustrative ids, shortened. Hash inputs are one possible choice; the post requires only that local_id is deterministic and reruns do not duplicate.</text>
+  </g>
+</svg>

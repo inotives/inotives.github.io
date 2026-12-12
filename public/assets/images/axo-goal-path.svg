@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+  <title id="title">The eight-stage agent goal path, with and without AXO</title>
+  <desc id="desc">Eight stages and what AXO adds at each: 1 Discovery, an Agent Card, semantic tags and registry listing; 2 Understanding, tool docs, examples and schemas; 3 Authentication, a simple auth flow, clear errors and token handling; 4 Capability matching, granular tools, flexible parameters and several routes; 5 Error handling, typed errors, retry guidance and fallbacks; 6 State management, idempotent calls, stateless design and checkpoints; 7 Completion, a success signal, receipt and audit trail; 8 Feedback, a structured reply, next steps and integrations. The office-supplies example run twice. With an API connection only, the agent skips stages 1 and 2, calls POST /api/orders, gets 401, retries with the wrong token, gets 403 and gives up at stage 3; stages 4 to 8 are never reached and the goal fails. With AXO, the agent finds the Agent Card (office supplies, 500k+ products, MCP server) at stage 1, gets an OAuth token with scopes products:read and orders:write at stage 3, searches for paper, adds 5 to the cart and checks delivery in 3 calls at stage 4, and at stage 7 POST /api/orders returns order_id, confirmation and tracking_url; the goal is achieved. Stages 2, 5, 6 and 8 are not exercised by this happy path.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="610" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same order, eight stages, two outcomes</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Without AXO the agent jumps straight to the order endpoint and dies at authentication.</text>
+
+    <text x="40" y="136" fill="#f6f9fc" font-size="14" font-weight="700">What AXO adds</text>
+    <text x="40" y="158" fill="#a9bdd0" font-size="12">at each stage of</text>
+    <text x="40" y="176" fill="#a9bdd0" font-size="12">the goal path</text>
+    <rect x="200" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="208" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">1 DISCOVERY</text>
+    <text x="208" y="164" fill="#a9bdd0" font-size="11.5">Agent Card,</text>
+    <text x="208" y="184" fill="#a9bdd0" font-size="11.5">semantic tags,</text>
+    <text x="208" y="204" fill="#a9bdd0" font-size="11.5">registry listing</text>
+    <rect x="320" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="328" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">2 UNDERSTAND</text>
+    <text x="328" y="164" fill="#a9bdd0" font-size="11.5">tool docs,</text>
+    <text x="328" y="184" fill="#a9bdd0" font-size="11.5">examples,</text>
+    <text x="328" y="204" fill="#a9bdd0" font-size="11.5">schemas</text>
+    <rect x="440" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="448" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">3 AUTH</text>
+    <text x="448" y="164" fill="#a9bdd0" font-size="11.5">simple auth flow,</text>
+    <text x="448" y="184" fill="#a9bdd0" font-size="11.5">clear errors,</text>
+    <text x="448" y="204" fill="#a9bdd0" font-size="11.5">token handling</text>
+    <rect x="560" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="568" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">4 MATCHING</text>
+    <text x="568" y="164" fill="#a9bdd0" font-size="11.5">granular tools,</text>
+    <text x="568" y="184" fill="#a9bdd0" font-size="11.5">flexible params,</text>
+    <text x="568" y="204" fill="#a9bdd0" font-size="11.5">several routes</text>
+    <rect x="680" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="688" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">5 ERRORS</text>
+    <text x="688" y="164" fill="#a9bdd0" font-size="11.5">typed errors,</text>
+    <text x="688" y="184" fill="#a9bdd0" font-size="11.5">retry guidance,</text>
+    <text x="688" y="204" fill="#a9bdd0" font-size="11.5">fallbacks</text>
+    <rect x="800" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="808" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">6 STATE</text>
+    <text x="808" y="164" fill="#a9bdd0" font-size="11.5">idempotent calls,</text>
+    <text x="808" y="184" fill="#a9bdd0" font-size="11.5">stateless design,</text>
+    <text x="808" y="204" fill="#a9bdd0" font-size="11.5">checkpoints</text>
+    <rect x="920" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="928" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">7 COMPLETION</text>
+    <text x="928" y="164" fill="#a9bdd0" font-size="11.5">success signal,</text>
+    <text x="928" y="184" fill="#a9bdd0" font-size="11.5">receipt,</text>
+    <text x="928" y="204" fill="#a9bdd0" font-size="11.5">audit trail</text>
+    <rect x="1040" y="112" width="112" height="124" rx="10" fill="#1a2c44"/>
+    <text x="1048" y="136" fill="#6cb6ff" font-size="11.5" font-weight="700">8 FEEDBACK</text>
+    <text x="1048" y="164" fill="#a9bdd0" font-size="11.5">structured reply,</text>
+    <text x="1048" y="184" fill="#a9bdd0" font-size="11.5">next steps,</text>
+    <text x="1048" y="204" fill="#a9bdd0" font-size="11.5">integrations</text>
+
+    <text x="40" y="290" fill="#f6f9fc" font-size="14" font-weight="700">API connection only</text>
+    <text x="40" y="312" fill="#a9bdd0" font-size="12">2 calls, 2 errors</text>
+    <rect x="40" y="330" width="130" height="30" rx="15" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="105" y="350" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Goal: FAILED</text>
+    <rect x="200" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="256.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">skipped</text>
+    <rect x="320" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="376.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">skipped</text>
+    <rect x="440" y="262" width="112" height="120" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="448" y="284" fill="#f6f9fc" font-size="11.5">POST /api/orders</text>
+    <text x="448" y="304" fill="#f0a35e" font-size="11.5" font-weight="700">→ 401</text>
+    <text x="448" y="324" fill="#f6f9fc" font-size="11.5">wrong token</text>
+    <text x="448" y="344" fill="#f0a35e" font-size="11.5" font-weight="700">→ 403</text>
+    <text x="448" y="364" fill="#f0a35e" font-size="11.5" font-weight="700">gives up</text>
+    <rect x="560" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="616.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">never reached</text>
+    <rect x="680" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="736.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">never reached</text>
+    <rect x="800" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="856.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">never reached</text>
+    <rect x="920" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="976.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">never reached</text>
+    <rect x="1040" y="262" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="1096.0" y="327" fill="#4f6780" font-size="12" text-anchor="middle">never reached</text>
+
+    <text x="40" y="432" fill="#f6f9fc" font-size="14" font-weight="700">With AXO</text>
+    <text x="40" y="454" fill="#a9bdd0" font-size="12">discover, auth,</text>
+    <text x="40" y="472" fill="#a9bdd0" font-size="12">3 calls, order</text>
+    <rect x="40" y="484" width="150" height="30" rx="15" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="115" y="504" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">Goal: ACHIEVED</text>
+    <rect x="200" y="404" width="112" height="120" rx="10" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="208" y="428" fill="#f6f9fc" font-size="11.5">Agent Card:</text>
+    <text x="208" y="448" fill="#f6f9fc" font-size="11.5">office supplies,</text>
+    <text x="208" y="468" fill="#f6f9fc" font-size="11.5">500k+ products,</text>
+    <text x="208" y="488" fill="#f6f9fc" font-size="11.5">MCP server</text>
+    <rect x="320" y="404" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="376.0" y="469" fill="#4f6780" font-size="12" text-anchor="middle">not exercised</text>
+    <rect x="440" y="404" width="112" height="120" rx="10" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="448" y="428" fill="#f6f9fc" font-size="11.5">OAuth, scopes</text>
+    <text x="448" y="448" fill="#f6f9fc" font-size="11.5">products:read</text>
+    <text x="448" y="468" fill="#f6f9fc" font-size="11.5">orders:write</text>
+    <rect x="560" y="404" width="112" height="120" rx="10" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="568" y="428" fill="#f6f9fc" font-size="11.5">search paper,</text>
+    <text x="568" y="448" fill="#f6f9fc" font-size="11.5">add 5 to cart,</text>
+    <text x="568" y="468" fill="#f6f9fc" font-size="11.5">check delivery:</text>
+    <text x="568" y="488" fill="#f6f9fc" font-size="11.5">3 calls</text>
+    <rect x="680" y="404" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="736.0" y="469" fill="#4f6780" font-size="12" text-anchor="middle">not exercised</text>
+    <rect x="800" y="404" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="856.0" y="469" fill="#4f6780" font-size="12" text-anchor="middle">not exercised</text>
+    <rect x="920" y="404" width="112" height="120" rx="10" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="928" y="428" fill="#f6f9fc" font-size="11.5">POST /api/orders</text>
+    <text x="928" y="448" fill="#f6f9fc" font-size="11.5">→ order_id,</text>
+    <text x="928" y="468" fill="#f6f9fc" font-size="11.5">confirmation,</text>
+    <text x="928" y="488" fill="#f6f9fc" font-size="11.5">tracking_url</text>
+    <rect x="1040" y="404" width="112" height="120" rx="10" fill="#0f1d2f"/>
+    <text x="1096.0" y="469" fill="#4f6780" font-size="12" text-anchor="middle">not exercised</text>
+
+    <text x="40" y="562" fill="#a9bdd0" font-size="14">Stages 2, 5, 6 and 8 matter when the run isn't clean: a context reset, a stock error, a report back to the user.</text>
+    <text x="40" y="588" fill="#6f8aa3" font-size="12">Illustrative. Stages and the office-supplies example from this post.</text>
+  </g>
+</svg>

@@ -105,7 +105,9 @@ The selector can combine several signals:
 
 Do policy filtering before ranking when possible. There is no reason to show a deployment tool to a data-quality reviewer who cannot invoke it. This reduces both risk and ambiguity.
 
-Needle uses this pattern in a compact runtime: once a catalog has more than five tools, it embeds tools and the query, renders only the top five candidates, and rebuilds its grammar for that subset. OpenLocalAgent similarly retrieves across a large schema catalog before producing a constrained call. The implementation details differ; the system principle is the same.
+![Tool selection as a pipeline for the request "Why did the BTC/USDT disagreement alert fire?". The catalogue has six tools: get_price_disagreement, get_provider_freshness, get_raw_response_status and query_daily_market_mart are read-only, query_raw_provider_table reads raw tables, open_data_incident writes. Step 1, the policy filter for a read-only data-quality reviewer removes query_raw_provider_table (raw tables denied) and open_data_incident (side effect, no write scope), leaving 4 tools. Step 2 ranks them with illustrative scores: get_price_disagreement 0.94, get_provider_freshness 0.76, get_raw_response_status 0.62, query_daily_market_mart 0.48; if the top score is low or the top two are close, the selector abstains by asking for the missing ID, routing to a person or calling a low-risk discovery tool. Step 3, constrained decoding emits get_price_disagreement(run_id="run_92", symbol="BTC/USDT"). Step 4, the tool server checks that run_92 exists and belongs to this alert and that the caller's scope allows production-mart. Step 5, the call returns a typed result: a 125 bps gap and a Coinbase observation 18 minutes old, which feeds the next turn's retrieval.](/assets/images/tsr-pipeline.svg)
+
+Needle 2 uses this pattern in a compact runtime: once a catalog has more than five tools, it embeds tools and the query, renders only the top five candidates, and rebuilds its grammar for that subset. OpenLocalAgent similarly retrieves across a large schema catalog before producing a constrained call. The implementation details differ; the system principle is the same.
 
 ## Selection and arguments are different tests
 
@@ -137,6 +139,8 @@ It may still violate the tool contract. Good schemas narrow the available values
 ```python
 from typing import Annotated, Literal
 
+from pydantic import Field
+
 @tool
 def get_price_disagreement(
     run_id: Annotated[str, Field(pattern=r"^run_[0-9a-z_-]+$")],
@@ -163,6 +167,10 @@ The tool server is the final authority. An LLM should never be the only permissi
 A selector should be able to say "none of these tools apply." If every request must map to a tool, the agent will force a plausible action onto an unrelated question.
 
 OpenLocalAgent publishes a useful distinction in its tool-calling evaluation: full-call accuracy means both the correct tool and every argument are grounded exactly. It also measures abstention with a score threshold. In its published 18-tool example, adding the threshold reduced full-call accuracy slightly while providing an abstention result for requests that should not be routed automatically. With 1,000 distractor tools, full-call accuracy dropped further. Those figures are implementation-specific, but the lesson travels: a real catalog has distractors, and a safe system must measure refusal alongside selection.
+
+![OpenLocalAgent's ToolCaller benchmark on 18 multi-argument tools. With 18 tools: full-call 72%, tool@1 86%, args exact 84%. With 18 tools and min_score 0.12: full-call 69%, tool@1 83%, args exact 83%, and 75% of irrelevant queries declined. With 18 tools plus 1,000 distractors: full-call 58%, tool@1 72%, args exact 81%. Distractors cost 14 points of full-call and of tool@1 but only 3 points of argument accuracy.](/assets/images/tsr-distractors.svg)
+
+The distractors mostly break selection. Argument accuracy barely moves (84% to 81%), while tool@1 falls 14 points.
 
 For the market-data agent, abstention conditions can be explicit:
 
@@ -242,9 +250,8 @@ An agent with two tools needs good descriptions. An agent with two hundred tools
 ## References
 
 - [OpenLocalAgent](https://github.com/SangbumChoi/OpenLocalAgent)
-- [OpenLocalAgent tool-calling benchmark and design](https://github.com/SangbumChoi/OpenLocalAgent#reliable-tool-calling-on-your-tools--no-training-required)
-- [Needle 2](https://github.com/cactus-compute/needle)
-- [Needle tool retrieval API](https://github.com/cactus-compute/needle/blob/main/doc/apis.md#tool-retrieval)
+- [OpenLocalAgent tool-calling benchmark and design](https://github.com/SangbumChoi/OpenLocalAgent/blob/main/docs/TOOL_CALLING.md)
+- [Needle 2, now on the legacy branch of cactus-compute/cactus](https://github.com/cactus-compute/cactus/tree/legacy)
 - [Model Context Protocol tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 - [Right tools, right time: context over capability](/notes/2026-07-06-right-tools-right-time-context-over-capability)
 - [Needle 2: a 14MB model for tool calling](/notes/2026-08-25-needle-tiny-tool-calling-model)

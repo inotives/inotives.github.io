@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">How an agent decides how far to trust a memory note from frontmatter alone</title>
+  <desc id="desc">A note's frontmatter passes three checks before the agent reads the body. The example note has status stable, stale_after 2026-12-01, generated.by strata-researcher/0.3 and verified.by human:reviewer. Check 1, status: deprecated means keep it for history but not as current guidance (rank 4); draft means surface it only when the task asks for recent research (rank 3); stable, or no status, continues. Check 2, stale_after: if now is on or after stale_after the note is stale, drops out of current results and needs a re-check against its sources; otherwise it continues. Check 3, the trust tier from verified: any verifier with a human: actor means human-reviewed, preferred (rank 1); only non-human verifiers means machine-confirmed, used as supporting evidence (rank 2); no verified key means unverified, also supporting evidence (rank 2). The example note ends as human-reviewed. Below, Strata Memory's folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable with operational use, archived (proposed) to deprecated. An agent can set generated.by; only a human review, a deterministic check or a named approval adds verified.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three checks before the body is loaded</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each check reads one frontmatter field. The note's rank decides whether it is guidance, evidence or history.</text>
+
+    <!-- input -->
+    <rect x="40" y="116" width="250" height="160" rx="12" fill="#0f1d2f" stroke="#4f6780"/>
+    <text x="56" y="142" fill="#a9bdd0" font-size="12" font-weight="700">EXAMPLE NOTE, FRONTMATTER</text>
+    <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+      <text x="56" y="170">status: stable</text>
+      <text x="56" y="192">stale_after: 2026-12-01…</text>
+      <text x="56" y="214">generated.by:</text>
+      <text x="72" y="232" fill="#a9bdd0">strata-researcher/0.3</text>
+      <text x="56" y="254">verified.by: <tspan fill="#6cb6ff">human:reviewer</tspan></text>
+    </g>
+
+    <!-- gates -->
+    <g font-size="13">
+      <rect x="330" y="136" width="230" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="348" y="166" fill="#f0a35e" font-size="22" font-weight="700">1</text>
+      <text x="374" y="165" fill="#f6f9fc" font-size="15" font-weight="700">Lifecycle</text>
+      <text x="348" y="194" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">status</text>
+      <text x="348" y="220" fill="#a9bdd0">stable, or absent → next</text>
+
+      <rect x="600" y="136" width="230" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="618" y="166" fill="#f0a35e" font-size="22" font-weight="700">2</text>
+      <text x="644" y="165" fill="#f6f9fc" font-size="15" font-weight="700">Freshness</text>
+      <text x="618" y="194" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">stale_after</text>
+      <text x="618" y="220" fill="#a9bdd0">now &lt; stale_after → next</text>
+
+      <rect x="870" y="136" width="290" height="120" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="888" y="166" fill="#6cb6ff" font-size="22" font-weight="700">3</text>
+      <text x="914" y="165" fill="#f6f9fc" font-size="15" font-weight="700">Trust tier</text>
+      <text x="888" y="194" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">verified[].by</text>
+      <text x="888" y="220" fill="#a9bdd0">actor prefix sets the tier</text>
+    </g>
+    <path d="M290 196 H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M560 196 H596" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M830 196 H866" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- outcomes -->
+    <path d="M445 256 V290" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M715 256 V290" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M1015 256 V290" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <g font-size="12.5">
+      <rect x="330" y="296" width="230" height="82" rx="10" fill="#3a2a1c"/>
+      <text x="346" y="320" fill="#f0a35e" font-weight="700" font-family="ui-monospace,monospace">deprecated</text>
+      <text x="346" y="342" fill="#f6f9fc">History only, never current</text>
+      <text x="346" y="362" fill="#f6f9fc">guidance  <tspan fill="#a9bdd0">· rank 4</tspan></text>
+
+      <rect x="330" y="390" width="230" height="82" rx="10" fill="#3a2a1c"/>
+      <text x="346" y="414" fill="#f0a35e" font-weight="700" font-family="ui-monospace,monospace">draft</text>
+      <text x="346" y="436" fill="#f6f9fc">Only when the task asks for</text>
+      <text x="346" y="456" fill="#f6f9fc">recent research  <tspan fill="#a9bdd0">· rank 3</tspan></text>
+
+      <rect x="600" y="296" width="230" height="82" rx="10" fill="#3a2a1c"/>
+      <text x="616" y="320" fill="#f0a35e" font-weight="700" font-family="ui-monospace,monospace">now ≥ stale_after</text>
+      <text x="616" y="342" fill="#f6f9fc">Stale: out of current results,</text>
+      <text x="616" y="362" fill="#f6f9fc">re-check against sources</text>
+
+      <rect x="870" y="296" width="290" height="62" rx="10" fill="#1b3350" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="886" y="320" fill="#6cb6ff" font-weight="700">human:… actor → human-reviewed</text>
+      <text x="886" y="342" fill="#f6f9fc">Prefer as guidance  <tspan fill="#a9bdd0">· rank 1</tspan></text>
+
+      <rect x="870" y="368" width="290" height="62" rx="10" fill="#1b3350"/>
+      <text x="886" y="392" fill="#6cb6ff" font-weight="700">non-human only → machine-confirmed</text>
+      <text x="886" y="414" fill="#f6f9fc">Supporting evidence  <tspan fill="#a9bdd0">· rank 2</tspan></text>
+
+      <rect x="870" y="440" width="290" height="62" rx="10" fill="#1b3350"/>
+      <text x="886" y="464" fill="#6cb6ff" font-weight="700">no verified key → unverified</text>
+      <text x="886" y="486" fill="#f6f9fc">Supporting evidence  <tspan fill="#a9bdd0">· rank 2</tspan></text>
+    </g>
+    <text x="1015" y="524" fill="#6f8aa3" font-size="12" text-anchor="middle">example note lands in the top box</text>
+
+    <!-- strata mapping -->
+    <rect x="40" y="546" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="574" fill="#f6f9fc" font-size="14" font-weight="700">Strata Memory folders already carry the lifecycle</text>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="60" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">1_draft</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">draft</tspan></text>
+      <text x="250" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">2_knowledge</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">stable</tspan></text>
+      <text x="480" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">3_intelligence</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">stable</tspan> + operational use</text>
+      <text x="850" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">archived</tspan> (proposed) → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">deprecated</tspan></text>
+      <text x="60" y="626" fill="#6f8aa3" font-size="12">An agent may write generated.by. Only a human review, a deterministic check or a named approval adds verified.</text>
+    </g>
+
+    <text x="40" y="674" fill="#6f8aa3" font-size="12">Tiers, status values and the stale rule from OKF v0.2 §5.3–5.5. Ranks are this post's retrieval policy; the example note is illustrative.</text>
+  </g>
+</svg>

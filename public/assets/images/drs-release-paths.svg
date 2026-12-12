@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How a change reaches each environment from the two repositories</title>
+  <desc id="desc">Two release paths. Infrastructure repository, five steps: 1 a pull request changes one Terraform state; 2 terraform plan output is posted on the pull request; 3 the platform owner and security or governance review it; 4 a GitHub environment approval gates production; 5 CI assumes a role through short-lived OIDC credentials and runs terraform apply. Each environment, dev, staging and prod, has three separate states: AWS foundation, Databricks account and Databricks workspace. Data products repository, six steps: 1 pull request checks run databricks bundle validate and unit tests on fixtures; 2 the merged revision deploys to the dev workspace with bundle deploy -t dev; 3 a targeted integration check tests grain, uniqueness and freshness; 4 the same bundle deploys to staging; 5 a release approver signs off; 6 the bundle deploys to the prod workspace in production mode.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two release paths, one gate each before production</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Infrastructure ships with Terraform. Data products ship as bundles. Neither path touches prod first.</text>
+    <rect x="40" y="114" width="1120" height="24" rx="6" fill="#3a2a1c"/>
+    <text x="56" y="131" fill="#f0a35e" font-size="12" font-weight="700">LAKEHOUSE-INFRA · TERRAFORM</text>
+    <text x="1144" y="131" fill="#f0a35e" font-size="12" text-anchor="end">3 states per environment: AWS foundation · Databricks account · Databricks workspace</text>
+    <rect x="40" y="374" width="1120" height="24" rx="6" fill="#1b3350"/>
+    <text x="56" y="391" fill="#6cb6ff" font-size="12" font-weight="700">LAKEHOUSE-DATA-PRODUCTS · BUNDLES (databricks.yml)</text>
+    <text x="1144" y="391" fill="#6cb6ff" font-size="12" text-anchor="end">targets: dev (mode: development) · staging · prod (mode: production)</text>
+    <text x="40" y="320" fill="#a9bdd0" font-size="13">A workspace change can't replace account-level storage: it lives in a different state file.</text>
+<rect x="40" y="150" width="208" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="56" y="180" fill="#f0a35e" font-size="18" font-weight="700">1</text>
+<text x="80" y="180" fill="#f6f9fc" font-size="15" font-weight="700">PR opened</text>
+<text x="56" y="208" fill="#a9bdd0" font-size="13">Terraform change</text>
+<text x="56" y="228" fill="#a9bdd0" font-size="13">to one state</text>
+
+<line x1="250" y1="215" x2="266" y2="215" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="268" y="150" width="208" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="284" y="180" fill="#f0a35e" font-size="18" font-weight="700">2</text>
+<text x="308" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Plan</text>
+<text x="284" y="208" fill="#a9bdd0" font-size="13">plan output posted</text>
+<text x="284" y="228" fill="#a9bdd0" font-size="13">on the pull request</text>
+<text x="284" y="264" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">terraform plan</text>
+
+<line x1="478" y1="215" x2="494" y2="215" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="496" y="150" width="208" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="512" y="180" fill="#f0a35e" font-size="18" font-weight="700">3</text>
+<text x="536" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Review</text>
+<text x="512" y="208" fill="#a9bdd0" font-size="13">platform owner +</text>
+<text x="512" y="228" fill="#a9bdd0" font-size="13">security / governance</text>
+
+<line x1="706" y1="215" x2="722" y2="215" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="724" y="150" width="208" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="740" y="180" fill="#f0a35e" font-size="18" font-weight="700">4</text>
+<text x="764" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Approve</text>
+<text x="740" y="208" fill="#a9bdd0" font-size="13">GitHub environment</text>
+<text x="740" y="228" fill="#a9bdd0" font-size="13">approval for prod</text>
+
+<line x1="934" y1="215" x2="950" y2="215" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="952" y="150" width="208" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+<text x="968" y="180" fill="#f0a35e" font-size="18" font-weight="700">5</text>
+<text x="992" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Apply</text>
+<text x="968" y="208" fill="#a9bdd0" font-size="13">CI assumes role via</text>
+<text x="968" y="228" fill="#a9bdd0" font-size="13">OIDC, short-lived</text>
+<text x="968" y="264" fill="#f0a35e" font-size="12" font-family="ui-monospace,monospace">terraform apply</text>
+
+<rect x="40" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="56" y="440" fill="#6cb6ff" font-size="18" font-weight="700">1</text>
+<text x="80" y="440" fill="#f6f9fc" font-size="15" font-weight="700">PR checks</text>
+<text x="56" y="468" fill="#a9bdd0" font-size="13">validate bundle,</text>
+<text x="56" y="488" fill="#a9bdd0" font-size="13">unit tests on</text>
+<text x="56" y="508" fill="#a9bdd0" font-size="13">fixtures</text>
+<text x="56" y="544" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">bundle validate</text>
+
+<line x1="212" y1="485" x2="228" y2="485" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="230" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="246" y="440" fill="#6cb6ff" font-size="18" font-weight="700">2</text>
+<text x="270" y="440" fill="#f6f9fc" font-size="15" font-weight="700">Merge → dev</text>
+<text x="246" y="468" fill="#a9bdd0" font-size="13">deploy merged</text>
+<text x="246" y="488" fill="#a9bdd0" font-size="13">revision to the</text>
+<text x="246" y="508" fill="#a9bdd0" font-size="13">dev workspace</text>
+<text x="246" y="544" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">deploy -t dev</text>
+
+<line x1="402" y1="485" x2="418" y2="485" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="420" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="436" y="440" fill="#6cb6ff" font-size="18" font-weight="700">3</text>
+<text x="460" y="440" fill="#f6f9fc" font-size="15" font-weight="700">Integration</text>
+<text x="436" y="468" fill="#a9bdd0" font-size="13">targeted check:</text>
+<text x="436" y="488" fill="#a9bdd0" font-size="13">grain, uniqueness,</text>
+<text x="436" y="508" fill="#a9bdd0" font-size="13">freshness</text>
+
+<line x1="592" y1="485" x2="608" y2="485" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="610" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="626" y="440" fill="#6cb6ff" font-size="18" font-weight="700">4</text>
+<text x="650" y="440" fill="#f6f9fc" font-size="15" font-weight="700">Staging</text>
+<text x="626" y="468" fill="#a9bdd0" font-size="13">same bundle,</text>
+<text x="626" y="488" fill="#a9bdd0" font-size="13">staging workspace</text>
+<text x="626" y="544" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">deploy -t staging</text>
+
+<line x1="782" y1="485" x2="798" y2="485" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="800" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="816" y="440" fill="#6cb6ff" font-size="18" font-weight="700">5</text>
+<text x="840" y="440" fill="#f6f9fc" font-size="15" font-weight="700">Approve</text>
+<text x="816" y="468" fill="#a9bdd0" font-size="13">release approver</text>
+<text x="816" y="488" fill="#a9bdd0" font-size="13">signs off</text>
+
+<line x1="972" y1="485" x2="988" y2="485" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+<rect x="990" y="410" width="170" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+<text x="1006" y="440" fill="#6cb6ff" font-size="18" font-weight="700">6</text>
+<text x="1030" y="440" fill="#f6f9fc" font-size="15" font-weight="700">Prod</text>
+<text x="1006" y="468" fill="#a9bdd0" font-size="13">mode: production,</text>
+<text x="1006" y="488" fill="#a9bdd0" font-size="13">prod workspace</text>
+<text x="1006" y="544" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">deploy -t prod</text>
+
+    <text x="40" y="598" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Gates differ because the blast radius differs.</tspan> Bundle commands omit the databricks prefix.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Steps follow this post's proposed CI. Commands: Databricks CLI bundle and Terraform CLI. Illustrative.</text>
+  </g>
+</svg>

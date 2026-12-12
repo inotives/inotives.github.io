@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Shadow mode and why to compare by provider</title>
+  <desc id="desc">Top: each live load goes to the current agent, which writes the real daily report, and a copy goes to the candidate agent, which uses read-only tools or recorded mirrors and writes only a shadow report and a comparison record. Bottom, with illustrative numbers over 1,000 shadowed loads: the two agents agree on 96% overall. Split by provider, they agree on 99% of 500 provider-a loads, 98% of 400 provider-b loads, and 73% of 100 provider-x loads. Provider-x is the provider the change was made for, so its 27 disagreements are the cases to sample and label.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Shadow the live traffic, then split the comparison</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The current release stays the system of record. The candidate only writes to a shadow log.</text>
+
+    <!-- flow -->
+    <rect x="40" y="130" width="200" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="140" y="184" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Live load</text>
+    <text x="140" y="206" fill="#a9bdd0" font-size="13" text-anchor="middle">market-data rows</text>
+
+    <path d="M240 170 H330" stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M240 210 Q290 210 290 240 V250 Q290 262 330 262" stroke="#4f6780" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+    <text x="250" y="292" fill="#6f8aa3" font-size="12">copy</text>
+
+    <rect x="334" y="130" width="250" height="70" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="352" y="160" fill="#6cb6ff" font-size="13" font-weight="700">CURRENT AGENT · .1</text>
+    <text x="352" y="182" fill="#a9bdd0" font-size="13">real tools, real side effects</text>
+
+    <rect x="334" y="226" width="250" height="70" rx="12" fill="#1a2c44" stroke="#c9a2ff" stroke-dasharray="6 5"/>
+    <text x="352" y="256" fill="#c9a2ff" font-size="13" font-weight="700">CANDIDATE · .2</text>
+    <text x="352" y="278" fill="#a9bdd0" font-size="13">read-only tools or mirrors</text>
+
+    <path d="M584 165 H650" stroke="#4f6780" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M584 261 H650" stroke="#4f6780" stroke-width="2" marker-end="url(#ar)"/>
+
+    <rect x="654" y="130" width="220" height="70" rx="12" fill="#1b3350"/>
+    <text x="672" y="160" fill="#f6f9fc" font-size="14" font-weight="700">Real daily report</text>
+    <text x="672" y="182" fill="#a9bdd0" font-size="13">what the business sees</text>
+
+    <rect x="654" y="226" width="220" height="70" rx="12" fill="#2c2445"/>
+    <text x="672" y="256" fill="#f6f9fc" font-size="14" font-weight="700">Shadow report</text>
+    <text x="672" y="278" fill="#a9bdd0" font-size="13">+ comparison record</text>
+
+    <path d="M874 165 Q920 165 920 200 V214" stroke="#4f6780" stroke-width="2" fill="none"/>
+    <path d="M874 261 Q920 261 920 226 V214" stroke="#4f6780" stroke-width="2" fill="none"/>
+    <path d="M920 213 H950" stroke="#4f6780" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="954" y="170" width="206" height="86" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="972" y="198" fill="#f0a35e" font-size="13" font-weight="700">COMPARE BY</text>
+    <text x="972" y="220" fill="#f6f9fc" font-size="13">case type, provider,</text>
+    <text x="972" y="240" fill="#f6f9fc" font-size="13">segment, severity</text>
+
+    <!-- chart -->
+    <text x="40" y="350" fill="#f6f9fc" font-size="18" font-weight="700">Agreement between current and candidate, 1,000 shadowed loads</text>
+    <g font-size="14">
+      <!-- gridlines at 0,25,50,75,100 over x=260..1060 (8px per %) -->
+      <g stroke="#2a3f58">
+        <line x1="260" y1="372" x2="260" y2="590"/>
+        <line x1="460" y1="372" x2="460" y2="590"/>
+        <line x1="660" y1="372" x2="660" y2="590"/>
+        <line x1="860" y1="372" x2="860" y2="590"/>
+        <line x1="1060" y1="372" x2="1060" y2="590"/>
+      </g>
+      <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+        <text x="260" y="608">0%</text><text x="460" y="608">25%</text><text x="660" y="608">50%</text><text x="860" y="608">75%</text><text x="1060" y="608">100%</text>
+      </g>
+
+      <text x="40" y="401" fill="#f6f9fc" font-weight="700">All providers</text>
+      <text x="40" y="419" fill="#a9bdd0" font-size="12">1,000 loads</text>
+      <rect x="260" y="386" width="768" height="30" rx="4" fill="#6cb6ff"/>
+      <text x="1072" y="407" fill="#f6f9fc" font-weight="700">96%</text>
+
+      <text x="40" y="455" fill="#a9bdd0">provider-a</text>
+      <text x="40" y="473" fill="#6f8aa3" font-size="12">500 loads</text>
+      <rect x="260" y="442" width="792" height="26" rx="4" fill="#2f5d8a"/>
+      <text x="1072" y="461" fill="#a9bdd0">99%</text>
+
+      <text x="40" y="505" fill="#a9bdd0">provider-b</text>
+      <text x="40" y="523" fill="#6f8aa3" font-size="12">400 loads</text>
+      <rect x="260" y="492" width="784" height="26" rx="4" fill="#2f5d8a"/>
+      <text x="1072" y="511" fill="#a9bdd0">98%</text>
+
+      <text x="40" y="555" fill="#f0a35e" font-weight="700">provider-x</text>
+      <text x="40" y="573" fill="#f0a35e" font-size="12">100 loads, the target</text>
+      <rect x="260" y="542" width="584" height="26" rx="4" fill="#f0a35e"/>
+      <text x="856" y="561" fill="#f0a35e" font-weight="700">73% · 27 cases to label</text>
+    </g>
+
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Illustrative numbers. The flow follows the post's shadow-mode setup for the crypto market-data operations agent.</text>
+  </g>
+</svg>

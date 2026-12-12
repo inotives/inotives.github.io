@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Where RTK sits between the agent and the shell</title>
+  <desc id="desc">The agent issues a Bash tool call, git status. A PreToolUse hook rewrites it to rtk git status. RTK, a Rust binary with under 10 ms overhead, runs the real git command and receives the raw output, about 2,000 tokens. It applies four strategies: smart filtering strips comments, whitespace and boilerplate; grouping aggregates files by directory and errors by type; truncation keeps relevant context and cuts redundant lines; deduplication collapses repeated log lines with counts. About 200 tokens reach the agent's context. When a command fails, the tee feature saves the full unfiltered output to a file and adds its path to the filtered output. Claude Code's built-in Read, Grep and Glob tools do not go through the Bash hook.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The output is cut down before the agent reads it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A hook rewrites the command, RTK runs it, and only the filtered result enters the context window.</text>
+
+    <!-- agent -->
+    <rect x="40" y="120" width="220" height="330" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="150" fill="#6cb6ff" font-size="13" font-weight="700">AI AGENT</text>
+    <text x="58" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Bash tool call</text>
+    <text x="58" y="204" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">git status</text>
+    <line x1="58" y1="300" x2="242" y2="300" stroke="#2a3f58"/>
+    <text x="58" y="330" fill="#f6f9fc" font-size="15" font-weight="700">Context window</text>
+    <text x="58" y="366" fill="#f0a35e" font-size="30" font-weight="700">~200</text>
+    <text x="58" y="388" fill="#a9bdd0" font-size="13">tokens arrive</text>
+    <text x="58" y="420" fill="#6f8aa3" font-size="12">instead of ~2,000</text>
+
+    <!-- hook -->
+    <rect x="320" y="120" width="240" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="338" y="150" fill="#c9a2ff" font-size="13" font-weight="700">PRETOOLUSE HOOK</text>
+    <text x="338" y="180" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace">git status</text>
+    <text x="338" y="206" fill="#a9bdd0" font-size="13">rewritten to</text>
+    <text x="338" y="232" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">rtk git status</text>
+    <text x="338" y="256" fill="#6f8aa3" font-size="12">installed by rtk init -g</text>
+
+    <!-- rtk -->
+    <rect x="620" y="120" width="260" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="638" y="150" fill="#f0a35e" font-size="13" font-weight="700">RTK</text>
+    <text x="638" y="180" fill="#f6f9fc" font-size="15" font-weight="700">Single Rust binary</text>
+    <text x="638" y="206" fill="#a9bdd0" font-size="13">runs the real command,</text>
+    <text x="638" y="226" fill="#a9bdd0" font-size="13">then compresses its output</text>
+    <text x="638" y="256" fill="#6f8aa3" font-size="12">under 10 ms overhead</text>
+
+    <!-- shell -->
+    <rect x="940" y="120" width="220" height="150" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="958" y="150" fill="#a9bdd0" font-size="13" font-weight="700">SHELL</text>
+    <text x="958" y="180" fill="#f6f9fc" font-size="15" font-weight="700">git</text>
+    <text x="958" y="206" fill="#a9bdd0" font-size="13">raw output</text>
+    <text x="958" y="242" fill="#a9bdd0" font-size="22" font-weight="700">~2,000</text>
+    <text x="1046" y="242" fill="#6f8aa3" font-size="12">tokens</text>
+
+    <path d="M260 170 H314" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M560 170 H614" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M880 170 H934" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M940 232 H886" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M750 270 V304" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- strategies -->
+    <rect x="320" y="310" width="840" height="140" rx="12" fill="#0f1d2f"/>
+    <text x="338" y="336" fill="#f6f9fc" font-size="14" font-weight="700">Four strategies, chosen per command type</text>
+    <g font-size="13">
+      <rect x="338" y="352" width="190" height="82" rx="10" fill="#1a2c44"/>
+      <text x="352" y="376" fill="#f0a35e" font-weight="700">1 Smart filtering</text>
+      <text x="352" y="398" fill="#a9bdd0" font-size="12">strips comments,</text>
+      <text x="352" y="416" fill="#a9bdd0" font-size="12">whitespace, boilerplate</text>
+
+      <rect x="542" y="352" width="190" height="82" rx="10" fill="#1a2c44"/>
+      <text x="556" y="376" fill="#f0a35e" font-weight="700">2 Grouping</text>
+      <text x="556" y="398" fill="#a9bdd0" font-size="12">files by directory,</text>
+      <text x="556" y="416" fill="#a9bdd0" font-size="12">errors by type</text>
+
+      <rect x="746" y="352" width="190" height="82" rx="10" fill="#1a2c44"/>
+      <text x="760" y="376" fill="#f0a35e" font-weight="700">3 Truncation</text>
+      <text x="760" y="398" fill="#a9bdd0" font-size="12">keeps relevant context,</text>
+      <text x="760" y="416" fill="#a9bdd0" font-size="12">cuts redundant lines</text>
+
+      <rect x="950" y="352" width="196" height="82" rx="10" fill="#1a2c44"/>
+      <text x="964" y="376" fill="#f0a35e" font-weight="700">4 Deduplication</text>
+      <text x="964" y="398" fill="#a9bdd0" font-size="12">collapses repeated</text>
+      <text x="964" y="416" fill="#a9bdd0" font-size="12">log lines with counts</text>
+    </g>
+    <path d="M320 380 H266" stroke="#f0a35e" stroke-width="2" marker-end="url(#o)"/>
+
+    <!-- notes -->
+    <rect x="40" y="480" width="550" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="58" y="508" fill="#f0a35e" font-size="14" font-weight="700">When a command fails</text>
+    <text x="58" y="534" fill="#a9bdd0" font-size="13">tee saves the full unfiltered output to a file and puts</text>
+    <text x="58" y="554" fill="#a9bdd0" font-size="13">its path in the filtered result, so nothing is re-run.</text>
+
+    <rect x="610" y="480" width="550" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="628" y="508" fill="#c9a2ff" font-size="14" font-weight="700">What skips the hook</text>
+    <text x="628" y="534" fill="#a9bdd0" font-size="13">Claude Code's built-in Read, Grep and Glob tools are</text>
+    <text x="628" y="554" fill="#a9bdd0" font-size="13">not Bash calls, so RTK never sees their output.</text>
+
+    <text x="40" y="612" fill="#6f8aa3" font-size="12">Flow, strategies and the ~2,000 → ~200 token git status example from the rtk-ai/rtk README, May 2026.</text>
+  </g>
+</svg>

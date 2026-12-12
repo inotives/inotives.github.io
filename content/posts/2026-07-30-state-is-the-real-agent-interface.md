@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "Prompts, tools, and models matter, but state is the interface that lets an agent workflow survive retries, handoffs, review, and recovery. Scalable AI systems need typed state, small node contracts, durable checkpoints, and clear rules for what each step may read and write."
 ---
 
-# State Is the Real Agent Interface
-
 People talk about prompts as the agent interface.
 
 That is only partly true.
@@ -177,6 +175,8 @@ evidence.rows
 
 This is what makes the workflow maintainable. A node is not a vague "agent step." It is a function over state.
 
+![Grid of twelve state fields against three nodes. resolve_metric reads request.text and task.type and writes metric.name, metric.definition and metric.allowed_dimensions. check_freshness reads metric.name and metric.time_window and writes evidence.freshness_status and evidence.data_cutoff_at. query_metric reads metric.name, metric.entity_filters and metric.time_window and writes evidence.queries, evidence.sources and evidence.rows. Each field has one writer; metric.name is written once and read twice.](/assets/images/sri-node-contracts.svg)
+
 LangGraph's `StateGraph` makes this model explicit: nodes read a shared state and return partial updates to that state. You can build the same discipline without LangGraph, but the concept is the important part.
 
 ## Example: coding agent state
@@ -303,6 +303,8 @@ The workflow can pause. Later, a human updates the approval state. The graph res
 
 This is why persistence matters. LangGraph's persistence model stores checkpoints of graph state, which can support interrupts, replay, and recovery. The same idea applies even if you build your own runtime: pause and resume should use durable state, not a sleeping process.
 
+![Two runs that need approval before publishing a corrected NAV report. Waiting in memory: the agent waits, the process dies, the approval is lost, the workflow restarts from the first step. Waiting in durable state: a checkpoint is written with approval.status waiting, reason "will publish corrected NAV report", requested_at 2026-07-30T10:12:00Z and reviewer_group finance_data_review; the process can stop; a human writes approved_by and approved_at; the graph loads the checkpoint and runs the step after the gate.](/assets/images/sri-checkpoint-resume.svg)
+
 ## State is not memory
 
 Memory and state overlap, but they are not the same thing.
@@ -374,6 +376,8 @@ output:
 ```
 
 LangGraph calls these merge rules reducers: each state key can define how updates are combined. The lesson is general. Decide which fields append, which fields overwrite, and which fields require review.
+
+![State holds queries: query_ch_123, and the next node returns queries: query_ch_124. With no reducer the field is overwritten to query_ch_124 alone and query_ch_123 is gone. With an append reducer it holds query_ch_123 and query_ch_124, in order. Append fields: evidence.sources, evidence.queries, evidence.tool_calls, evidence.warnings. Overwrite fields: task.status, output.final. Needs review: approval.status, written by a human after the agent writes a proposal. Query IDs are illustrative.](/assets/images/sri-reducers.svg)
 
 ## What should not go in state
 
@@ -500,9 +504,9 @@ That is why state is the real agent interface.
 
 - [LangGraph StateGraph reference](https://reference.langchain.com/python/langgraph/graph/state/StateGraph)
 - [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
-- [LangGraph reducers](https://langchain-ai.github.io/langgraph/how-tos/state-reducers/)
+- [LangGraph reducers](https://docs.langchain.com/oss/python/langgraph/graph-api#reducers)
 - [Building LangGraph: Designing an Agent Runtime from first principles](https://www.langchain.com/blog/building-langgraph)
-- [LlamaIndex workflow events](https://docs.llamaindex.ai/en/latest/api_reference/workflow/events/)
+- [LlamaIndex workflow events](https://developers.llamaindex.ai/python/workflows-api-reference/events/)
 - [From Loop Engineering to Graph Engineering](/notes/2026-07-30-graph-engineering-ai-workflows)
 - [Agent-Readable Data Pipelines](/notes/2026-07-21-agent-readable-data-pipelines)
 - [Why Agents Should Propose Changes, Not Apply Them](/notes/2026-07-26-why-agents-should-propose-changes-not-apply-them)

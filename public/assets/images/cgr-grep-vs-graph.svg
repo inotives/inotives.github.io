@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Grep-first orientation versus CodeGraph-first orientation</title>
+  <desc id="desc">Two lanes for the same feature question. Left, grep first, six steps with guesswork in the middle: 1 search for a word, 2 open several files, 3 guess which result matters, 4 search again for imports, 5 read related components, 6 build the mental graph by hand. Then the edit. Right, CodeGraph first: 1 codegraph_context returns entry points such as Note.jsx, MarkdownRenderer.jsx, useMarkdown.js and content.js; 2 codegraph_explore returns the related source in one call; 3 inspect one or two concrete files. Then the edit, then npm run build. Shell search still handles literal strings, markdown content, static files and generated artifacts. Step counts are illustrative, taken from the lists in this post.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Getting to the right file</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Grep makes the agent rebuild the structure itself. CodeGraph hands over the structure it already stored.</text>
+
+    <!-- left lane -->
+    <rect x="40" y="112" width="545" height="400" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="60" y="144" fill="#f0a35e" font-size="12" font-weight="700">GREP FIRST</text>
+    <text x="60" y="168" fill="#f6f9fc" font-size="15" font-weight="700">Six steps before the edit</text>
+    <g font-size="13.5">
+      <g fill="#13263c" stroke="#4f6780">
+        <rect x="60" y="186" width="505" height="38" rx="8"/>
+        <rect x="60" y="232" width="505" height="38" rx="8"/>
+        <rect x="60" y="278" width="505" height="38" rx="8" stroke="#f0a35e" stroke-dasharray="5 4"/>
+        <rect x="60" y="324" width="505" height="38" rx="8"/>
+        <rect x="60" y="370" width="505" height="38" rx="8"/>
+        <rect x="60" y="416" width="505" height="38" rx="8" stroke="#f0a35e" stroke-dasharray="5 4"/>
+      </g>
+      <g fill="#f0a35e" font-weight="700"><text x="78" y="210">1</text><text x="78" y="256">2</text><text x="78" y="302">3</text><text x="78" y="348">4</text><text x="78" y="394">5</text><text x="78" y="440">6</text></g>
+      <g fill="#f6f9fc">
+        <text x="104" y="210">Search for a word</text>
+        <text x="104" y="256">Open several files</text>
+        <text x="104" y="302">Guess which result matters</text>
+        <text x="104" y="348">Search again for imports</text>
+        <text x="104" y="394">Read related components</text>
+        <text x="104" y="440">Build the mental graph by hand</text>
+      </g>
+      <g fill="#a9bdd0" font-size="12" text-anchor="end"><text x="550" y="302">guesswork</text><text x="550" y="440">guesswork</text></g>
+      <text x="60" y="490" fill="#a9bdd0">then edit · risk: the file that matched a string, not the right one</text>
+    </g>
+
+    <!-- right lane -->
+    <rect x="615" y="112" width="545" height="400" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="635" y="144" fill="#6cb6ff" font-size="12" font-weight="700">CODEGRAPH FIRST</text>
+    <text x="635" y="168" fill="#f6f9fc" font-size="15" font-weight="700">Three steps before the edit</text>
+    <g font-size="13.5">
+      <rect x="635" y="186" width="505" height="84" rx="8" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="653" y="210" fill="#6cb6ff" font-weight="700">1</text>
+      <text x="679" y="210" fill="#6cb6ff" font-family="ui-monospace,monospace">codegraph_context</text>
+      <text x="679" y="234" fill="#f6f9fc">entry points for the task</text>
+      <text x="679" y="256" fill="#a9bdd0" font-size="12">Note.jsx · MarkdownRenderer.jsx · useMarkdown.js · content.js</text>
+
+      <rect x="635" y="278" width="505" height="84" rx="8" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="653" y="302" fill="#6cb6ff" font-weight="700">2</text>
+      <text x="679" y="302" fill="#6cb6ff" font-family="ui-monospace,monospace">codegraph_explore</text>
+      <text x="679" y="326" fill="#f6f9fc">related source in one call</text>
+      <text x="679" y="348" fill="#a9bdd0" font-size="12">route → Note → usePost → getPostBySlug, plus MarkdownRenderer</text>
+
+      <rect x="635" y="370" width="505" height="38" rx="8" fill="#13263c" stroke="#4f6780"/>
+      <text x="653" y="394" fill="#6cb6ff" font-weight="700">3</text>
+      <text x="679" y="394" fill="#f6f9fc">Inspect one or two concrete files</text>
+
+      <text x="635" y="440" fill="#a9bdd0">then edit → </text>
+      <text x="722" y="440" fill="#f6f9fc" font-family="ui-monospace,monospace">npm run build</text>
+      <text x="635" y="490" fill="#a9bdd0">shell search still covers literal strings, markdown, static files</text>
+    </g>
+
+    <text x="40" y="552" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Same goal, different start.</tspan> The graph answers "where" and "what connects"; grep answers "which line says X".</text>
+    <text x="40" y="584" fill="#6f8aa3" font-size="12">Illustrative. Steps taken from this post's grep-first list and the "On This Page" feature on this site.</text>
+  </g>
+</svg>

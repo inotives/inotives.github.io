@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Ten tasks at in_progress to review, returns grouped by category</title>
+  <desc id="desc">Illustrative first pass at evaluating one transition, in_progress to review, over ten tasks. Tasks 1, 2, 4, 6 and 9 are accepted on the first review. Five tasks are returned and accepted on a later pass: task 3, incomplete verification, 2 passes; task 5, incomplete verification, 3 passes; task 7, scope drift, 2 passes; task 8, incomplete verification, 2 passes; task 10, shared boundary regression, 2 passes. Grouped by category: incomplete verification 3 returns, fixed by strengthening the worker's done condition; scope drift 1 return, fixed by improving planning or task boundaries; shared boundary regression 1 return, fixed by requiring callers around a shared helper to be checked. Three of the five returns point at the same fix.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Ten tasks through one transition</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Collect the evidence at in_progress → review, then sort the returns. The biggest pile names the fix.</text>
+
+    <text x="40" y="128" fill="#6f8aa3" font-size="12" font-weight="700">TEN TASKS</text>
+    <text x="640" y="128" fill="#6f8aa3" font-size="12" font-weight="700">RETURNS BY CATEGORY</text>
+    <text x="900" y="128" fill="#6f8aa3" font-size="12" font-weight="700">WHAT TO FIX</text>
+
+    <!-- task tiles: 2 columns x 5 rows -->
+    <g font-size="13">
+      <!-- col 1 -->
+      <rect x="40" y="144" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="56" y="170" fill="#f6f9fc" font-weight="700">task 1</text><text x="56" y="192" fill="#6cb6ff">accepted, 1 pass</text>
+      <rect x="40" y="216" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="56" y="242" fill="#f6f9fc" font-weight="700">task 3</text><text x="56" y="264" fill="#f0a35e">returned: incomplete_verification</text><text x="294" y="242" fill="#a9bdd0" text-anchor="end" font-size="12">2 passes</text>
+      <rect x="40" y="288" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="56" y="314" fill="#f6f9fc" font-weight="700">task 5</text><text x="56" y="336" fill="#f0a35e">returned: incomplete_verification</text><text x="294" y="314" fill="#a9bdd0" text-anchor="end" font-size="12">3 passes</text>
+      <rect x="40" y="360" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="56" y="386" fill="#f6f9fc" font-weight="700">task 7</text><text x="56" y="408" fill="#c9a2ff">returned: scope_drift</text><text x="294" y="386" fill="#a9bdd0" text-anchor="end" font-size="12">2 passes</text>
+      <rect x="40" y="432" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="56" y="458" fill="#f6f9fc" font-weight="700">task 9</text><text x="56" y="480" fill="#6cb6ff">accepted, 1 pass</text>
+      <!-- col 2 -->
+      <rect x="326" y="144" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="342" y="170" fill="#f6f9fc" font-weight="700">task 2</text><text x="342" y="192" fill="#6cb6ff">accepted, 1 pass</text>
+      <rect x="326" y="216" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="342" y="242" fill="#f6f9fc" font-weight="700">task 4</text><text x="342" y="264" fill="#6cb6ff">accepted, 1 pass</text>
+      <rect x="326" y="288" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="342" y="314" fill="#f6f9fc" font-weight="700">task 6</text><text x="342" y="336" fill="#6cb6ff">accepted, 1 pass</text>
+      <rect x="326" y="360" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="342" y="386" fill="#f6f9fc" font-weight="700">task 8</text><text x="342" y="408" fill="#f0a35e">returned: incomplete_verification</text><text x="580" y="386" fill="#a9bdd0" text-anchor="end" font-size="12">2 passes</text>
+      <rect x="326" y="432" width="270" height="62" rx="10" fill="#1a2c44"/>
+      <text x="342" y="458" fill="#f6f9fc" font-weight="700">task 10</text><text x="342" y="480" fill="#c9a2ff" font-size="12.5">returned: shared_boundary_regression</text><text x="580" y="458" fill="#a9bdd0" text-anchor="end" font-size="12">2 passes</text>
+    </g>
+
+    <!-- category bars: one block per return -->
+    <g font-size="13">
+      <text x="640" y="170" fill="#f0a35e" font-weight="700" font-family="ui-monospace,monospace" font-size="12.5">incomplete_verification</text>
+      <rect x="640" y="182" width="66" height="30" rx="6" fill="#f0a35e"/><rect x="712" y="182" width="66" height="30" rx="6" fill="#f0a35e"/><rect x="784" y="182" width="66" height="30" rx="6" fill="#f0a35e"/>
+      <text x="640" y="234" fill="#a9bdd0" font-size="12.5">3 returns · tasks 3, 5, 8</text>
+
+      <text x="640" y="302" fill="#c9a2ff" font-weight="700" font-family="ui-monospace,monospace" font-size="12.5">scope_drift</text>
+      <rect x="640" y="314" width="66" height="30" rx="6" fill="#c9a2ff"/>
+      <text x="640" y="366" fill="#a9bdd0" font-size="12.5">1 return · task 7</text>
+
+      <text x="640" y="418" fill="#c9a2ff" font-weight="700" font-family="ui-monospace,monospace" font-size="12.5">shared_boundary_regression</text>
+      <rect x="640" y="430" width="66" height="30" rx="6" fill="#c9a2ff"/>
+      <text x="640" y="482" fill="#a9bdd0" font-size="12.5">1 return · task 10</text>
+    </g>
+
+    <!-- arrows to fixes -->
+    <g stroke="#4f6780" stroke-width="1.6" fill="none" marker-end="url(#a)">
+      <line x1="860" y1="197" x2="894" y2="197"/>
+      <line x1="716" y1="329" x2="894" y2="329"/>
+      <line x1="716" y1="445" x2="894" y2="445"/>
+    </g>
+
+    <g font-size="13">
+      <rect x="900" y="160" width="260" height="76" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="916" y="188" fill="#f6f9fc" font-weight="700">Strengthen the worker's</text>
+      <text x="916" y="208" fill="#f6f9fc" font-weight="700">done condition</text>
+      <text x="916" y="226" fill="#f0a35e" font-size="12">3 of 5 returns point here</text>
+
+      <rect x="900" y="300" width="260" height="58" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-opacity="0.7"/>
+      <text x="916" y="324" fill="#f6f9fc">Improve planning or</text>
+      <text x="916" y="344" fill="#f6f9fc">task boundaries</text>
+
+      <rect x="900" y="416" width="260" height="58" rx="10" fill="#1a2c44" stroke="#c9a2ff" stroke-opacity="0.7"/>
+      <text x="916" y="440" fill="#f6f9fc">Check callers around a</text>
+      <text x="916" y="460" fill="#f6f9fc">shared helper</text>
+    </g>
+
+    <rect x="40" y="520" width="1120" height="64" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="548" fill="#f6f9fc" font-size="14">5 of 10 accepted first time. Every return converged, but three came back for the same reason:</text>
+    <text x="60" y="570" fill="#f6f9fc" font-size="14">workers reached review without the verification the contract asked for.</text>
+
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Illustrative tasks and counts. Categories and fixes from the post's "Returns are labeled failure data" section.</text>
+  </g>
+</svg>

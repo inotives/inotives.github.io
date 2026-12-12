@@ -5,17 +5,21 @@ tags: [ai-agents, context-degradation, workflow, llm, tooling, session-managemen
 summary: "Concrete signs of context degradation during AI coding sessions, the tools and strategies we use to detect and mitigate it, and how session structure matters more than model choice past a certain point."
 ---
 
-## Context Degradation in AI Coding Sessions
-
 When you spend hours a day working with AI code agents, you start to notice a pattern: the first 20-30 exchanges are sharp and productive. Then something shifts. The agent hesitates more, makes stranger choices, or confidently produces code that contradicts something it did ten messages ago.
 
 This is context degradation. It is not a bug. It is a predictable consequence of how transformer attention works — the U-shaped curve where models attend best to the start and end of context, and information in the middle gets compressed or lost.
+
+[Liu et al.'s "Lost in the Middle"](https://arxiv.org/abs/2307.03172) measured that curve. With 20 documents in the prompt, GPT-3.5-Turbo answered correctly 75.8% of the time when the answer sat in the first document and 53.8% when it sat in the tenth, below the 56.1% it scored with no documents at all.
+
+![Line chart from Liu et al., Lost in the Middle (2023): question answering over 20 retrieved documents, about 4K tokens, accuracy by position of the document holding the answer. GPT-3.5-Turbo scores 75.8% at position 1, 57.2% at 5, 53.8% at 10, 55.4% at 15 and 63.2% at 20. Claude-1.3 scores 59.9%, 55.9%, 56.8%, 57.2% and 60.1% at the same positions. GPT-3.5-Turbo with no documents (closed-book) scores 56.1%.](/assets/images/cdg-lost-in-the-middle.svg)
 
 After tracking this across many sessions, here is how degradation actually shows up, what tools help catch it, and what strategies work in practice.
 
 ## How Degradation Shows Up
 
 The research describes two failure modes: confident hallucination (Codex family) and stagnation (Claude family). In day-to-day work, the symptoms are more granular.
+
+![Illustrative bar of context fill from 0% to 100%, with 128K-model token marks of 32K at 25%, 64K at 50%, 96K at 75% and 128K at 100%. 0 to 40% is sharp: targeted edits, the right tool for each step, follows the session's rules, remembers what it already did. 40 to 60% is the early warning stage: full-file rewrites instead of targeted edits, asks to confirm trivial steps, wrong tool or re-searching content it already has, defensive code nobody asked for. 60% and up is the late stage: undoes its own earlier edits, hallucinated paths such as Modal.jsx for ModalPopup.jsx, drops rules so stdlib only becomes import pandas, repeats the same proposal in new words. A bracket marks 40 to 50% as the point to compact or reset, and a dashed tick at about 43% marks the post's 55K danger zone for a 128K model.](/assets/images/cdg-symptoms-by-fill.svg)
 
 ### Early Warning Signs (40-60% context fill)
 
@@ -92,6 +96,8 @@ In practice, this means:
 - The next session loads the checkpoint, not the history.
 
 This maps to the vertical-slice approach: every session produces a working increment.
+
+![Illustrative chart of output quality, with no numeric scale, over 90 exchanges. One long session holds quality for about 25 exchanges, then declines steadily to low by exchange 90. Short sessions dip only slightly and return to high at each checkpoint, at exchanges 28, 56 and 84. A checkpoint carries over four items: 1 what was decided, 2 which files changed, 3 constraints still active, 4 what's next. The raw conversation, exploration and false starts stay behind.](/assets/images/cdg-session-segmentation.svg)
 
 ### Phase-Based Compaction
 

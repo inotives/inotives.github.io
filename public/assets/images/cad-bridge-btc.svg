@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Three vendor identifiers for bitcoin resolved through the AssetProviderMapping bridge</title>
+  <desc id="desc">Top: the three-table model with bitcoin. Provider rows: CoinGecko, type market data; CoinMarketCap, type market data; Kraken, type exchange. AssetProviderMapping rows: CoinGecko provider_asset_id bitcoin, provider_ticker BTC; CoinMarketCap provider_asset_id 1, provider_ticker BTC; Kraken provider_ticker XBT. All three rows point to one Asset row: id a1f3…, an illustrative UUID, ticker BTC, name Bitcoin, which never changes. Bottom: what a reporting agent sees. With the bridge complete, 3 provider identifiers resolve to 1 asset, and prices and balances from all three vendors land on the same UUID. With the Kraken XBT row missing, the agent sees 2 assets, BTC from CoinGecko and CoinMarketCap and XBT from Kraken; the Kraken balance drops out of the bitcoin total or shows up as a second coin in the report, and no prompt change fixes it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Three names for bitcoin, one row in Asset</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Vendors keep their own identifiers. The bridge table maps each one to the internal UUID that reports use.</text>
+
+    <!-- column headers -->
+    <text x="40" y="132" fill="#f0a35e" font-size="13" font-weight="700">PROVIDER</text>
+    <text x="330" y="132" fill="#c9a2ff" font-size="13" font-weight="700">ASSETPROVIDERMAPPING</text>
+    <text x="900" y="132" fill="#6cb6ff" font-size="13" font-weight="700">ASSET</text>
+
+    <g font-size="14">
+      <!-- providers -->
+      <rect x="40" y="148" width="240" height="60" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="174" fill="#f6f9fc" font-weight="700">CoinGecko</text>
+      <text x="56" y="195" fill="#a9bdd0" font-size="12.5">type: market data</text>
+      <rect x="40" y="224" width="240" height="60" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="250" fill="#f6f9fc" font-weight="700">CoinMarketCap</text>
+      <text x="56" y="271" fill="#a9bdd0" font-size="12.5">type: market data</text>
+      <rect x="40" y="300" width="240" height="60" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="326" fill="#f6f9fc" font-weight="700">Kraken</text>
+      <text x="56" y="347" fill="#a9bdd0" font-size="12.5">type: exchange</text>
+
+      <!-- arrows provider -> mapping -->
+      <path d="M280 178H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M280 254H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M280 330H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- mapping rows -->
+      <rect x="330" y="148" width="480" height="60" rx="10" fill="#211d38" stroke="#c9a2ff"/>
+      <text x="346" y="174" fill="#a9bdd0" font-size="12.5">provider_asset_id</text>
+      <text x="346" y="195" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">bitcoin</text>
+      <text x="560" y="174" fill="#a9bdd0" font-size="12.5">provider_ticker</text>
+      <text x="560" y="195" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">BTC</text>
+      <text x="700" y="174" fill="#a9bdd0" font-size="12.5">is_active</text>
+      <text x="700" y="195" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">true</text>
+
+      <rect x="330" y="224" width="480" height="60" rx="10" fill="#211d38" stroke="#c9a2ff"/>
+      <text x="346" y="250" fill="#a9bdd0" font-size="12.5">provider_asset_id</text>
+      <text x="346" y="271" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">1</text>
+      <text x="560" y="250" fill="#a9bdd0" font-size="12.5">provider_ticker</text>
+      <text x="560" y="271" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">BTC</text>
+      <text x="700" y="250" fill="#a9bdd0" font-size="12.5">is_active</text>
+      <text x="700" y="271" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">true</text>
+
+      <rect x="330" y="300" width="480" height="60" rx="10" fill="#211d38" stroke="#c9a2ff"/>
+      <text x="346" y="326" fill="#a9bdd0" font-size="12.5">provider_asset_id</text>
+      <text x="346" y="347" fill="#6f8aa3" font-family="ui-monospace,Menlo,monospace" font-size="15">n/a</text>
+      <text x="560" y="326" fill="#a9bdd0" font-size="12.5">provider_ticker</text>
+      <text x="560" y="347" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700">XBT</text>
+      <text x="700" y="326" fill="#a9bdd0" font-size="12.5">is_active</text>
+      <text x="700" y="347" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">true</text>
+
+      <!-- arrows mapping -> asset -->
+      <path d="M810 178C850 178 856 230 896 236" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+      <path d="M810 254H896" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+      <path d="M810 330C850 330 856 278 896 272" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+
+      <!-- asset -->
+      <rect x="900" y="148" width="260" height="212" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="916" y="178" fill="#a9bdd0" font-size="12.5">id (UUID, never changes)</text>
+      <text x="916" y="200" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">a1f3…</text>
+      <text x="916" y="232" fill="#a9bdd0" font-size="12.5">ticker</text>
+      <text x="916" y="254" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">BTC</text>
+      <text x="916" y="286" fill="#a9bdd0" font-size="12.5">name</text>
+      <text x="916" y="308" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="15">Bitcoin</text>
+      <text x="916" y="342" fill="#6cb6ff" font-size="12.5">client reports cite this id</text>
+    </g>
+
+    <line x1="40" y1="392" x2="1160" y2="392" stroke="#2a3f58"/>
+    <text x="40" y="426" fill="#f6f9fc" font-size="18" font-weight="700">What the reporting agent sees</text>
+
+    <!-- outcome cards -->
+    <rect x="40" y="446" width="550" height="184" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="476" fill="#6cb6ff" font-size="13" font-weight="700">BRIDGE COMPLETE</text>
+    <text x="60" y="516" fill="#f6f9fc" font-size="30" font-weight="700">3 identifiers → 1 asset</text>
+    <text x="60" y="550" fill="#a9bdd0" font-size="14">bitcoin, 1 and XBT all resolve to a1f3…</text>
+    <text x="60" y="574" fill="#a9bdd0" font-size="14">Prices and balances from every vendor land on</text>
+    <text x="60" y="596" fill="#a9bdd0" font-size="14">the same row, so the agent sums one coin.</text>
+
+    <rect x="610" y="446" width="550" height="184" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="630" y="476" fill="#f0a35e" font-size="13" font-weight="700">KRAKEN XBT ROW MISSING</text>
+    <text x="630" y="516" fill="#f6f9fc" font-size="30" font-weight="700">2 assets: BTC and XBT</text>
+    <text x="630" y="550" fill="#a9bdd0" font-size="14">The Kraken balance drops out of the bitcoin</text>
+    <text x="630" y="574" fill="#a9bdd0" font-size="14">total, or appears in the report as a second coin.</text>
+    <text x="630" y="596" fill="#a9bdd0" font-size="14">No change to the system prompt fixes it.</text>
+
+    <text x="40" y="668" fill="#6f8aa3" font-size="12">Illustrative UUID. Identifiers as in the post: CoinGecko id bitcoin, CoinMarketCap id 1, Kraken ticker XBT. Column names from the post's schema.</text>
+  </g>
+</svg>

@@ -13,9 +13,9 @@ I have worked at a firm where this was exactly the situation. Customer data sat 
 
 ## The real barrier to enterprise AI
 
-McKinsey's 2025 State of AI report found that only 1% of companies consider their AI adoption mature. Gartner predicts that by 2026, 60% of AI projects will fail not because of model quality but because of data readiness issues.
+McKinsey's January 2025 report *Superagency in the workplace* found that only 1% of company leaders call their AI deployment mature. Gartner predicts that through 2026, organizations will abandon 60% of AI projects unsupported by AI-ready data.
 
-The Harvard Business Review described the challenge bluntly: organizations that succeed with AI do not start with the technology. They start with the data infrastructure. The firms that rush to deploy AI without fixing their data end up with expensive chatbots that hallucinate answers because they cannot find the right information.
+Organizations that succeed with AI do not start with the technology. They start with the data infrastructure. The firms that rush to deploy AI without fixing their data end up with expensive chatbots that hallucinate answers because they cannot find the right information.
 
 This is not a technology problem. It is a data plumbing problem. And plumbing is unglamorous work, which is why most companies skip it.
 
@@ -32,6 +32,8 @@ In financial services, the problem is particularly severe. A single customer mig
 **Regulatory feeds:** Different jurisdictions require different reporting formats. MiFID II, EMIR, and local regulations each demand specific data fields that may or may not map cleanly to internal data models.
 
 The result is a web of partial views. No single system has the complete picture. An AI agent trying to assess customer risk, detect fraud, or generate a compliance report would need to query all of these systems, reconcile conflicting information, and somehow produce a coherent answer. Without consolidation, this is impossible.
+
+![Eight source systems on the left, each holding part of one customer under its own key: Salesforce (account ID, relationship history), dotFile (entity ID, onboarding documents and compliance records), Fireblocks (vault ID, wallet operations), Chainalysis (its own entity ID, KYT flags and risk scoring), Elliptic (wallet address, a different risk scoring), SumSub (local-time timestamps, identity verification), Notabene (transfer records, travel rule compliance) and exchange APIs (per-exchange formats, orderbooks, OHLCV and trades). A middle identity resolution and normalization layer maps the Salesforce account ID, dotFile entity ID, Fireblocks vault ID, Chainalysis entity ID, SumSub applicant and wallet addresses to one illustrative customer key, C-1042; converts timestamps to UTC, asset names to one ticker list, two risk scales to one documented scale and exchange formats to one trade schema; and keeps each source synced on its own schedule with a freshness time per field. On the right, the one customer record an agent or analyst reads: relationship context, KYC documents, wallet activity, risk scores from both KYT tools, travel rule records and exchange history.](/assets/images/eac-identity-spine.svg)
 
 ## Why AI cannot work around fragmented data
 
@@ -77,6 +79,8 @@ With data consolidation:
 2. See the wallet activity, risk scores, exchange history, relationship context, and KYC documents in one place
 3. Investigate and report in minutes
 
+![The same suspicious-transaction investigation two ways. Without consolidation, 7 steps taking hours: 1 Fireblocks for wallet history, 2 Chainalysis for counterparty risk, 3 the trading database for exchange activity, 4 Salesforce for relationship context, 5 dotFile for KYC documents, 6 cross-reference timestamps and addresses, 7 synthesize and write the report. Steps 1 to 6 are marked as data integration done by hand; step 7 is the actual job. With consolidation, 3 steps taking minutes: 1 open the consolidated view, 2 see wallet activity, risk scores, exchange history, relationship context and KYC documents in one place, 3 investigate and report. No measured timings.](/assets/images/eac-investigation.svg)
+
 The difference is not AI. The difference is that the data was already connected before the analyst needed it.
 
 ## Business logic conversion
@@ -99,7 +103,7 @@ The practical implication: AI deployment in financial services is not about repl
 
 ## What this means for AI adoption timelines
 
-The Gartner prediction about 60% of AI projects failing due to data readiness is not a technology forecast. It is a project management warning. Companies that start with the AI deployment will fail. Companies that start with the data infrastructure will succeed.
+The Gartner prediction that 60% of AI projects without AI-ready data will be abandoned is not a technology forecast. It is a project management warning. Companies that start with the AI deployment will fail. Companies that start with the data infrastructure will succeed.
 
 The sequence matters:
 
@@ -111,6 +115,8 @@ The sequence matters:
 6. Guardrail design and human-in-the-loop planning
 7. AI workflow integration
 8. Deployment and monitoring
+
+![The eight steps in order. Data foundation: 1 inventory and map every source, 2 canonical data model defining what customer means, 3 identity resolution of IDs across systems, 4 normalize and sync formats, times and freshness. Logic and guardrails: 5 business logic, tacit rules written down, 6 guardrails and human-in-the-loop, where humans sign off. AI: 7 AI workflow integration, 8 deploy and monitor. An arrow marks step 7 as where most companies want to start.](/assets/images/eac-sequence.svg)
 
 Steps 1 through 6 are the unglamorous foundation work. Most companies want to start at step 7. That is why most AI projects fail.
 
@@ -126,6 +132,5 @@ The firms that get AI right are the ones that treat data consolidation as a prer
 
 ## References
 
-1. McKinsey & Company -- "The State of AI in 2025": https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai
-2. Gartner -- "GenAI Predictions for Enterprise Deployment": https://www.gartner.com/en/newsroom/press-releases/2024-03-25-gartner-predicts-genai
-3. Harvard Business Review -- "The AI-Powered Organization": https://hbr.org/2024/01/the-ai-powered-organization
+1. McKinsey & Company -- "Superagency in the workplace: Empowering people to unlock AI's full potential" (January 2025): https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work
+2. Gartner -- "Lack of AI-Ready Data Puts AI Projects at Risk" (February 2025): https://www.gartner.com/en/newsroom/press-releases/2025-02-26-lack-of-ai-ready-data-puts-ai-projects-at-risk

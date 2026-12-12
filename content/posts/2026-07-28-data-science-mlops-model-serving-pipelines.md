@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Data engineers and data scientists need a shared operating model for ML: stable features, reproducible training sets, versioned models, automated retraining, monitored serving, and clear ownership from experiment to production."
 ---
 
-# Partnering with Data Scientists on MLOps Pipelines
-
 Data scientists do not need data engineers to throw tables over the wall.
 
 They need data foundations that make modeling repeatable:
@@ -218,6 +216,8 @@ training dataset: point-in-time joins over historical feature_date
 serving request: wallet_id -> latest features -> retention model -> score
 ```
 
+![Diagram: a version-controlled feature repo defines wallet features such as wallet_7d_transfer_count and wallet_30d_volume_usd once. The offline store (BigQuery, Snowflake, lakehouse) holds features_wallet_daily, one row per feature_date × wallet_id. Materialization copies the latest values on a schedule into the online store (Redis, DynamoDB), one row per wallet_id. The training path reads the offline store with a point-in-time join over historical feature_date, so no balance or activity from after the prediction time leaks in, and builds the training dataset for wallet_retention_30d, rebuildable from feature_date and run_id. The serving path looks up by entity key at request time: wallet_id, latest features, model, score. It is needed only for near-real-time scoring; batch scores can read the offline table.](/assets/images/mlo-feature-store-paths.svg)
+
 Do not add a feature store on day one if there is one model and batch scoring is enough. Start with versioned feature tables and clean dbt models. Add Feast or a managed feature store when reuse, online serving, or point-in-time joins become painful.
 
 ## Model registry and experiment tracking
@@ -320,6 +320,8 @@ no report-critical features are missing
 backtest performance is stable across top wallet cohorts
 ```
 
+![Diagram: six automated retraining steps: 1 build training dataset, 2 validate freshness and leakage rules, 3 train candidate model, 4 evaluate vs baseline and champion, 5 log run and register with alias challenger, 6 shadow or backtest checks. They feed a promotion gate with the example rule for wallet_retention_30d: validation AUC improves by at least 1 percent, calibration error does not worsen, feature freshness passed, no report-critical features are missing, backtest stable across top wallet cohorts; all five must hold. All pass: the champion alias moves to the candidate version and the serving job resolves champion on its next run. Any fail: the current champion keeps serving and the candidate stays registered as challenger for review. Rollback points champion back at the previous version.](/assets/images/mlo-promotion-gate.svg)
+
 Automation should not remove review from high-impact models. It should remove manual glue from safe steps.
 
 ## Serving patterns
@@ -356,6 +358,8 @@ order book feature updates
 ```
 
 This needs stream processing, online features, and careful latency budgets.
+
+![Diagram: three serving patterns on a scale from less to more platform to own. Batch scores on a schedule (daily forecast tables, wallet retention scores, asset risk scores, KPI decomposition outputs) and needs dbt plus Python jobs writing back to warehouse marts. Near-real-time scores per request (wallet action recommendation, risk scoring during transaction review, fresh anomaly score for exchange balance changes) and needs an online feature store and a serving API. Streaming scores per event (chain event anomaly detection, real-time liquidation risk alerts, order book feature updates) and needs stream processing, online features and careful latency budgets. All three share one contract: model name, model version or alias, input schema, feature version, output schema, latency target, fallback behavior, monitoring metrics.](/assets/images/mlo-serving-patterns.svg)
 
 KServe is one option for Kubernetes-based model serving. It uses declarative model serving resources and can support autoscaling, versioning, and traffic routing. Managed platforms like Vertex AI, SageMaker, or Databricks Model Serving can fill the same role if the team wants less platform ownership.
 

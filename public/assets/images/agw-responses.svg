@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Four gateway responses and what the workflow does with each</title>
+  <desc id="desc">Four responses from the action gateway. completed: the downstream system acted and returned a reference; example, a 24 dollar refund on invoice inv_4502 under the automatic rule; the workflow stores the receipt and never retries. approval_required: a normal workflow state, not an error; example, a 250 dollar refund above the automatic limit; the workflow routes it to a support lead, and the approval binds to the request ID and request hash. policy_denied: the request breaks a rule; example, the invoice belongs to another customer or a change freeze is on; the workflow explains and escalates, because a retry gets the same answer. pending_confirmation: the provider may have acted but the gateway has not confirmed it; example, the payment API timed out after the refund call; the workflow queries the provider by idempotency key or external request ID before any retry. Only approval_required leads to the same request being sent again, after approval.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="650" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Four answers, four different next steps</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Fold them into one generic error and the caller can't tell which ones are safe to retry.</text>
+
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="56" y="132">RESPONSE</text>
+      <text x="320" y="132">WHAT IT MEANS</text>
+      <text x="590" y="132">EXAMPLE (SUPPORT REFUND)</text>
+      <text x="870" y="132">WHAT THE WORKFLOW DOES</text>
+    </g>
+    <line x1="40" y1="144" x2="1160" y2="144" stroke="#2a3f58"/>
+
+    <g font-size="13.5">
+      <!-- completed -->
+      <rect x="40" y="156" width="1120" height="100" rx="12" fill="#0f1d2f"/>
+      <rect x="56" y="185" width="236" height="42" rx="21" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="174" y="211" fill="#6cb6ff" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">completed</text>
+      <text x="320" y="200" fill="#f6f9fc">The downstream system acted</text>
+      <text x="320" y="220" fill="#f6f9fc">and returned a reference.</text>
+      <text x="590" y="200" fill="#a9bdd0">$24 refund on inv_4502,</text>
+      <text x="590" y="220" fill="#a9bdd0">inside the automatic rule</text>
+      <text x="870" y="200" fill="#f6f9fc">Store the receipt.</text>
+      <text x="870" y="220" fill="#f6f9fc" font-weight="700">Never retry.</text>
+
+      <!-- approval_required -->
+      <rect x="40" y="268" width="1120" height="100" rx="12" fill="#0f1d2f"/>
+      <rect x="56" y="297" width="236" height="42" rx="21" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="174" y="323" fill="#c9a2ff" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">approval_required</text>
+      <text x="320" y="312" fill="#f6f9fc">A normal workflow state,</text>
+      <text x="320" y="332" fill="#f6f9fc">not an error.</text>
+      <text x="590" y="312" fill="#a9bdd0">$250 refund, above the</text>
+      <text x="590" y="332" fill="#a9bdd0">automatic limit</text>
+      <text x="870" y="302" fill="#f6f9fc">Route to a support lead. The</text>
+      <text x="870" y="322" fill="#f6f9fc">approval binds to the request</text>
+      <text x="870" y="342" fill="#f6f9fc">ID and hash, then resend.</text>
+
+      <!-- policy_denied -->
+      <rect x="40" y="380" width="1120" height="100" rx="12" fill="#0f1d2f"/>
+      <rect x="56" y="409" width="236" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="174" y="435" fill="#f0a35e" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">policy_denied</text>
+      <text x="320" y="424" fill="#f6f9fc">The request breaks a rule.</text>
+      <text x="590" y="424" fill="#a9bdd0">Invoice belongs to another</text>
+      <text x="590" y="444" fill="#a9bdd0">customer, or a change freeze is on</text>
+      <text x="870" y="424" fill="#f6f9fc">Explain and escalate. A retry</text>
+      <text x="870" y="444" fill="#f6f9fc">gets the same answer.</text>
+
+      <!-- pending_confirmation -->
+      <rect x="40" y="492" width="1120" height="100" rx="12" fill="#0f1d2f" stroke="#f0a35e" stroke-dasharray="6 5"/>
+      <rect x="56" y="521" width="236" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e" stroke-dasharray="6 5"/>
+      <text x="174" y="547" fill="#f0a35e" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">pending_confirmation</text>
+      <text x="320" y="536" fill="#f6f9fc">The provider may have acted;</text>
+      <text x="320" y="556" fill="#f6f9fc">the gateway hasn't confirmed it.</text>
+      <text x="590" y="536" fill="#a9bdd0">Payment API timed out after</text>
+      <text x="590" y="556" fill="#a9bdd0">the refund call</text>
+      <text x="870" y="526" fill="#f6f9fc">Query the provider by</text>
+      <text x="870" y="546" fill="#f6f9fc">idempotency key or request ID</text>
+      <text x="870" y="566" fill="#f6f9fc" font-weight="700">before any retry.</text>
+    </g>
+
+    <text x="40" y="626" fill="#6f8aa3" font-size="12">Statuses from the post's gateway design. Examples from its support refund case; the denial reasons are illustrative.</text>
+  </g>
+</svg>

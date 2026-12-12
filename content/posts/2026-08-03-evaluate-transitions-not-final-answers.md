@@ -6,8 +6,6 @@ summary: "Final-answer scoring misses how an agent workflow actually behaves. Ev
 series: building-ai-systems
 ---
 
-# Evaluate Workflow Transitions, Not Final Answers
-
 An agent finishes a coding task. The diff looks plausible. The final message says tests passed. A conventional evaluation marks the run successful.
 
 Then the reviewer finds a missing migration rollback. Or the worker changed the right line but left a sibling caller broken. Or the task sat in review because the loop could not tell what to do next.
@@ -31,7 +29,7 @@ Final-answer evaluation asks, "Did this end in the right place?" Transition eval
 
 ## Treat task status as observable behavior
 
-AgentRig's task lifecycle gives this a concrete shape. A task file holds the goal, dependencies, status, notes, and verification evidence. The planner creates it, a worker claims it, and a reviewer accepts or returns it.
+AgentRig's task lifecycle gives this a concrete shape. A task file holds the goal, dependencies, status, notes, and verification evidence. The planner creates it, a worker claims it, and a reviewer accepts or returns it. AgentRig has no `accepted` or `returned` status: an accepted task moves to `done`, and a returned one goes back to `ready` for the worker to claim again. The traces below use `accepted` and `returned` as names for the reviewer's two decisions, and fold the worker's re-claim into the step back to review.
 
 That means the status history is not administrative clutter. It is an evaluation trace.
 
@@ -59,6 +57,8 @@ transitions:
 ```
 
 You do not need model judges to see a pattern in this record. If tasks reach review without evidence, the worker contract is weak. If reviewers return work without a reproducible finding, the review contract is weak. If `returned -> review` repeats many times, the task scope or the return is probably ambiguous.
+
+![Two runs that end with the same accepted patch, scored per transition. Run A is the task-0042 trace above: ready to in_progress, claimed; in_progress to review with evidence uv run pytest tests/test_ticker_ingestion.py; review to returned, reason shared insert path was not tested; returned to review, evidence retry test added and passed; review to accepted. 5 of 5 transitions meet their contract, 2 review passes, 1 return that converged. Run C, illustrative: ready to in_progress, claimed; in_progress to review with no evidence, only "tests pass"; review to returned, "needs more work", no finding; returned to review with no evidence; review to returned, "still not right", no finding; returned to review with the pytest evidence; review to accepted. 3 of 7 transitions meet their contract, 3 review passes, 2 returns that never said why. Both runs score as accepted on the final answer.](/assets/images/etr-two-routes.svg)
 
 ## Start with four transition questions
 
@@ -127,6 +127,8 @@ Track a few measures together:
 
 Read them as a system. A high first-pass rate with no review evidence may mean review is superficial. A lower first-pass rate can be healthy if the first review catches real defects and returns converge quickly. The goal is safe progress with predictable cost, not a flattering dashboard.
 
+![Illustrative measures for two workflows. First-pass acceptance: workflow X 92%, workflow Y 60%. Reviews citing evidence: X 15%, Y 100%. Returned tasks accepted within 2 passes: X 50%, Y 95%. X may have superficial review: almost everything passes first time, reviewers rarely look at evidence, and the few returns drag on. Y is healthy: four in ten tasks come back, but every review checks evidence and returns close within two passes. Tasks closed per hour would rank X first.](/assets/images/etr-read-together.svg)
+
 ## Test the graph with deliberately awkward tasks
 
 Happy-path tasks are poor evaluation cases. Use a small set that forces important transitions:
@@ -153,6 +155,8 @@ Use a model judge for the parts that require interpretation. Use deterministic c
 ## Begin with one transition
 
 Pick the highest-risk transition in your current workflow. For many coding agents, it is `in_progress -> review`. Define the evidence required there, collect it for ten tasks, and group reviewer returns by category.
+
+![Illustrative run of ten tasks through in_progress to review. Tasks 1, 2, 4, 6 and 9 are accepted on the first pass. Task 3 is returned for incomplete_verification and takes 2 passes, task 5 incomplete_verification 3 passes, task 7 scope_drift 2 passes, task 8 incomplete_verification 2 passes, task 10 shared_boundary_regression 2 passes. Grouped: incomplete_verification 3 returns, fix by strengthening the worker's done condition; scope_drift 1 return, fix by improving planning or task boundaries; shared_boundary_regression 1 return, fix by checking callers around a shared helper. 5 of 10 accepted first time, every return converged, and 3 of the 5 returns point at the same fix.](/assets/images/etr-ten-tasks.svg)
 
 You will learn more from those ten transitions than from a hundred polished final messages. The workflow's weak point will show up where evidence goes missing, work bounces, or a status change has no trustworthy reason.
 

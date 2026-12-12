@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">What a read-only role stops, and which other control catches each bad read</title>
+  <desc id="desc">A read-only role stops direct writes: insert, update, delete. It does not stop seven kinds of bad read. Each is matched to a control from the post's minimum list. Dumping too many rows: row limit. Running expensive queries: query timeout. Exposing internal-only fields: allowlisted schemas, views or functions. Inferring private information: allowlisted views that leave the private fields out. Mixing raw and curated data: an agent schema with no raw tables in scope. Joining on the wrong key: canonical asset ids in agent-facing tables. Using stale data: freshness metadata in the response, and stale marts blocked from agent use. An audit log with prompt, query, caller and result size records every one of them.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Read-only stops writes, not bad reads</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Seven ways a read-only agent still goes wrong, each with the control from the minimum list that catches it.</text>
+
+    <rect x="40" y="108" width="1120" height="50" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="139" fill="#6cb6ff" font-size="14" font-weight="700">READ-ONLY GRANTS</text>
+    <text x="230" y="139" fill="#f6f9fc" font-size="14">block insert, update, delete. Everything below still gets through.</text>
+
+    <g font-size="13" font-weight="700">
+      <text x="56" y="192" fill="#f0a35e">BAD READ</text>
+      <text x="640" y="192" fill="#c9a2ff">CONTROL THAT CATCHES IT</text>
+    </g>
+
+    <g font-size="14">
+      <rect x="40" y="204" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="231" fill="#f6f9fc">Dumps too many rows</text>
+      <line x1="440" y1="226" x2="620" y2="226" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="231" fill="#f6f9fc">Row limit</text>
+
+      <rect x="40" y="256" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="283" fill="#f6f9fc">Runs expensive queries</text>
+      <line x1="440" y1="278" x2="620" y2="278" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="283" fill="#f6f9fc">Query timeout</text>
+
+      <rect x="40" y="308" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="335" fill="#f6f9fc">Exposes internal-only fields</text>
+      <line x1="440" y1="330" x2="620" y2="330" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="335" fill="#f6f9fc">Allowlisted schemas, views or functions</text>
+
+      <rect x="40" y="360" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="387" fill="#f6f9fc">Infers private information</text>
+      <line x1="440" y1="382" x2="620" y2="382" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="387" fill="#f6f9fc">Allowlisted views that leave private fields out</text>
+
+      <rect x="40" y="412" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="439" fill="#f6f9fc">Mixes raw and curated data</text>
+      <line x1="440" y1="434" x2="620" y2="434" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="439" fill="#f6f9fc">One agent schema, no raw tables in scope</text>
+
+      <rect x="40" y="464" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="491" fill="#f6f9fc">Joins on the wrong key</text>
+      <line x1="440" y1="486" x2="620" y2="486" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="491" fill="#f6f9fc">Canonical asset ids in agent-facing tables</text>
+
+      <rect x="40" y="516" width="1120" height="44" rx="10" fill="#0f1d2f"/>
+      <text x="56" y="543" fill="#f6f9fc">Uses stale data</text>
+      <line x1="440" y1="538" x2="620" y2="538" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="640" y="543" fill="#f6f9fc">Freshness metadata in the response; stale marts blocked</text>
+    </g>
+
+    <text x="40" y="592" fill="#f6f9fc" font-size="14"><tspan font-weight="700" fill="#f0a35e">Audit log</tspan> with prompt, query, caller and result size records all seven, so you can see which one happened.</text>
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Risks and controls from the post's lists. The pairing of each risk with a control is my reading, not a rule.</text>
+  </g>
+</svg>

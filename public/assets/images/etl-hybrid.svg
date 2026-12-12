@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">The mixed shape: a small ETL safety step, then ELT</title>
+  <desc id="desc">A pipeline in four stages, left to right. Stage 1, the source: provider APIs, app databases and event streams. Stage 2, a light ETL step at ingestion, before the warehouse: parse JSON, drop secrets, validate required IDs, add an ingestion timestamp. Stage 3, inside the warehouse, the raw-safe table: provider payload shape kept, secrets already gone, kept for replay, for example raw.coingecko_coins. Stage 4, ELT in the warehouse with dbt: normalize source fields, map identities, join facts, calculate metrics, publish marts, with tests, for example stg_coingecko__coins then mart__asset_prices. Marts then feed dashboards, agents and reports, which read marts rather than raw tables. The ETL step only makes data safe to store; the business logic lives in the ELT stage where it can be tested, documented and replayed. When a model is wrong, the fix is to correct the model and rebuild from the raw-safe table.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Make it safe first, make it useful later</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A thin ETL step at ingestion, then ELT for the business logic.</text>
+
+    <!-- zone bars -->
+    <rect x="230" y="112" width="250" height="24" rx="6" fill="#3a2a1c"/><text x="355" y="129" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">ETL: SAFETY ONLY</text>
+    <rect x="500" y="112" width="660" height="24" rx="6" fill="#1b3350"/><text x="830" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">INSIDE THE WAREHOUSE: ELT</text>
+
+    <g font-size="13">
+      <!-- source -->
+      <rect x="40" y="156" width="170" height="230" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="186" fill="#f6f9fc" font-weight="700" font-size="15">Source</text>
+      <text x="56" y="212" fill="#a9bdd0">provider APIs</text>
+      <text x="56" y="232" fill="#a9bdd0">app databases</text>
+      <text x="56" y="252" fill="#a9bdd0">event streams</text>
+
+      <line x1="210" y1="271" x2="226" y2="271" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- light ETL -->
+      <rect x="230" y="156" width="250" height="230" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="246" y="186" fill="#f0a35e" font-weight="700" font-size="15">Light transform</text>
+      <text x="246" y="212" fill="#a9bdd0">parse JSON</text>
+      <text x="246" y="234" fill="#a9bdd0">drop secrets</text>
+      <text x="246" y="256" fill="#a9bdd0">validate required IDs</text>
+      <text x="246" y="278" fill="#a9bdd0">add ingestion timestamp</text>
+      <text x="246" y="336" fill="#6f8aa3" font-size="12">No business rules here.</text>
+      <text x="246" y="354" fill="#6f8aa3" font-size="12">Only what makes data safe</text>
+      <text x="246" y="372" fill="#6f8aa3" font-size="12">to store.</text>
+
+      <line x1="480" y1="271" x2="496" y2="271" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- raw-safe -->
+      <rect x="500" y="156" width="210" height="230" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="516" y="186" fill="#6cb6ff" font-weight="700" font-size="15">Raw-safe table</text>
+      <text x="516" y="212" fill="#a9bdd0">payload shape kept</text>
+      <text x="516" y="234" fill="#a9bdd0">secrets already gone</text>
+      <text x="516" y="256" fill="#a9bdd0">kept for replay</text>
+      <text x="516" y="336" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">raw.coingecko_coins</text>
+
+      <line x1="710" y1="271" x2="726" y2="271" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- ELT -->
+      <rect x="730" y="156" width="250" height="230" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="746" y="186" fill="#c9a2ff" font-weight="700" font-size="15">dbt models + tests</text>
+      <text x="746" y="212" fill="#a9bdd0">normalize source fields</text>
+      <text x="746" y="234" fill="#a9bdd0">map identities</text>
+      <text x="746" y="256" fill="#a9bdd0">join facts</text>
+      <text x="746" y="278" fill="#a9bdd0">calculate metrics</text>
+      <text x="746" y="300" fill="#a9bdd0">publish marts</text>
+      <text x="746" y="336" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">stg_coingecko__coins</text>
+      <text x="746" y="356" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">→ mart__asset_prices</text>
+
+      <line x1="980" y1="271" x2="996" y2="271" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- consumers -->
+      <rect x="1000" y="156" width="160" height="230" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="1016" y="186" fill="#f6f9fc" font-weight="700" font-size="15">Consumers</text>
+      <text x="1016" y="212" fill="#a9bdd0">dashboards</text>
+      <text x="1016" y="232" fill="#a9bdd0">agents</text>
+      <text x="1016" y="252" fill="#a9bdd0">reports</text>
+      <text x="1016" y="336" fill="#6f8aa3" font-size="12">read marts,</text>
+      <text x="1016" y="354" fill="#6f8aa3" font-size="12">not raw tables</text>
+
+      <!-- replay loop -->
+      <path d="M605 386 V440 H855 V394" fill="none" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#b)"/>
+      <text x="730" y="462" fill="#6cb6ff" text-anchor="middle">model wrong? fix it, then rebuild from the raw-safe table</text>
+    </g>
+
+    <text x="40" y="520" fill="#6f8aa3" font-size="12">Illustrative. Steps from the post's "mixed approach" section; table names from its crypto example.</text>
+  </g>
+</svg>

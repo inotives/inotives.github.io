@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">The BTC volume question as a graph</title>
+  <desc id="desc">The post's example question, why did BTC volume drop yesterday, as a workflow graph with nine main nodes in order: receive_question, classify_as_metric_investigation, resolve_metric_definition, check_metric_freshness, query_semantic_layer, decompose_change, validate_sources, draft_answer, attach_provenance. Two branches leave the main path. If the metric is ambiguous, resolve_metric_definition goes to ask_clarifying_question. If the data is stale, check_metric_freshness goes to refuse_or_warn and then suggest_retry_after_pipeline_run. In this illustrative split, classify_as_metric_investigation, draft_answer and ask_clarifying_question are model steps and the rest are deterministic code. Node notes: receive_question is intake, classify picks the route, resolve looks up the metric's definition, check_metric_freshness blocks the answer on stale data, query_semantic_layer uses approved metrics only, decompose_change splits the change into drivers, validate_sources checks every number has a source, draft_answer explains the movement in words, attach_provenance adds tables, query and freshness time. A clean run leaves a path log of six entries: question received, metric resolved, freshness checked, query executed, validation passed, answer generated.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">"Why did BTC volume drop yesterday?" as a graph</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Nine nodes on the main path. Freshness and metric ambiguity get their own exits instead of a line in the prompt.</text>
+
+    <!-- legend -->
+    <g font-size="12">
+      <rect x="40" y="106" width="14" height="14" rx="3" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="62" y="118" fill="#a9bdd0">deterministic code</text>
+      <rect x="196" y="106" width="14" height="14" rx="3" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="218" y="118" fill="#a9bdd0">model decides</text>
+      <rect x="336" y="106" width="14" height="14" rx="3" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="358" y="118" fill="#a9bdd0">early exit</text>
+    </g>
+
+    <g font-size="11" font-family="ui-monospace,Menlo,monospace">
+      <!-- row A -->
+      <rect x="40" y="150" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="176" fill="#f6f9fc">receive_question</text>
+      <rect x="320" y="150" width="250" height="60" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="336" y="176" fill="#f6f9fc">classify_as_metric_investigation</text>
+      <rect x="600" y="150" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="616" y="176" fill="#f6f9fc">resolve_metric_definition</text>
+      <rect x="900" y="150" width="260" height="60" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="916" y="176" fill="#f6f9fc">ask_clarifying_question</text>
+
+      <!-- row B (right to left) -->
+      <rect x="600" y="300" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="616" y="326" fill="#f6f9fc">check_metric_freshness</text>
+      <rect x="320" y="300" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="336" y="326" fill="#f6f9fc">query_semantic_layer</text>
+      <rect x="40" y="300" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="326" fill="#f6f9fc">decompose_change</text>
+      <rect x="900" y="270" width="260" height="56" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="916" y="294" fill="#f6f9fc">refuse_or_warn</text>
+      <rect x="900" y="350" width="260" height="56" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="916" y="374" fill="#f6f9fc">suggest_retry_after_pipeline_run</text>
+
+      <!-- row C -->
+      <rect x="40" y="450" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="476" fill="#f6f9fc">validate_sources</text>
+      <rect x="320" y="450" width="250" height="60" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="336" y="476" fill="#f6f9fc">draft_answer</text>
+      <rect x="600" y="450" width="250" height="60" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="616" y="476" fill="#f6f9fc">attach_provenance</text>
+    </g>
+
+    <!-- node notes -->
+    <g font-size="12" fill="#a9bdd0">
+      <text x="56" y="197">intake</text>
+      <text x="336" y="197">picks the route</text>
+      <text x="616" y="197">look up the metric's definition</text>
+      <text x="916" y="197">metric is ambiguous: stop and ask</text>
+      <text x="616" y="347">stale data blocks the answer</text>
+      <text x="336" y="347">approved metrics only</text>
+      <text x="56" y="347">split the change into drivers</text>
+      <text x="916" y="315">data is stale: stop</text>
+      <text x="916" y="395">rerun after the pipeline</text>
+      <text x="56" y="497">check every number has a source</text>
+      <text x="336" y="497">explains the movement in words</text>
+      <text x="616" y="497">tables, query, freshness time</text>
+    </g>
+
+    <!-- main edges -->
+    <path d="M290 180 H314" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M570 180 H594" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M725 210 V294" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="735" y="258" fill="#a9bdd0" font-size="12">defined</text>
+    <path d="M600 330 H576" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="585" y="380" fill="#a9bdd0" font-size="12" text-anchor="middle">fresh</text>
+    <path d="M320 330 H296" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M165 360 V444" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M290 480 H314" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M570 480 H594" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- exit edges -->
+    <path d="M850 180 H894" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="875" y="142" fill="#f0a35e" font-size="11" text-anchor="middle">ambiguous</text>
+    <path d="M850 318 Q872 318 872 298 H894" fill="none" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="872" y="346" fill="#f0a35e" font-size="11" text-anchor="middle">stale</text>
+    <path d="M1030 326 V344" stroke="#f0a35e" stroke-width="2" marker-end="url(#ao)"/>
+
+    <!-- path log -->
+    <rect x="900" y="430" width="260" height="164" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="916" y="456" fill="#6cb6ff" font-size="12" font-weight="700" letter-spacing="1">PATH LOG, CLEAN RUN</text>
+    <g font-size="12" fill="#a9bdd0">
+      <text x="916" y="480">1  question received</text>
+      <text x="916" y="499">2  metric resolved</text>
+      <text x="916" y="518">3  freshness checked</text>
+      <text x="916" y="537">4  query executed</text>
+      <text x="916" y="556">5  validation passed</text>
+      <text x="916" y="575">6  answer generated</text>
+    </g>
+    <path d="M850 480 H872 V512 H894" fill="none" stroke="#2a3f58" stroke-width="2" stroke-dasharray="4 4"/>
+
+    <text x="40" y="560" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Two model steps out of nine.</tspan> The model classifies and explains; code decides which metric,</text>
+    <text x="40" y="580" fill="#f6f9fc" font-size="14">whether the data is fresh enough, and what gets queried.</text>
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Node names and path log from the post's example. Which nodes are code and which are model calls is an illustrative split.</text>
+  </g>
+</svg>

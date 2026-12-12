@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">One Needle 2 turn, from tool catalogue to act or escalate</title>
+  <desc id="desc">Five stages. 1, the application declares a tool catalogue of any size. 2, if there are more than five tools, a built-in retrieval head embeds the query and keeps only the five highest-scoring tools; the rest are unreachable on that turn. 3, a byte-level grammar is compiled from those five schemas. 4, the model decodes under that grammar inside a 256-token sliding window, with the tool schemas pinned as KV sinks, so the output is a schema-valid call or the empty call for a request no tool covers. 5, a confidence score, the minimum of a learned head and the call's decoding probability, is compared with a threshold the application sets: at or above it the call runs; below it the request goes to a bigger model, a rule or a person.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What narrows the choice on every turn</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Retrieval cuts the catalogue, the grammar cuts the output, the confidence gate decides who acts.</text>
+
+    <g font-size="13">
+      <!-- 1 catalogue -->
+      <rect x="40" y="120" width="190" height="250" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="152" fill="#a9bdd0" font-size="22" font-weight="700">1</text>
+      <text x="56" y="180" fill="#f6f9fc" font-weight="700" font-size="15">Tool catalogue</text>
+      <text x="56" y="204" fill="#a9bdd0">any number of tools</text>
+      <g fill="#2a3f58">
+        <rect x="56" y="222" width="158" height="12" rx="3"/><rect x="56" y="240" width="158" height="12" rx="3"/>
+        <rect x="56" y="258" width="158" height="12" rx="3"/><rect x="56" y="276" width="158" height="12" rx="3"/>
+        <rect x="56" y="294" width="158" height="12" rx="3"/><rect x="56" y="312" width="158" height="12" rx="3"/>
+        <rect x="56" y="330" width="158" height="12" rx="3"/><rect x="56" y="348" width="158" height="12" rx="3"/>
+      </g>
+
+      <!-- 2 retrieval -->
+      <rect x="260" y="120" width="190" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="276" y="152" fill="#6cb6ff" font-size="22" font-weight="700">2</text>
+      <text x="276" y="180" fill="#f6f9fc" font-weight="700" font-size="15">Retrieval head</text>
+      <text x="276" y="204" fill="#a9bdd0">keeps the top 5 tools</text>
+      <g fill="#6cb6ff" opacity="0.8">
+        <rect x="276" y="222" width="158" height="12" rx="3"/><rect x="276" y="240" width="158" height="12" rx="3"/>
+        <rect x="276" y="258" width="158" height="12" rx="3"/><rect x="276" y="276" width="158" height="12" rx="3"/>
+        <rect x="276" y="294" width="158" height="12" rx="3"/>
+      </g>
+      <text x="276" y="332" fill="#6f8aa3" font-size="12">the rest are unreachable</text>
+      <text x="276" y="350" fill="#6f8aa3" font-size="12">on this turn</text>
+
+      <!-- 3 grammar -->
+      <rect x="480" y="120" width="190" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="496" y="152" fill="#6cb6ff" font-size="22" font-weight="700">3</text>
+      <text x="496" y="180" fill="#f6f9fc" font-weight="700" font-size="15">Grammar</text>
+      <text x="496" y="204" fill="#a9bdd0">byte-level, compiled</text>
+      <text x="496" y="222" fill="#a9bdd0">from those 5 schemas</text>
+      <text x="496" y="262" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">{"name": one of 5,</text>
+      <text x="496" y="280" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace"> "arguments": typed}</text>
+      <text x="496" y="332" fill="#6f8aa3" font-size="12">ranges, enums and</text>
+      <text x="496" y="350" fill="#6f8aa3" font-size="12">patterns are enforced</text>
+
+      <!-- 4 decode -->
+      <rect x="700" y="120" width="190" height="250" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="716" y="152" fill="#c9a2ff" font-size="22" font-weight="700">4</text>
+      <text x="716" y="180" fill="#f6f9fc" font-weight="700" font-size="15">Constrained decode</text>
+      <text x="716" y="204" fill="#a9bdd0">256-token sliding window</text>
+      <text x="716" y="222" fill="#a9bdd0">tools pinned as KV sinks</text>
+      <text x="716" y="262" fill="#f6f9fc">a valid call, or</text>
+      <text x="716" y="280" fill="#f6f9fc">the empty call <tspan font-family="ui-monospace,monospace" fill="#c9a2ff">[]</tspan></text>
+      <text x="716" y="332" fill="#6f8aa3" font-size="12">[] when no declared</text>
+      <text x="716" y="350" fill="#6f8aa3" font-size="12">tool fits the request</text>
+
+      <!-- 5 gate -->
+      <rect x="920" y="120" width="240" height="250" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="936" y="152" fill="#f0a35e" font-size="22" font-weight="700">5</text>
+      <text x="936" y="180" fill="#f6f9fc" font-weight="700" font-size="15">Confidence gate</text>
+      <text x="936" y="204" fill="#a9bdd0">min(learned head,</text>
+      <text x="936" y="222" fill="#a9bdd0">decoding probability)</text>
+      <rect x="936" y="246" width="208" height="46" rx="10" fill="#1b3350"/>
+      <text x="950" y="266" fill="#6cb6ff" font-weight="700">≥ threshold</text>
+      <text x="950" y="284" fill="#a9bdd0" font-size="12">the call runs</text>
+      <rect x="936" y="302" width="208" height="56" rx="10" fill="#3a2a1c"/>
+      <text x="950" y="322" fill="#f0a35e" font-weight="700">&lt; threshold</text>
+      <text x="950" y="340" fill="#a9bdd0" font-size="12">bigger model, rule</text>
+      <text x="950" y="354" fill="#a9bdd0" font-size="12">or a person</text>
+    </g>
+
+    <path d="M230 245 H254" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M450 245 H474" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M670 245 H694" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M890 245 H914" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- bottom strip -->
+    <rect x="40" y="400" width="1120" height="120" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="430" fill="#f6f9fc" font-size="14" font-weight="700">Who owns what</text>
+    <line x1="60" y1="444" x2="1140" y2="444" stroke="#2a3f58"/>
+    <text x="60" y="470" fill="#6cb6ff" font-size="13" font-weight="700">Needle</text>
+    <text x="180" y="470" fill="#a9bdd0" font-size="13">picks at most 5 candidates, emits a call that parses against the schema, scores it</text>
+    <text x="60" y="498" fill="#f0a35e" font-size="13" font-weight="700">Your app</text>
+    <text x="180" y="498" fill="#a9bdd0" font-size="13">writes the schemas, sets the threshold, checks the values make sense, runs or refuses the call</text>
+
+    <text x="40" y="566" fill="#6f8aa3" font-size="12">Source: Needle 2 model card (huggingface.co/Cactus-Compute/needle2): tool retrieval, grammar, 256-token window, confidence sections.</text>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+  <title id="title">Prompt, context, harness and loop as nested layers</title>
+  <desc id="desc">Four nested layers, innermost first, each mapped to git-conveyor. The prompt is one instruction, typed by hand or written by the loop; in git-conveyor it is the task the PM agent scoped with What, Where and Done-when. Context is what else goes in the window: files, history and tool definitions; in git-conveyor, the task plus the previous failure log, bounded to 12 KB. The harness is everything around the model that makes one agent run well, so coding agent equals AI model plus harness: system prompt, AGENTS.md, skills, MCP servers, hooks and sandbox; in git-conveyor, .conveyor/profiles/coder/INSTRUCTIONS.md and the shared skills. The loop is the outer layer: it decides what to prompt, when, and whether the result is acceptable, runs the harness on a timer, spawns helpers and feeds itself; in git-conveyor, the agent-runner.js polling loop, the SQLite kanban state machine and the sync daemon.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="610" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Each layer wraps the one before it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A loop doesn't replace prompts or context. It decides when they get written and whether the result is kept.</text>
+
+    <!-- nested boxes -->
+    <rect x="40" y="112" width="700" height="440" rx="18" fill="#2a2016" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="62" y="142" fill="#f0a35e" font-size="15" font-weight="700">LOOP</text>
+    <text x="62" y="164" fill="#f6f9fc" font-size="13">decides what to prompt, when, and whether the result is acceptable</text>
+    <text x="62" y="184" fill="#a9bdd0" font-size="12.5">runs the harness on a timer, spawns helpers, feeds itself</text>
+
+    <rect x="70" y="204" width="640" height="328" rx="16" fill="#241e38" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="92" y="234" fill="#c9a2ff" font-size="15" font-weight="700">HARNESS</text>
+    <text x="92" y="256" fill="#f6f9fc" font-size="13">coding agent = AI model + harness</text>
+    <text x="92" y="276" fill="#a9bdd0" font-size="12.5">system prompt, AGENTS.md, skills, MCP servers, hooks, sandbox</text>
+
+    <rect x="100" y="296" width="580" height="216" rx="14" fill="#16304c" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="122" y="326" fill="#6cb6ff" font-size="15" font-weight="700">CONTEXT</text>
+    <text x="122" y="348" fill="#f6f9fc" font-size="13">what else goes in the window</text>
+    <text x="122" y="368" fill="#a9bdd0" font-size="12.5">files, history, tool definitions</text>
+
+    <rect x="130" y="388" width="520" height="104" rx="12" fill="#22364f" stroke="#f6f9fc" stroke-opacity="0.6"/>
+    <text x="152" y="418" fill="#f6f9fc" font-size="15" font-weight="700">PROMPT</text>
+    <text x="152" y="440" fill="#f6f9fc" font-size="13">one instruction, typed by hand or written by the loop</text>
+    <text x="152" y="460" fill="#a9bdd0" font-size="12.5">a sloppy prompt inside a loop produces sloppy work faster</text>
+
+    <!-- mapping column -->
+    <text x="780" y="128" fill="#a9bdd0" font-size="12" font-weight="700" letter-spacing="1">IN GIT-CONVEYOR</text>
+    <line x1="780" y1="138" x2="1160" y2="138" stroke="#2a3f58"/>
+    <g font-size="13">
+      <text x="780" y="164" fill="#f0a35e" font-weight="700">Loop</text>
+      <text x="780" y="184" fill="#f6f9fc">agent-runner.js polling loop,</text>
+      <text x="780" y="202" fill="#f6f9fc">SQLite kanban state machine, sync daemon</text>
+
+      <text x="780" y="256" fill="#c9a2ff" font-weight="700">Harness</text>
+      <text x="780" y="276" fill="#f6f9fc">.conveyor/profiles/coder/INSTRUCTIONS.md,</text>
+      <text x="780" y="294" fill="#f6f9fc">shared skills (git, security, project context)</text>
+
+      <text x="780" y="348" fill="#6cb6ff" font-weight="700">Context</text>
+      <text x="780" y="368" fill="#f6f9fc">the task description, plus the previous</text>
+      <text x="780" y="386" fill="#f6f9fc">failure log bounded to 12 KB</text>
+
+      <text x="780" y="440" fill="#f6f9fc" font-weight="700">Prompt</text>
+      <text x="780" y="460" fill="#f6f9fc">the task the PM agent scoped:</text>
+      <text x="780" y="478" fill="#f6f9fc">What, Where, Done-when</text>
+    </g>
+    <g stroke="#2a3f58" stroke-dasharray="3 4">
+      <line x1="742" y1="164" x2="772" y2="164"/>
+      <line x1="712" y1="256" x2="772" y2="256"/>
+      <line x1="682" y1="348" x2="772" y2="348"/>
+      <line x1="652" y1="440" x2="772" y2="440"/>
+    </g>
+
+    <text x="40" y="584" fill="#6f8aa3" font-size="12">Layers from Addy Osmani, "Loop Engineering" (June 2026); harness equation from Viv Trivedy via "Agent Harness Engineering". Mapping from the git-conveyor repo.</text>
+  </g>
+</svg>

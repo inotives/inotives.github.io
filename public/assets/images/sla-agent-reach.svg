@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">What a tricked agent can reach in three setups</title>
+  <desc id="desc">Five assets compared across three setups. A local agent with no sandbox runs as your user account: it has full read and write on your home folder and dotfiles, can read .env files, API keys and ~/.ssh, can read and write project files, has outbound network to any host, and has your user's rights on the rest of the machine. Five of five reachable. A container started with the post's docker run flags: the home folder is not mounted; secrets are reachable only if they sit inside /safe/workspace; project files are limited to the /workspace mount; there is no network because of --network=none; the rest of the machine is out of reach with --cap-drop=ALL and --read-only. Two of five limited, none reachable. Codex Web's cloud sandbox, one container per task: your home folder is not in the container; secrets are removed before the agent phase starts; project files are a clone of your GitHub repo; agent internet access is off by default and can be turned on per environment; it has no access to your machine. Two of five limited. Sources: the post's docker run command and OpenAI's Codex cloud environment and internet access docs.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What a tricked agent can reach</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same agent, same bad prompt. The setup decides how much there is to steal and whether it can leave.</text>
+    <rect x="290" y="112" width="280" height="468" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="308" y="142" fill="#f0a35e" font-size="16" font-weight="700">Local agent, no sandbox</text>
+    <text x="308" y="164" fill="#a9bdd0" font-size="12.5">runs as your user account</text>
+    <rect x="580" y="112" width="280" height="468" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="598" y="142" fill="#6cb6ff" font-size="16" font-weight="700">Container</text>
+    <text x="598" y="164" fill="#a9bdd0" font-size="12.5">the post's docker run flags</text>
+    <rect x="870" y="112" width="280" height="468" rx="14" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="888" y="142" fill="#c9a2ff" font-size="16" font-weight="700">Cloud sandbox</text>
+    <text x="888" y="164" fill="#a9bdd0" font-size="12.5">Codex Web, one container per task</text>
+    <line x1="40" y1="192" x2="1150" y2="192" stroke="#2a3f58"/>
+    <text x="40" y="234" fill="#f6f9fc" font-size="15" font-weight="700">Home folder, dotfiles</text>
+    <circle cx="320" cy="230" r="9" fill="#f0a35e"/>
+    <text x="340" y="227" fill="#f0a35e" font-size="13" font-weight="700">reachable</text>
+    <text x="340" y="245" fill="#a9bdd0" font-size="12.5">full read and write</text>
+    <circle cx="610" cy="230" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="630" y="227" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="630" y="245" fill="#a9bdd0" font-size="12.5">not mounted</text>
+    <circle cx="900" cy="230" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="920" y="227" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="920" y="245" fill="#a9bdd0" font-size="12.5">not in the container</text>
+    <line x1="40" y1="268" x2="1150" y2="268" stroke="#2a3f58"/>
+    <text x="40" y="310" fill="#f6f9fc" font-size="15" font-weight="700">.env, API keys, ~/.ssh</text>
+    <circle cx="320" cy="306" r="9" fill="#f0a35e"/>
+    <text x="340" y="303" fill="#f0a35e" font-size="13" font-weight="700">reachable</text>
+    <text x="340" y="321" fill="#a9bdd0" font-size="12.5">readable</text>
+    <circle cx="610" cy="306" r="9" fill="none" stroke="#6cb6ff" stroke-width="2"/><path d="M610 297a9 9 0 0 1 0 18z" fill="#6cb6ff"/>
+    <text x="630" y="303" fill="#6cb6ff" font-size="13" font-weight="700">limited</text>
+    <text x="630" y="321" fill="#a9bdd0" font-size="12.5">only if inside /safe/workspace</text>
+    <circle cx="900" cy="306" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="920" y="303" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="920" y="321" fill="#a9bdd0" font-size="12.5">removed before the agent runs</text>
+    <line x1="40" y1="344" x2="1150" y2="344" stroke="#2a3f58"/>
+    <text x="40" y="386" fill="#f6f9fc" font-size="15" font-weight="700">Project files</text>
+    <circle cx="320" cy="382" r="9" fill="#f0a35e"/>
+    <text x="340" y="379" fill="#f0a35e" font-size="13" font-weight="700">reachable</text>
+    <text x="340" y="397" fill="#a9bdd0" font-size="12.5">read and write</text>
+    <circle cx="610" cy="382" r="9" fill="none" stroke="#6cb6ff" stroke-width="2"/><path d="M610 373a9 9 0 0 1 0 18z" fill="#6cb6ff"/>
+    <text x="630" y="379" fill="#6cb6ff" font-size="13" font-weight="700">limited</text>
+    <text x="630" y="397" fill="#a9bdd0" font-size="12.5">the /workspace mount</text>
+    <circle cx="900" cy="382" r="9" fill="none" stroke="#6cb6ff" stroke-width="2"/><path d="M900 373a9 9 0 0 1 0 18z" fill="#6cb6ff"/>
+    <text x="920" y="379" fill="#6cb6ff" font-size="13" font-weight="700">limited</text>
+    <text x="920" y="397" fill="#a9bdd0" font-size="12.5">a clone of your GitHub repo</text>
+    <line x1="40" y1="420" x2="1150" y2="420" stroke="#2a3f58"/>
+    <text x="40" y="462" fill="#f6f9fc" font-size="15" font-weight="700">Outbound network</text>
+    <circle cx="320" cy="458" r="9" fill="#f0a35e"/>
+    <text x="340" y="455" fill="#f0a35e" font-size="13" font-weight="700">reachable</text>
+    <text x="340" y="473" fill="#a9bdd0" font-size="12.5">open to any host</text>
+    <circle cx="610" cy="458" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="630" y="455" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="630" y="473" fill="#a9bdd0" font-size="12.5">none: --network=none</text>
+    <circle cx="900" cy="458" r="9" fill="none" stroke="#6cb6ff" stroke-width="2"/><path d="M900 449a9 9 0 0 1 0 18z" fill="#6cb6ff"/>
+    <text x="920" y="455" fill="#6cb6ff" font-size="13" font-weight="700">limited</text>
+    <text x="920" y="473" fill="#a9bdd0" font-size="12.5">off by default, opt-in per env</text>
+    <line x1="40" y1="496" x2="1150" y2="496" stroke="#2a3f58"/>
+    <text x="40" y="538" fill="#f6f9fc" font-size="15" font-weight="700">Rest of the machine</text>
+    <circle cx="320" cy="534" r="9" fill="#f0a35e"/>
+    <text x="340" y="531" fill="#f0a35e" font-size="13" font-weight="700">reachable</text>
+    <text x="340" y="549" fill="#a9bdd0" font-size="12.5">your user's rights</text>
+    <circle cx="610" cy="534" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="630" y="531" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="630" y="549" fill="#a9bdd0" font-size="12.5">--cap-drop=ALL, --read-only</text>
+    <circle cx="900" cy="534" r="9" fill="none" stroke="#4f6780" stroke-width="2"/>
+    <text x="920" y="531" fill="#a9bdd0" font-size="13" font-weight="700">out of reach</text>
+    <text x="920" y="549" fill="#a9bdd0" font-size="12.5">no access to your machine</text>
+    <line x1="40" y1="572" x2="1150" y2="572" stroke="#2a3f58"/>
+    <text x="308" y="608" fill="#f0a35e" font-size="14" font-weight="700">5 of 5 reachable</text>
+    <text x="598" y="608" fill="#6cb6ff" font-size="14" font-weight="700">2 limited, no network</text>
+    <text x="888" y="608" fill="#c9a2ff" font-size="14" font-weight="700">2 limited, network opt-in</text>
+    <text x="40" y="650" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The network row matters most.</tspan> With no way out, a key the agent reads stays inside the container.</text>
+    <text x="40" y="676" fill="#6f8aa3" font-size="12">Container column: the post's docker run flags. Cloud column: OpenAI Codex docs (cloud environment secrets, agent internet access).</text>
+  </g>
+</svg>

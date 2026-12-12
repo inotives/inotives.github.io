@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">How a Codex plugin gets from a marketplace into a session</title>
+  <desc id="desc">Four steps. 1, catalog: a marketplace.json file in .agents/plugins lists each plugin with its source path and a policy; the role plugins use installation AVAILABLE and authentication ON_USE. 2, install: from the Plugins tab or /plugins in the CLI, Codex copies the plugin into ~/.codex/plugins/cache/ under the marketplace name, plugin name and version, and that cached copy is what loads. 3, new session: only each skill's name, description and path go into context, capped at 2% of the context window, or 8,000 characters when the window size is unknown. 4, on use: when a task matches a skill, or the user types @ and the plugin or skill name, Codex reads the full SKILL.md, and the first call to an app asks the user to connect that account.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From catalog to context in four steps</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Installing a plugin puts files on disk. Very little of it reaches the model until a task needs it.</text>
+
+    <rect x="40" y="112" width="530" height="24" rx="6" fill="#1b3350"/><text x="305" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">ON DISK</text>
+    <rect x="630" y="112" width="530" height="24" rx="6" fill="#2c2445"/><text x="895" y="129" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">IN THE MODEL'S CONTEXT</text>
+
+    <g font-size="13">
+      <!-- 1 -->
+      <rect x="40" y="156" width="250" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="190" fill="#6cb6ff" font-size="26" font-weight="700">1</text>
+      <text x="58" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Catalog</text>
+      <text x="58" y="246" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">.agents/plugins/</text>
+      <text x="58" y="264" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">  marketplace.json</text>
+      <text x="58" y="292" fill="#a9bdd0">lists each plugin, its source</text>
+      <text x="58" y="311" fill="#a9bdd0">path and a policy</text>
+      <text x="58" y="346" fill="#6f8aa3" font-size="12">role plugins:</text>
+      <text x="58" y="364" fill="#6f8aa3" font-size="12">installation AVAILABLE</text>
+      <text x="58" y="382" fill="#6f8aa3" font-size="12">authentication ON_USE</text>
+
+      <line x1="292" y1="281" x2="316" y2="281" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 2 -->
+      <rect x="320" y="156" width="250" height="250" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="338" y="190" fill="#6cb6ff" font-size="26" font-weight="700">2</text>
+      <text x="338" y="220" fill="#f6f9fc" font-weight="700" font-size="15">Install</text>
+      <text x="338" y="246" fill="#a9bdd0">Plugins tab, or /plugins</text>
+      <text x="338" y="265" fill="#a9bdd0">in the CLI</text>
+      <text x="338" y="296" fill="#a9bdd0">copied into the cache:</text>
+      <text x="338" y="318" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">~/.codex/plugins/cache/</text>
+      <text x="338" y="336" fill="#6cb6ff" font-size="12" font-family="ui-monospace,monospace">  &lt;market&gt;/&lt;plugin&gt;/&lt;ver&gt;/</text>
+      <text x="338" y="370" fill="#6f8aa3" font-size="12">the cached copy is what loads,</text>
+      <text x="338" y="388" fill="#6f8aa3" font-size="12">not the marketplace source</text>
+
+      <line x1="572" y1="281" x2="626" y2="281" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 3 -->
+      <rect x="630" y="156" width="250" height="250" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="648" y="190" fill="#c9a2ff" font-size="26" font-weight="700">3</text>
+      <text x="648" y="220" fill="#f6f9fc" font-weight="700" font-size="15">New session</text>
+      <text x="648" y="246" fill="#a9bdd0">per skill: name, description</text>
+      <text x="648" y="265" fill="#a9bdd0">and path only</text>
+      <text x="648" y="300" fill="#f6f9fc" font-weight="700">≤ 2% of the context window</text>
+      <text x="648" y="320" fill="#a9bdd0">8,000 characters if the</text>
+      <text x="648" y="339" fill="#a9bdd0">window size is unknown</text>
+      <text x="648" y="374" fill="#6f8aa3" font-size="12">over budget: descriptions are</text>
+      <text x="648" y="392" fill="#6f8aa3" font-size="12">shortened, then skills dropped</text>
+
+      <line x1="882" y1="281" x2="906" y2="281" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- 4 -->
+      <rect x="910" y="156" width="250" height="250" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="928" y="190" fill="#f0a35e" font-size="26" font-weight="700">4</text>
+      <text x="928" y="220" fill="#f6f9fc" font-weight="700" font-size="15">On use</text>
+      <text x="928" y="246" fill="#a9bdd0">a task matches a skill, or</text>
+      <text x="928" y="265" fill="#a9bdd0">the user types @sales</text>
+      <text x="928" y="300" fill="#f6f9fc" font-weight="700">full SKILL.md is read</text>
+      <text x="928" y="335" fill="#a9bdd0">first call to an app asks</text>
+      <text x="928" y="354" fill="#a9bdd0">the user to connect it</text>
+      <text x="928" y="388" fill="#6f8aa3" font-size="12">(OAuth, then the tools appear)</text>
+    </g>
+
+    <text x="40" y="460" fill="#f6f9fc" font-size="14"><tspan font-weight="700">With Sales installed, startup context holds 20 short skill entries.</tspan> The workflow text stays on disk until a task needs it.</text>
+    <text x="40" y="510" fill="#6f8aa3" font-size="12">Sources: OpenAI Codex docs, "Build plugins", "Plugins" and "Build skills"; marketplace.json in openai/role-specific-plugins (June 2026).</text>
+  </g>
+</svg>

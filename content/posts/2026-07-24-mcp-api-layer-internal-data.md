@@ -6,8 +6,6 @@ series: data-engineering
 summary: "MCP gives agents a practical way to use internal data without handing them the whole database. The useful pattern is curated tools over safe marts, metadata, and narrow actions."
 ---
 
-# MCP Is Becoming the API Layer for Internal Data
-
 Most internal data was not designed for agents.
 
 It was designed for dashboards, SQL notebooks, batch jobs, BI tools, and humans who already know which tables are safe. The database has raw vendor payloads, staging tables, marts, admin tables, logs, audit trails, experiments, old views nobody wants to delete, and a few tables with names that made sense six months ago.
@@ -50,6 +48,8 @@ list_open_quality_issues(status)
 ```
 
 Those are APIs. They just happen to be APIs built for agents.
+
+![Two panels over the same Postgres database. Left, a direct SQL tool: the agent calls query_database(sql), which reaches every schema, including raw exchange payloads, stg_exchange_balances, a current-only asset_map, stale price tables, wide customer tables, admin tables, logs and audit trails, and old compatibility marts; safety is decided at runtime, by the model. Right, a curated MCP server: the agent sees 7 tools (search_catalog, get_dataset_contract, check_freshness, get_portfolio_exposure, get_asset_mapping, list_quality_issues, get_report_lineage) that read 5 analytics.agent__* views through the agent_reader role (agent__asset_prices, agent__portfolio_exposure, agent__data_freshness, agent__open_quality_issues, agent__report_lineage); raw, staging and admin tables stay behind the pipeline, and safety is decided before the tool is exposed. Illustrative.](/assets/images/mid-tool-surface.svg)
 
 ## The agent should not discover safety at runtime
 
@@ -152,6 +152,8 @@ It should also return answer rules:
 That metadata is not decoration. It changes behavior.
 
 If `freshness_status` is `stale`, the agent should refuse current exposure questions or clearly qualify the answer. If `point_in_time_safe` is false, the agent should not answer historical questions from that tool. If `allowed_for_agent_use` is false, the agent should stop.
+
+![An illustrative get_portfolio_exposure response with rows (BTC, 1.25, $151,250) and answer rules: dataset analytics.agent__portfolio_exposure, freshness_status "fresh", point_in_time_safe true, max_age_minutes 15, allowed_for_agent_use true, refusal_reason null, lineage_run_id run_20260724_1000. Three fields map to behaviour: if freshness_status is "stale", refuse current exposure questions or clearly qualify the answer; if point_in_time_safe is false, do not answer historical questions from this tool; if allowed_for_agent_use is false, stop.](/assets/images/mid-answer-rules.svg)
 
 This is where MCP becomes more than a database adapter. It becomes the place where data contracts, catalog metadata, and agent behavior meet.
 
@@ -260,6 +262,8 @@ ETH exposure increased because wallet balances rose by 2.4 ETH between report ve
 The price input was fresh for both reports.
 One Arbitrum balance row was quarantined and excluded from today's mart because its asset mapping was missing.
 ```
+
+![The question "Why did ETH exposure change since yesterday's report?" answered two ways. With SQL access the agent hunts through 5 tables (raw_balances, stg_exchange_balances, asset_prices, asset_map, portfolio_report_final) and might compare the wrong report versions, use today's asset mapping for yesterday's rows, ignore quarantined balances, or miss that today's price run was stale. With a curated MCP layer it makes 5 calls in order: get_report_versions(portfolio_id, date_range), compare_portfolio_exposure(report_id_a, report_id_b), get_report_lineage(report_id), list_quality_issues(run_id), check_freshness("agent__portfolio_exposure"). The answer: ETH exposure increased because wallet balances rose by 2.4 ETH between report versions; the price input was fresh for both reports; one Arbitrum balance row was quarantined and excluded from today's mart because its asset mapping was missing. Illustrative.](/assets/images/mid-eth-question.svg)
 
 That answer is only possible because the MCP layer exposed the right data shape. The model still has to reason, but the dangerous parts were constrained before reasoning started.
 
