@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 646" role="img" aria-labelledby="title desc">
+  <title id="title">Which IBM spellings each matching method links together</title>
+  <desc id="desc">Six ways the employer IBM was entered: "IBM", " ibm " with spaces, "I.B.M.", "IBM Corp.", "International Business Machines" and "Intl Business Machines". Key collision after lowercasing and trimming gives "IBM" and " ibm " the same key "ibm", so it links 2 of 6. Edit distance to "ibm" is 0, 0, 3, 6, 28 and 19; with a threshold of 3 it links 3 of 6, adding "I.B.M.". Embedding similarity, which compares meaning, links all 6 in this illustration. Clustering on other fields, the same tax ID and address, also links all 6. The edit distances are computed; the embedding and clustering results are illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="646" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Six spellings of one employer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Spelling-based methods stop at I.B.M. Reaching International Business Machines takes meaning or other fields.</text>
+        <text x="420" y="132" fill="#6cb6ff" font-size="13" font-weight="700">KEY COLLISION</text>
+    <text x="420" y="152" fill="#a9bdd0" font-size="12">lowercase, trim</text>
+    <text x="620" y="132" fill="#6cb6ff" font-size="13" font-weight="700">EDIT DISTANCE</text>
+    <text x="620" y="152" fill="#a9bdd0" font-size="12">to "ibm", match if ≤ 3</text>
+    <text x="820" y="132" fill="#c9a2ff" font-size="13" font-weight="700">EMBEDDING</text>
+    <text x="820" y="152" fill="#a9bdd0" font-size="12">similar meaning</text>
+    <text x="1000" y="132" fill="#f0a35e" font-size="13" font-weight="700">CLUSTERING</text>
+    <text x="1000" y="152" fill="#a9bdd0" font-size="12">same tax ID and address</text>
+    <text x="56" y="132" fill="#a9bdd0" font-size="13" font-weight="700">EMPLOYER AS ENTERED</text>
+    <line x1="40" y1="166" x2="1160" y2="166" stroke="#2a3f58"/>
+    <rect x="40" y="176" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="208" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"IBM"</text>
+    <text x="420" y="208" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  key "ibm"</text>
+    <text x="620" y="208" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  distance 0</text>
+    <text x="820" y="208" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="208" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <rect x="40" y="236" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="268" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"␣ibm␣"</text>
+    <text x="420" y="268" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  key "ibm"</text>
+    <text x="620" y="268" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  distance 0</text>
+    <text x="820" y="268" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="268" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <rect x="40" y="296" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="328" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"I.B.M."</text>
+    <text x="420" y="328" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  key "i.b.m."</text>
+    <text x="620" y="328" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  distance 3</text>
+    <text x="820" y="328" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="328" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <rect x="40" y="356" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="388" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"IBM Corp."</text>
+    <text x="420" y="388" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  key "ibm corp."</text>
+    <text x="620" y="388" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  distance 6</text>
+    <text x="820" y="388" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="388" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <rect x="40" y="416" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="448" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"International Business Machines"</text>
+    <text x="420" y="448" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  own key</text>
+    <text x="620" y="448" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  distance 28</text>
+    <text x="820" y="448" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="448" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <rect x="40" y="476" width="1120" height="52" rx="10" fill="#0f1d2f"/>
+    <text x="56" y="508" fill="#f6f9fc" font-size="14" font-family="ui-monospace,Menlo,monospace">"Intl Business Machines"</text>
+    <text x="420" y="508" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  own key</text>
+    <text x="620" y="508" fill="#4f6780" font-size="14"><tspan font-weight="700">✗</tspan>  distance 19</text>
+    <text x="820" y="508" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <text x="1000" y="508" fill="#6cb6ff" font-size="14"><tspan font-weight="700">✓</tspan>  linked</text>
+    <line x1="40" y1="540" x2="1160" y2="540" stroke="#2a3f58"/>
+    <text x="56" y="570" fill="#f6f9fc" font-size="14" font-weight="700">Variants linked to IBM</text>
+    <text x="420" y="570" fill="#6cb6ff" font-size="18" font-weight="700">2 of 6</text>
+    <text x="620" y="570" fill="#6cb6ff" font-size="18" font-weight="700">3 of 6</text>
+    <text x="820" y="570" fill="#c9a2ff" font-size="18" font-weight="700">6 of 6</text>
+    <text x="1000" y="570" fill="#f0a35e" font-size="18" font-weight="700">6 of 6</text>
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Edit distances are Levenshtein distances after lowercasing and trimming. Embedding and clustering results are illustrative.</text>
+  </g>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">A fixed $10,000 rule against a learned baseline per account type</title>
+  <desc id="desc">Illustrative transactions on a log scale from $100 to $40,000. Personal accounts: $120, $300, $450, $800, $1,200 and $1,900 are normal; $7,500 and $14,000 are the two real anomalies. Business accounts: $4,000, $6,500, $9,000, $12,000, $15,000, $18,000, $22,000, $26,000 and $31,000, all normal. The static rule flags everything over $10,000: 7 flags, of which 1 is real ($14,000), 6 are false alarms on business payments, and it misses the $7,500 personal payment. The learned baseline sets a normal range of about $100 to $2,500 for personal accounts and $3,000 to $40,000 for business accounts. It flags 2 payments, both real, and no business payment.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same transactions, two ways to flag them</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">$10,000 is a lot for a personal account and a normal day for a business one.</text>
+        <rect x="40" y="120" width="550" height="400" rx="14" fill="#0f1d2f"/>
+    <text x="60" y="152" fill="#f6f9fc" font-size="18" font-weight="700">Static rule</text>
+    <text x="60" y="176" fill="#a9bdd0" font-size="13">one threshold for every account</text>
+    <line x1="60.0" y1="205" x2="60.0" y2="430" stroke="#2a3f58"/>
+    <text x="60.0" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$100</text>
+    <line x1="240.6" y1="205" x2="240.6" y2="430" stroke="#2a3f58"/>
+    <text x="240.6" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$1k</text>
+    <line x1="421.3" y1="205" x2="421.3" y2="430" stroke="#2a3f58"/>
+    <text x="421.3" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$10k</text>
+    <line x1="530.0" y1="205" x2="530.0" y2="430" stroke="#2a3f58"/>
+    <text x="530.0" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$40k</text>
+    <line x1="421.3" y1="200" x2="421.3" y2="430" stroke="#f0a35e" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="427.3" y="214" fill="#f0a35e" font-size="12">flag if over $10,000</text>
+    <text x="60" y="216" fill="#a9bdd0" font-size="13">Personal accounts</text>
+    <circle cx="74.3" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="146.2" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="178.0" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="223.1" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="254.9" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="291.0" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="398.7" cy="250" r="5" fill="none" stroke="#f0a35e" stroke-width="2"/>
+    <circle cx="447.6" cy="250" r="6" fill="#f0a35e" stroke="#0f1d2f" stroke-width="1.5"/>
+    <text x="60" y="336" fill="#a9bdd0" font-size="13">Business accounts</text>
+    <circle cx="349.4" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="387.5" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="413.0" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="435.6" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="453.1" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="467.4" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="483.1" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="496.2" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="510.0" cy="370" r="6" fill="#c9a2ff" stroke="#0f1d2f" stroke-width="1.5"/>
+    <rect x="620" y="120" width="550" height="400" rx="14" fill="#0f1d2f"/>
+    <text x="640" y="152" fill="#f6f9fc" font-size="18" font-weight="700">Learned baseline</text>
+    <text x="640" y="176" fill="#a9bdd0" font-size="13">normal range learned per account type</text>
+    <line x1="640.0" y1="205" x2="640.0" y2="430" stroke="#2a3f58"/>
+    <text x="640.0" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$100</text>
+    <line x1="820.6" y1="205" x2="820.6" y2="430" stroke="#2a3f58"/>
+    <text x="820.6" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$1k</text>
+    <line x1="1001.3" y1="205" x2="1001.3" y2="430" stroke="#2a3f58"/>
+    <text x="1001.3" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$10k</text>
+    <line x1="1110.0" y1="205" x2="1110.0" y2="430" stroke="#2a3f58"/>
+    <text x="1110.0" y="450" fill="#a9bdd0" font-size="12" text-anchor="middle">$40k</text>
+    <text x="640" y="216" fill="#a9bdd0" font-size="13">Personal accounts</text>
+    <rect x="640.0" y="236" width="252.5" height="28" rx="14" fill="#6cb6ff" opacity="0.14"/>
+    <circle cx="654.3" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="726.2" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="758.0" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="803.1" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="834.9" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="871.0" cy="250" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="978.7" cy="250" r="6" fill="#f0a35e" stroke="#0f1d2f" stroke-width="1.5"/>
+    <circle cx="1027.6" cy="250" r="6" fill="#f0a35e" stroke="#0f1d2f" stroke-width="1.5"/>
+    <text x="640" y="336" fill="#a9bdd0" font-size="13">Business accounts</text>
+    <rect x="906.8" y="356" width="203.2" height="28" rx="14" fill="#6cb6ff" opacity="0.14"/>
+    <circle cx="929.4" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="967.5" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="993.0" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1015.6" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1033.1" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1047.4" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1063.1" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1076.2" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <circle cx="1090.0" cy="370" r="5" fill="#6cb6ff" opacity="0.8"/>
+    <text x="413.3" y="282" fill="#f0a35e" font-size="12" text-anchor="end">$7,500 missed</text>
+    <text x="475.6" y="402" fill="#c9a2ff" font-size="12" text-anchor="middle">6 false alarms</text>
+    <text x="982.7" y="282" fill="#f0a35e" font-size="12" text-anchor="middle">both caught</text>
+    <text x="1001.3" y="402" fill="#a9bdd0" font-size="12" text-anchor="middle">all inside the business range</text>
+    <text x="60" y="490" fill="#f6f9fc" font-size="14"><tspan font-weight="700">7 flags, 1 real.</tspan> <tspan fill="#a9bdd0">Misses the $7,500 personal payment.</tspan></text>
+    <text x="640" y="490" fill="#f6f9fc" font-size="14"><tspan font-weight="700">2 flags, 2 real.</tspan> <tspan fill="#a9bdd0">No business payment flagged.</tspan></text>
+    <circle cx="48" cy="551" r="5" fill="#6cb6ff" opacity="0.8"/><text x="60" y="555" fill="#a9bdd0" font-size="12">normal payment</text>
+    <circle cx="178" cy="551" r="5" fill="none" stroke="#f0a35e" stroke-width="2"/><text x="190" y="555" fill="#a9bdd0" font-size="12">real anomaly, not flagged</text>
+    <circle cx="384" cy="551" r="6" fill="#f0a35e"/><text x="396" y="555" fill="#a9bdd0" font-size="12">flagged, real</text>
+    <circle cx="508" cy="551" r="6" fill="#c9a2ff"/><text x="520" y="555" fill="#a9bdd0" font-size="12">flagged, false alarm</text>
+    <text x="40" y="596" fill="#6f8aa3" font-size="12">Illustrative transactions, log scale. The $10,000 rule and the personal-versus-business example are the post's own.</text>
+  </g>
+</svg>
