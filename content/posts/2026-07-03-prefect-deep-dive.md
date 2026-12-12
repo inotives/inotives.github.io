@@ -89,10 +89,10 @@ Five scaling mechanisms: work pools + workers (add more workers to increase conc
 
 | Dimension | Prefect OSS (Self-Hosted) | Prefect Cloud (SaaS) |
 |-----------|--------------------------|---------------------|
-| Cost | Free | Free Hobby tier; paid Starter/Team/Pro/Enterprise |
+| Cost | Free | Free Hobby tier; paid Starter/Team/Enterprise |
 | Users | No user management (open API) | 2 (Hobby) to unlimited (paid) |
-| Auth | None by default; optional basic auth (`server.api.auth_string`) | Basic auth (Hobby), SSO (paid) |
-| RBAC | No | Yes (paid) |
+| Auth | None by default; optional basic auth (`server.api.auth_string`) | Individual user accounts (all tiers), SSO (Enterprise) |
+| RBAC | No | Yes (Enterprise) |
 | Deployments | Unlimited | 5 (Hobby), unlimited (paid) |
 | SLA | None | Uptime SLA (paid) |
 
@@ -103,8 +103,9 @@ Five scaling mechanisms: work pools + workers (add more workers to increase conc
 | Hobby | 2 | 5 | Free |
 | Starter | More | More | Paid |
 | Team | More | More | Paid |
-| Pro | More | More | Paid |
 | Enterprise | Unlimited | Unlimited | Contact Sales |
+
+> **Update, December 2026:** the tiers are now Hobby, Starter, Team and Enterprise, with no Pro tier, and SSO and RBAC are Enterprise-only. I've corrected the tables above; check Prefect's pricing page for current limits.
 
 The self-hosted setup is two commands:
 ```
@@ -113,7 +114,7 @@ prefect server start
 ```
 API at `http://localhost:4200`. No user accounts, no RBAC, no SSO. Basic auth is off by default, and turning it on (`server.api.auth_string`) gives everyone one shared login. Without it, anyone with the API URL gets full access. The API is open by design — meant for machine-to-machine communication, not human multi-user collaboration.
 
-Prefect Cloud's free Hobby tier (2 users, 5 deployments) is the cheapest path to real multi-user with SSO. Every open-source orchestrator lacks proper multi-user governance out of the box.
+Prefect Cloud's free Hobby tier (2 users, 5 deployments) is the cheapest path to real user accounts; SSO and RBAC need Enterprise. Every open-source orchestrator lacks proper multi-user governance out of the box.
 
 ## Integrations
 
@@ -136,12 +137,12 @@ Task runners extend concurrency: ThreadPoolTaskRunner (default, thread-based; `C
 | Feature | Prefect 2.x | Prefect 3.x |
 |---------|-------------|-------------|
 | Events system | Limited | First-class events + automations |
-| Runtime overhead | Baseline | 90% improvement |
+| Runtime overhead | Baseline | Up to 90% lower |
 | Deployment model | Agents and work queues; work pools and workers added in 2.x | Work pools and workers (agents removed) |
 | Dynamic workflows | Task mapping | Full Python control flow |
 | Serverless push pools | Yes, from late 2023 (Cloud) | Yes (ECS, Cloud Run, ACI; Cloud) |
 
-The big changes: event-driven automations (react to S3 uploads, webhooks, schedules with flow triggers and notifications) and a 90% reduction in runtime overhead. Push work pools (serverless execution without workers) arrived late in 2.x and carry over.
+The big changes: event-driven automations (react to S3 uploads, webhooks, schedules with flow triggers and notifications) and up to a 90% reduction in runtime overhead. Push work pools (serverless execution without workers) arrived late in 2.x and carry over. They run only on Prefect Cloud, not on a self-hosted server.
 
 ## Where Prefect fits in the modern data stack
 
@@ -155,7 +156,7 @@ Prefect orchestrates dbt runs with event-driven triggers. It coordinates Fivetra
 | Rapid iteration | `python flow.py` just works |
 | Dynamic workflows | Create tasks at runtime |
 | Small teams (20-50 flows) | Simple, minimal overhead |
-| Serverless execution | Push work pools (ECS, Cloud Run) |
+| Serverless execution | Push work pools (ECS, Cloud Run; Prefect Cloud only) |
 
 **Where Prefect falls short:**
 
@@ -174,11 +175,11 @@ Prefect orchestrates dbt runs with event-driven triggers. It coordinates Fivetra
 | Language | Python only | Python only | Any | Python only |
 | DAG required | No | Yes | Yes | Yes |
 | Dynamic workflows | First-class | Limited | Limited | First-class |
-| Serverless | Push work pools | Not native | Not native | Not native |
+| Serverless | Push work pools (Cloud only) | Not native | Not native | Not native |
 | Event-driven | Automations (3.0) | Asset Watchers (3.x) | Native at core | Asset observations |
 | Enterprise | Cloud (SaaS) | MWAA/Composer/Astronomer | Enterprise Edition | Dagster Cloud |
 
-**Choose Prefect when:** Python-only team wanting minimal boilerplate, small to medium team (20-50 flows), want fast local iteration, need dynamic workflows, want serverless execution.
+**Choose Prefect when:** Python-only team wanting minimal boilerplate, small to medium team (20-50 flows), want fast local iteration, need dynamic workflows, want serverless execution (on Prefect Cloud).
 
 **Choose something else when:** multi-language team (Kestra), need managed service at scale (Airflow MWAA/Composer), building modern data stack with dbt (Dagster), non-Python users need to author workflows (Kestra/n8n).
 
