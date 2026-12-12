@@ -5,8 +5,6 @@ tags: [graphify, ai-agents, knowledge-graph, mcp, workflow, developer-tools]
 summary: "Evaluating Graphify as a tool for AI-assisted development: how its mixed-content knowledge graph compares with structural code tools, what it excels at, its rough edges, and where it fits in an agentic workflow."
 ---
 
-## Graphify for Agentic Knowledge Work
-
 Graphify has been getting attention in the AI-assisted development space, and for good reason. It turns any folder of files into a knowledge graph that AI agents can query instead of grepping or reading files linearly.
 
 The pitch is straightforward: type `/graphify .` in your AI assistant and get three outputs — an interactive HTML graph, a `GRAPH_REPORT.md` with key findings, and a `graph.json` for programmatic access. Underneath, it uses tree-sitter for code extraction (local, no API calls) and an LLM backend for semantic extraction from docs, PDFs, images, and videos.
@@ -26,6 +24,8 @@ source files
   -> graph.json + graph.html + GRAPH_REPORT.md
   -> MCP server for agent access
 ```
+
+![Graphify pipeline. A folder of code, docs, PDFs, images, video and audio, Office files and YouTube URLs splits into two lanes. Local lane: tree-sitter AST for 31 languages extracts calls, imports, classes and functions, stays on your machine, no API cost. Semantic lane: video and audio are transcribed with faster-whisper first, then an LLM (your IDE session, or Claude, Gemini, OpenAI, Ollama, Bedrock) extracts the rest; it costs tokens and is slow on the first run. Both feed entity resolution and dedup (--dedup-llm adds an LLM tiebreak), then Leiden communities, which cluster across file boundaries and rank the most-connected god nodes. Output folder graphify-out/ holds graph.html (browse, filter, search), GRAPH_REPORT.md (god nodes, surprising links, suggested questions) and graph.json, plus an MCP server that serves graph.json to agents. Every edge carries a confidence tag: EXTRACTED, found directly in the source; INFERRED, deduced by the model; AMBIGUOUS, uncertain link, check before use.](/assets/images/gfy-build-pipeline.svg)
 
 The critical design choice is the **mixed-content** approach. CodeGraph (which I reviewed separately) indexes only code via AST parsing. Graphify indexes everything — code, prose, images, video transcripts — into one unified graph. That makes it a fundamentally different tool for a different class of problem.
 
@@ -57,9 +57,11 @@ Code extraction is entirely local — nothing leaves your machine. Docs, images,
 
 **The MCP server is well-designed.** `graphify query`, `graphify path`, and `graphify explain` are clean primitives for agent access. The MCP mode (`graphify.serve`) exposes structured tools — `query_graph`, `get_node`, `get_neighbors`, `shortest_path` — so agents can query the graph in a loop without reparsing text output.
 
-**Platform coverage is serious.** Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot CLI, VS Code Copilot Chat, Aider, Cline, Trae, and more. The install commands are documented per-platform with project-scoped and user-scoped variants.
+**Platform coverage is serious.** Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot CLI, VS Code Copilot Chat, Aider, Trae, and more. The install commands are documented per-platform with project-scoped and user-scoped variants.
 
 **Team workflow is considered.** The `graphify-out/` directory is meant to be committed to git. The `graphify hook install` command sets up a post-commit hook that auto-rebuilds the AST portion (free, no API cost) and a git merge driver for conflict-free `graph.json` merges.
+
+![The agent query loop and graph upkeep. Query loop: 1, the agent asks a question, for example how the design doc's rate-limit rule reaches the code. 2, it makes an MCP tool call: query_graph, get_node, get_neighbors or shortest_path; the CLI equivalents are graphify query, path and explain. 3, it gets back a tagged subgraph: solid edges EXTRACTED, dashed INFERRED, dotted AMBIGUOUS. 4, it opens the source only for INFERRED or AMBIGUOUS edges it will rely on, then asks the next question. Upkeep, with graphify-out/ committed to git: on every commit, graphify hook install rebuilds the AST part with no API cost, and a git merge driver merges graph.json without conflict markers. When docs or features change, /graphify --update or a periodic full rebuild re-runs semantic extraction, which costs LLM calls. The example question and subgraph are illustrative.](/assets/images/gfy-agent-loop.svg)
 
 ## The Not-So-Good
 
@@ -88,6 +90,8 @@ These tools are frequently compared, so the distinction is worth making concrete
 | Trace the path from a business requirement to its implementation? | Graphify |
 
 CodeGraph is deterministic and cheap per query. It answers structural code questions with no LLM cost and no ambiguity. Graphify is richer but noisier and more expensive. It answers cross-domain questions that CodeGraph cannot, but the answers require verification.
+
+![The same illustrative project as each tool sees it. Both graphs hold four code nodes: routes.ts calls RateLimiter, RateLimiter calls validate(), and routes.ts imports config.ts. CodeGraph (AST only) leaves meeting.mp3, design.md and paper.pdf greyed out as not indexed; it is deterministic, uses no LLM, and answers where is X and what calls X. Graphify (AST plus LLM extraction) draws the code edges as EXTRACTED and adds three INFERRED edges: design.md's "100 req/min" links to RateLimiter, paper.pdf's "token bucket" links to RateLimiter, and meeting.mp3 is linked to design.md as "discussed in". Building those edges costs LLM calls. Use both: CodeGraph during live edits, Graphify for onboarding and doc-to-code traces.](/assets/images/gfy-vs-codegraph.svg)
 
 The practical split in my workflow:
 

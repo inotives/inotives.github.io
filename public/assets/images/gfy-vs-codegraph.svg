@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">The same project as CodeGraph and Graphify see it</title>
+  <desc id="desc">An illustrative project with four code files (routes.ts, RateLimiter, validate() and config.ts) plus design.md, paper.pdf and meeting.mp3. Left, CodeGraph: only the four code nodes and their calls and imports edges are indexed; the three non-code files are greyed out as not indexed. It is deterministic, needs no LLM and suits where-is and what-calls questions. Right, Graphify: the same four code nodes with EXTRACTED edges, plus the three non-code files joined by INFERRED edges: design.md's limit of 100 requests per minute links to RateLimiter, paper.pdf's token bucket links to RateLimiter, and meeting.mp3 links to design.md. It answers how-does-this-doc-relate-to-this-code questions, but the INFERRED edges need checking and the semantic pass costs LLM calls.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same project, two different graphs</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">CodeGraph stops at the code. Graphify adds the documents, at the price of edges a model guessed.</text>
+
+    <!-- LEFT: CodeGraph -->
+    <rect x="40" y="112" width="545" height="380" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="144" fill="#6cb6ff" font-size="12" font-weight="700">CODEGRAPH</text>
+    <text x="60" y="168" fill="#f6f9fc" font-size="15" font-weight="700">AST only</text>
+    <g stroke="#6cb6ff" stroke-width="2"><line x1="210" y1="230" x2="240" y2="230"/><line x1="360" y1="230" x2="390" y2="230"/><line x1="150" y1="246" x2="150" y2="304"/></g>
+    <g fill="#a9bdd0" font-size="11"><text x="225" y="208" text-anchor="middle">calls</text><text x="375" y="208" text-anchor="middle">calls</text><text x="158" y="280">imports</text></g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="90" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#6cb6ff"/><text x="150" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">routes.ts</text>
+      <rect x="240" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#6cb6ff"/><text x="300" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">RateLimiter</text>
+      <rect x="390" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#6cb6ff"/><text x="450" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">validate()</text>
+      <rect x="90" y="304" width="120" height="32" rx="8" fill="#13263c" stroke="#6cb6ff"/><text x="150" y="325" fill="#f6f9fc" font-family="ui-monospace,monospace">config.ts</text>
+    </g>
+    <g font-size="12" text-anchor="middle" opacity="0.45">
+      <rect x="90" y="390" width="120" height="32" rx="8" fill="none" stroke="#4f6780" stroke-dasharray="4 4"/><text x="150" y="411" fill="#6f8aa3" font-family="ui-monospace,monospace">meeting.mp3</text>
+      <rect x="240" y="390" width="120" height="32" rx="8" fill="none" stroke="#4f6780" stroke-dasharray="4 4"/><text x="300" y="411" fill="#6f8aa3" font-family="ui-monospace,monospace">design.md</text>
+      <rect x="390" y="390" width="120" height="32" rx="8" fill="none" stroke="#4f6780" stroke-dasharray="4 4"/><text x="450" y="411" fill="#6f8aa3" font-family="ui-monospace,monospace">paper.pdf</text>
+    </g>
+    <text x="300" y="440" fill="#6f8aa3" font-size="12" text-anchor="middle">not indexed</text>
+    <text x="60" y="468" fill="#a9bdd0" font-size="12">deterministic · no LLM · "where is X?", "what calls X?"</text>
+
+    <!-- RIGHT: Graphify -->
+    <rect x="615" y="112" width="545" height="380" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="635" y="144" fill="#c9a2ff" font-size="12" font-weight="700">GRAPHIFY</text>
+    <text x="635" y="168" fill="#f6f9fc" font-size="15" font-weight="700">AST + LLM extraction</text>
+    <g stroke="#f0a35e" stroke-width="2"><line x1="785" y1="230" x2="815" y2="230"/><line x1="935" y1="230" x2="965" y2="230"/><line x1="725" y1="246" x2="725" y2="304"/></g>
+    <g fill="#a9bdd0" font-size="11"><text x="800" y="208" text-anchor="middle">calls</text><text x="950" y="208" text-anchor="middle">calls</text><text x="733" y="280">imports</text></g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="665" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#f0a35e"/><text x="725" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">routes.ts</text>
+      <rect x="815" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#f0a35e"/><text x="875" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">RateLimiter</text>
+      <rect x="965" y="214" width="120" height="32" rx="8" fill="#13263c" stroke="#f0a35e"/><text x="1025" y="235" fill="#f6f9fc" font-family="ui-monospace,monospace">validate()</text>
+      <rect x="665" y="304" width="120" height="32" rx="8" fill="#13263c" stroke="#f0a35e"/><text x="725" y="325" fill="#f6f9fc" font-family="ui-monospace,monospace">config.ts</text>
+    </g>
+    <g stroke="#c9a2ff" stroke-width="2" stroke-dasharray="7 5" fill="none"><line x1="875" y1="390" x2="875" y2="246"/><line x1="1015" y1="390" x2="895" y2="246"/><line x1="785" y1="406" x2="815" y2="406"/></g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="665" y="390" width="120" height="32" rx="8" fill="#13263c" stroke="#c9a2ff"/><text x="725" y="411" fill="#f6f9fc" font-family="ui-monospace,monospace">meeting.mp3</text>
+      <rect x="815" y="390" width="120" height="32" rx="8" fill="#13263c" stroke="#c9a2ff"/><text x="875" y="411" fill="#f6f9fc" font-family="ui-monospace,monospace">design.md</text>
+      <rect x="965" y="390" width="120" height="32" rx="8" fill="#13263c" stroke="#c9a2ff"/><text x="1025" y="411" fill="#f6f9fc" font-family="ui-monospace,monospace">paper.pdf</text>
+    </g>
+    <g fill="#c9a2ff" font-size="11"><text x="867" y="366" text-anchor="end">"100 req/min"</text><text x="973" y="320">"token bucket"</text><text x="800" y="440" text-anchor="middle">discussed in</text></g>
+    <text x="635" y="468" fill="#a9bdd0" font-size="12"><tspan fill="#f0a35e">solid</tspan> EXTRACTED · <tspan fill="#c9a2ff">dashed</tspan> INFERRED · costs LLM calls to build</text>
+
+    <text x="40" y="540" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Use both.</tspan> CodeGraph during live edits, Graphify for onboarding and doc-to-code traces.</text>
+    <text x="40" y="572" fill="#6f8aa3" font-size="12">Illustrative project and edges. Confidence tags from the Graphify README.</text>
+  </g>
+</svg>
