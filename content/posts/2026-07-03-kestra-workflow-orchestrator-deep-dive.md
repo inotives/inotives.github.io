@@ -6,7 +6,7 @@ series: data-engineering
 summary: "Kestra is a language-agnostic, event-driven orchestrator that runs on YAML and Java. It starts faster than Airflow, supports more languages than Prefect, and orchestrates beyond what Spark's Declarative Pipelines handle natively. But its enterprise features live behind a paywall, and of the open-source orchestrators compared here only Airflow ships real RBAC. Here's where Kestra fits and where it doesn't."
 ---
 
-Kestra is an open-source, event-driven orchestration platform written in Java, licensed under Apache 2.0, with 27,000+ GitHub stars. It uses declarative YAML for workflow definitions, supports any language (Python, SQL, R, Bash, Go, Node.js), and ships 1,700+ plugins. The core platform is fully open source. Enterprise features (RBAC, SSO, audit logs, multi-tenancy, worker groups, task runners) are proprietary.
+Kestra is an open-source, event-driven orchestration platform written in Java, licensed under Apache 2.0, with 27,000+ GitHub stars. It uses declarative YAML for workflow definitions, supports any language (Python, SQL, R, Bash, Go, Node.js), and ships 1,700+ plugins. The core platform is fully open source. Enterprise features (RBAC, SSO, audit logs, multi-tenancy, worker groups, Kubernetes and cloud task runners) are proprietary.
 
 The question is not whether Kestra is good. The question is where it fits relative to the tools you already know.
 
@@ -16,7 +16,7 @@ The question is not whether Kestra is good. The question is where it fits relati
 
 Kestra is not a compute engine. It does not process data in-memory. It orchestrates: it schedules, triggers, retries, and monitors workflows. The workflows themselves run in external systems — Spark, dbt, Python scripts, Bash commands, Kubernetes jobs.
 
-Created by Kestra Technologies (French company, founded 2019), the platform runs as a single service or cluster with PostgreSQL for metadata. Flows are YAML files. The scheduler handles both cron and event triggers. Workers execute tasks locally, in Docker, or on Kubernetes.
+Built by Kestra Technologies, a French company (the open-source repo dates from August 2019), the platform runs as a single service or cluster with PostgreSQL for metadata. Flows are YAML files. The scheduler handles both cron and event triggers. Workers execute tasks locally, in Docker, or on Kubernetes.
 
 ![Kestra 1.3 architecture. A YAML flow written in the UI editor, through the API or synced from Git goes to the webserver. Four control components (webserver: API and UI; scheduler: schedule and event triggers; executor: decides the next task and handles flow triggers; indexer: writes logs and metrics to the repository) sit on a JDBC backend (PostgreSQL, MySQL or H2) holding the queue (messages between components: new executions, tasks, results) and the repository (flows, executions, logs, triggers). Workers, one or many, take tasks from the queue and are the only component that touches internal storage (S3, GCS, Azure Blob or local disk) and external systems (Spark, dbt, warehouses, Python, SQL, R and Bash scripts, Docker containers, Kubernetes jobs, any HTTP API). Standalone mode runs all components in one process. Enterprise only: Kafka queue with Elasticsearch repository, and worker groups. Kestra 2.0, September 2026, moved worker traffic to a gRPC worker controller.](/assets/images/kes-architecture.svg)
 
@@ -47,7 +47,8 @@ The core is fully open source. You can self-host on Docker, Kubernetes, or bare 
 | Audit Logs | No | Yes |
 | Multi-Tenancy | No | Yes |
 | Worker Groups | No | Yes |
-| Task Runners (remote execution) | No | Yes |
+| Task Runners: Process, Docker | Yes | Yes |
+| Task Runners: Kubernetes, AWS Batch, Azure Batch, Google Batch, Cloud Run | No | Yes |
 | Secret Manager (external) | No | Yes |
 
 Enterprise pricing is "Contact Sales" — no public numbers. A Cloud edition (fully managed) exists in limited access.
@@ -81,11 +82,11 @@ In practice, for Kestra, Prefect and n8n: anyone who can log in gets full admin 
 | Tool | Free Tier Gap | Paid Solution |
 |------|--------------|---------------|
 | Kestra | Login screen exists but no real access control underneath | Enterprise Edition (self-hosted, Contact Sales) |
-| Prefect | Optional basic auth (one shared admin password), no users or roles | Prefect Cloud: free Hobby tier (2 users), paid tiers for RBAC/SSO |
+| Prefect | Optional basic auth (one shared admin password), no users or roles | Prefect Cloud: free Hobby tier (2 users), Enterprise for RBAC/SSO |
 | Airflow | Simple auth manager by default in Airflow 3; RBAC and SSO need the FAB auth manager | Managed services handle auth for you |
 | n8n | Basic auth, no RBAC | Enterprise Edition |
 
-Prefect Cloud's free Hobby tier (2 users, 1 workspace, 5 deployments) is the cheapest path to real multi-user with SSO. Kestra requires Enterprise for any governance features.
+Prefect Cloud's free Hobby tier (2 users, 1 workspace, 5 deployments) is the cheapest path to real user accounts, though SSO and RBAC need its Enterprise tier. Kestra requires Enterprise for any governance features.
 
 ## Kestra vs Airflow
 
@@ -165,7 +166,7 @@ SDP lets you define Streaming Tables (incremental processing) and Materialized V
 
 - What is the actual pricing model for Kestra Enterprise? (Contact Sales only, no public numbers)
 - How does Kestra's performance compare to Airflow at scale (10K+ concurrent workflows)?
-- What are the limitations of the open-source Task Runners vs enterprise Task Runners?
+- How far do the open-source Process and Docker runners go before a team needs the Enterprise Kubernetes or cloud runners?
 - How mature is Kestra's Kubernetes operator for production deployments?
 - What is the migration path from Airflow to Kestra? Are there automated migration tools?
 - How does Kestra's AI Agent feature compare to dedicated agent frameworks (LangChain, CrewAI)?
@@ -185,3 +186,4 @@ SDP lets you define Streaming Tables (incremental processing) and Materialized V
 9. Airflow FAB auth manager, access control: https://airflow.apache.org/docs/apache-airflow-providers-fab/stable/auth-manager/access-control.html
 10. Airflow FAB auth manager, OAuth and LDAP login: https://airflow.apache.org/docs/apache-airflow-providers-fab/stable/auth-manager/webserver-authentication.html
 11. Airflow audit logs: https://airflow.apache.org/docs/apache-airflow/stable/security/audit_logs.html
+12. Kestra task runner types: https://kestra.io/docs/task-runners/types
