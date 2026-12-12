@@ -9,6 +9,8 @@ Everyone's building agents now. But most people's agents are flying blind — no
 
 I spent months assembling a stack that actually works. Not a wishlist. Not a "this would be nice." A real, daily-driver setup that handles every layer of agentic development. Here are the seven tools and why they matter together.
 
+> **Update, December 2026:** several of these tools have changed since June. context-mode's README no longer lists `ctx_fetch_and_index` or the 315 KB / 56 KB / 59 KB examples quoted below. CodeGraph re-measured its benchmark on 2026-08-05: 62% fewer tokens, 53% faster and 88% fewer tool calls, against the ~47% / ~22% / ~58% here. agent-reach now installs with `uv tool install` and lists 14 channels, 5 of them on by default. git-conveyor's `conveyor:init` runs from a clone of git-conveyor itself, and its README marks reviewer hooks and failure logs as unfinished. The rest of the post is as written in June.
+
 ## The Stack at a Glance
 
 ```
@@ -154,7 +156,7 @@ Key capabilities:
 
 **Why it matters**: Agents interact naturally with markdown — it's their native format. You can read, edit, and version the vault directly. If the SQLite index corrupts, rebuild from markdown. Fully local-first.
 
-**Install**: `~/.strata-memory` is the vault. `strata search` for retrieval.
+**Install**: `./install.sh` from the strata-memory repo. `~/.strata-memory` is the vault; `strata search` for retrieval.
 
 ---
 
