@@ -134,6 +134,18 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 - **`2026-07-26-what-is-cdc-streaming-crypto-financial-data.md`:** example event uses generic field names, not Debezium's `op` / `source.txId` / `source.ts_ms`; "record the source log position" listed after the snapshot step.
 - **`2026-07-30-graph-engineering-ai-workflows.md`:** "LangGraph's core pitch" list reads as paraphrase, not a quote.
 
+#### From `post/illustrate-remaining-articles` (batch 6)
+
+- **`2026-07-25-immutable-raw-tables-financial-pipelines.md` (SQL bugs):** the post hashes the raw JSON string but stores `jsonb`, which drops whitespace and key order, so re-hashing `payload::text` won't match; keep the original text or canonicalize before hashing. TRUNCATE bypasses the row-level trigger (needs a statement-level truncate trigger or revoked TRUNCATE). `record_status` lists "corrected" but the INSERT uses `'correction'`, and marking an old row "superseded" needs an UPDATE the trigger blocks.
+- **`2026-07-04-dbt-fusion-core-v2-rust-rewrite.md`:** "parses a 10,000-model project up to 30x faster" (30x is the May 2025 Fusion estimate; no source mentions 10,000 models; the ASCII comparison gives 30x to Core v2); which features are Fusion-only vs Core v2 and which need a login isn't itemized by dbt; baseline static analysis "catch most errors" vs docs (warnings); "When will Core v2.0 reach GA?" is now answered (Sep 2026, Fusion renamed "dbt", OSS shipped as `dbt-oss`).
+- **`2026-07-02-codex-role-specific-plugins-deep-dive.md`:** pilot figures (78%, 2.1 days → 2.3 hours, 56%, 22% → 74%) come only from a third-party article but are presented as "the research shows"; governance (DLP, audit, approvals) and query-rewriting claims aren't in the plugin files; Snowflake/Salesforce/Figma/FactSet are app connectors, not MCP servers; the openai/role-specific-plugins repo is now an empty placeholder; "Claude for Legal has 12 practice-area plugins" unverified.
+- **`2026-07-03-apache-spark-deep-dive.md`:** "80% of Fortune 500" is the project homepage's own claim; GraphX is now labelled deprecated but presented as a pillar; the "built-in" connector list includes non-built-in ones (Kinesis, Pub/Sub, Event Hubs, Pulsar, RabbitMQ, HBase, Cassandra); the SDP example reads `state`/`order_date` from a raw Kafka stream that only has key/value; company use cases and "100x faster" unsourced.
+- **`2026-06-05-giscus-comments-discussions-to-issues.md`:** "the new issue links back to the original discussion" isn't in GitHub's docs; "every comment lives in your repo as markdown" (they live in Discussions).
+- **`2026-08-09-thinkingcap-efficient-reasoning-model-tuning.md`:** the "58% fewer tokens" headline the post quotes has no found source (model card says "50% less"); ThinkingCap-Qwen3.8-27B has since been released.
+- **`2026-09-15-crypto-exchange-closure-data-preservation.md`:** BitMart reference loads only with JavaScript (unconfirmed it shows the notice); CoinEx `/v2/futures/funding-history` example endpoint unchecked.
+- **`2026-08-06-agent-evaluation-reusable-environments.md`:** says Orchard supports evaluation "inside real deployment harnesses"; the source states training inside harnesses, evaluation only generally.
+- **`2026-07-21-what-is-etl-and-elt.md`:** why ELT spread (cheap storage, cloud warehouses) has no cited source.
+
 ## Remaining by month
 
 | Month | Without illustrations |
