@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">The same Postgres database behind a direct SQL tool and behind a curated MCP server</title>
+  <desc id="desc">Two ways to connect an agent to the same database. Left: a direct SQL tool, query_database(sql), reaches every schema, including raw exchange payloads, stg_exchange_balances, a current-only asset_map, stale price tables, wide customer tables, admin tables, logs and audit trails, and old marts kept for compatibility. The model decides at runtime which table is safe. Right: a curated MCP server exposes seven tools: search_catalog, get_dataset_contract, check_freshness, get_portfolio_exposure, get_asset_mapping, list_quality_issues and get_report_lineage. They read five analytics views through the agent_reader role: agent__asset_prices, agent__portfolio_exposure, agent__data_freshness, agent__open_quality_issues and agent__report_lineage. Raw, staging and admin tables stay behind the pipeline and are not exposed. The safety decision is made before the tool is exposed. Names come from the post's crypto example; the setup is illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same database, two surfaces</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">A SQL tool hands the agent every table. A curated MCP server hands it named tools over agent__ views.</text>
+
+    <!-- left panel -->
+    <rect x="40" y="112" width="540" height="496" rx="16" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="64" y="144" fill="#f0a35e" font-size="13" font-weight="700" letter-spacing="1">DIRECT SQL TOOL</text>
+    <rect x="250" y="162" width="120" height="38" rx="19" fill="#1a2c44" stroke="#a9bdd0"/>
+    <text x="310" y="187" fill="#f6f9fc" font-size="15" text-anchor="middle">agent</text>
+    <line x1="310" y1="200" x2="310" y2="228" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="200" y="232" width="220" height="38" rx="19" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="310" y="257" fill="#f0a35e" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">query_database(sql)</text>
+    <line x1="310" y1="270" x2="310" y2="298" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="64" y="302" width="492" height="232" rx="12" fill="#1a2c44" stroke="#f0a35e" stroke-opacity="0.6"/>
+    <text x="84" y="330" fill="#f6f9fc" font-size="15" font-weight="700">Postgres: every schema reachable</text>
+    <g fill="#a9bdd0" font-size="13.5">
+      <text x="84" y="368">raw exchange payloads</text>
+      <text x="320" y="368">stg_exchange_balances</text>
+      <text x="84" y="406">current-only asset_map</text>
+      <text x="320" y="406">stale price tables</text>
+      <text x="84" y="444">wide customer tables</text>
+      <text x="320" y="444">admin tables</text>
+      <text x="84" y="482">logs and audit trails</text>
+      <text x="320" y="482">old compatibility marts</text>
+      <text x="84" y="516" fill="#6f8aa3" font-size="12.5">…plus the marts that are actually safe</text>
+    </g>
+    <text x="310" y="574" fill="#f0a35e" font-size="15" font-weight="600" text-anchor="middle">Safety is decided at runtime, by the model</text>
+
+    <!-- right panel -->
+    <rect x="620" y="112" width="540" height="496" rx="16" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="644" y="144" fill="#6cb6ff" font-size="13" font-weight="700" letter-spacing="1">CURATED MCP SERVER</text>
+    <rect x="830" y="162" width="120" height="38" rx="19" fill="#1a2c44" stroke="#a9bdd0"/>
+    <text x="890" y="187" fill="#f6f9fc" font-size="15" text-anchor="middle">agent</text>
+    <line x1="890" y1="200" x2="890" y2="228" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="644" y="232" width="492" height="128" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="664" y="256" fill="#f6f9fc" font-size="14" font-weight="700">7 MCP tools</text>
+    <g fill="#6cb6ff" font-size="13" font-family="ui-monospace,Menlo,monospace">
+      <text x="664" y="282">search_catalog</text>
+      <text x="900" y="282">get_portfolio_exposure</text>
+      <text x="664" y="306">get_dataset_contract</text>
+      <text x="900" y="306">get_asset_mapping</text>
+      <text x="664" y="330">check_freshness</text>
+      <text x="900" y="330">list_quality_issues</text>
+      <text x="664" y="352">get_report_lineage</text>
+    </g>
+    <line x1="890" y1="360" x2="890" y2="384" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="644" y="388" width="492" height="102" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="664" y="412" fill="#f6f9fc" font-size="14" font-weight="700">analytics.agent__* views <tspan fill="#a9bdd0" font-weight="400">· role agent_reader</tspan></text>
+    <g fill="#c9a2ff" font-size="13" font-family="ui-monospace,Menlo,monospace">
+      <text x="664" y="438">agent__asset_prices</text>
+      <text x="900" y="438">agent__portfolio_exposure</text>
+      <text x="664" y="460">agent__data_freshness</text>
+      <text x="900" y="460">agent__open_quality_issues</text>
+      <text x="664" y="482">agent__report_lineage</text>
+    </g>
+    <rect x="644" y="504" width="492" height="38" rx="10" fill="none" stroke="#4f6780" stroke-dasharray="6 5"/>
+    <text x="890" y="528" fill="#6f8aa3" font-size="13" text-anchor="middle">raw, staging and admin tables stay behind the pipeline</text>
+    <text x="890" y="574" fill="#6cb6ff" font-size="15" font-weight="600" text-anchor="middle">Safety is decided before the tool is exposed</text>
+
+    <text x="40" y="648" fill="#6f8aa3" font-size="12">Table, view and tool names from the post's crypto analytics example. Illustrative setup.</text>
+  </g>
+</svg>
