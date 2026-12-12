@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Where a script's hidden assumptions go in a small dbt project</title>
+  <desc id="desc">Four assumptions that a script buries in code, each matched to the place it lives in dbt. "This join treats symbol as identity" becomes a relationships test on canonical_asset_id against mart__assets, plus a column doc saying display_symbol is a human-readable label not to be used for joins. "This timestamp means ingestion time" becomes naming: staging keeps ingested_at, marts expose observed_at and as_of, and as_of is documented as the timestamp the mart represents. "This price is the latest provider value" becomes freshness: dbt source freshness on the raw CoinGecko source, which might load once per day, and a mart check that the max observed_at is no older than 15 minutes. "This table is safe for reporting" becomes tests and a status: not_null, unique and a singular test that fails on any price_usd below 0, and a freshness_status column where stale blocks agent use.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same assumptions, somewhere you can check them</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">On the left, each line hides inside a script. On the right, each one has a test, a name, a doc or a freshness rule.</text>
+
+    <text x="40" y="128" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">BURIED IN A SCRIPT</text>
+    <text x="500" y="128" fill="#a9bdd0" font-size="13" font-weight="700" letter-spacing="1">NAMED AND CHECKED IN DBT</text>
+
+    <!-- row 1 -->
+    <rect x="40" y="144" width="380" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="190" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">this join treats</text>
+    <text x="60" y="214" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">symbol as identity</text>
+    <line x1="424" y1="196" x2="494" y2="196" stroke="#4f6780" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="500" y="144" width="660" height="104" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <rect x="516" y="158" width="64" height="22" rx="11" fill="#3a2a1c"/>
+    <text x="548" y="174" fill="#f0a35e" font-size="11.5" font-weight="700" text-anchor="middle">TEST</text>
+    <rect x="586" y="158" width="64" height="22" rx="11" fill="#2c2445"/>
+    <text x="618" y="174" fill="#c9a2ff" font-size="11.5" font-weight="700" text-anchor="middle">DOC</text>
+    <text x="516" y="206" fill="#f6f9fc" font-size="14">relationships test: canonical_asset_id must exist in mart__assets</text>
+    <text x="516" y="230" fill="#a9bdd0" font-size="14">display_symbol: "Human-readable label. Do not use for joins."</text>
+
+    <!-- row 2 -->
+    <rect x="40" y="264" width="380" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="310" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">this timestamp means</text>
+    <text x="60" y="334" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">ingestion time</text>
+    <line x1="424" y1="316" x2="494" y2="316" stroke="#4f6780" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="500" y="264" width="660" height="104" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <rect x="516" y="278" width="78" height="22" rx="11" fill="#2c2445"/>
+    <text x="555" y="294" fill="#c9a2ff" font-size="11.5" font-weight="700" text-anchor="middle">NAMING</text>
+    <text x="516" y="326" fill="#f6f9fc" font-size="14">staging keeps ingested_at; marts expose observed_at and as_of</text>
+    <text x="516" y="350" fill="#a9bdd0" font-size="14">as_of: "Timestamp the mart represents for consumer-facing answers."</text>
+
+    <!-- row 3 -->
+    <rect x="40" y="384" width="380" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="430" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">this price is the latest</text>
+    <text x="60" y="454" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">provider value</text>
+    <line x1="424" y1="436" x2="494" y2="436" stroke="#4f6780" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="500" y="384" width="660" height="104" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <rect x="516" y="398" width="100" height="22" rx="11" fill="#1b3350"/>
+    <text x="566" y="414" fill="#6cb6ff" font-size="11.5" font-weight="700" text-anchor="middle">FRESHNESS</text>
+    <text x="516" y="446" fill="#f6f9fc" font-size="14">source freshness on raw CoinGecko (might load once per day)</text>
+    <text x="516" y="470" fill="#a9bdd0" font-size="14">mart check: max observed_at no older than 15 minutes</text>
+
+    <!-- row 4 -->
+    <rect x="40" y="504" width="380" height="104" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="550" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">this table is safe</text>
+    <text x="60" y="574" fill="#f6f9fc" font-size="16" font-family="ui-monospace,Menlo,monospace">for reporting</text>
+    <line x1="424" y1="556" x2="494" y2="556" stroke="#4f6780" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="500" y="504" width="660" height="104" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <rect x="516" y="518" width="64" height="22" rx="11" fill="#3a2a1c"/>
+    <text x="548" y="534" fill="#f0a35e" font-size="11.5" font-weight="700" text-anchor="middle">TEST</text>
+    <rect x="586" y="518" width="100" height="22" rx="11" fill="#1b3350"/>
+    <text x="636" y="534" fill="#6cb6ff" font-size="11.5" font-weight="700" text-anchor="middle">FRESHNESS</text>
+    <text x="516" y="566" fill="#f6f9fc" font-size="14">not_null, unique, and a singular test that fails on price_usd &lt; 0</text>
+    <text x="516" y="590" fill="#a9bdd0" font-size="14">freshness_status = 'stale' blocks agent use</text>
+
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Illustrative. Assumptions, column names, tests and the 15-minute limit are the examples used in this post.</text>
+  </g>
+</svg>

@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Small crypto projects still need repeatable transforms, tested joins, freshness checks, and clear model boundaries. dbt is useful long before the warehouse is big because crypto data gets messy before it gets large."
 ---
 
-# Why dbt Makes Sense Even for Small Crypto Projects
-
 dbt can look too heavy for a small crypto project.
 
 You have a few API pulls, some JSON files, a local database, maybe a dashboard. Writing SQL models, YAML tests, source definitions, and docs feels like ceremony.
@@ -38,6 +36,8 @@ this table is safe for reporting
 Those assumptions might be fine. Hidden assumptions are the problem.
 
 dbt gives them a place to live: models, tests, source freshness, docs, and lineage.
+
+![Four assumptions buried in a script, each mapped to where it lives in dbt. "This join treats symbol as identity" becomes a relationships test that canonical_asset_id exists in mart__assets, plus the doc display_symbol: "Human-readable label. Do not use for joins." "This timestamp means ingestion time" becomes naming: staging keeps ingested_at, marts expose observed_at and as_of, documented as "Timestamp the mart represents for consumer-facing answers." "This price is the latest provider value" becomes freshness: source freshness on raw CoinGecko, which might load once per day, and a mart check that max observed_at is no older than 15 minutes. "This table is safe for reporting" becomes not_null, unique and a singular test that fails on price_usd below 0, plus freshness_status = 'stale' blocking agent use. Illustrative.](/assets/images/dsc-assumptions.svg)
 
 ## Scripts are fine until they become memory
 
@@ -159,6 +159,8 @@ This connects directly to the freshness problem: stale data is a data quality fa
 Lineage sounds like enterprise jargon until a number is wrong.
 
 If `mart__portfolio_exposure` is off, I want to know which models feed it. Did the bad value come from balances, prices, asset mappings, or a stale source? In a pile of scripts, that answer lives in the developer's head. In dbt, the dependency graph gives you the first map.
+
+![Lineage of the small project. Raw CoinGecko, checked by source freshness and loaded perhaps once per day, feeds stg_coingecko__coins (coingecko_id, contract_address) and stg_coingecko__prices (source names, ingested_at). These feed mart__assets (canonical_asset_id not_null, unique) and mart__asset_prices (relationships to mart__assets, price_usd not_null and never below 0, observed_at no older than 15 minutes), which also refs mart__assets. Both feed mart__portfolio_exposure, which exposes as_of and freshness_status and fails if a stale row has allowed_for_agent_use = true; it serves a dashboard and an agent. A dashed wallet balances box is the next source, not yet a model. Debug path when value_usd looks wrong: mart__portfolio_exposure, then mart__asset_prices or mart__assets, then stg_coingecko__*, then whether raw CoinGecko is stale. Illustrative.](/assets/images/dsc-lineage.svg)
 
 That matters for agent workflows too.
 

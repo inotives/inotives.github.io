@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">The small crypto dbt project as a lineage graph, with its checks</title>
+  <desc id="desc">A left-to-right graph. The raw CoinGecko source, checked by dbt source freshness and loaded perhaps once per day, feeds two staging models: stg_coingecko__coins and stg_coingecko__prices, which keep source names such as coingecko_id, contract_address and ingested_at. stg_coingecko__coins feeds mart__assets, where canonical_asset_id is tested not_null and unique. stg_coingecko__prices feeds mart__asset_prices, which also references mart__assets: canonical_asset_id has a relationships test to mart__assets, price_usd is not_null with a singular test for values below 0, and observed_at should be no older than 15 minutes. Both marts feed mart__portfolio_exposure, which exposes as_of and freshness_status and has a singular test that fails when a stale row is allowed for agent use. A wallet balances source, drawn dashed, would feed it once it exists. The exposure mart serves a dashboard and an agent. When value_usd looks wrong, the debug path reads right to left: mart__portfolio_exposure, then mart__asset_prices or mart__assets, then the staging model, then whether the raw source is stale.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five models, and every check sits on one of them</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">ref() turns the project into a graph. When a number is wrong, you read it from right to left.</text>
+
+    <g fill="#a9bdd0" font-size="12.5" font-weight="700" letter-spacing="1">
+      <text x="40" y="122">SOURCE</text>
+      <text x="290" y="122">STAGING</text>
+      <text x="580" y="122">MARTS</text>
+      <text x="900" y="122">CONSUMER MART</text>
+    </g>
+
+    <!-- edges -->
+    <g stroke="#6f8aa3" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <path d="M240,250 C265,250 262,180 286,180"/>
+      <path d="M240,290 C265,290 262,340 286,340"/>
+      <path d="M530,180 L576,180"/>
+      <path d="M530,340 L576,340"/>
+      <path d="M715,230 L715,286"/>
+      <path d="M850,180 C875,180 872,250 896,250"/>
+      <path d="M850,355 C875,355 872,300 896,300"/>
+    </g>
+    <path d="M240,480 L862,480 C884,480 876,336 896,336" stroke="#6f8aa3" stroke-width="2" stroke-dasharray="6 6" fill="none" marker-end="url(#arr)"/>
+
+    <!-- source -->
+    <rect x="40" y="210" width="200" height="110" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="56" y="240" fill="#f6f9fc" font-size="15" font-weight="700">raw CoinGecko</text>
+    <text x="56" y="264" fill="#6cb6ff" font-size="12.5">source freshness</text>
+    <text x="56" y="284" fill="#a9bdd0" font-size="12.5">might load once</text>
+    <text x="56" y="302" fill="#a9bdd0" font-size="12.5">per day</text>
+
+    <rect x="40" y="440" width="200" height="80" rx="12" fill="#0f1d2f" stroke="#4f6780" stroke-dasharray="6 5"/>
+    <text x="56" y="472" fill="#a9bdd0" font-size="15" font-weight="700">wallet balances</text>
+    <text x="56" y="496" fill="#6f8aa3" font-size="12.5">the next source</text>
+
+    <!-- staging -->
+    <rect x="290" y="140" width="240" height="80" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="306" y="172" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">stg_coingecko__coins</text>
+    <text x="306" y="198" fill="#a9bdd0" font-size="12.5">coingecko_id, contract_address</text>
+    <rect x="290" y="300" width="240" height="80" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    <text x="306" y="332" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">stg_coingecko__prices</text>
+    <text x="306" y="358" fill="#a9bdd0" font-size="12.5">source names, ingested_at</text>
+
+    <!-- marts -->
+    <rect x="580" y="130" width="270" height="100" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="596" y="162" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">mart__assets</text>
+    <text x="596" y="188" fill="#f0a35e" font-size="12.5">canonical_asset_id:</text>
+    <text x="596" y="208" fill="#f0a35e" font-size="12.5">not_null, unique</text>
+    <rect x="580" y="290" width="270" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="596" y="322" fill="#f6f9fc" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace">mart__asset_prices</text>
+    <text x="596" y="348" fill="#f0a35e" font-size="12.5">relationships to mart__assets</text>
+    <text x="596" y="368" fill="#f0a35e" font-size="12.5">price_usd not_null, never &lt; 0</text>
+    <text x="596" y="388" fill="#6cb6ff" font-size="12.5">observed_at no older than</text>
+    <text x="596" y="406" fill="#6cb6ff" font-size="12.5">15 minutes</text>
+    <text x="724" y="263" fill="#6f8aa3" font-size="11.5">ref</text>
+
+    <!-- exposure -->
+    <rect x="900" y="190" width="260" height="164" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="916" y="222" fill="#f6f9fc" font-size="13" font-weight="700" font-family="ui-monospace,Menlo,monospace">mart__portfolio_exposure</text>
+    <text x="916" y="248" fill="#c9a2ff" font-size="12.5">exposes as_of and</text>
+    <text x="916" y="266" fill="#c9a2ff" font-size="12.5">freshness_status</text>
+    <text x="916" y="294" fill="#f0a35e" font-size="12.5">fails if a stale row has</text>
+    <text x="916" y="312" fill="#f0a35e" font-size="12.5">allowed_for_agent_use = true</text>
+
+    <rect x="900" y="390" width="120" height="34" rx="17" fill="#2c2445"/>
+    <text x="960" y="412" fill="#c9a2ff" font-size="13" text-anchor="middle">dashboard</text>
+    <rect x="1040" y="390" width="120" height="34" rx="17" fill="#2c2445"/>
+    <text x="1100" y="412" fill="#c9a2ff" font-size="13" text-anchor="middle">agent</text>
+    <path d="M960,354 L960,386" stroke="#6f8aa3" stroke-width="2" marker-end="url(#arr)"/><path d="M1100,354 L1100,386" stroke="#6f8aa3" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- debug path -->
+    <rect x="40" y="548" width="1120" height="84" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="578" fill="#f6f9fc" font-size="14" font-weight="700">value_usd looks wrong? Walk upstream:</text>
+    <g font-size="13.5">
+      <text x="60" y="610" fill="#c9a2ff" font-family="ui-monospace,Menlo,monospace">mart__portfolio_exposure</text>
+      <text x="282" y="610" fill="#6f8aa3">←</text>
+      <text x="306" y="610" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace">mart__asset_prices</text>
+      <text x="466" y="610" fill="#a9bdd0">or</text>
+      <text x="490" y="610" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace">mart__assets</text>
+      <text x="604" y="610" fill="#6f8aa3">←</text>
+      <text x="628" y="610" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">stg_coingecko__*</text>
+      <text x="786" y="610" fill="#6f8aa3">←</text>
+      <text x="810" y="610" fill="#6cb6ff">is raw CoinGecko stale?</text>
+    </g>
+
+    <text x="40" y="660" fill="#6f8aa3" font-size="12">Illustrative. Model names, tests and the 15-minute limit are the examples used in this post. Wallet balances shown dashed: not yet a model.</text>
+  </g>
+</svg>
