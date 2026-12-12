@@ -5,8 +5,6 @@ tags: [ai-economics, inference-cost, local-llm, ollama, qwen, enterprise-ai, cos
 summary: "Bloomberg, Fortune, and Tech Times all ran the same story this week: AI inference costs are breaking enterprise budgets. GitHub flipped to metered billing. Microsoft is pulling licenses. The fix isn't waiting for prices to drop — it's running models where they belong: on your own hardware."
 ---
 
-## The AI Cost Reckoning Is Here — Local Inference Is the Only Escape Hatch
-
 Yesterday I wrote about the subsidy math behind your $20 ChatGPT subscription — how the all-you-can-eat era is ending, how Microsoft and Uber are publicly retreating from enterprise AI after burning through budgets, and how every major platform is flipping from flat-rate to usage-based pricing.
 
 I didn't expect the news cycle to confirm the thesis within 24 hours.
@@ -51,11 +49,11 @@ The commonly available local models as of June 2026 and where they work best:
 
 | Model | Size | What it's good at | Hardware needed |
 |---|---|---|---|
-| Qwen3-7B | 7B params | Chat, summarization, boilerplate code | Any GPU with 8GB+ VRAM |
-| Qwen3-32B | 32B params | Complex coding, debugging, structured analysis | 24GB VRAM (RTX 4090 / A4000) |
-| DeepSeek Coder V3 | 33B params | Code generation, refactoring, terminal agent actions | 24GB VRAM |
+| Qwen3-8B | 8B params | Chat, summarization, boilerplate code | Any GPU with 8GB+ VRAM |
+| Qwen3-32B | 32B params | Complex coding, debugging, structured analysis | 24GB VRAM (RTX 4090 / RTX A5000) |
+| DeepSeek Coder 33B | 33B params | Code generation, refactoring, terminal agent actions | 24GB VRAM |
 | DeepSeek V4-Pro distilled | Varies | Planning, architecture, general reasoning | Depends on size (14B-70B) |
-| Llama 4 series | 8B-70B | General purpose, good for chat and content | Scales from laptop to workstation |
+| Llama 3.1 / 3.3 series | 8B-70B | General purpose, good for chat and content | Scales from laptop to workstation |
 | Phi-4 | 14B | Lightweight reasoning, strong for its size | 16GB VRAM |
 | Mistral Small 3.1 | 24B | Fast inference, strong on structured outputs | 16-24GB VRAM |
 
@@ -71,6 +69,8 @@ The pattern that works in practice — and this is what I do — is a three-tier
 
 **Tier 3 — Frontier API (full price, real-time).** Only for tasks that genuinely need frontier reasoning: complex planning, architectural decisions, legal or compliance work with human review, and novel problem-solving where the local model demonstrably fails. Cost: $5-30 per million tokens.
 
+![Three-tier routing. Tier 1, local with Ollama or llama.cpp on your GPU: coding, debugging, terminal agents, summarization, structured data extraction, boilerplate and chat, at $0 per token after the hardware. Tier 2, cheap API using batch (50% off) or cached input: jobs that need more than a 32B local model but not a real-time answer, such as scheduled jobs, batch runs and overnight reports, at $0.50 to $2.50 per million tokens. Tier 3, frontier API at full price in real time: complex planning, architecture decisions, legal or compliance work with human review, and novel problems where the local model fails, at $5 to $30 per million tokens. A bar shows tier 1 taking 70 to 80% of a developer's daily AI interactions and tiers 2 and 3 the other 20 to 30%. Goal: frontier calls at 10 to 20% of total token spend, not 100%.](/assets/images/lic-tiers.svg)
+
 The key insight: tiering is not about "downgrading." It's about *not paying frontier prices for tasks that don't need frontier capability.* A 32B local Qwen model handles 95% of everyday coding. Using GPT-5.5 for the same task is like hiring a Michelin-star chef to make your morning toast.
 
 ### What About Gartner's 90% Cost Drop?
@@ -78,6 +78,8 @@ The key insight: tiering is not about "downgrading." It's about *not paying fron
 Gartner published a forecast in March predicting LLM inference costs will drop 90% by 2030. This is real — architecture improvements, specialized hardware, and competition from Chinese labs are all driving per-token costs down.
 
 But this is a Jevons paradox situation. As per-token costs fall, total token consumption explodes. Goldman Sachs estimates agentic AI could drive **120 quadrillion tokens per month by 2030** — a 24x increase from today. Even with 90% cost reduction, total enterprise AI spend increases.
+
+![Cost per token times 0.1 (Gartner: over 90% cheaper by 2030 than 2025, for a 1-trillion-parameter model) multiplied by tokens per month times 24 (Goldman Sachs: about 120 quadrillion tokens a month by 2030, driven by agentic AI, versus 2026) equals a total bill times 2.4. Bars show today's bill at 1.0 and the 2030 bill at 2.4. Combining the two forecasts is illustrative, since their base years (2025 and 2026) and scopes differ.](/assets/images/lic-jevons.svg)
 
 If you're waiting for costs to come down to a level where you don't need to think about them, you'll be waiting forever. The math doesn't work that way.
 
@@ -101,6 +103,8 @@ Here's what a local-first setup costs:
 - Model updates: free (open weights)
 
 Compare this to a single developer spending $500-2,000/month on API tokens — which Uber's engineers are doing — and the hardware pays for itself in one to four months. After that, it's pure savings.
+
+![Months until the hardware pays for itself, computed as hardware price divided by monthly API spend minus $50 electricity. Radeon RX 7900 XTX, 24GB, about $800: 0.4 months for a $2,000-a-month user, 1.8 months for a $500-a-month user. Used RTX 4090, 24GB, about $1,200: 0.6 and 2.7 months. Apple Silicon Mac, 64GB unified memory, about $3,000: 1.5 and 6.7 months. The GPUs pay back inside three months at either spend level; the Mac takes up to 6.7 months for a lighter user. Ignores resale value and the API calls still needed.](/assets/images/lic-payback.svg)
 
 ### The Catch (There's Always a Catch)
 

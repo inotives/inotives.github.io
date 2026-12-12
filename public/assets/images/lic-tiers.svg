@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Three-tier routing: local, cheap API, frontier API</title>
+  <desc id="desc">Three tiers, from cheapest to most expensive. Tier 1, local inference with Ollama or llama.cpp: coding, debugging, terminal agents, summarization, structured extraction, boilerplate and chat, at $0 per token after the hardware. Tier 2, cheap API using batch or cached pricing: scheduled jobs, batch processing and overnight reports that need more than a 32B local model but no real-time answer, at $0.50 to $2.50 per million tokens, with batch APIs at 50% off. Tier 3, frontier API at full price and in real time: complex planning, architecture decisions, legal or compliance work with human review, and novel problems where the local model fails, at $5 to $30 per million tokens. A bar shows tier 1 handling 70 to 80% of a developer's daily AI interactions, with tiers 2 and 3 taking the remaining 20 to 30%. The aim is to keep frontier calls to 10 to 20% of total token spend.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Send each call to the cheapest tier that can do it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Escalate only when the tier below can't handle the task. Most calls never leave the machine.</text>
+
+    <!-- column headers -->
+    <g fill="#6f8aa3" font-size="12" font-weight="700">
+      <text x="56" y="126">TIER</text>
+      <text x="356" y="126">WHAT IT HANDLES</text>
+      <text x="1144" y="126" text-anchor="end">COST</text>
+    </g>
+
+    <!-- tier 1 -->
+    <rect x="40" y="140" width="1120" height="104" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="56" y="174" fill="#6cb6ff" font-size="13" font-weight="700">TIER 1</text>
+    <text x="56" y="200" fill="#f6f9fc" font-size="19" font-weight="700">Local</text>
+    <text x="56" y="224" fill="#a9bdd0" font-size="13">Ollama / llama.cpp on your GPU</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="356" y="182">Coding, debugging, terminal agents</text>
+      <text x="356" y="206">Summarization, structured data extraction</text>
+      <text x="356" y="230">Boilerplate, chat</text>
+    </g>
+    <text x="1144" y="196" fill="#6cb6ff" font-size="24" font-weight="700" text-anchor="end">$0 / token</text>
+    <text x="1144" y="220" fill="#a9bdd0" font-size="12" text-anchor="end">after the hardware</text>
+
+    <!-- tier 2 -->
+    <rect x="40" y="258" width="1120" height="104" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="56" y="292" fill="#c9a2ff" font-size="13" font-weight="700">TIER 2</text>
+    <text x="56" y="318" fill="#f6f9fc" font-size="19" font-weight="700">Cheap API</text>
+    <text x="56" y="342" fill="#a9bdd0" font-size="13">batch (50% off) or cached input</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="356" y="300">Needs more than a 32B local model,</text>
+      <text x="356" y="324">but not a real-time answer:</text>
+      <text x="356" y="348">scheduled jobs, batch runs, overnight reports</text>
+    </g>
+    <text x="1144" y="314" fill="#c9a2ff" font-size="24" font-weight="700" text-anchor="end">$0.50–2.50</text>
+    <text x="1144" y="338" fill="#a9bdd0" font-size="12" text-anchor="end">per million tokens</text>
+
+    <!-- tier 3 -->
+    <rect x="40" y="376" width="1120" height="104" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="410" fill="#f0a35e" font-size="13" font-weight="700">TIER 3</text>
+    <text x="56" y="436" fill="#f6f9fc" font-size="19" font-weight="700">Frontier API</text>
+    <text x="56" y="460" fill="#a9bdd0" font-size="13">full price, real time</text>
+    <g fill="#f6f9fc" font-size="14">
+      <text x="356" y="418">Complex planning, architecture decisions</text>
+      <text x="356" y="442">Legal or compliance work with human review</text>
+      <text x="356" y="466">Novel problems where the local model fails</text>
+    </g>
+    <text x="1144" y="432" fill="#f0a35e" font-size="24" font-weight="700" text-anchor="end">$5–30</text>
+    <text x="1144" y="456" fill="#a9bdd0" font-size="12" text-anchor="end">per million tokens</text>
+
+    <!-- escalation arrows -->
+    <path d="M330 244 V256" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M330 362 V374" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- share bar -->
+    <text x="40" y="522" fill="#f6f9fc" font-size="14" font-weight="700">A developer's daily AI interactions</text>
+    <rect x="40" y="536" width="840" height="30" rx="6" fill="#6cb6ff" opacity="0.85"/>
+    <rect x="880" y="536" width="280" height="30" rx="6" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="56" y="556" fill="#0b1522" font-size="13" font-weight="700">Tier 1 local: 70–80%</text>
+    <text x="1144" y="556" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="end">Tiers 2 + 3: 20–30%</text>
+    <text x="40" y="592" fill="#a9bdd0" font-size="13">Goal: frontier calls at 10–20% of total token spend, not 100%.</text>
+    <text x="40" y="618" fill="#6f8aa3" font-size="12">Tiers, shares and price ranges as given in the post. Shares are the author's estimate for a developer's workload.</text>
+  </g>
+</svg>
