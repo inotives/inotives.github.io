@@ -5,11 +5,9 @@ tags: [crypto, data-quality, normalization, asset-mapping, agentic-systems, trav
 summary: "Every crypto firm that consumes data from multiple vendors faces the same problem: BTC on one provider is not the same BTC on another. This post covers the asset-provider mapping model we use at the firm, why data cleanliness determines whether your agents produce trustworthy output, and what happens when you pipe garbage into an AI agent."
 ---
 
-## Crypto Asset Data: Why Clean Data is the Difference Between an Agent That Works and One That Hallucinates
-
 Here's a scenario every crypto data engineer knows. [CoinGecko](https://www.coingecko.com) calls it `bitcoin`. [CoinMarketCap](https://coinmarketcap.com) calls it `1`. [Chainalysis](https://www.chainalysis.com) calls it something internal you can't even see. [Kraken](https://www.kraken.com) insists it's `XBT`. And none of them agree on what "it" is when you ask for the closing price.
 
-This isn't a minor data quality issue. It's a systemic failure mode for any firm pulling data from multiple vendors. A [SEC audit published October 2025](https://www.sec.gov/files/cryptodata-sec-102525.pdf) found 21% of all assets on CoinGecko had labeling issues, 16% of CoinGecko IDs were reused across different assets, and cross-provider price discrepancies exceeded 20% on identical assets. Yes, 20%. On the same coin, on the same day, from two "authoritative" sources.
+This isn't a minor data quality issue. It's a systemic failure mode for any firm pulling data from multiple vendors. An [October 2025 audit of eight crypto data vendors](https://www.sec.gov/files/cryptodata-sec-102525.pdf), published on the SEC's website, found that up to 21% of a provider's coins had undisclosed ID changes, 16% of CoinGecko's sample sat under reused IDs, and reported metrics commonly differed by more than 5% across providers. For daily volume, the gap to the cross-provider median topped 5% in almost 70% of coin-days. On the same coin, on the same day, from "authoritative" sources.
 
 Now imagine piping that mess into an AI agent and asking it to generate a client report. The cleaner your data, the more predictable your result. When you pipe unclean data into an agent, the result becomes unpredictable — and in regulatory and client reporting, unpredictable is unacceptable. Accuracy is the single most important thing.
 
@@ -53,11 +51,12 @@ Here's the rule of thumb:
 
 It sounds obvious. But in practice, teams jump straight to prompt engineering and agent orchestration before fixing their data model. They tweak the system prompt, add another validation step, throw a second agent at the problem. Meanwhile, the root cause is that `BTC` on provider A and `XBT` on provider B both resolve to different rows because the bridge table is incomplete.
 
-The SEC audit numbers are sobering here:
-- 21% of [CoinGecko](https://www.coingecko.com) assets mislabeled — per their [own standardization docs](https://support.coingecko.com/hc/en-us/articles/34869041269273-Understanding-our-Standardization-Process-for-Crypto-Assets)
-- 16% of CoinGecko IDs reused (Terra -> Terra Luna Classic under the same ID)
+![Three-table model for bitcoin. Provider rows CoinGecko (market data), CoinMarketCap (market data) and Kraken (exchange) feed AssetProviderMapping rows: provider_asset_id bitcoin with ticker BTC, provider_asset_id 1 with ticker BTC, and Kraken ticker XBT, all active. All three point to one Asset row: id a1f3… (illustrative UUID), ticker BTC, name Bitcoin, which client reports cite. Bridge complete: 3 identifiers resolve to 1 asset and the agent sums one coin. Kraken XBT row missing: the agent sees 2 assets, BTC and XBT, and the Kraken balance drops out of the bitcoin total or appears as a second coin.](/assets/images/cad-bridge-btc.svg)
+
+The audit's numbers are sobering here:
+- 16% of [CoinGecko](https://www.coingecko.com) IDs reused (Terra -> Terra Luna Classic under the same ID)
 - 21% of [CoinPaprika](https://coinpaprika.com) IDs change over an asset's lifetime
-- Cross-provider volume disagreements exceeding 20%
+- Daily volume more than 5% off the cross-provider median in almost 70% of coin-days
 
 If your agent uses CoinGecko for price data and CoinPaprika for volume data, and neither agrees on what "the asset" is, your output is already wrong before the LLM generates a single token. No prompt, no agent, no amount of AI polish fixes data that was wrong at ingestion.
 
@@ -67,7 +66,7 @@ If your agent uses CoinGecko for price data and CoinPaprika for volume data, and
 
 The canonical glossary with a bridge table is our baseline. There are other approaches worth knowing about, but they solve narrower problems:
 
-**[CCXT](https://github.com/ccxt/ccxt)-style dictionaries** — Hardcoded ticker rename maps per exchange. Kraken has 30+ entries (`XXBT -> BTC`, `XETH -> ETH`, `ZEUR -> EUR`). Works great for exchange trading pairs. Doesn't scale to compliance vendors or blockchain analytics because those providers don't publish their internal mappings. We use this pattern as a preprocessing step in our normalization layer, not as the primary model.
+**[CCXT](https://github.com/ccxt/ccxt)-style dictionaries** — Hardcoded ticker rename maps per exchange. Kraken has 25 entries (`XXBT -> BTC`, `XETH -> ETH`, `ZEUR -> EUR`). Works great for exchange trading pairs. Doesn't scale to compliance vendors or blockchain analytics because those providers don't publish their internal mappings. We use this pattern as a preprocessing step in our normalization layer, not as the primary model.
 
 **[TradingGoose-Market](https://dev.to/bwj2310/tradinggoose-market-canonical-ticker-identity-across-market-data-providers-31g) symbol formatting** — Template-based symbol rendering per provider (`{base}/{quote}` for Alpaca, `{base}-{quote}` for Yahoo). Elegant for formatting. Doesn't solve identity resolution. We use this as a presentation-layer concern after the bridge table resolves the identity.
 
@@ -81,7 +80,7 @@ These are all useful. None of them replaces having a canonical asset glossary. T
 
 ## How It Breaks in Practice
 
-The [SEC paper](https://www.sec.gov/files/cryptodata-sec-102525.pdf) documented a real example that illustrates why this matters. SAFEMOON executed a 1000:1 token swap. After the swap:
+The [audit paper](https://www.sec.gov/files/cryptodata-sec-102525.pdf) documented a real example that illustrates why this matters. SAFEMOON executed a 1000:1 token swap. After the swap:
 
 - **[Live Coin Watch](https://www.livecoinwatch.com)** mixed old and new tokens under the same ticker
 - **[CoinGecko](https://www.coingecko.com)** only reported the old token
@@ -90,6 +89,8 @@ The [SEC paper](https://www.sec.gov/files/cryptodata-sec-102525.pdf) documented 
 A reporting agent querying all three would produce: three different prices for what it thinks is the same asset, no way to tell which is correct, and no audit trail of what happened. If that agent's output feeds a client report, the client sees contradictory numbers. If it feeds a regulatory filing, the regulator sees unreliable data.
 
 The fix is the bridge table with temporal windows. The `AssetProviderMapping` for SAFEMOON would have two rows per provider: one for the old contract (with `effective_to` set to the swap date) and one for the new contract (with `effective_from` set to the swap date). The agent queries with a date filter and gets the correct identity for that point in time.
+
+![SAFEMOON swapped to a new contract on 2021-12-13 at 1000 old tokens to 1 new. Live Coin Watch reported the old token, then mixed old and new under one ticker. CoinGecko, like Coinpaprika, reported only the old token before and after. Santiment had no old-token data and reported only the new token. An agent asking all three for one post-swap price gets three numbers on two contracts whose per-token prices differ by about 1000 times. The fix: an old-contract mapping row from the listing date to 2021-12-13 and a new-contract row from 2021-12-13 to null; an illustrative query for 2021-11-01 matches only the old row, and one for 2022-01-10 only the new row.](/assets/images/cad-safemoon-swap.svg)
 
 ---
 
@@ -111,7 +112,7 @@ The temptation is to start at step 3 because it's the visible, impressive part. 
 
 ### References
 
-1. SEC / Aggarwal et al. "Aggregate Confusion In Crypto Market Data" (October 2025). https://www.sec.gov/files/cryptodata-sec-102525.pdf
+1. Schwenkler, Shah and Yang. "Aggregate Confusion In Crypto Market Data" (October 2025), hosted on sec.gov. https://www.sec.gov/files/cryptodata-sec-102525.pdf
 2. TradingGoose-Market canonical ticker identity architecture. https://dev.to/bwj2310/tradinggoose-market-canonical-ticker-identity-across-market-data-providers-31g
 3. CoinGecko Asset Standardization Process. https://support.coingecko.com/hc/en-us/articles/34869041269273-Understanding-our-Standardization-Process-for-Crypto-Assets
 4. CoinMarketCap API — Standards and Conventions. https://coinmarketcap.com/api/documentation/guides/standards-and-conventions

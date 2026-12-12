@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">How three data vendors handled the SAFEMOON 1000-to-1 token swap, and the bridge rows that fix it</title>
+  <desc id="desc">On 13 December 2021 SAFEMOON swapped to a new contract at 1000 old tokens to 1 new token. Three vendor lanes before and after the swap. Live Coin Watch reported the old token before the swap and afterwards mixed old and new tokens under the same ticker. CoinGecko, like Coinpaprika, reported the old token before and after and never reported the new token. Santiment had no old-token data and reported only the new token after the swap. An agent asking all three for one post-swap price gets three numbers for one ticker, on two contracts whose per-token prices differ by about 1000 times. Bottom: the fix, two AssetProviderMapping rows per provider. Old contract, effective_from the listing date, effective_to 2021-12-13. New contract, effective_from 2021-12-13, effective_to null. A query for an illustrative date of 2022-01-10 matches only the new-contract row; a query for 2021-11-01 matches only the old one.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <pattern id="mix" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="16" fill="#f0a35e"/><rect x="8" width="8" height="16" fill="#6cb6ff"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One swap, three versions of SAFEMOON</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">On 13 December 2021 the token moved to a new contract at 1000 old tokens to 1 new token.</text>
+
+    <!-- legend -->
+    <rect x="40" y="108" width="16" height="12" rx="3" fill="#f0a35e"/><text x="64" y="119" fill="#a9bdd0" font-size="13">old contract</text>
+    <rect x="170" y="108" width="16" height="12" rx="3" fill="#6cb6ff"/><text x="194" y="119" fill="#a9bdd0" font-size="13">new contract</text>
+    <rect x="300" y="108" width="16" height="12" rx="3" fill="url(#mix)"/><text x="324" y="119" fill="#a9bdd0" font-size="13">both under one ticker</text>
+
+    <!-- axis -->
+    <text x="500" y="152" fill="#6f8aa3" font-size="13" text-anchor="middle">before the swap</text>
+    <text x="930" y="152" fill="#6f8aa3" font-size="13" text-anchor="middle">after the swap</text>
+    <line x1="700" y1="160" x2="700" y2="400" stroke="#c9a2ff" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="700" y="418" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">2021-12-13 · 1000:1</text>
+
+    <g font-size="14">
+      <!-- lane 1 -->
+      <line x1="40" y1="236" x2="1160" y2="236" stroke="#2a3f58"/>
+      <text x="40" y="190" fill="#f6f9fc" font-weight="700">Live Coin Watch</text>
+      <text x="40" y="211" fill="#a9bdd0" font-size="12.5">mismatched data</text>
+      <rect x="300" y="176" width="396" height="26" rx="6" fill="#f0a35e"/>
+      <rect x="704" y="176" width="456" height="26" rx="6" fill="url(#mix)"/>
+      <text x="932" y="226" fill="#a9bdd0" font-size="12.5" text-anchor="middle">old and new mixed under one ticker</text>
+
+      <!-- lane 2 -->
+      <line x1="40" y1="316" x2="1160" y2="316" stroke="#2a3f58"/>
+      <text x="40" y="270" fill="#f6f9fc" font-weight="700">CoinGecko</text>
+      <text x="40" y="291" fill="#a9bdd0" font-size="12.5">also Coinpaprika</text>
+      <rect x="300" y="256" width="396" height="26" rx="6" fill="#f0a35e"/>
+      <rect x="704" y="256" width="456" height="26" rx="6" fill="#f0a35e" opacity="0.85"/>
+      <text x="932" y="306" fill="#a9bdd0" font-size="12.5" text-anchor="middle">old token only; the new token never appears</text>
+
+      <!-- lane 3 -->
+      <line x1="40" y1="396" x2="1160" y2="396" stroke="#2a3f58"/>
+      <text x="40" y="350" fill="#f6f9fc" font-weight="700">Santiment</text>
+      <text x="40" y="371" fill="#a9bdd0" font-size="12.5">new token only</text>
+      <rect x="300" y="336" width="396" height="26" rx="6" fill="none" stroke="#4f6780" stroke-dasharray="4 4"/>
+      <text x="498" y="354" fill="#6f8aa3" font-size="12.5" text-anchor="middle">no old-token data</text>
+      <rect x="704" y="336" width="456" height="26" rx="6" fill="#6cb6ff"/>
+      <text x="932" y="386" fill="#a9bdd0" font-size="12.5" text-anchor="middle">new contract from the swap onwards</text>
+    </g>
+
+    <text x="40" y="458" fill="#f6f9fc" font-size="15"><tspan font-weight="700">Ask all three for one post-swap price</tspan> and the agent gets three numbers for one ticker, on two contracts</text>
+    <text x="40" y="480" fill="#f6f9fc" font-size="15">whose per-token prices differ by about 1000×. Nothing in the responses says which one is right.</text>
+
+    <!-- fix -->
+    <rect x="40" y="504" width="1120" height="164" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="532" fill="#6cb6ff" font-size="13" font-weight="700">THE FIX: TWO ASSETPROVIDERMAPPING ROWS PER PROVIDER, EACH WITH A WINDOW</text>
+    <g font-size="13.5">
+      <text x="60" y="562" fill="#a9bdd0">contract</text>
+      <text x="300" y="562" fill="#a9bdd0">effective_from</text>
+      <text x="480" y="562" fill="#a9bdd0">effective_to</text>
+      <line x1="60" y1="572" x2="640" y2="572" stroke="#2a3f58"/>
+      <rect x="60" y="584" width="12" height="12" rx="2" fill="#f0a35e"/>
+      <text x="82" y="595" fill="#f6f9fc">old contract</text>
+      <text x="300" y="595" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">listing date</text>
+      <text x="480" y="595" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">2021-12-13</text>
+      <rect x="60" y="618" width="12" height="12" rx="2" fill="#6cb6ff"/>
+      <text x="82" y="629" fill="#f6f9fc">new contract</text>
+      <text x="300" y="629" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">2021-12-13</text>
+      <text x="480" y="629" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">null</text>
+
+      <line x1="680" y1="552" x2="680" y2="648" stroke="#2a3f58"/>
+      <text x="710" y="566" fill="#a9bdd0">The agent filters on the report date:</text>
+      <text x="710" y="598" fill="#f6f9fc"><tspan font-family="ui-monospace,Menlo,monospace">2021-11-01</tspan>  → old-contract row only</text>
+      <text x="710" y="630" fill="#f6f9fc"><tspan font-family="ui-monospace,Menlo,monospace">2022-01-10</tspan>  → new-contract row only</text>
+    </g>
+
+    <text x="40" y="698" fill="#6f8aa3" font-size="12">Vendor behaviour and swap date from Schwenkler, Shah and Yang, "Aggregate Confusion In Crypto Market Data" (October 2025). Query dates illustrative.</text>
+  </g>
+</svg>
