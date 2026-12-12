@@ -27,9 +27,9 @@ Freshness needs a clock, a source, and a tolerance.
 For example:
 
 ```text
-coingecko.mart__prices must include BTC and ETH prices observed within 15 minutes of the report run.
-coingecko.stg__coins_list must be loaded successfully at least once every 24 hours.
-wallet.mart__balances must expose an as_of timestamp and block client-facing use after 30 minutes.
+coingecko_mart__prices must include BTC and ETH prices observed within 15 minutes of the report run.
+coingecko_stg__coins_list must be loaded successfully at least once every 24 hours.
+wallet_mart__balances must expose an as_of timestamp and block client-facing use after 30 minutes.
 ```
 
 Those are different promises because the tables do different jobs.
@@ -38,7 +38,7 @@ Reference data changes slowly. Price data changes constantly. Balance data is ti
 
 The mistake is treating every table as if one freshness rule fits all of them.
 
-![Three freshness contracts on a log age axis from 1 minute to 3 days. coingecko.mart__prices: clock observed_at, BTC and ETH required, stale after 15 minutes, block_publish. wallet.mart__balances: clock as_of, stale after 30 minutes, block client-facing use. coingecko.stg__coins_list: clock ingested_at, slow reference data, late after 24 hours, warn.](/assets/images/fdq-freshness-contracts.svg)
+![Three freshness contracts on a log age axis from 1 minute to 3 days. coingecko_mart__prices: clock observed_at, BTC and ETH required, stale after 15 minutes, block_publish. wallet_mart__balances: clock as_of, stale after 30 minutes, block client-facing use. coingecko_stg__coins_list: clock ingested_at, slow reference data, late after 24 hours, warn.](/assets/images/fdq-freshness-contracts.svg)
 
 ## Three timestamps, three meanings
 
@@ -158,7 +158,7 @@ For agent-facing analytics, I would expose freshness in the tool boundary:
 
 ```json
 {
-  "dataset": "coingecko.mart__prices",
+  "dataset": "coingecko_mart__prices",
   "as_of": "2026-07-20T08:15:00Z",
   "freshness_status": "stale",
   "max_age_minutes": 15
