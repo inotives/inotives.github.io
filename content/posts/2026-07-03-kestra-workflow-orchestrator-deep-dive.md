@@ -3,7 +3,7 @@ title: "Kestra: Open-Source Workflow Orchestrator, Compared Against Airflow, Pre
 date: 2026-07-03
 tags: [kestra, workflow-orchestration, data-engineering, airflow, prefect, spark, n8n, open-source]
 series: data-engineering
-summary: "Kestra is a language-agnostic, event-driven orchestrator that runs on YAML and Java. It starts faster than Airflow, supports more languages than Prefect, and orchestrates beyond what Spark's Declarative Pipelines handle natively. But its enterprise features live behind a paywall, and none of the open-source orchestrators ship real RBAC or multi-user auth. Here's where Kestra fits and where it doesn't."
+summary: "Kestra is a language-agnostic, event-driven orchestrator that runs on YAML and Java. It starts faster than Airflow, supports more languages than Prefect, and orchestrates beyond what Spark's Declarative Pipelines handle natively. But its enterprise features live behind a paywall, and of the open-source orchestrators compared here only Airflow ships real RBAC. Here's where Kestra fits and where it doesn't."
 ---
 
 Kestra is an open-source, event-driven orchestration platform written in Java, licensed under Apache 2.0, with 27,000+ GitHub stars. It uses declarative YAML for workflow definitions, supports any language (Python, SQL, R, Bash, Go, Node.js), and ships 1,700+ plugins. The core platform is fully open source. Enterprise features (RBAC, SSO, audit logs, multi-tenancy, worker groups, task runners) are proprietary.
@@ -64,17 +64,17 @@ Enterprise pricing is "Contact Sales" — no public numbers. A Cloud edition (fu
 
 ## The auth gap nobody talks about
 
-This is the most under-discussed problem in the orchestrator space. None of the open-source orchestrators provide real multi-user access control in their free tiers.
+This is the most under-discussed problem in the orchestrator space. Of the four open-source orchestrators compared here, only Airflow provides real multi-user access control for free.
 
 | Feature | Kestra OSS | Prefect OSS | Airflow OSS | n8n OSS |
 |---------|-----------|-------------|-------------|---------|
 | Multiple people can access | Yes | Yes | Yes | Yes |
 | Login / authentication | Basic (password) | Basic (password) | Basic (password) | Basic (password) |
-| Role-based permissions (RBAC) | No | No | No | No |
-| SSO (Google, Azure AD) | No | No | No | No |
-| Audit trail | No | No | No | No |
+| Role-based permissions (RBAC) | No | No | Yes (FAB auth manager) | No |
+| SSO (Google, Azure AD) | No | No | Yes (OAuth, LDAP via FAB) | No |
+| Audit trail | No | No | Yes (audit log) | No |
 
-In practice: anyone who can reach the server URL gets full admin access. There is no concept of "User A can only see Team X's flows."
+In practice, for Kestra, Prefect and n8n: anyone who can log in gets full admin access. There is no concept of "User A can only see Team X's flows." Airflow is the exception: its FAB auth manager ships Admin, Op, User, Viewer and Public roles, lets you create custom ones, and supports OAuth and LDAP login, though you have to configure it.
 
 **How each tool addresses this:**
 
@@ -82,7 +82,7 @@ In practice: anyone who can reach the server URL gets full admin access. There i
 |------|--------------|---------------|
 | Kestra | Login screen exists but no real access control underneath | Enterprise Edition (self-hosted, Contact Sales) |
 | Prefect | Optional basic auth (one shared admin password), no users or roles | Prefect Cloud: free Hobby tier (2 users), paid tiers for RBAC/SSO |
-| Airflow | Basic username/password in standalone mode, no RBAC | Managed services handle auth |
+| Airflow | Simple auth manager by default in Airflow 3; RBAC and SSO need the FAB auth manager | Managed services handle auth for you |
 | n8n | Basic auth, no RBAC | Enterprise Edition |
 
 Prefect Cloud's free Hobby tier (2 users, 1 workspace, 5 deployments) is the cheapest path to real multi-user with SSO. Kestra requires Enterprise for any governance features.
@@ -182,3 +182,6 @@ SDP lets you define Streaming Tables (incremental processing) and Materialized V
 6. Prefect Pricing: https://www.prefect.io/pricing
 7. Prefect Self-Hosted Docs: https://docs.prefect.io/v3/advanced/self-hosted
 8. Spark Declarative Pipelines Guide: https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html
+9. Airflow FAB auth manager, access control: https://airflow.apache.org/docs/apache-airflow-providers-fab/stable/auth-manager/access-control.html
+10. Airflow FAB auth manager, OAuth and LDAP login: https://airflow.apache.org/docs/apache-airflow-providers-fab/stable/auth-manager/webserver-authentication.html
+11. Airflow audit logs: https://airflow.apache.org/docs/apache-airflow/stable/security/audit_logs.html
