@@ -108,6 +108,19 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 - **`2026-07-28-elt-dbt-orchestrators-prefect-airflow-dagster-n8n.md`:** Prefect's "simple retries" don't cover dbt nodes run through `PrefectDbtRunner` (they need `dbt retry`).
 - **`2026-08-29-tool-selection-is-a-retrieval-problem.md`:** Needle 2's retrieval details can no longer be checked against current sources. OpenLocalAgent's `ToolCaller` is a rule-based slot-filler, not model decoding.
 
+#### From `post/illustrate-remaining-articles` (batch 4)
+
+- **`2026-08-09-postgres-19-property-graphs-sql-pgq.md` (needs a decision):** the headline feature didn't ship. SQL/PGQ was reverted on 7 Sept 2026 and 19.0 (19 Nov) shipped without it; `GROUP BY ALL` was reverted on 17 July. An update note now sits under the first paragraph, but the title, summary, body and closing "adoption order" still present both as PostgreSQL 19 features. Retitle or rewrite? The graph docs links now point to Wayback copies of the beta docs.
+- **`2026-07-06-postgresql-huge-pages-deep-dive.md`:** throughput gains (5–30%) not checked against the Percona benchmark; "khugepaged causes multi-second pauses" (stalls usually come from direct compaction); "~5% overhead" for 17,000 pages is ~3.8%; intro's "one config change" vs the two-step section; 1GB pages called boot-time only; `vm.hugetlb_shm_group` called "preferred"; HugePages_Free behaviour with `MAP_HUGETLB`; HNSW "≈15GB" conflicts with its own 2–3x overhead.
+- **`2026-06-02-ai-inference-cost-crisis-local-models.md`:** "pays for itself in one to four months" vs 0.4–6.7 months from the post's own numbers; DeepSeek discount date May 22 vs May 25; "~$1,200 used RTX 4090" looks low; "DeepSeek V4-Pro distilled 14B–70B" unconfirmed; "8–20× cheaper" and "32B model handles 95% of everyday coding" unsourced. The model-name fixes (A5000, Qwen3-8B, DeepSeek Coder 33B, Llama 3.1/3.3) came from known vendor lineups, not a fetched page.
+- **`2026-05-19-rtk-token-killer-for-agentic-workflows.md`:** savings called "measured", but the README labels them estimates; "$1–3 saved per session" only at the high end of pricing; "184 releases" (169 before the post date); "14 telemetry categories" (10 in the May README); Mistral Vibe counted though marked "planned"; `/caveman` skill is a separate project.
+- **`2026-08-10-data-engineering-in-30-days-learning-path.md`:** has a Day 28 section but no Day 28 post was published; summary and closing still describe the series as future work; days 16–17 label vs the 13–15 post already introducing dbt.
+- **`2026-09-16-nine-databricks-platform-updates.md`:** Runtime 19 moved to Spark 4.3.0 on 13 Nov 2026 (post says 4.2.0, true at the time); Auto CDF's runtime requirement differs between English and Japanese docs; "Lakeflow Designer governed by Unity Catalog" and AI Search filter-only queries unconfirmed.
+- **`2026-07-25-auditable-database-design-financial-data.md`:** `canonical_asset_id` is nullable but part of the line-item primary key; the soft-delete `alter table` appears before the `create table` (fails if run top to bottom).
+- **`2026-09-01-a2a-acp-anp-mcp-agent-protocols.md`:** ANP meta-protocol "draft in the 1.1 specification set" is dated (1.2 is current, still draft); "MCP-over-ACP" is an RFD, not a draft spec section.
+- **`2026-09-15-databricks-lakehouse-repository-structure.md`:** `drs-release-paths.svg` shows a staging deploy the post's CI sentence doesn't mention.
+- **`2026-07-18-data-quality-checks-save-pipelines.md`:** prose names models with a dot (`coingecko.stg__coins_list`), YAML and SQL with an underscore.
+
 ## Remaining by month
 
 | Month | Without illustrations |
