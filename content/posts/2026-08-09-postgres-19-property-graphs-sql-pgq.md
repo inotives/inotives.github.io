@@ -1,8 +1,8 @@
 ---
-title: "PostgreSQL 19 Adds Property Graphs Without Leaving SQL Behind"
+title: "PostgreSQL 19 Betas Tried Property Graphs Without Leaving SQL Behind"
 date: 2026-08-09
 tags: [postgresql, sql, graph-databases, data-engineering]
-summary: "PostgreSQL 19 Beta brings SQL/PGQ property graphs to ordinary relational tables. Here is what the syntax looks like, where it makes connected-data queries clearer than joins, and which other v19 changes matter in production."
+summary: "The PostgreSQL 19 betas brought SQL/PGQ property graphs to ordinary relational tables, then the feature was reverted before 19.0. Here is what the beta syntax looked like, where it made connected-data queries clearer than joins, and which v19 changes did ship."
 series: data-engineering
 ---
 
@@ -191,7 +191,7 @@ JIT is now off by default. JIT can help very expensive queries, but its compilat
 
 Autovacuum can now use parallel workers for index vacuuming and cleanup. The default `autovacuum_max_parallel_workers` is zero, so enabling it is an operational decision that should account for CPU, I/O pressure, and the number of indexes on the tables that bloat.
 
-`GROUP BY ALL` removes a common source of reporting boilerplate:
+`GROUP BY ALL` was meant to remove a common source of reporting boilerplate (it was reverted before 19.0, with a plan to retry in v20):
 
 ```sql
 SELECT provider_id, active, count(*) AS market_count
@@ -215,9 +215,9 @@ This makes a lightweight export or tool handoff simpler. It is export-only: `COP
 
 ## A sensible adoption order
 
-Start with the boring wins: evaluate JIT's new default, use `ON CONFLICT DO SELECT` in genuine get-or-create paths, and test `REPACK` and parallel autovacuum in a production-like environment. Try `COPY TO JSON` and `GROUP BY ALL` where they remove glue code without obscuring a durable query.
+Start with the boring wins: evaluate JIT's new default, use `ON CONFLICT DO SELECT` in genuine get-or-create paths, and test `REPACK` and parallel autovacuum in a production-like environment. Try `COPY TO JSON` where it removes glue code without obscuring a durable query.
 
-Then choose one relationship-heavy problem for SQL/PGQ. Define the graph over well-keyed existing tables, write the old join query beside the new `GRAPH_TABLE` version, and benchmark both on representative data. PostgreSQL 19's graph support is compelling precisely because it does not demand a rewrite. It lets relational data answer graph-shaped questions in the database where the data already lives.
+SQL/PGQ is not in 19.0, so this part waits for a later release. When it lands, choose one relationship-heavy problem for it. Define the graph over well-keyed existing tables, write the old join query beside the new `GRAPH_TABLE` version, and benchmark both on representative data. The beta design was compelling precisely because it did not demand a rewrite. It lets relational data answer graph-shaped questions in the database where the data already lives.
 
 ## References
 
