@@ -242,7 +242,7 @@ Agent: "Order confirmed. I can tell the user it arrives Tuesday."
 
 ## AXO Metrics
 
-How do you measure if your AXO is working?
+How do you measure if your AXO is working? The targets below are my own starting points, not published benchmarks.
 
 | Metric | What It Measures | Target |
 |--------|------------------|--------|
@@ -322,13 +322,13 @@ If any step fails, your AXO has a gap.
 - Positive agent reputation
 - Growing agent-originated revenue
 
-The agent-to-agent market is a reputation market. Agents remember which applications let them achieve their goals. AXO is how you build that reputation.
+I expect the agent-to-agent market to run on reputation. Today, most agents don't remember which applications worked; the developers and registries that configure them do. As agents gain memory and shared ratings, that record becomes the reputation AXO builds.
 
 ---
 
 ## References
 
-- [My Agentic Development Stack](https://inotives.github.io/notes/2026-06-19-my-agentic-development-stack) — The seven-tool stack for agentic workflows
-- [AISO: Agent Search Optimization](https://inotives.github.io/notes/2026-06-21-aiso-agent-search-optimization) — Making your app discoverable to agents
-- [The Future of Application Design: Dual-Flow](https://inotives.github.io/notes/2026-06-21-future-of-application-design-dual-flow) — Why every app needs an agent interface
-- [Your AI Agent Needs a Passport](https://inotives.github.io/notes/2026-06-09-crypto-agent-identity-blockchain-anchored) — Agent identity for trusted transactions
+- [My Agentic Development Stack](/notes/2026-06-19-my-agentic-development-stack) — The seven-tool stack for agentic workflows
+- [AISO: Agent Search Optimization](/notes/2026-06-21-aiso-agent-search-optimization) — Making your app discoverable to agents
+- [The Future of Application Design: Dual-Flow](/notes/2026-06-21-future-of-application-design-dual-flow) — Why every app needs an agent interface
+- [Your AI Agent Needs a Passport](/notes/2026-06-09-crypto-agent-identity-blockchain-anchored) — Agent identity for trusted transactions
