@@ -6,8 +6,6 @@ series: data-engineering
 summary: "A repo-local docs folder is one of the simplest ways to give agents durable project memory. Record past decisions, constraints, runbooks, and phase notes there, then point agents to it from AGENTS.md."
 ---
 
-# Keep a Docs Folder for Agent Memory
-
 Every repo that uses coding agents should have a `docs/` folder.
 
 Not a polished documentation site. Not a giant wiki. Just a durable place where the project records decisions, constraints, runbooks, and past work.
@@ -119,6 +117,8 @@ docs/runbooks/                 How to operate the system
 docs/mcp/                      Agent-facing data access notes
 ```
 
+![The felts docs folder, one question per file. AGENTS.md (routing): where do I start, and which docs do I read first? Settled: project_specs.md, what is the project trying to do; architecture.md, how is the system shaped; adr/ (e.g. 0001-raw-landing-design.md), which decisions are made and why. Current work: implementation_phases.md, what has been built so far; phases/ (e.g. phase_13_coingecko_ohlc_capture.md), what is active now and what counts as done. Operating: runbooks/ (local_operations.md), how do I run the system; mcp/ (production-data.md), how do agents reach production data. History: _archived/ (e.g. phase_08_source_scaffolding.md), what happened in finished phases and old handoffs.](/assets/images/kdf-docs-map.svg)
+
 That is the kind of memory agents can use.
 
 If an agent is asked to work on a production-data MCP issue, it can read the MCP docs and the archived production-data phase. If it is asked to work on CoinGecko OHLC capture, it can read the active phase doc. If it is about raw landing or transform layout, it can read the ADRs.
@@ -195,11 +195,15 @@ Notes:
 
 Now tomorrow's agent has a starting point.
 
+![Read in order, then write back. Session start, in the order AGENTS.md sets: 1 .agent-rig/_shared/tasks/ (the assigned task), 2 docs/project_specs.md (what the project is for), 3 docs/architecture.md (how it is shaped), 4 docs/phases/ active doc (scope and acceptance criteria), 5 related docs/adr/ (decisions already settled), 6 relevant docs/runbooks/ (how to operate it). Work: change the code, keep documented decisions, stay inside the slice sources/coingecko/. Session end: what changed (added CoinGecko asset platforms ingestion), what command verifies it (pytest tests/unit/sources/coingecko, dbt parse), what decision was made (provider id stored as provider_platform_id), what follow-up remains (no schedule yet; run manually until live validation passes), committed in the same change as the code. A dashed arrow loops back to the start: next agent, next session, fresh checkout.](/assets/images/kdf-session-loop.svg)
+
 This works because the handoff lives in the repo.
 
 Once the doc is committed, it is version controlled, diffable, and available in every future checkout. It survives chat deletion, context compaction, tool changes, and a different agent joining the project later.
 
 That is a simple but important distinction. Chat memory helps during a session. Committed docs become project memory.
+
+![Where a project rule such as raw tables are append-only survives. Chat deleted or session ends: chat memory, gone; committed doc, still in the repo. Context compacted: chat memory, summarised and details can drop; doc, re-read in full from the file. Switch agent tools: chat memory stays with the old tool; any tool reads the file. Different agent joins tomorrow: it never saw the chat; AGENTS.md points it to the doc. Fresh checkout elsewhere: nothing comes with it; the doc is in every checkout. Decision turns out wrong: hunt for the conversation that held the reasoning, or update the doc in a new commit and the history shows what changed and when. Illustrative comparison.](/assets/images/kdf-chat-vs-docs.svg)
 
 If an old decision turns out to be wrong, update the doc in a new commit. The history still shows what changed and when. That is much better than trying to remember which conversation contained the original reasoning.
 
