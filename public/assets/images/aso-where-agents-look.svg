@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Four places an agent looks when it discovers a service</title>
+  <desc id="desc">Four discovery surfaces, ordered from finding a service to using it. 1 llms.txt, at /llms.txt on the site root: a Markdown file with an H1 name, a one-paragraph summary and lists of links to docs, read by language models browsing the site; proposed by Jeremy Howard in September 2024. 2 MCP Registry, at registry.modelcontextprotocol.io: self-reported metadata about public MCP servers, in preview since 8 September 2025, read by sub-registries and MCP clients. 3 A2A Agent Card, at https://your-domain/.well-known/agent-card.json: JSON with name, description, skills with id, tags and examples, and securitySchemes, read by A2A client agents. 4 MCP tools/list, returned by a connected MCP server: each tool's name, description and inputSchema, read by the model choosing which tool to call. The first three are read before connecting; the fourth after. Sources: llmstxt.org, the MCP Registry preview announcement, the A2A specification section 8.2, and the MCP specification.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where an agent looks for you</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each surface is a file or endpoint at a known address. Three are read before the agent connects, one after.</text>
+
+    <!-- axis -->
+    <line x1="40" y1="124" x2="1156" y2="124" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#aG)"/>
+    <text x="40" y="146" fill="#a9bdd0" font-size="13">finding a service</text>
+    <text x="1160" y="146" fill="#a9bdd0" font-size="13" text-anchor="end">using it</text>
+    <line x1="880" y1="160" x2="880" y2="540" stroke="#2a3f58" stroke-dasharray="4 6"/>
+    <text x="872" y="176" fill="#6f8aa3" font-size="12" text-anchor="end">before connecting</text>
+    <text x="888" y="176" fill="#6f8aa3" font-size="12">after</text>
+
+    <!-- card 1 llms.txt -->
+    <rect x="40" y="190" width="262" height="340" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="220" fill="#c9a2ff" font-size="13" font-weight="700">1  LLMS.TXT</text>
+    <text x="58" y="250" fill="#f6f9fc" font-size="15" font-family="ui-monospace,Menlo,monospace">/llms.txt</text>
+    <text x="58" y="286" fill="#a9bdd0" font-size="12">HOLDS</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="58" y="308">Markdown: H1 name,</text>
+      <text x="58" y="328">a short summary, lists</text>
+      <text x="58" y="348">of links to docs</text>
+    </g>
+    <text x="58" y="386" fill="#a9bdd0" font-size="12">READ BY</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="58" y="408">LLMs reading the</text>
+      <text x="58" y="428">site's documentation</text>
+    </g>
+    <text x="58" y="500" fill="#6f8aa3" font-size="12">Proposed Sept 2024</text>
+
+    <!-- card 2 registry -->
+    <rect x="318" y="190" width="262" height="340" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="336" y="220" fill="#f0a35e" font-size="13" font-weight="700">2  MCP REGISTRY</text>
+    <text x="336" y="250" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">registry.model</text>
+    <text x="336" y="268" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">contextprotocol.io</text>
+    <text x="336" y="296" fill="#a9bdd0" font-size="12">HOLDS</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="336" y="318">Self-reported metadata</text>
+      <text x="336" y="338">about public</text>
+      <text x="336" y="358">MCP servers</text>
+    </g>
+    <text x="336" y="396" fill="#a9bdd0" font-size="12">READ BY</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="336" y="418">Sub-registries and</text>
+      <text x="336" y="438">MCP clients</text>
+    </g>
+    <text x="336" y="500" fill="#6f8aa3" font-size="12">Preview since 8 Sept 2025</text>
+
+    <!-- card 3 agent card -->
+    <rect x="596" y="190" width="268" height="340" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="614" y="220" fill="#6cb6ff" font-size="13" font-weight="700">3  A2A AGENT CARD</text>
+    <text x="614" y="250" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">/.well-known/</text>
+    <text x="614" y="268" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">agent-card.json</text>
+    <text x="614" y="296" fill="#a9bdd0" font-size="12">HOLDS</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="614" y="318">JSON: name, description,</text>
+      <text x="614" y="338">skills (id, tags, examples),</text>
+      <text x="614" y="358">securitySchemes</text>
+    </g>
+    <text x="614" y="396" fill="#a9bdd0" font-size="12">READ BY</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="614" y="418">A2A client agents</text>
+      <text x="614" y="438">picking who to delegate to</text>
+    </g>
+    <text x="614" y="500" fill="#6f8aa3" font-size="12">A2A spec, section 8.2</text>
+
+    <!-- card 4 tools/list -->
+    <rect x="896" y="190" width="264" height="340" rx="12" fill="#0f1d2f" stroke="#6cb6ff" stroke-dasharray="6 4"/>
+    <text x="914" y="220" fill="#6cb6ff" font-size="13" font-weight="700">4  MCP TOOLS/LIST</text>
+    <text x="914" y="250" fill="#f6f9fc" font-size="13" font-family="ui-monospace,Menlo,monospace">tools/list</text>
+    <text x="914" y="268" fill="#a9bdd0" font-size="12">on a connected server</text>
+    <text x="914" y="296" fill="#a9bdd0" font-size="12">HOLDS</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="914" y="318">Each tool's name,</text>
+      <text x="914" y="338">description and</text>
+      <text x="914" y="358">inputSchema</text>
+    </g>
+    <text x="914" y="396" fill="#a9bdd0" font-size="12">READ BY</text>
+    <g fill="#f6f9fc" font-size="13.5">
+      <text x="914" y="418">The model choosing</text>
+      <text x="914" y="438">which tool to call</text>
+    </g>
+    <text x="914" y="500" fill="#6f8aa3" font-size="12">MCP specification</text>
+
+    <text x="40" y="580" fill="#f6f9fc" font-size="14"><tspan font-weight="700">None of these is a web page.</tspan> An agent that never renders your homepage can still read all four.</text>
+    <text x="40" y="610" fill="#6f8aa3" font-size="12">Sources: llmstxt.org; MCP Registry preview announcement (blog.modelcontextprotocol.io); A2A specification §8.2 (a2a-protocol.org); MCP specification.</text>
+  </g>
+</svg>
