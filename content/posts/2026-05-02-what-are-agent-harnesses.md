@@ -5,8 +5,6 @@ tags: [agent-harness, ai-agents, multi-agent, skills, workflow, developer-tools]
 summary: "A survey of the agent-harness landscape: what defines a harness, why the abstraction matters, and the top open-source harnesses worth knowing."
 ---
 
-## What Are Agent Harnesses?
-
 An agent harness sits between the LLM and the tools. It is the runtime that manages an agent's lifecycle: receiving a task, maintaining persona and memory state, resolving tool permissions, routing sub-tasks, and returning results.
 
 The clearest definition comes from OpenHarness: *"Tools + Knowledge + Observation + Action + Permissions."* Those five axes describe what a harness does:
@@ -16,6 +14,8 @@ The clearest definition comes from OpenHarness: *"Tools + Knowledge + Observatio
 - **Observation** — what the agent sees (tool outputs, file contents, environment state)
 - **Action** — what the agent does (code execution, tool calls, sub-agent delegation)
 - **Permissions** — what the agent is allowed to do (sandboxing, approval gates, confinement)
+
+![The five OpenHarness axes arranged around the model inside the harness. Tools (shell, files, web, MCP servers) and Knowledge (memory, documents, graph data) feed the model. The model acts through the Permissions gate (sandboxing, approval gates, confinement) to produce an Action (code execution, tool calls, sub-agent delegation). The result returns as Observation (tool outputs, file contents, environment state) and goes back into the model.](/assets/images/ahs-five-axes.svg)
 
 A harness is not a model provider. It is not a framework. It is the runtime shell that makes an agent more than a stateless chat completion.
 
@@ -32,6 +32,8 @@ Raw LLM calls produce text. Agent harnesses turn text into action. They matter f
 ## The Landscape
 
 The agent-harness space has consolidated around a few clear archetypes. Here are the top open-source harnesses as of early 2026, grouped by design philosophy.
+
+![Bar chart of GitHub stars for ten harnesses as listed in this post, early May 2026, in four groups. Personal multi-channel: OpenClaw 367k (TypeScript), Hermes Agent 129k (Python), OpenHarness 11.7k (Python). Multi-agent frameworks: AutoGen 57.6k, CrewAI 50.5k, smolagents 27k (all Python). Memory-first: Letta 22.4k (Python). Full platform: OpenHands 72.5k (Python + TypeScript), Goose 43.7k (Rust + TypeScript), Eliza 18.3k (TypeScript).](/assets/images/ahs-landscape.svg)
 
 ### Personal Multi-Channel Harnesses
 
@@ -107,6 +109,8 @@ CLI sidesteps this entirely. There is one `Bash` tool definition. `gh --help` is
 | Gateway MCP (Nexus) | ~20 tokens |
 
 For a 20-prompt session with 2 GitHub operations, the totals were 448 (CLI) vs 61,654 (Native MCP) tokens. CLI was ~138x cheaper.
+
+![Two bar charts from the Mornati benchmark. Fixed schema cost in tokens: raw gh CLI 0, CLI with an on-demand skill file about 480, native github-mcp-server about 3,062 and always present, gateway MCP (Nexus) about 20. Whole 20-prompt session with 2 GitHub operations: raw CLI 448 tokens, native MCP 61,654 tokens, about 138 times more.](/assets/images/ahs-schema-cost.svg)
 
 The structural reason: MCP requires the host to enumerate every tool's name, description, and JSON Schema in the system prompt before the model can decide which to call. CLI defers that cost to the moment of use.
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Token cost of four ways to give an agent GitHub access</title>
+  <desc id="desc">From Mornati's controlled benchmark of identical GitHub operations. Fixed schema cost, paid before any work: raw gh CLI 0 tokens; CLI with an on-demand skill file about 480 tokens; native github-mcp-server about 3,062 tokens, always present; gateway MCP (Nexus) about 20 tokens. Total for a 20-prompt session with 2 GitHub operations: raw CLI 448 tokens, native MCP 61,654 tokens, about 138 times more.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The schema bill arrives before the first call</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same GitHub operations, four tool surfaces. MCP lists every tool schema up front; the CLI pays when it runs.</text>
+
+    <!-- panel A: fixed schema cost, scale 680px = 3,062 tokens, from x=380 -->
+    <text x="40" y="132" fill="#f6f9fc" font-size="16" font-weight="700">Fixed schema cost, tokens</text>
+    <g stroke="#2a3f58"><line x1="380" y1="146" x2="380" y2="330"/><line x1="602" y1="146" x2="602" y2="330"/><line x1="824" y1="146" x2="824" y2="330"/><line x1="1046" y1="146" x2="1046" y2="330"/></g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle"><text x="380" y="348">0</text><text x="602" y="348">1,000</text><text x="824" y="348">2,000</text><text x="1046" y="348">3,000</text></g>
+    <g font-size="14">
+      <text x="40" y="176" fill="#f6f9fc">CLI (raw <tspan font-family="ui-monospace,monospace">gh</tspan>)</text>
+      <rect x="380" y="160" width="2" height="26" fill="#6cb6ff"/>
+      <text x="392" y="178" fill="#6cb6ff" font-weight="700">0</text>
+
+      <text x="40" y="218" fill="#f6f9fc">CLI + on-demand skill file</text>
+      <rect x="380" y="202" width="106.6" height="26" rx="4" fill="#6cb6ff"/>
+      <text x="496" y="220" fill="#6cb6ff" font-weight="700">~480</text>
+
+      <text x="40" y="260" fill="#f6f9fc">Native MCP (github-mcp-server)</text>
+      <rect x="380" y="244" width="680" height="26" rx="4" fill="#f0a35e"/>
+      <text x="1070" y="262" fill="#f0a35e" font-weight="700">~3,062</text>
+      <text x="40" y="276" fill="#a9bdd0" font-size="12">always present</text>
+
+      <text x="40" y="308" fill="#f6f9fc">Gateway MCP (Nexus)</text>
+      <rect x="380" y="292" width="4.4" height="26" rx="2" fill="#c9a2ff"/>
+      <text x="394" y="310" fill="#c9a2ff" font-weight="700">~20</text>
+    </g>
+
+    <!-- panel B: session total, scale 760px = 61,654 -->
+    <rect x="40" y="380" width="1120" height="164" rx="14" fill="#0f1d2f"/>
+    <text x="60" y="414" fill="#f6f9fc" font-size="16" font-weight="700">Whole session: 20 prompts, 2 of them GitHub operations</text>
+    <g font-size="14">
+      <text x="60" y="458" fill="#f6f9fc">CLI (raw <tspan font-family="ui-monospace,monospace">gh</tspan>)</text>
+      <rect x="300" y="442" width="5.5" height="26" rx="2" fill="#6cb6ff"/>
+      <text x="316" y="460" fill="#6cb6ff" font-weight="700">448 tokens</text>
+
+      <text x="60" y="504" fill="#f6f9fc">Native MCP</text>
+      <rect x="300" y="488" width="760" height="26" rx="4" fill="#f0a35e"/>
+      <text x="1070" y="506" fill="#f0a35e" font-weight="700">61,654</text>
+    </g>
+    <text x="60" y="532" fill="#a9bdd0" font-size="13">About 138 times more tokens for the same two GitHub operations.</text>
+
+    <text x="40" y="580" fill="#6f8aa3" font-size="12">Source: Mornati, "The Future of Agentic Tooling: MCP Servers vs. CLI, A Data-Driven Comparison" (blog.mornati.net, 27 April 2026).</text>
+    <text x="40" y="598" fill="#6f8aa3" font-size="12">Controlled lab test against a single GitHub server. Bars to scale within each panel.</text>
+  </g>
+</svg>
