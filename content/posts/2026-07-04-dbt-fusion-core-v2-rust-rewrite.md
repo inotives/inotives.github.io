@@ -6,9 +6,11 @@ series: data-engineering
 summary: "dbt Fusion rewrites the engine in Rust — 30x faster parsing, SQL comprehension, column-level lineage, static analysis. dbt Core v2.0 is now built on the same Rust foundation. Fusion's binary is free to use without an account. The AI angle: Fusion generates rich metadata at compile time, exposes it via MCP for AI agents, and powers dbt Wizard for autonomous model generation."
 ---
 
-dbt Fusion is dbt Labs' proprietary engine that extends the open-source dbt Core foundation with SQL comprehension, column-level lineage, static analysis, and AI-ready metadata. Written in Rust, Fusion parses a 10,000-model project up to 30x faster than dbt Core v1.
+dbt Fusion is dbt Labs' proprietary engine that extends the open-source dbt Core foundation with SQL comprehension, column-level lineage, static analysis, and AI-ready metadata. Written in Rust, Fusion parses projects up to 30x faster than dbt Core v1, according to dbt Labs' estimate at the May 2025 beta.
 
 dbt Core v2.0 (alpha, June 2026) is now built on the same Rust foundation as Fusion. The two-engine era is ending. Core and Fusion share the same runtime. Core v2.0 is fully Apache 2.0 licensed. Fusion extends that baseline with proprietary features.
+
+> **Update, December 2026:** dbt Core v2.0 reached general availability in September 2026. dbt Labs also renamed Fusion to plain "dbt", and the open-source engine now ships as `dbt-oss`. The names below are the July ones.
 
 ![Timeline, not to scale, with a break of about twelve months. May 16, 2025: dbt-fusion repo created, source under ELv2. May 28, 2025: Fusion engine beta, "up to 30x faster parsing". June 1, 2026: Core v2.0.0-alpha.1, runtime code relicensed from ELv2 to Apache 2.0. June 29, 2026: v2.0.0-alpha.3. July 4, 2026: this post. After this post: August 10, 2026, v2.0.0-beta.1; September 14 to 16, 2026, v2.0.0 released and announced GA, with the Fusion engine renamed "dbt".](/assets/images/dfu-timeline.svg)
 
@@ -18,7 +20,7 @@ dbt Core v2.0 (alpha, June 2026) is now built on the same Rust foundation as Fus
 dbt Core v1 (Python)        dbt Core v2.0 (Rust)        Fusion (Rust + Proprietary)
      │                              │                              │
      │  Python-based                │  Same Rust runtime            │  Same Rust runtime
-     │  Slow parsing                │  30x faster                   │  30x faster
+     │  Slow parsing                │  Rust parser                  │  Up to 30x faster (dbt Labs)
      │  No static analysis          │  Static analysis (Fusion)     │  Static analysis
      │  No column lineage           │  Column lineage (Fusion)      │  Column lineage
      │  Apache 2.0                  │  Apache 2.0                   │  Proprietary (free binary)
@@ -34,7 +36,7 @@ Key insight: Fusion code that was previously under ELv2 license has been relicen
 |-------------|---------|------|-------------|
 | dbt Core v2.0 | Apache 2.0 | Free | Rust-based runtime, faster parsing, basic features |
 | Fusion binary | Proprietary (free use) | Free (no account needed) | Core v2.0 + SQL comprehension + column lineage + static analysis |
-| Fusion premium | Proprietary (login required) | Free login or paid | Full column lineage, AI features, platform integration |
+| Fusion premium | Proprietary (login required) | Free login or paid | Full column lineage, AI features, platform integration (dbt Labs doesn't itemise which features need a login) |
 
 From dbt Labs: "You can still use the enhanced, precompiled Fusion binary completely for free. We think this is the best way to use dbt."
 
@@ -61,7 +63,7 @@ Fusion is designed for modern data transformation where projects are large (thou
 | Mode | What It Does | When to Use |
 |------|-------------|-------------|
 | off | Skip SQL analysis | Legacy projects, quick iteration |
-| baseline | Analyze SQL, catch most errors | Recommended starting point for migration |
+| baseline | Analyze SQL and report problems as warnings | Recommended starting point for migration |
 | strict | Analyze ALL SQL before execution | Maximum guarantees, required for some features |
 
 Strict mode guarantees nothing runs until the entire project is proven valid.
@@ -215,7 +217,7 @@ Migration tool: `dbt parse --use-v2-parser` (checks compatibility). Migration sk
 
 ## Open questions
 
-- When will dbt Core v2.0 reach GA (general availability)?
+- ~~When will dbt Core v2.0 reach GA?~~ Answered: September 2026 (see the update note above).
 - How does Fusion's static analysis compare to dedicated SQL linters (sqlfluff, SQLMesh)?
 - How does Fusion handle custom macros and Jinja-heavy projects?
 - What AI features are locked behind the paid platform vs free login?
