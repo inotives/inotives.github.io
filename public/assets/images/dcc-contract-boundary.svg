@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Where a data contract sits between producer and consumers</title>
+  <desc id="desc">The post's first-version contract for coingecko.stg__coins_list, drawn as the layer between the team that produces the table and the things that read it. Producer: the CoinGecko coins list feed, ingestion and staging SQL, owned by data-engineering; the SQL can stay the same and still break the promise when the feed changes. The contract states five things. Owner: team data-engineering, contact data@company.example. Schema: coingecko_id text, required and unique; symbol text, required; name text, required; ingested_at timestamp, required. Quality: at least 10,000 rows and no more than 24 hours old. Semantics: coingecko_id is the provider's asset id, not the internal canonical asset id; symbol is display metadata and must not be used for joins. On failure: fail the staging build. Consumers: coingecko.mart__assets, dashboards, reports and AI agents, which rely only on what the contract promises.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The contract is the interface between two teams</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The producer can change anything behind it. Consumers can rely on everything written in it, and nothing else.</text>
+
+    <!-- producer -->
+    <rect x="40" y="116" width="260" height="440" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="142" fill="#f0a35e" font-size="13" font-weight="700">PRODUCER</text>
+    <g font-size="13">
+      <rect x="56" y="162" width="228" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="186" fill="#f6f9fc" font-weight="700">CoinGecko coins list</text>
+      <text x="70" y="206" fill="#a9bdd0" font-size="12">vendor feed, outside your control</text>
+      <path d="M170 220v22" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="56" y="246" width="228" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="270" fill="#f6f9fc" font-weight="700">ingestion + staging SQL</text>
+      <text x="70" y="290" fill="#a9bdd0" font-size="12">owned by data-engineering</text>
+      <path d="M170 304v22" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="56" y="330" width="228" height="56" rx="8" fill="#0f1d2f"/>
+      <text x="70" y="354" fill="#f6f9fc" font-weight="700" font-size="12.5">coingecko.stg__coins_list</text>
+      <text x="70" y="374" fill="#a9bdd0" font-size="12">the table being promised</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12.5">
+      <text x="56" y="428">The SQL can stay the same</text>
+      <text x="56" y="447">and still break the promise:</text>
+      <text x="56" y="466">the feed changed underneath it.</text>
+      <text x="56" y="496">That is why the check runs on</text>
+      <text x="56" y="515">the data, not only on the code.</text>
+    </g>
+
+    <path d="M302 336h34" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- contract -->
+    <rect x="340" y="116" width="520" height="440" rx="12" fill="#1a2c44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="356" y="142" fill="#6cb6ff" font-size="13" font-weight="700">CONTRACT · stg__coins_list.yml</text>
+    <g font-size="12.5">
+      <text x="356" y="176" fill="#6cb6ff" font-weight="700" font-size="12">OWNER</text>
+      <text x="480" y="176" fill="#f6f9fc">team data-engineering · data@company.example</text>
+      <line x1="356" y1="192" x2="844" y2="192" stroke="#2a3f58"/>
+
+      <text x="356" y="216" fill="#6cb6ff" font-weight="700" font-size="12">SCHEMA</text>
+      <text x="480" y="216" fill="#f6f9fc">coingecko_id</text><text x="610" y="216" fill="#a9bdd0">text · required · unique</text>
+      <text x="480" y="237" fill="#f6f9fc">symbol</text><text x="610" y="237" fill="#a9bdd0">text · required</text>
+      <text x="480" y="258" fill="#f6f9fc">name</text><text x="610" y="258" fill="#a9bdd0">text · required</text>
+      <text x="480" y="279" fill="#f6f9fc">ingested_at</text><text x="610" y="279" fill="#a9bdd0">timestamp · required</text>
+      <line x1="356" y1="295" x2="844" y2="295" stroke="#2a3f58"/>
+
+      <text x="356" y="319" fill="#6cb6ff" font-weight="700" font-size="12">QUALITY</text>
+      <text x="480" y="319" fill="#f6f9fc">at least 10,000 rows</text>
+      <text x="480" y="340" fill="#f6f9fc">no more than 24 hours old</text>
+      <line x1="356" y1="356" x2="844" y2="356" stroke="#2a3f58"/>
+
+      <text x="356" y="380" fill="#c9a2ff" font-weight="700" font-size="12">SEMANTICS</text>
+      <text x="480" y="380" fill="#f6f9fc">coingecko_id is the provider's id,</text>
+      <text x="480" y="400" fill="#f6f9fc">not the internal canonical asset id</text>
+      <text x="480" y="424" fill="#f6f9fc">symbol is display metadata.</text>
+      <text x="480" y="444" fill="#c9a2ff" font-weight="700">Do not join on it.</text>
+      <line x1="356" y1="460" x2="844" y2="460" stroke="#2a3f58"/>
+
+      <text x="356" y="484" fill="#f0a35e" font-weight="700" font-size="12">ON FAILURE</text>
+      <text x="480" y="484" fill="#f6f9fc">fail the staging build</text>
+      <text x="356" y="526" fill="#a9bdd0" font-size="12">Schema and quality are what most tools check. Semantics and the failure</text>
+      <text x="356" y="543" fill="#a9bdd0" font-size="12">policy are the parts teams skip, and the parts that stop bad joins.</text>
+    </g>
+
+    <path d="M862 336h34" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- consumers -->
+    <rect x="900" y="116" width="260" height="440" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="916" y="142" fill="#c9a2ff" font-size="13" font-weight="700">CONSUMERS</text>
+    <g font-size="13">
+      <rect x="916" y="162" width="228" height="48" rx="8" fill="#0f1d2f"/>
+      <text x="930" y="191" fill="#f6f9fc" font-weight="700" font-size="12.5">coingecko.mart__assets</text>
+      <rect x="916" y="222" width="228" height="48" rx="8" fill="#0f1d2f"/>
+      <text x="930" y="251" fill="#f6f9fc" font-weight="700">dashboards</text>
+      <rect x="916" y="282" width="228" height="48" rx="8" fill="#0f1d2f"/>
+      <text x="930" y="311" fill="#f6f9fc" font-weight="700">client reports</text>
+      <rect x="916" y="342" width="228" height="48" rx="8" fill="#0f1d2f"/>
+      <text x="930" y="371" fill="#f6f9fc" font-weight="700">AI agents</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12.5">
+      <text x="916" y="428">Each consumer builds on the</text>
+      <text x="916" y="447">promised columns and rules.</text>
+      <text x="916" y="477">An agent reads the semantics</text>
+      <text x="916" y="496">too: which field is an identity</text>
+      <text x="916" y="515">and which is only for display.</text>
+    </g>
+
+    <text x="40" y="600" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Five questions per contract:</tspan> who owns it, which fields are stable, which are identities, how fresh it must be, what happens on failure.</text>
+    <text x="40" y="624" fill="#6f8aa3" font-size="12">Fields and values from the post's example contract for coingecko.stg__coins_list. Failure policy is the post's default for staging.</text>
+  </g>
+</svg>
