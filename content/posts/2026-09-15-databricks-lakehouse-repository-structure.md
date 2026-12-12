@@ -47,6 +47,8 @@ For example, the infrastructure repository creates the S3 bucket, KMS key, IAM r
 
 Do not let every product team create arbitrary buckets, IAM roles, or external locations. That route makes data lineage and least-privilege access a spreadsheet exercise.
 
+![Two repositories side by side. lakehouse-infra, the privileged plane, owns S3 buckets, KMS keys and IAM roles; the Databricks account and workspaces; the Unity Catalog metastore; storage credentials and external locations; and workspace groups, grants and cluster policies. It deploys with Terraform, scoped state per environment, and a privileged CI identity with short-lived OIDC credentials, reviewed by the platform owner plus security or governance. lakehouse-data-products, the product plane, owns Auto Loader ingestion from approved paths, Bronze, Silver and Gold transformations, Lakeflow jobs and pipelines, expectations, tests and data contracts, and dashboards. It deploys bundles (databricks.yml) to dev, staging and prod with a developer CI identity, reviewed by a data engineer and the domain owner. Approved locations, grants and policies flow from infra to products, which read them but never create them.](/assets/images/drs-two-planes.svg)
+
 ## Repository one: `lakehouse-infra`
 
 Keep this repository small and boring. It should describe the foundation, not every daily data transformation.
@@ -139,6 +141,8 @@ targets:
 
 The exact bundle configuration will vary, but the rule should remain: CI validates a pull request, deploys the merged revision to development, runs a targeted integration check, and requires an explicit production approval. Do not use the production workspace as the first place a notebook runs successfully.
 
+![Two release paths. lakehouse-infra with Terraform, three states per environment (AWS foundation, Databricks account, Databricks workspace): 1 PR opened, a Terraform change to one state; 2 terraform plan output posted on the pull request; 3 review by platform owner plus security or governance; 4 GitHub environment approval for prod; 5 terraform apply, CI assumes a role via short-lived OIDC. lakehouse-data-products with bundles, targets dev (mode: development), staging and prod (mode: production): 1 PR checks, bundle validate and unit tests on fixtures; 2 merge, deploy -t dev; 3 targeted integration check of grain, uniqueness and freshness; 4 deploy -t staging; 5 release approver signs off; 6 deploy -t prod.](/assets/images/drs-release-paths.svg)
+
 For a Lakeflow pipeline, test the transformations against a small, versioned input fixture. For a SQL model, assert row grain, uniqueness, source freshness, and a known business invariant. For example, a market-data product can verify that `venue + instrument_id + event_time` is unique and that every active instrument has a recorded contract multiplier.
 
 ## A practical approval model
@@ -168,6 +172,8 @@ Split a product into its own repository when at least one boundary is real:
 - It is mature enough to publish a versioned interface to other teams.
 
 "There are many folders" is not a reason. Start with directory ownership rules, targeted CI based on changed paths, and CODEOWNERS. Those solve most early monorepo problems without multiplying repositories.
+
+![When to split a product out of the monorepo. Not a reason: "there are many folders"; try directory ownership rules, CI that runs only for changed paths, and CODEOWNERS per product directory first. Split when at least one is true: ownership, a separate team owns on-call and production releases; security, a different boundary such as restricted customer PII; cadence, dependencies or release cadence cause regular CI contention; interface, mature enough to publish a versioned interface to other teams. lakehouse-infra stays separate whatever happens to product code.](/assets/images/drs-when-to-split.svg)
 
 The infrastructure repository should remain separate even when product code splits. It keeps the account and governance plane consistent as more teams join.
 

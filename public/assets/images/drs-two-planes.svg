@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Two repositories, split by authority</title>
+  <desc id="desc">Two repositories side by side. lakehouse-infra owns the S3 buckets, KMS keys and IAM roles; the Databricks account and workspaces; the Unity Catalog metastore, storage credentials and external locations; and workspace groups, grants and cluster policies. It deploys with a privileged CI identity using short-lived OIDC credentials, and changes are reviewed by the platform owner plus security or data governance. lakehouse-data-products owns Auto Loader ingestion, Bronze, Silver and Gold transformations, Lakeflow jobs and pipelines, expectations and tests, dashboards, and data contracts. It deploys bundles with a developer CI identity, and changes are reviewed by a data engineer and the domain owner. An arrow from infra to products carries approved locations, grants and policies: the product repository reads from them but cannot create them.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two repositories, split by who may change what</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The infrastructure repo creates the places data can live. The product repo only uses them.</text>
+
+    <!-- infra -->
+    <rect x="40" y="116" width="470" height="440" rx="14" fill="#1a2c44" stroke="#f0a35e"/>
+    <rect x="40" y="116" width="470" height="54" rx="14" fill="#3a2a1c"/>
+    <rect x="40" y="150" width="470" height="20" fill="#3a2a1c"/>
+    <text x="64" y="151" fill="#f0a35e" font-size="20" font-weight="700" font-family="ui-monospace,monospace">lakehouse-infra</text>
+    <text x="486" y="150" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="end">PRIVILEGED PLANE</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="64" y="200" fill="#f6f9fc" font-weight="700" font-size="13">OWNS</text>
+      <text x="64" y="226">S3 buckets, KMS keys, IAM roles</text>
+      <text x="64" y="250">Databricks account and workspaces</text>
+      <text x="64" y="274">Unity Catalog metastore</text>
+      <text x="64" y="298">Storage credentials, external locations</text>
+      <text x="64" y="322">Workspace groups, grants, cluster policies</text>
+      <line x1="64" y1="346" x2="486" y2="346" stroke="#2a3f58"/>
+      <text x="64" y="376" fill="#f6f9fc" font-weight="700" font-size="13">DEPLOYS WITH</text>
+      <text x="64" y="400">Terraform, scoped state per environment</text>
+      <text x="64" y="424">Privileged CI identity, short-lived OIDC</text>
+      <line x1="64" y1="448" x2="486" y2="448" stroke="#2a3f58"/>
+      <text x="64" y="478" fill="#f6f9fc" font-weight="700" font-size="13">REVIEWED BY</text>
+      <text x="64" y="502">Platform owner + security / governance</text>
+      <text x="64" y="532" fill="#f0a35e" font-size="13">A mistake here can expose data or break every workspace</text>
+    </g>
+
+    <!-- arrow -->
+    <line x1="518" y1="300" x2="682" y2="300" stroke="#a9bdd0" stroke-width="2" marker-end="url(#a)"/>
+    <text x="600" y="270" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">approved locations,</text>
+    <text x="600" y="288" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">grants, policies</text>
+    <text x="600" y="326" fill="#a9bdd0" font-size="12" text-anchor="middle">read, never created</text>
+    <text x="600" y="344" fill="#a9bdd0" font-size="12" text-anchor="middle">by product code</text>
+
+    <!-- products -->
+    <rect x="690" y="116" width="470" height="440" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <rect x="690" y="116" width="470" height="54" rx="14" fill="#1b3350"/>
+    <rect x="690" y="150" width="470" height="20" fill="#1b3350"/>
+    <text x="714" y="151" fill="#6cb6ff" font-size="20" font-weight="700" font-family="ui-monospace,monospace">lakehouse-data-products</text>
+    <text x="1136" y="150" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="end">PRODUCT PLANE</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="714" y="200" fill="#f6f9fc" font-weight="700" font-size="13">OWNS, PER DOMAIN</text>
+      <text x="714" y="226">Auto Loader ingestion from approved paths</text>
+      <text x="714" y="250">Bronze, Silver and Gold transformations</text>
+      <text x="714" y="274">Lakeflow jobs and pipelines</text>
+      <text x="714" y="298">Expectations, tests, data contracts</text>
+      <text x="714" y="322">Dashboards</text>
+      <line x1="714" y1="346" x2="1136" y2="346" stroke="#2a3f58"/>
+      <text x="714" y="376" fill="#f6f9fc" font-weight="700" font-size="13">DEPLOYS WITH</text>
+      <text x="714" y="400">Bundles (databricks.yml), dev / staging / prod</text>
+      <text x="714" y="424">Developer CI identity</text>
+      <line x1="714" y1="448" x2="1136" y2="448" stroke="#2a3f58"/>
+      <text x="714" y="478" fill="#f6f9fc" font-weight="700" font-size="13">REVIEWED BY</text>
+      <text x="714" y="502">Data engineer + domain owner</text>
+      <text x="714" y="532" fill="#6cb6ff" font-size="13">A mistake here breaks one product's datasets</text>
+    </g>
+
+    <text x="40" y="598" fill="#f6f9fc" font-size="14"><tspan font-weight="700">The boundary is authority, not tooling.</tspan> Both repos can hold Terraform or YAML.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Repository split proposed in this post for a 10 TB AWS + Databricks lakehouse. Illustrative.</text>
+  </g>
+</svg>

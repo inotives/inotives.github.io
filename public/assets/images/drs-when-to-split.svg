@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">When to split a product out of the data-products monorepo</title>
+  <desc id="desc">Two columns. Left, not a reason to split: there are many folders. Try these first inside the monorepo: directory ownership rules, CI that runs only for changed paths, and CODEOWNERS per product directory. Right, split a product into its own repository when at least one boundary is real: a separate team owns on-call and production releases; the product has a different security boundary such as restricted customer PII; its dependencies or release cadence cause regular CI contention; or it is mature enough to publish a versioned interface to other teams. Below both: lakehouse-infra stays separate whatever happens to product code.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Split a product out only at a real boundary</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Folder count is a layout problem. Ownership, security and release cadence are repository problems.</text>
+
+    <rect x="40" y="116" width="440" height="380" rx="14" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="64" y="152" fill="#a9bdd0" font-size="13" font-weight="700">NOT A REASON</text>
+    <text x="64" y="190" fill="#f6f9fc" font-size="20" font-weight="700">"There are many folders"</text>
+    <line x1="64" y1="216" x2="456" y2="216" stroke="#2a3f58"/>
+    <text x="64" y="248" fill="#c9a2ff" font-size="13" font-weight="700">TRY FIRST, INSIDE THE MONOREPO</text>
+    <g font-size="15" fill="#a9bdd0">
+      <circle cx="72" cy="283" r="4" fill="#c9a2ff"/><text x="88" y="288">Directory ownership rules</text>
+      <circle cx="72" cy="323" r="4" fill="#c9a2ff"/><text x="88" y="328">CI that runs only for changed paths</text>
+      <circle cx="72" cy="363" r="4" fill="#c9a2ff"/><text x="88" y="368"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">CODEOWNERS</tspan> per product directory</text>
+    </g>
+    <text x="64" y="430" fill="#a9bdd0" font-size="13">Shared contracts and schemas stay easy to</text>
+    <text x="64" y="450" fill="#a9bdd0" font-size="13">refactor in one pull request.</text>
+
+    <rect x="510" y="116" width="650" height="380" rx="14" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="534" y="152" fill="#6cb6ff" font-size="13" font-weight="700">SPLIT WHEN AT LEAST ONE IS TRUE</text>
+    <g font-size="15">
+      <rect x="534" y="174" width="602" height="66" rx="10" fill="#1b3350"/>
+      <text x="554" y="203" fill="#f6f9fc" font-weight="700">Ownership</text>
+      <text x="554" y="226" fill="#a9bdd0" font-size="14">A separate team owns the on-call rotation and production releases</text>
+      <rect x="534" y="250" width="602" height="66" rx="10" fill="#1b3350"/>
+      <text x="554" y="279" fill="#f6f9fc" font-weight="700">Security</text>
+      <text x="554" y="302" fill="#a9bdd0" font-size="14">A different security boundary, such as restricted customer PII</text>
+      <rect x="534" y="326" width="602" height="66" rx="10" fill="#1b3350"/>
+      <text x="554" y="355" fill="#f6f9fc" font-weight="700">Cadence</text>
+      <text x="554" y="378" fill="#a9bdd0" font-size="14">Its dependencies or release cadence cause regular CI contention</text>
+      <rect x="534" y="402" width="602" height="66" rx="10" fill="#1b3350"/>
+      <text x="554" y="431" fill="#f6f9fc" font-weight="700">Interface</text>
+      <text x="554" y="454" fill="#a9bdd0" font-size="14">Mature enough to publish a versioned interface to other teams</text>
+    </g>
+
+    <text x="40" y="538" fill="#f6f9fc" font-size="14"><tspan font-weight="700" fill="#f0a35e">lakehouse-infra</tspan> stays separate whatever happens to product code.</text>
+    <text x="40" y="570" fill="#6f8aa3" font-size="12">Criteria from this post. Illustrative.</text>
+  </g>
+</svg>
