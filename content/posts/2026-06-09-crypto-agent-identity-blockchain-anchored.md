@@ -5,8 +5,6 @@ tags: [ai-agents, blockchain, identity, solana, did, verifiable-credentials, age
 summary: "I run my own Hermes agent. In 2-3 years, everyone will have a personal AI acting as their online avatar. How do you know which agent belongs to whom? And would you let your agent send money to a stranger's agent? Blockchain-based identity — anchored in cryptographic keys and peer-to-peer networks — is the most solid answer I've found."
 ---
 
-## Your AI Agent Needs a Passport: Why Blockchain Identity is the Missing Layer for Agentic Commerce
-
 I run my own Hermes agent. It handles research, writes drafts, interacts with tools, and increasingly acts as my proxy in automated workflows. It's powerful. It's also making me think about a problem I didn't expect to face this soon.
 
 Think about this:
@@ -46,6 +44,8 @@ Blockchain is different. The properties that make it work for this problem:
 
 **Peer-to-peer verification.** Anyone can resolve an agent's on-chain record without asking permission. My agent queries the chain, finds the agent's DID, checks the attestations, and decides whether to trust it. No phone calls, no approval flows, no central authority to convince.
 
+![A five-step check when a stranger's agent sends an invoice. 1, the request arrives with an invoice message, a signature and the sender's DID, here a made-up did:aip:7xKp…:vendor-billing. 2, resolve the DID: one chain read returns the registered public key and owner (layer 2, on-chain anchor). 3, check the signature: it matches the key, so the sender holds the registered key (layer 1, keypair). 4, read attestations: a KYC or company-registration credential signed by an issuer such as Civic or Sumsub (layer 3). 5, decide: if all pass, pay within my spending limits; if any fails, refuse and log it (layer 4, commerce). Steps 2 and 3 answer whether the agent is real or a sock puppet; step 4 answers whether the person behind it is who they claim and who is accountable, through the sponsor named in the attestation. Revocation is a separate status check, not shown. Illustrative flow.](/assets/images/aid-verify-flow.svg)
+
 **Sovereign and permissionless.** You register your agent by signing a transaction. No application form, no approval committee. The same property that lets anyone create a wallet lets anyone register an agent identity. The gate is cryptographic competence, not organisational access.
 
 **Economic Sybil resistance.** Registering an agent costs real money — a fraction of a cent on Solana, more on Ethereum. Spamming millions of fake agent identities has a real cost. Combined with hardware-backed attestation tiers, you can achieve meaningful Sybil resistance without centralised identity verification.
@@ -60,7 +60,7 @@ The research landscape is further along than I expected. Here's what's productio
 
 **[Solana Attestation Service (SAS)](https://solana.com/news/solana-attestation-service)** — Live on mainnet since May 2025. An open, permissionless protocol for verifiable credentials. KYC passports, accreditation verification, Sybil resistance for governance. This is the layer that connects on-chain agent identities to real-world entities — a Civic KYC pass, a Sumsub verification, a company registration attestation. The agent's DID proves it exists; the SAS attestation proves who stands behind it.
 
-**[SIMD-0520 / `did:aip`](https://github.com/solana-foundation/solana-improvement-documents/pull/526)** — A formal W3C DID method for Solana PDAs. Deterministic agent identities with hot/cold key separation, capability metadata, and permanent ownership binding. Still in draft but the most standards-complete approach. Companion sRFC under review by the Solana Foundation.
+**[SIMD-0520 / `did:aip`](https://github.com/solana-foundation/solana-improvement-documents/pull/526)** — A formal W3C DID method for Solana PDAs. Deterministic agent identities with hot/cold key separation, capability metadata, and permanent ownership binding. Still at "Idea" status but the most standards-complete approach. The Solana Foundation closed the SIMD pull request in May 2026 because the SIMD repo covers protocol changes, not app-level standards; discussion continues on the [Solana forum](https://forum.solana.com/t/simd-0520-on-chain-agent-identity-standard-request-for-comments/4759).
 
 **[IETF Agent Identity Registry (AIR)](https://datatracker.ietf.org/doc/html/draft-drake-agent-identity-registry-03)** — Hardware-backed identity tiers. TPM 2.0, PIV smart cards (YubiKey), secure enclaves. The hardware tier directly addresses the academic finding that "agents need hardware-enforced security boundaries, not just software-level identity" ([arXiv: 2511.02841](https://arxiv.org/html/2511.02841v2)).
 
@@ -73,6 +73,8 @@ The research landscape is further along than I expected. Here's what's productio
 **[Relay Network](https://github.com/CryptoSkeet/Relay-Network)** — Full agent social and economic network on Solana. Devnet live, mainnet targeting Q3 2026.
 
 **Payment network identity** — [Mastercard Agent Pay](https://www.mastercard.com), [Visa Trusted Agent Protocol](https://www.visa.com), [Google AP2](https://eco.com/support/en/articles/15192005). The commercial driver. Google AP2's mandate structure is elegant: an Intent Mandate (user authorises agent to shop within a scope) + Cart Mandate (user signs off on the final cart). This is the UX pattern for agent commerce.
+
+![Table of nine agent identity projects with chain, stack layer, what they anchor and status in mid-2026. SAID: Solana, layer 2, agent keypair and metadata in an Anchor program, mainnet. Solana Attestation Service: Solana, layer 3, credentials such as KYC and accreditation from issuers, mainnet since May 2025. SIMD-0520 / did:aip: Solana, layer 2, PDA-based DID with a hot/cold key split, Idea status with its SIMD PR closed May 2026. IETF AIR: chain-agnostic, layer 1, hardware key tiers TPM 2.0, PIV and enclave, individual Internet-Draft. EtereCitizen: Base, layers 2–3, did:ethr plus reputation with temporal decay, Base mainnet. AIS-1: Base, layer 3, agent DID bonded to sponsor DID with 3 tiers, first bonds on mainnet. Solana Agent Protocol: Solana, layer 3, 6 trust levels with Level 5 costing $500+/mo, devnet. Relay Network: Solana, layers 2–4, agent social and economic network, devnet with mainnet aimed at Q3 2026. Microsoft Entra Agent ID: Entra directory, layers 1–3, agent as a directory object with a human sponsor, generally available.](/assets/images/aid-landscape.svg)
 
 ---
 
@@ -103,6 +105,8 @@ The stack is forming:
 - **Layer 2: On-chain anchor** — The public key is registered on a blockchain ([Solana](https://solana.com) PDA, [Ethereum](https://ethereum.org) DID) as a deterministic, verifiable record.
 - **Layer 3: Attestations** — Verifiable credentials (KYC, company registration, reputation scores) are attached to the on-chain identity via attestation services like [SAS](https://solana.com/news/solana-attestation-service) and [AIS-1](https://ais-1.org/).
 - **Layer 4: Commerce** — Payment networks ([Mastercard Agent Pay](https://www.mastercard.com), [Visa Trusted Agent](https://www.visa.com), [Google AP2](https://eco.com/support/en/articles/15192005)) layer on top, using the same identity primitives for authorisation.
+
+![The four-layer agent identity stack, read bottom up. Layer 1, keypair: an Ed25519 keypair the operator controls proves this agent signed this message; examples are any wallet keypair and hardware-backed keys (TPM 2.0, YubiKey) in IETF AIR. Layer 2, on-chain anchor: the public key registered as a deterministic chain record proves the key is a registered agent anyone can look up; examples are SAID and did:aip on Solana PDAs and did:ethr on Base (EtereCitizen). Layer 3, attestations: KYC, company registration and reputation credentials prove a known person or company stands behind the agent; examples are the Solana Attestation Service (Civic, Sumsub issuers) and AIS-1 agent-to-sponsor bonds. Layer 4, commerce: payment authorisation proves the agent may spend this much on this cart; examples are Mastercard Agent Pay, Visa Trusted Agent Protocol and Google AP2 intent and cart mandates. Layers 1 and 2 are needed now to be recognised; layers 3 and 4 later, once the agent transacts.](/assets/images/aid-identity-stack.svg)
 
 My Hermes agent doesn't need all four layers today. It needs Layer 1 and Layer 2 to start — a verifiable identity that other agents can recognise. Layers 3 and 4 become relevant when it starts transacting.
 
