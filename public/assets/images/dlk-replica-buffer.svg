@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Ingesting product data through a read replica into the lake</title>
+  <desc id="desc">Left to right: the production database serves checkout, trading, wallet sync, user login and API traffic. It feeds a read replica or CDC stream. Large scheduled analytics scans read the replica with read-only credentials, never production. Each extract lands in the data lake as a raw snapshot, then flows to staging, marts, and reports and agents. Each lake snapshot records replica_source, snapshot_at, replication_lag_seconds, source_database_lsn, extracted_at and source_run_id, plus a file hash; the example snapshot is taken at 2026-07-26T00:00:00Z with 12 seconds of replication lag. Downstream marts expose latest_product_snapshot_at, replication_lag_seconds and freshness_status. Whether the lag is acceptable depends on the consumer: a 30-second lag at midnight can be fine for a monthly regulatory report if the snapshot boundary is documented, and may not be fine for real-time risk. The pipeline holds no credentials for production. A bad analytics query can slow the replica but cannot take checkout down, and the report can name the exact snapshot it used instead of saying it queried prod around midnight.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The replica takes the analytics load</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Production runs the product. Pipelines read a copy, and every snapshot records how far behind that copy was.</text>
+
+    <!-- zone labels -->
+    <rect x="40" y="114" width="200" height="24" rx="6" fill="#3a2a1c"/><text x="140" y="131" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">PRODUCT</text>
+    <rect x="270" y="114" width="200" height="24" rx="6" fill="#2c2445"/><text x="370" y="131" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">BUFFER</text>
+    <rect x="500" y="114" width="660" height="24" rx="6" fill="#1b3350"/><text x="830" y="131" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">ANALYTICS</text>
+
+    <!-- boxes -->
+    <g font-size="13">
+      <rect x="40" y="156" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Production DB</text>
+      <text x="56" y="210" fill="#a9bdd0">checkout, trading</text>
+      <text x="56" y="230" fill="#a9bdd0">wallet sync</text>
+      <text x="56" y="250" fill="#a9bdd0">user login, API traffic</text>
+      <text x="56" y="284" fill="#6f8aa3" font-size="12">no analytics credentials</text>
+
+      <rect x="270" y="156" width="200" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="286" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Read replica</text>
+      <text x="286" y="204" fill="#f6f9fc" font-size="15" font-weight="700">or CDC stream</text>
+      <text x="286" y="230" fill="#a9bdd0">large scheduled scans,</text>
+      <text x="286" y="250" fill="#a9bdd0">wide joins, backfills</text>
+      <text x="286" y="284" fill="#6f8aa3" font-size="12">read-only access</text>
+
+      <rect x="500" y="156" width="190" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="516" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Data lake</text>
+      <text x="516" y="210" fill="#a9bdd0">raw snapshots</text>
+      <text x="516" y="230" fill="#a9bdd0">with run ID,</text>
+      <text x="516" y="250" fill="#a9bdd0">timestamps, hash</text>
+
+      <rect x="720" y="156" width="130" height="150" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="736" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Staging</text>
+      <text x="736" y="210" fill="#a9bdd0">typed source</text>
+      <text x="736" y="230" fill="#a9bdd0">records</text>
+
+      <rect x="880" y="156" width="130" height="150" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="896" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Marts</text>
+      <text x="896" y="210" fill="#a9bdd0">expose</text>
+      <text x="896" y="230" fill="#a9bdd0">freshness</text>
+
+      <rect x="1040" y="156" width="120" height="150" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="1056" y="184" fill="#f6f9fc" font-size="15" font-weight="700">Reports</text>
+      <text x="1056" y="204" fill="#f6f9fc" font-size="15" font-weight="700">and agents</text>
+    </g>
+    <g stroke="#4f6780" stroke-width="2" marker-end="url(#a)">
+      <line x1="240" y1="231" x2="266" y2="231"/>
+      <line x1="470" y1="231" x2="496" y2="231"/>
+      <line x1="690" y1="231" x2="716" y2="231"/>
+      <line x1="850" y1="231" x2="876" y2="231"/>
+      <line x1="1010" y1="231" x2="1036" y2="231"/>
+    </g>
+
+    <!-- metadata cards -->
+    <rect x="40" y="336" width="550" height="228" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="56" y="364" fill="#6cb6ff" font-size="13" font-weight="700">RECORDED WITH EACH LAKE SNAPSHOT</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13">
+      <text x="56" y="394" fill="#a9bdd0">replica_source</text>
+      <text x="56" y="418" fill="#a9bdd0">snapshot_at</text><text x="300" y="418" fill="#f6f9fc">2026-07-26T00:00:00Z</text>
+      <text x="56" y="442" fill="#a9bdd0">replication_lag_seconds</text><text x="300" y="442" fill="#f0a35e" font-weight="700">12</text>
+      <text x="56" y="466" fill="#a9bdd0">source_database_lsn</text>
+      <text x="56" y="490" fill="#a9bdd0">extracted_at</text>
+      <text x="56" y="514" fill="#a9bdd0">source_run_id</text>
+      <text x="56" y="538" fill="#a9bdd0">file hash</text>
+    </g>
+
+    <rect x="610" y="336" width="550" height="228" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="626" y="364" fill="#6cb6ff" font-size="13" font-weight="700">EXPOSED IN MARTS</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#a9bdd0">
+      <text x="626" y="394">latest_product_snapshot_at</text>
+      <text x="626" y="418">replication_lag_seconds</text>
+      <text x="626" y="442">freshness_status</text>
+    </g>
+    <text x="626" y="478" fill="#a9bdd0" font-size="13" font-weight="700">SAME LAG, DIFFERENT VERDICT</text>
+    <text x="626" y="504" fill="#f6f9fc" font-size="13"><tspan fill="#6cb6ff">✓</tspan> Monthly regulatory report: 30 s at midnight,</text>
+    <text x="644" y="522" fill="#a9bdd0" font-size="13">fine if the snapshot boundary is documented</text>
+    <text x="626" y="544" fill="#f6f9fc" font-size="13"><tspan fill="#f0a35e">✗</tspan> Real-time risk: 30 s may be too stale</text>
+
+    <text x="40" y="596" fill="#f6f9fc" font-size="14"><tspan font-weight="700">A bad analytics query</tspan> can slow the replica. It cannot take checkout down.</text>
+    <text x="40" y="622" fill="#a9bdd0" font-size="14">The report can name the exact snapshot it used instead of "we queried prod around midnight."</text>
+    <text x="40" y="670" fill="#6f8aa3" font-size="12">Illustrative. Flow, metadata fields, the 12-second and 30-second lags and the freshness columns from the post.</text>
+  </g>
+</svg>
