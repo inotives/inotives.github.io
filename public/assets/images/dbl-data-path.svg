@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">The lakehouse data path from S3 landing to SQL serving</title>
+  <desc id="desc">Left to right: source database and application events export Parquet snapshots and CDC files to an S3 raw landing prefix. An S3 event notification goes to an SQS queue, which Auto Loader reads to find new files. Auto Loader writes Bronze Delta tables, append-only evidence with source metadata. Silver Delta tables are typed, deduplicated and reconciled, with CDC merges and quality expectations. Gold Delta tables hold business metrics and serving models. A serverless SQL warehouse, dashboards and approved APIs read Gold. AWS owns the bottom band: S3, IAM, KMS, SQS, VPC endpoints and CloudWatch. Databricks owns the top band: Auto Loader, Delta Lake, Lakeflow Jobs and Unity Catalog grants, lineage and audit across the Delta tables. Analysts never read the landing bucket. Alert on SQS queue age, because an empty job history does not prove files are arriving.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From a source export to a governed Gold table</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">AWS receives and stores the files. Databricks ingests, transforms, governs and serves them.</text>
+
+    <!-- Databricks band -->
+    <rect x="300" y="116" width="860" height="30" rx="8" fill="#2c2445"/>
+    <text x="316" y="136" fill="#c9a2ff" font-size="13" font-weight="700">DATABRICKS: Auto Loader, Delta Lake, Lakeflow Jobs, Unity Catalog grants, lineage and audit</text>
+
+    <g font-size="13">
+      <!-- source -->
+      <rect x="40" y="170" width="200" height="150" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="198" fill="#f6f9fc" font-size="15" font-weight="700">Source</text>
+      <text x="56" y="222" fill="#a9bdd0">Postgres or Oracle app,</text>
+      <text x="56" y="240" fill="#a9bdd0">application events</text>
+      <text x="56" y="270" fill="#a9bdd0">Parquet snapshots</text>
+      <text x="56" y="288" fill="#a9bdd0">+ daily CDC files</text>
+
+      <!-- landing -->
+      <rect x="40" y="360" width="200" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="388" fill="#f0a35e" font-size="15" font-weight="700">S3 raw/ landing</text>
+      <text x="56" y="412" fill="#a9bdd0">kept 7 to 30 days</text>
+      <text x="56" y="430" fill="#a9bdd0">after Bronze reconciles</text>
+      <text x="56" y="460" fill="#f6f9fc">no analyst access</text>
+
+      <!-- sqs -->
+      <rect x="300" y="360" width="190" height="150" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="316" y="388" fill="#f0a35e" font-size="15" font-weight="700">S3 event + SQS</text>
+      <text x="316" y="412" fill="#a9bdd0">file notifications,</text>
+      <text x="316" y="430" fill="#a9bdd0">no repeated listing</text>
+      <text x="316" y="460" fill="#f6f9fc">alert on queue age</text>
+
+      <!-- auto loader -->
+      <rect x="300" y="170" width="190" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="316" y="198" fill="#c9a2ff" font-size="15" font-weight="700">Auto Loader</text>
+      <text x="316" y="222" fill="#a9bdd0">finds new files,</text>
+      <text x="316" y="240" fill="#a9bdd0">schema evolution,</text>
+      <text x="316" y="270" fill="#f6f9fc">checkpoint in</text>
+      <text x="316" y="288" fill="#f6f9fc">checkpoints/</text>
+
+      <!-- medallion -->
+      <rect x="530" y="170" width="190" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="546" y="198" fill="#6cb6ff" font-size="15" font-weight="700">Bronze</text>
+      <text x="546" y="222" fill="#a9bdd0">append-only evidence</text>
+      <text x="546" y="240" fill="#a9bdd0">source file identity,</text>
+      <text x="546" y="258" fill="#a9bdd0">ingestion timestamp</text>
+
+      <rect x="750" y="170" width="190" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="766" y="198" fill="#6cb6ff" font-size="15" font-weight="700">Silver</text>
+      <text x="766" y="222" fill="#a9bdd0">typed, deduplicated,</text>
+      <text x="766" y="240" fill="#a9bdd0">reconciled</text>
+      <text x="766" y="270" fill="#f6f9fc">CDC merges and</text>
+      <text x="766" y="288" fill="#f6f9fc">quality expectations</text>
+
+      <rect x="970" y="170" width="190" height="150" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="986" y="198" fill="#6cb6ff" font-size="15" font-weight="700">Gold</text>
+      <text x="986" y="222" fill="#a9bdd0">business metrics</text>
+      <text x="986" y="240" fill="#a9bdd0">and serving models</text>
+      <text x="986" y="270" fill="#f6f9fc">a contract for one</text>
+      <text x="986" y="288" fill="#f6f9fc">report or app</text>
+
+      <!-- serving -->
+      <rect x="970" y="360" width="190" height="150" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="986" y="388" fill="#c9a2ff" font-size="15" font-weight="700">Serving</text>
+      <text x="986" y="412" fill="#a9bdd0">serverless SQL</text>
+      <text x="986" y="430" fill="#a9bdd0">warehouse, AI/BI</text>
+      <text x="986" y="448" fill="#a9bdd0">dashboards,</text>
+      <text x="986" y="466" fill="#a9bdd0">approved APIs</text>
+
+      <!-- governed storage note -->
+      <rect x="530" y="360" width="410" height="150" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="546" y="388" fill="#f6f9fc" font-size="15" font-weight="700">Governed S3 storage for managed Delta tables</text>
+      <text x="546" y="414" fill="#a9bdd0">Unity Catalog external locations, no keys in notebooks</text>
+      <text x="546" y="434" fill="#a9bdd0">credentials scoped to expected prefixes and KMS keys</text>
+      <text x="546" y="460" fill="#f6f9fc">Delta history makes a rollback possible;</text>
+      <text x="546" y="478" fill="#f6f9fc">idempotent merges make a retry safe</text>
+    </g>
+
+    <!-- arrows -->
+    <g stroke="#4f6780" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M140 320V356"/>
+      <path d="M240 435H296"/>
+      <path d="M395 360V324"/>
+      <path d="M490 245H526"/>
+      <path d="M720 245H746"/>
+      <path d="M940 245H966"/>
+      <path d="M1065 320V356"/>
+    </g>
+    <g stroke="#2a3f58" stroke-width="2" stroke-dasharray="4 4" fill="none">
+      <path d="M625 320V360"/><path d="M845 320V360"/>
+    </g>
+
+    <!-- AWS band -->
+    <rect x="40" y="530" width="1120" height="30" rx="8" fill="#3a2a1c"/>
+    <text x="56" y="550" fill="#f0a35e" font-size="13" font-weight="700">AWS: S3, IAM, KMS, SQS, VPC endpoints, CloudWatch</text>
+
+    <text x="40" y="596" fill="#f6f9fc" font-size="14"><tspan font-weight="700">A bad source field stops at Silver.</tspan> An expectation fails there instead of corrupting a Gold KPI.</text>
+    <text x="40" y="630" fill="#6f8aa3" font-size="12">Layers, services and retention from the post's reference design.</text>
+  </g>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Monthly cost model for the 10 TB lakehouse</title>
+  <desc id="desc">Planning estimate per month in us-east-1. S3 storage, 25,600 GiB at $0.023: $589. AWS job compute, 3 r6i.2xlarge nodes for 120 hours at $0.504: $181. Databricks jobs DBUs, 3 nodes for 120 hours at 2 DBUs and $0.30: $216. SQL warehouse DBUs, 4 DBUs for 60 hours at $0.35: $84. AWS request, security and monitoring allowance: $75. Core platform total $1,145. Optional filtered Datadog telemetry adds $150, for about $1,300. What moves the total: running jobs eight hours a day instead of four doubles EC2 and job DBUs, from $397 to $794. Leaving the warehouse on 240 hours instead of 60 raises the SQL line from $84 to $336. Storage is predictable; unbounded compute is the risk. Excluded: tax, support plans, outbound internet egress and the one-time migration, budgeted at $250 to $500. All unit prices are assumptions, not a Databricks quote.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">$1,145 a month, and which lines can run away</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each bar is a formula. Change an assumption and only its line moves.</text>
+
+    <!-- scale: 0..$600 over x 330..690 => 0.6 px/$ -->
+    <g stroke="#2a3f58">
+      <path d="M330 116V420"/><path d="M450 116V420"/><path d="M570 116V420"/><path d="M690 116V420"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="330" y="438">$0</text><text x="450" y="438">$200</text><text x="570" y="438">$400</text><text x="690" y="438">$600</text>
+    </g>
+
+    <g font-size="13">
+      <text x="40" y="140" fill="#f6f9fc" font-weight="700">S3 storage</text>
+      <text x="40" y="158" fill="#a9bdd0" font-size="12">25,600 GiB x $0.023</text>
+      <rect x="330" y="126" width="353" height="36" rx="5" fill="#6cb6ff"/>
+      <text x="676" y="149" fill="#142337" font-weight="700" text-anchor="end">$589</text>
+
+      <text x="40" y="196" fill="#f6f9fc" font-weight="700">AWS job compute</text>
+      <text x="40" y="214" fill="#a9bdd0" font-size="12">3 nodes x 120 h x $0.504</text>
+      <rect x="330" y="182" width="109" height="36" rx="5" fill="#f0a35e"/>
+      <text x="449" y="205" fill="#f6f9fc" font-weight="700">$181</text>
+
+      <text x="40" y="252" fill="#f6f9fc" font-weight="700">Databricks jobs DBUs</text>
+      <text x="40" y="270" fill="#a9bdd0" font-size="12">3 x 120 h x 2 DBU x $0.30</text>
+      <rect x="330" y="238" width="130" height="36" rx="5" fill="#f0a35e"/>
+      <text x="470" y="261" fill="#f6f9fc" font-weight="700">$216</text>
+
+      <text x="40" y="308" fill="#f6f9fc" font-weight="700">SQL warehouse DBUs</text>
+      <text x="40" y="326" fill="#a9bdd0" font-size="12">4 DBU x 60 h x $0.35</text>
+      <rect x="330" y="294" width="50" height="36" rx="5" fill="#c9a2ff"/>
+      <text x="390" y="317" fill="#f6f9fc" font-weight="700">$84</text>
+
+      <text x="40" y="364" fill="#f6f9fc" font-weight="700">AWS requests, KMS, SQS,</text>
+      <text x="40" y="382" fill="#a9bdd0" font-size="12">CloudWatch allowance</text>
+      <rect x="330" y="350" width="45" height="36" rx="5" fill="#4f6780"/>
+      <text x="385" y="373" fill="#f6f9fc" font-weight="700">$75</text>
+    </g>
+
+    <!-- totals -->
+    <rect x="740" y="126" width="420" height="120" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="760" y="158" fill="#a9bdd0" font-size="13">Core platform total</text>
+    <text x="760" y="196" fill="#f6f9fc" font-size="34" font-weight="700">$1,145<tspan font-size="16" fill="#a9bdd0" font-weight="400"> / month</tspan></text>
+    <text x="760" y="226" fill="#a9bdd0" font-size="13">+ $150 filtered Datadog = about $1,300</text>
+
+    <rect x="740" y="266" width="420" height="120" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="760" y="296" fill="#f6f9fc" font-size="14" font-weight="700">Not in the total</text>
+    <text x="760" y="320" fill="#a9bdd0" font-size="13">tax, support plans, outbound internet</text>
+    <text x="760" y="340" fill="#a9bdd0" font-size="13">egress, and the one-time migration</text>
+    <text x="760" y="360" fill="#a9bdd0" font-size="13">($250 to $500 for the first 10 TiB)</text>
+
+    <!-- sensitivity -->
+    <text x="40" y="480" fill="#f6f9fc" font-size="17" font-weight="700">What moves the total</text>
+    <g font-size="13">
+      <rect x="40" y="496" width="550" height="76" rx="10" fill="#3a2a1c"/>
+      <text x="58" y="522" fill="#f0a35e" font-weight="700">Jobs run 8 hours a day instead of 4</text>
+      <text x="58" y="548" fill="#f6f9fc">EC2 + job DBUs: $397 → $794</text>
+      <rect x="610" y="496" width="550" height="76" rx="10" fill="#2c2445"/>
+      <text x="628" y="522" fill="#c9a2ff" font-weight="700">Warehouse left on 240 hours instead of 60</text>
+      <text x="628" y="548" fill="#f6f9fc">SQL DBUs: $84 → $336</text>
+    </g>
+
+    <text x="40" y="610" fill="#6f8aa3" font-size="12">Illustrative planning model, not a quote. Unit prices are the post's assumptions; 4 DBU/h is the 2X-Small serverless SQL size in Databricks' SKU table.</text>
+  </g>
+</svg>

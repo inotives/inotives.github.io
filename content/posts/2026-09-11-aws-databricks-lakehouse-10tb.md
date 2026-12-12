@@ -42,6 +42,8 @@ Source database / application events
   -> Serverless SQL warehouse / dashboards / approved APIs
 ```
 
+![Data path diagram. Source: a Postgres or Oracle app and application events export Parquet snapshots plus daily CDC files to an S3 raw/ landing prefix, kept 7 to 30 days after Bronze reconciles, with no analyst access. An S3 event notification and SQS queue (file notifications, no repeated listing, alert on queue age) feed Auto Loader, which finds new files, handles schema evolution and keeps its checkpoint in checkpoints/. Auto Loader writes Bronze (append-only evidence with source file identity and ingestion timestamp), then Silver (typed, deduplicated, reconciled, with CDC merges and quality expectations), then Gold (business metrics and serving models, a contract for one report or app). Gold feeds serving: serverless SQL warehouse, AI/BI dashboards and approved APIs. The Delta layers sit on governed S3 storage for managed tables, reached through Unity Catalog external locations with credentials scoped to expected prefixes and KMS keys; Delta history makes rollback possible and idempotent merges make retries safe. A Databricks band covers Auto Loader, Delta Lake, Lakeflow Jobs and Unity Catalog grants, lineage and audit; an AWS band covers S3, IAM, KMS, SQS, VPC endpoints and CloudWatch. A bad source field stops at a Silver expectation instead of corrupting a Gold KPI.](/assets/images/dbl-data-path.svg)
+
 For a crypto example, Bronze keeps the provider payload, block height, ingestion timestamp, and source file identity. Silver resolves chain, contract, token decimal, and reorganisation handling. Gold holds daily protocol volume, treasury balances, or customer-facing portfolio metrics. An analyst should never have to reconstruct those rules from a raw JSON field at query time.
 
 Bronze is deliberately boring. Append every file, carry the source metadata, and make reprocessing possible. Silver is where the team establishes keys, late-arriving rules, data-quality expectations, and CDC merge semantics. Gold is a contract for a dashboard, finance report, or downstream application. Keeping those responsibilities separate makes failures local: a bad new source field should stop a Silver expectation instead of quietly corrupting an executive KPI.
@@ -85,6 +87,8 @@ This model assumes 10 TiB of active logical data and a 2.5x physical S3 footprin
 25,600 GiB x $0.023 = $588.80 per month
 ```
 
+![Bar chart at an assumed S3 Standard price of $0.023 per GiB-month in us-east-1. Active logical data, 10 TiB or 10,240 GiB, costs $235.52 a month. The planning footprint at 2.5x is 25 TiB or 25,600 GiB, adding layers, Delta history, compaction and raw copies, and costs $588.80 a month. Parquet compression pulls the footprint down; Bronze, Silver and Gold copies, 30-day history and landing files push it up.](/assets/images/dbl-storage-footprint.svg)
+
 The raw S3 line by itself is only about $235.52 per month at 10 TiB. The 2.5x planning multiplier is the more useful number during design. Replace it with measured S3 Storage Lens or billing data after the first month. A table that keeps 30 days of Delta history and a raw landing copy has a different footprint from one that retains only current Gold outputs.
 
 ## A transparent monthly cost model
@@ -98,7 +102,7 @@ Assumptions:
 - Transformation cluster: one driver plus two workers, equivalent to three `r6i.2xlarge` nodes, four hours a day for 30 days.
 - EC2 planning rate: $0.504 per node-hour.
 - Jobs consumption: 2 DBUs per node-hour at an assumed $0.30 per DBU. Use your Databricks price list in the final calculator.
-- SQL: a small serverless warehouse, two DBUs per hour for 60 hours a month at an assumed $0.35 per DBU-hour.
+- SQL: a 2X-Small serverless warehouse, the smallest size, at four DBUs per hour for 60 hours a month at an assumed $0.35 per DBU-hour.
 - Platform overhead: $75 for SQS, CloudWatch, KMS, S3 requests, and a modest allowance for network services.
 
 | Cost area | Calculation | Monthly estimate |
@@ -106,13 +110,15 @@ Assumptions:
 | S3 storage | 25,600 GiB x $0.023 | $589 |
 | AWS job compute | 3 nodes x 120 hours x $0.504 | $181 |
 | Databricks jobs DBUs | 3 nodes x 120 hours x 2 DBUs x $0.30 | $216 |
-| SQL warehouse DBUs | 2 DBUs x 60 hours x $0.35 | $42 |
+| SQL warehouse DBUs | 4 DBUs x 60 hours x $0.35 | $84 |
 | AWS request, security, and monitoring allowance | Assumption | $75 |
-| **Core platform total** |  | **$1,103/month** |
+| **Core platform total** |  | **$1,145/month** |
 | Optional external observability | Example allowance for filtered Datadog telemetry | **+$150/month** |
-| **Planning total with external observability** |  | **about $1,250/month** |
+| **Planning total with external observability** |  | **about $1,300/month** |
 
-The estimates are deliberately formula-based. If daily jobs run eight hours instead of four, both the EC2 and job-DBU lines double. If an analyst leaves a warehouse active for 240 hours rather than 60, the SQL line becomes $168 under the same assumed rate. Storage is fairly predictable; unbounded compute is usually the real cost risk.
+![Bar chart of the monthly cost model: S3 storage 25,600 GiB x $0.023 = $589; AWS job compute 3 nodes x 120 hours x $0.504 = $181; Databricks jobs DBUs 3 x 120 hours x 2 DBU x $0.30 = $216; SQL warehouse DBUs 4 DBU x 60 hours x $0.35 = $84; AWS requests, KMS, SQS and CloudWatch allowance $75. Core platform total $1,145 a month; plus $150 filtered Datadog is about $1,300. Not in the total: tax, support plans, outbound internet egress and the one-time migration ($250 to $500 for the first 10 TiB). Running jobs 8 hours a day instead of 4 takes EC2 plus job DBUs from $397 to $794. Leaving the warehouse on 240 hours instead of 60 takes SQL DBUs from $84 to $336.](/assets/images/dbl-monthly-cost.svg)
+
+The estimates are deliberately formula-based. If daily jobs run eight hours instead of four, both the EC2 and job-DBU lines double. If an analyst leaves a warehouse active for 240 hours rather than 60, the SQL line becomes $336 under the same assumed rate. Storage is fairly predictable; unbounded compute is usually the real cost risk.
 
 For a one-time initial 10 TiB migration, reserve $250 to $500 for a short-lived, larger jobs cluster, DBUs, S3 requests, validation reruns, and a safety margin. Do a representative 250 GiB migration first, record elapsed time and DBU consumption, then scale the estimate. A 100 TB migration is not simply ten times the 10 TB price if source export throughput, file counts, or data skew become bottlenecks.
 
@@ -136,7 +142,8 @@ For the teams that do need those capabilities, the sensible first deployment is 
 ## References
 
 - [Amazon S3 pricing](https://aws.amazon.com/s3/pricing/)
-- [Databricks pricing](https://docs.databricks.com/aws/en/resources/pricing)
+- [Databricks pricing](https://www.databricks.com/product/pricing)
+- [Serverless DBU consumption by SKU (SQL warehouse sizes)](https://learn.microsoft.com/en-us/azure/databricks/resources/pricing)
 - [Databricks Auto Loader on AWS](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/)
 - [Unity Catalog on Databricks AWS](https://docs.databricks.com/aws/en/data-governance/unity-catalog/)
 - [AWS Pricing Calculator](https://calculator.aws/)
