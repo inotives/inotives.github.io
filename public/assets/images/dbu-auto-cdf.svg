@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Legacy change data feed versus automatic change data feed</title>
+  <desc id="desc">Two lanes, each with three steps. Legacy change data feed: first, set delta.enableChangeDataFeed on each table; second, every MERGE or UPDATE writes extra change files at write time; third, table_changes() or readChangeFeed reads the stored changes. Automatic change data feed, generally available in Databricks Runtime 19: first, the table qualifies with no per-table setting, a Delta table with row tracking or an Iceberg v3 table, which always has row lineage; second, writes add no change files; third, the same table_changes() or readChangeFeed call computes the changes at query time. Notes: legacy and automatic feeds cannot run on the same table, so the legacy property must be unset first, and external Iceberg readers cannot read the automatic feed. Still the team's design work either way: a stable key, an ordering rule, tombstone retention, retry behaviour, and what a schema rename means downstream.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The change log moves from write time to query time</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Consumers call the same APIs. What changes is when the work happens and who has to switch it on.</text>
+
+    <g font-size="13">
+      <!-- legacy lane -->
+      <text x="40" y="134" fill="#f0a35e" font-weight="700">LEGACY CDF</text>
+      <rect x="40" y="146" width="340" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="58" y="176" fill="#f6f9fc" font-size="15" font-weight="700">1 · Switch it on per table</text>
+      <text x="58" y="204" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">delta.enableChangeDataFeed</text>
+      <text x="58" y="224" fill="#a9bdd0">set on every source table,</text>
+      <text x="58" y="244" fill="#a9bdd0">or that table has no feed</text>
+
+      <rect x="430" y="146" width="340" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="448" y="176" fill="#f6f9fc" font-size="15" font-weight="700">2 · Pay at write time</text>
+      <text x="448" y="204" fill="#a9bdd0">every MERGE or UPDATE also</text>
+      <text x="448" y="224" fill="#a9bdd0">writes change files</text>
+      <text x="448" y="244" fill="#a9bdd0">more write work, more storage</text>
+
+      <rect x="820" y="146" width="340" height="120" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="838" y="176" fill="#f6f9fc" font-size="15" font-weight="700">3 · Read stored changes</text>
+      <text x="838" y="204" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">table_changes() / readChangeFeed</text>
+      <text x="838" y="224" fill="#a9bdd0">returns the files written</text>
+      <text x="838" y="244" fill="#a9bdd0">in step 2</text>
+
+      <line x1="384" y1="206" x2="424" y2="206" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <line x1="774" y1="206" x2="814" y2="206" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- auto lane -->
+      <text x="40" y="314" fill="#6cb6ff" font-weight="700">AUTOMATIC CDF · GA IN DATABRICKS RUNTIME 19</text>
+      <rect x="40" y="326" width="340" height="120" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="58" y="356" fill="#f6f9fc" font-size="15" font-weight="700">1 · Qualify, no setting</text>
+      <text x="58" y="384" fill="#a9bdd0">Delta table with row tracking,</text>
+      <text x="58" y="404" fill="#a9bdd0">or Iceberg v3 table</text>
+      <text x="58" y="424" fill="#a9bdd0">(row lineage built in)</text>
+
+      <rect x="430" y="326" width="340" height="120" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="448" y="356" fill="#f6f9fc" font-size="15" font-weight="700">2 · Writes stay plain</text>
+      <text x="448" y="384" fill="#a9bdd0">MERGE and UPDATE write</text>
+      <text x="448" y="404" fill="#a9bdd0">no change files</text>
+
+      <rect x="820" y="326" width="340" height="120" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="838" y="356" fill="#f6f9fc" font-size="15" font-weight="700">3 · Compute on read</text>
+      <text x="838" y="384" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="12">table_changes() / readChangeFeed</text>
+      <text x="838" y="404" fill="#a9bdd0">derives the changes from</text>
+      <text x="838" y="424" fill="#a9bdd0">row IDs at query time</text>
+
+      <line x1="384" y1="386" x2="424" y2="386" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+      <line x1="774" y1="386" x2="814" y2="386" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- notes -->
+      <text x="40" y="484" fill="#a9bdd0">Not both on one table: unset the legacy property first. External Iceberg readers can't read the automatic feed.</text>
+
+      <rect x="40" y="506" width="1120" height="70" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="58" y="534" fill="#c9a2ff" font-weight="700">STILL YOUR DESIGN, EITHER WAY</text>
+      <text x="58" y="558" fill="#f6f9fc">stable key · ordering rule · tombstone retention · retry behaviour · what a schema rename means downstream</text>
+    </g>
+
+    <text x="40" y="612" fill="#6f8aa3" font-size="12">Sources: Databricks docs, "Use change data feed on Databricks"; Databricks Runtime 19 release notes (automatic CDF GA, September 2026).</text>
+  </g>
+</svg>
