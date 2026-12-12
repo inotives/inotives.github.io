@@ -202,6 +202,8 @@ Where should the consumer resume if it crashes?
 
 That is stronger than a polling job that only sees the latest row.
 
+The field names above are generic. Debezium, the most common CDC tool for Postgres, uses `op` (`c`, `u`, `d`, or `r` for snapshot reads) for the operation and puts the log position, transaction and commit time in `source.lsn`, `source.txId` and `source.ts_ms`.
+
 ## Design pattern: snapshot plus stream
 
 Most CDC pipelines start with two phases:
@@ -216,13 +218,13 @@ The snapshot copies the current state of the source tables. The stream captures 
 Example:
 
 ```text
-1. Snapshot all active accounts, wallets, balances, and mappings.
-2. Record the source log position.
+1. Create the replication slot and record its log position.
+2. Snapshot all active accounts, wallets, balances, and mappings as of that position.
 3. Start streaming changes from that position.
 4. Apply changes to the downstream replica or raw CDC tables.
 ```
 
-This pattern avoids missing changes during setup.
+The order matters. Record the position first and take the snapshot at that same point (Postgres can export a snapshot when it creates a logical replication slot). If you snapshot first and record the position afterwards, changes committed in between are in neither.
 
 It also gives you a recovery model. If the downstream system is rebuilt, start from a fresh snapshot plus the retained change stream.
 
