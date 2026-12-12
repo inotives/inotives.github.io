@@ -121,6 +121,19 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 - **`2026-09-15-databricks-lakehouse-repository-structure.md`:** `drs-release-paths.svg` shows a staging deploy the post's CI sentence doesn't mention.
 - **`2026-07-18-data-quality-checks-save-pipelines.md`:** prose names models with a dot (`coingecko.stg__coins_list`), YAML and SQL with an underscore.
 
+#### From `post/illustrate-remaining-articles` (batch 5)
+
+- **`2026-07-03-kestra-workflow-orchestrator-deep-dive.md` (affects the main argument):** the auth table says Airflow OSS has no RBAC or SSO, but Airflow's FAB auth manager provides RBAC plus LDAP/OAuth, and Airflow 3's simple auth manager has roles; that undercuts "none of the open-source orchestrators ship real RBAC". Also: Kestra founding year (repo 2019, about-us says 2020); "Task Runners" listed as Enterprise-only though Process and Docker runners are OSS; n8n "400+" and Prefect Hobby tier limits unchecked.
+- **`2026-07-17-what-is-data-cleaning.md`:** title's "80%" vs CrowdFlower 2016 (60% cleaning and organizing + 19% collecting); consider "60%" or "about 80% preparing data". Sombra and Querri reference links are dead with no replacement (remove?); Medium link unreadable (403). "DAMA-DMBOK defines six dimensions" comes from the DAMA UK 2013 paper. "10-30% lower accuracy", the trading/regulatory/ML thresholds and the Silver Data / Bronze model passage are unsourced; Gartner $12.9M and IBM $3.1T not linked.
+- **`2026-06-30-enterprise-ai-data-consolidation.md`:** says HBR found successful organizations start "with the data infrastructure"; the article's summary says "Technology isn't the biggest challenge. Culture is." Probably a misattribution. Gartner page confirmed via search results only (site blocks fetches).
+- **`2026-06-27-loop-engineering-effectiveness.md`:** Delaney reference (mickdelaney.com) is a 404; "Playwright MCP dumps 21 tool definitions at ~13.7K tokens" unsourced; the paper's "minimal impact on solve rates" vs GPT-4.1's 5-point drop; LOOP Skill Engine reference title shortened.
+- **`2026-05-23-context-degradation-in-coding-sessions.md`:** "the research" on Codex vs Claude failure modes, hard resets restoring peak performance and hierarchical context is never named and no source was found; "U-shape … how transformer attention works" goes beyond the paper; thresholds are rules of thumb; "some Codex-based tools show token counts" (Claude Code does too); `codegraph_context` vs current `codegraph_explore`; no `## References` section.
+- **`2026-05-02-what-are-agent-harnesses.md`:** "93 tools / ~55,000 tokens" for the GitHub MCP server unconfirmed (Mornati measured 35 tools / ~3,062); "~138x" vs Mornati's 137x; the Mornati benchmark isn't linked (https://blog.mornati.net/the-future-of-agentic-tooling-mcp-servers-vs-cli-a-data-driven-comparison/); AutoGen now archived; "seven of ten support MCP", Goose "70+ extensions" and OpenClaw's three-file injection unchecked.
+- **`2026-06-21-axo-agent-experience-optimization.md`:** AXO metric targets (>80% completion, <10 steps, …) and the "reputation market" claim are unsourced; references use full inotives.github.io URLs instead of `/notes/<slug>`.
+- **`2026-11-05-why-banks-limit-ai-coding-for-non-engineers.md`:** Bloomberg not read directly (checked through The Decoder and Startup Fortune); "multi-model assistant still available to everyone" has no primary source; the Hong Kong "strict contract reading" reason is second-hand.
+- **`2026-07-26-what-is-cdc-streaming-crypto-financial-data.md`:** example event uses generic field names, not Debezium's `op` / `source.txId` / `source.ts_ms`; "record the source log position" listed after the snapshot step.
+- **`2026-07-30-graph-engineering-ai-workflows.md`:** "LangGraph's core pitch" list reads as paraphrase, not a quote.
+
 ## Remaining by month
 
 | Month | Without illustrations |
