@@ -209,7 +209,8 @@ The right setup is hybrid:
 
 That combination fits the way I use AI agents: fast structural context when editing code, deeper semantic mapping when organizing knowledge.
 
-## Sources and Prior Notes
+## References
 
-- CodeGraph repository: https://github.com/colbymchenry/codegraph
-- inoTives site workflow: current repo usage during Notes, Projects, Resume, and research-report page updates
+- [CodeGraph repository](https://github.com/colbymchenry/codegraph)
+- [Graphify for Agentic Knowledge Work](/notes/2026-05-20-graphify-for-agentic-knowledge-work)
+- [inotives.github.io](https://github.com/inotives/inotives.github.io), the repo where I used CodeGraph for the Notes, Projects, Resume and research-report page updates
