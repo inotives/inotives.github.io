@@ -2,15 +2,15 @@
 title: "PostgreSQL Huge Pages: The 512x Reduction You're Probably Not Using"
 date: 2026-07-06
 tags: [postgresql, huge-pages, linux-kernel, performance-tuning, memory-management, data-engineering]
-summary: "PostgreSQL huge pages replace 4KB memory pages with 2MB pages, reducing page-table entries by 512x and cutting per-backend RAM overhead from 200MB to tens of-MB. For a 100GB shared_buffers with 100 connections, that's ~20GB of RAM reclaimed. Configuration is two steps: reserve at Linux level, enable in postgresql.conf. The critical detail: use huge_pages=on, not try."
+summary: "PostgreSQL huge pages replace 4KB memory pages with 2MB pages, reducing page-table entries by 512x and cutting per-backend RAM overhead from 200MB to about 400KB. For a 100GB shared_buffers with 100 connections, that's ~20GB of RAM reclaimed. Configuration is two steps: reserve at Linux level, enable in postgresql.conf. The critical detail: use huge_pages=on, not try."
 series: data-engineering
 ---
-
-# PostgreSQL Huge Pages: The 512x Reduction You're Probably Not Using
 
 PostgreSQL keeps its entire buffer cache — `shared_buffers` — in a single shared memory region. Every backend process maps this same memory through its own page tables. With standard 4KB pages, a 100GB `shared_buffers` creates roughly 26 million page-table entries per backend.
 
 That's 200MB of RAM per backend, spent entirely on bookkeeping. With 100 connections, you're burning 20GB on page tables alone. And that's before any actual query runs.
+
+![Mapping 100GB of shared_buffers. 4KB pages: 100GB ÷ 4KB = 26,214,400 entries per backend, × 8 bytes = 200MB per backend, × 100 connections = 20GB. 2MB huge pages: 100GB ÷ 2MB = 51,200 entries, 400KB per backend, 40MB for 100 connections. Each ratio is 512x. At 32GB of shared_buffers: 64MB per backend and 6.25GB for 100 connections with 4KB pages, against 128KB and 12.5MB with 2MB pages. Worst case, every backend has touched all of shared_buffers, 8-byte entries on x86-64.](/assets/images/hpg-page-tables.svg)
 
 Huge pages fix this. One config change, 512x fewer page-table entries, 5-30% throughput gain. No SQL changes required.
 
@@ -27,6 +27,8 @@ With 2MB huge pages:
 - 1,500 entries × 2MB = **3GB of memory covered**
 - TLB covers 3% of the buffer pool — 512x improvement
 - Hot working set stays in TLB, no page-table walks
+
+![Illustrative TLB with 1,500 entries against a 100GB buffer pool. 4KB pages: 1,500 × 4KB ≈ 6MB, 0.006% of the pool; everything else is a TLB miss and a page-table walk. 2MB pages: 1,500 × 2MB ≈ 3GB, 3% of the pool. 3GB ÷ 6MB = 512x more reach.](/assets/images/hpg-tlb-reach.svg)
 
 The CPU spends less time figuring out where data lives and more time actually processing it.
 
@@ -65,6 +67,8 @@ echo defer+madvise > /sys/kernel/mm/transparent_hugepage/defrag
 
 ## Configuration: Two Steps
 
+![Three steps for 32GB of shared_buffers on 2MB pages. 1, size it: postgres -D $PGDATA -C shared_memory_size_in_huge_pages on PostgreSQL 15+, or by hand 32768MB ÷ 2MB = 16,384 pages plus overhead ≈ 17,000. 2, reserve it in Linux: vm.nr_hugepages = 17000 in /etc/sysctl.d/10-postgres-hugepages.conf, or hugepagesz=2M hugepages=17000 on the kernel command line at boot. 3, require it in postgresql.conf: shared_buffers = 32GB, huge_pages = on, then restart. If the pages aren't there at startup: off never asks for huge pages; try, the default, falls back to 4KB with no error; on refuses to start. Check HugetlbPages in /proc/<postmaster pid>/status: 0 kB means 4KB pages.](/assets/images/hpg-setup.svg)
+
 ### Step 1: Reserve Huge Pages at Linux Level
 
 Calculate how many pages you need:
@@ -92,8 +96,8 @@ sysctl --system
 For production, reserve at boot instead (more reliable on fragmented systems):
 
 ```bash
-# In /etc/default/grub:
-hugepagesz=2M hugepages=17000
+# In /etc/default/grub, append to the kernel command line, then run update-grub (or grub2-mkconfig) and reboot:
+GRUB_CMDLINE_LINUX="... hugepagesz=2M hugepages=17000"
 ```
 
 Allow PostgreSQL to use the reserved pages:
@@ -127,8 +131,8 @@ The `huge_pages` GUC has three values:
 ### Bare Metal / Dedicated Server
 
 ```bash
-# Calculate and reserve
-hugepages=$(($(psql -tAc "SELECT current_setting('shared_buffers')::bigint / 1024 / 1024") + 1700))
+# Calculate and reserve (PostgreSQL 15+; already includes overhead)
+hugepages=$(psql -tAc "SHOW shared_memory_size_in_huge_pages")
 echo "vm.nr_hugepages = $hugepages" > /etc/sysctl.d/10-postgres-hugepages.conf
 sysctl --system
 
@@ -218,8 +222,8 @@ The math for a typical agentic Postgres setup:
 
 - 32GB `shared_buffers` (embeddings + state + queues)
 - 100 concurrent agent connections
-- Without huge pages: ~13GB RAM wasted on page tables alone
-- With huge pages: tens of MB total
+- Without huge pages: ~6GB RAM wasted on page tables alone (64MB × 100)
+- With huge pages: about 13MB total (128KB × 100)
 
 That reclaimed RAM can go toward larger `shared_buffers`, more embeddings, or higher connection limits. The throughput gain (5-20% on OLTP, up to 30% on analytical queries) means agents spend less time waiting on the database and more time doing actual work.
 
@@ -230,8 +234,8 @@ If your agentic system uses Postgres for memory, huge pages are not optional. Th
 | Metric | Without | With | Improvement |
 |--------|---------|------|-------------|
 | Page-table entries (100GB) | ~26 million | ~51 thousand | 512x fewer |
-| Page-table RAM per backend | ~200MB | Tens of MB | 10-20x less |
-| 100 connections page-table RAM | ~20GB | Tens of MB | 200-600x less |
+| Page-table RAM per backend | ~200MB | ~400KB | 512x less |
+| 100 connections page-table RAM | ~20GB | ~40MB | 512x less |
 | TLB coverage | ~6MB | ~3GB | 512x more |
 | OLTP throughput | Baseline | +5-20% | Significant |
 | OLAP throughput | Baseline | Up to +30% | Significant |

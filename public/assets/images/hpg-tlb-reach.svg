@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">TLB reach with 4KB and 2MB pages against a 100GB buffer pool</title>
+  <desc id="desc">An illustrative TLB with 1,500 entries. With 4KB pages it covers 1,500 × 4KB, about 6MB, which is 0.006% of a 100GB buffer pool. With 2MB pages it covers 1,500 × 2MB, about 3GB, which is 3% of the pool, 512 times more. Any access outside the covered memory is a TLB miss and costs a page-table walk.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">How much of a 100GB buffer pool 1,500 TLB entries can reach</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each TLB entry caches one page translation. Bigger pages, same number of entries, 512x more memory reached.</text>
+
+    <!-- pool bar -->
+    <text x="40" y="140" fill="#a9bdd0" font-size="13" font-weight="700">100GB SHARED_BUFFERS (bar = 100%)</text>
+
+    <!-- 4KB -->
+    <text x="40" y="190" fill="#f0a35e" font-size="18" font-weight="700">4KB pages</text>
+    <rect x="40" y="204" width="1120" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <rect x="40" y="204" width="2" height="44" fill="#f0a35e"/>
+    <text x="54" y="232" fill="#f0a35e" font-size="15" font-weight="700">1,500 × 4KB ≈ 6MB = 0.006% of the pool</text>
+    <text x="1146" y="232" fill="#6f8aa3" font-size="13" text-anchor="end">everything else: TLB miss, page-table walk</text>
+
+    <!-- 2MB -->
+    <text x="40" y="300" fill="#6cb6ff" font-size="18" font-weight="700">2MB huge pages</text>
+    <rect x="40" y="314" width="1120" height="44" rx="8" fill="#0f1d2f" stroke="#2a3f58"/>
+    <rect x="40" y="314" width="33.6" height="44" rx="4" fill="#6cb6ff"/>
+    <text x="86" y="342" fill="#6cb6ff" font-size="15" font-weight="700">1,500 × 2MB ≈ 3GB = 3% of the pool</text>
+    <text x="1146" y="342" fill="#6f8aa3" font-size="13" text-anchor="end">a hot working set this size never misses</text>
+
+    <line x1="40" y1="392" x2="1160" y2="392" stroke="#2a3f58"/>
+    <text x="40" y="430" fill="#c9a2ff" font-size="22" font-weight="700">3GB ÷ 6MB = 512x more reach</text>
+    <text x="40" y="460" fill="#a9bdd0" font-size="14">The 4KB slice is drawn 2px wide so it stays visible; at true scale it would be 0.07px.</text>
+
+    <text x="40" y="524" fill="#6f8aa3" font-size="12">Illustrative: 1,500 entries is the low end of the post's 1,500–4,000 range. Real CPUs often keep fewer entries for 2MB pages than for 4KB pages.</text>
+  </g>
+</svg>

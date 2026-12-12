@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Page-table memory for 100GB of shared_buffers, 4KB pages vs 2MB huge pages</title>
+  <desc id="desc">Mapping 100GB of shared_buffers. With 4KB pages: 100GB divided by 4KB is 26,214,400 page-table entries per backend; at 8 bytes each that is 200MB per backend, and 20GB across 100 connections. With 2MB huge pages: 100GB divided by 2MB is 51,200 entries per backend; at 8 bytes each that is 400KB per backend, and 40MB across 100 connections. 2MB divided by 4KB is 512, so every figure is 512 times smaller. Worst case: assumes each backend has touched all of shared_buffers, on x86-64 with 8-byte entries.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Mapping 100GB of shared_buffers, per backend and per 100</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Every backend keeps its own page table for the same shared memory. 2MB ÷ 4KB = 512, so huge pages need 512x fewer entries.</text>
+
+    <!-- column headers -->
+    <g font-size="13" font-weight="700" fill="#a9bdd0">
+      <text x="300" y="136">ENTRIES PER BACKEND</text>
+      <text x="560" y="136">RAM PER BACKEND</text>
+      <text x="800" y="136">RAM FOR 100 CONNECTIONS</text>
+    </g>
+    <line x1="40" y1="150" x2="1160" y2="150" stroke="#2a3f58"/>
+
+    <!-- 4KB row -->
+    <text x="40" y="196" fill="#f0a35e" font-size="20" font-weight="700">4KB pages</text>
+    <text x="40" y="220" fill="#a9bdd0" font-size="13">the default</text>
+    <text x="300" y="196" fill="#f6f9fc" font-size="24" font-weight="700">26,214,400</text>
+    <text x="300" y="220" fill="#a9bdd0" font-size="13">100GB ÷ 4KB</text>
+    <text x="560" y="196" fill="#f6f9fc" font-size="24" font-weight="700">200MB</text>
+    <text x="560" y="220" fill="#a9bdd0" font-size="13">26.2M × 8 bytes</text>
+    <rect x="800" y="174" width="360" height="30" rx="6" fill="#f0a35e"/>
+    <text x="1148" y="195" fill="#0b1522" font-size="17" font-weight="700" text-anchor="end">20GB</text>
+    <text x="800" y="226" fill="#a9bdd0" font-size="13">200MB × 100</text>
+
+    <line x1="40" y1="256" x2="1160" y2="256" stroke="#2a3f58"/>
+
+    <!-- 2MB row -->
+    <text x="40" y="302" fill="#6cb6ff" font-size="20" font-weight="700">2MB huge pages</text>
+    <text x="40" y="326" fill="#a9bdd0" font-size="13">huge_pages = on</text>
+    <text x="300" y="302" fill="#f6f9fc" font-size="24" font-weight="700">51,200</text>
+    <text x="300" y="326" fill="#a9bdd0" font-size="13">100GB ÷ 2MB</text>
+    <text x="560" y="302" fill="#f6f9fc" font-size="24" font-weight="700">400KB</text>
+    <text x="560" y="326" fill="#a9bdd0" font-size="13">51,200 × 8 bytes</text>
+    <rect x="800" y="280" width="2" height="30" fill="#6cb6ff"/>
+    <text x="812" y="301" fill="#6cb6ff" font-size="17" font-weight="700">40MB</text>
+    <text x="800" y="332" fill="#a9bdd0" font-size="13">400KB × 100 (bar drawn to scale)</text>
+
+    <line x1="40" y1="362" x2="1160" y2="362" stroke="#2a3f58"/>
+
+    <!-- ratio row -->
+    <text x="40" y="408" fill="#c9a2ff" font-size="20" font-weight="700">Ratio</text>
+    <text x="300" y="408" fill="#c9a2ff" font-size="24" font-weight="700">512x</text>
+    <text x="560" y="408" fill="#c9a2ff" font-size="24" font-weight="700">512x</text>
+    <text x="800" y="408" fill="#c9a2ff" font-size="24" font-weight="700">512x</text>
+
+    <!-- scaling note -->
+    <rect x="40" y="446" width="1120" height="110" rx="12" fill="#1a2c44"/>
+    <text x="60" y="478" fill="#f6f9fc" font-size="15" font-weight="700">The cost grows with connections, not with queries</text>
+    <text x="60" y="504" fill="#a9bdd0" font-size="14">With 4KB pages each extra connection that touches all 100GB adds another 200MB of page tables. At 32GB of shared_buffers</text>
+    <text x="60" y="526" fill="#a9bdd0" font-size="14">it is 64MB per backend (6.25GB for 100 connections) against 128KB per backend (12.5MB for 100) with 2MB pages.</text>
+
+    <text x="40" y="604" fill="#6f8aa3" font-size="12">Worst case: assumes every backend has touched all of shared_buffers. x86-64, 8-byte page-table entries; GB/MB/KB are binary units. Upper-level tables ignored.</text>
+  </g>
+</svg>
