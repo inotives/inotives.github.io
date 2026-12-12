@@ -119,11 +119,11 @@ Short interest level + 30-day delta + days-to-cover + cost-to-borrow, ETF flows,
 
 #### 8. Sell-Side Snapshot
 
-Table of recent analyst actions:
+Table of recent analyst actions (example row, illustrative):
 
 | Firm | Action | New PT | Old PT | Rating | Date |
 |---|---|---|---|---|---|
-| Evercore | Raise | $413 | — | Outperform | May 21 |
+| Evercore | Raise | $413 | — | Outperform | May 14 |
 
 Plus consensus PT vs spot, upgrade/downgrade ratio over 30/60/90 days, and beat/miss cadence.
 
@@ -176,3 +176,10 @@ This entity bump prevents the snapshot anchor from going stale — the most-cite
 | No after-hours data | Skips AH section with `[could-not-corroborate]` |
 | Weekend gap (Fri to Mon) | Explicitly flags 48h of weekend headline risk |
 | Earnings night | Earnings print overrides normal technical triggers for next session |
+
+## References
+
+- [Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills](/notes/2026-06-04-skill-chaining-stock-trading-pipeline)
+- [SEC EDGAR company search](https://www.sec.gov/edgar/search/), the primary source for filings the brief cites
+- [Yahoo Finance](https://finance.yahoo.com/), [CNBC Markets](https://www.cnbc.com/markets/), [Google Finance](https://www.google.com/finance/), [MarketWatch](https://www.marketwatch.com/) and [Reuters Markets](https://www.reuters.com/markets/), the free sources the sub-agent checks the close against
+- [NYSE trading hours](https://www.nyse.com/markets/hours-calendars), for the 16:00 ET close the entry check uses
