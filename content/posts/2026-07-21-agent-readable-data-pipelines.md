@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Coding agents can debug data pipelines faster when the repo gives them stable files, structured logs, explicit contracts, and narrow commands. The trick is not more documentation. It is making the pipeline legible to software."
 ---
 
-# Agent-Readable Data Pipelines
-
 Most data pipelines are written for humans who already know the project.
 
 The senior engineer knows which script runs first. The analyst knows which table is trusted. The data engineer knows that `symbol` is display metadata, not identity. The person who wrote the ingestion job knows where the logs land and which failure can be ignored.
@@ -36,6 +34,8 @@ An agent debugging a failed pipeline needs quick answers:
 If those answers require reading twenty files and reconstructing the project from vibes, the pipeline is not agent-readable.
 
 The fix is not to write more prose everywhere. The fix is to put the important facts where tools can find them.
+
+![Eight rows, one per question an agent asks when a pipeline fails, each with the guess it makes when the answer has no home and the file or command that answers it. 1, what sources exist: grep the scripts for API URLs, or read sources.yaml. 2, which command runs ingestion: open five scripts to find the entry point, or run npm run ingest, beside transform, test:data and status. 3, where does raw data land: run the script and see what happens, or read Inputs in docs/pipeline.md. 4, which transforms are trusted: guess from the table names, or read Outputs in docs/pipeline.md. 5, what does this table promise: infer it from the SQL, or read contracts/coingecko/mart__asset_prices.yaml, where join_key is canonical_asset_id, not display_symbol. 6, how fresh is the data: pick a timestamp column and hope, or read freshness: observed_at, max_age_minutes: 15 in the same contract. 7, what failed last time: scroll a 5,000-line terminal log, or run npm run status, which points to logs/runs.jsonl and reports last_run: failed. 8, what should not be touched: ask whoever wrote the job, or read agent_access in the contract and the Agent boundary section of the docs, with stale_behavior: refuse_current_price_answer. The guesses are illustrative.](/assets/images/arp-question-map.svg)
 
 ## Start with predictable files
 
@@ -169,6 +169,8 @@ renderCronSchedule.ts
 ```
 
 Names are documentation that tools can index.
+
+![The question what writes the run record, asked of two versions of one pipeline. With generic names the search finds four candidates: run() in ingest/index.ts, run() in transform/index.ts, process() in publish/index.ts and handle() in utils/log.ts, so the agent opens all four. With domain names, ingestCoinGeckoCoins() in coingeckoCoinsSource.ts calls writeRunRecord() in writeRunRecord.ts, which appends to logs/runs.jsonl, and renderCronSchedule.ts is skipped by its name alone. Illustrative; the generic files are invented for contrast.](/assets/images/arp-names-index.svg)
 
 Do not over-abstract for agents. Just stop hiding the domain behind generic names.
 

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 785" role="img" aria-labelledby="title desc">
+  <title id="title">Where an agent finds each answer in an agent-readable pipeline</title>
+  <desc id="desc">The eight questions an agent asks when debugging a failed pipeline, with what it does when the answer has no home and the file or command that answers it in the post's crypto example. 1. What sources exist? Without a home: grep the scripts for API URLs. With one: sources.yaml (one entry per source the pipeline can ingest). 2. Which command runs ingestion? Without a home: open five scripts to find the entry point. With one: npm run ingest (beside transform, test:data and status). 3. Where does raw data land? Without a home: run the script and see what happens. With one: docs/pipeline.md → Inputs (short, and linked to the source files). 4. Which transforms are trusted? Without a home: guess from the table names. With one: docs/pipeline.md → Outputs (the tables and files consumers use). 5. What does this table promise? Without a home: infer it from the SQL. With one: contracts/coingecko/mart__asset_prices.yaml (join_key: canonical_asset_id, not display_symbol). 6. How fresh is the data? Without a home: pick a timestamp column and hope. With one: freshness: observed_at, max_age_minutes: 15 (in the same contract). 7. What failed last time? Without a home: scroll a 5,000-line terminal log. With one: npm run status → logs/runs.jsonl (last_run: failed, plus the run to inspect). 8. What should not be touched? Without a home: ask whoever wrote the job. With one: agent_access + docs → Agent boundary (stale_behavior: refuse_current_price_answer).</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="785" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Eight questions, eight places to look</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">What an agent asks when a pipeline fails. Without a file or command to read, each answer becomes a guess.</text>
+
+    <rect x="40" y="112" width="290" height="24" rx="6" fill="#1a2c44"/><text x="56" y="129" fill="#f6f9fc" font-size="12" font-weight="700">THE AGENT ASKS</text>
+    <rect x="345" y="112" width="335" height="24" rx="6" fill="#3a2a1c"/><text x="361" y="129" fill="#f0a35e" font-size="12" font-weight="700">NO HOME FOR THE ANSWER: IT GUESSES</text>
+    <rect x="695" y="112" width="465" height="24" rx="6" fill="#1b3350"/><text x="711" y="129" fill="#6cb6ff" font-size="12" font-weight="700">AGENT-READABLE: IT READS</text>
+    <rect x="40" y="148" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="187" fill="#4f6780" font-size="15" font-weight="700">1</text>
+    <text x="80" y="187" fill="#f6f9fc" font-size="15" font-weight="700">What sources exist?</text>
+    <text x="361" y="187" fill="#f0a35e" font-size="13.5">grep the scripts for API URLs</text>
+    <line x1="660" y1="182" x2="690" y2="182" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="177" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">sources.yaml</text>
+    <text x="711" y="198" fill="#a9bdd0" font-size="12">one entry per source the pipeline can ingest</text>
+    <rect x="40" y="222" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="261" fill="#4f6780" font-size="15" font-weight="700">2</text>
+    <text x="80" y="261" fill="#f6f9fc" font-size="15" font-weight="700">Which command runs ingestion?</text>
+    <text x="361" y="261" fill="#f0a35e" font-size="13.5">open five scripts to find the entry point</text>
+    <line x1="660" y1="256" x2="690" y2="256" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="251" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">npm run ingest</text>
+    <text x="711" y="272" fill="#a9bdd0" font-size="12">beside transform, test:data and status</text>
+    <rect x="40" y="296" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="335" fill="#4f6780" font-size="15" font-weight="700">3</text>
+    <text x="80" y="335" fill="#f6f9fc" font-size="15" font-weight="700">Where does raw data land?</text>
+    <text x="361" y="335" fill="#f0a35e" font-size="13.5">run the script and see what happens</text>
+    <line x1="660" y1="330" x2="690" y2="330" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="325" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">docs/pipeline.md → Inputs</text>
+    <text x="711" y="346" fill="#a9bdd0" font-size="12">short, and linked to the source files</text>
+    <rect x="40" y="370" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="409" fill="#4f6780" font-size="15" font-weight="700">4</text>
+    <text x="80" y="409" fill="#f6f9fc" font-size="15" font-weight="700">Which transforms are trusted?</text>
+    <text x="361" y="409" fill="#f0a35e" font-size="13.5">guess from the table names</text>
+    <line x1="660" y1="404" x2="690" y2="404" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="399" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">docs/pipeline.md → Outputs</text>
+    <text x="711" y="420" fill="#a9bdd0" font-size="12">the tables and files consumers use</text>
+    <rect x="40" y="444" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="483" fill="#4f6780" font-size="15" font-weight="700">5</text>
+    <text x="80" y="483" fill="#f6f9fc" font-size="15" font-weight="700">What does this table promise?</text>
+    <text x="361" y="483" fill="#f0a35e" font-size="13.5">infer it from the SQL</text>
+    <line x1="660" y1="478" x2="690" y2="478" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="473" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">contracts/coingecko/mart__asset_prices.yaml</text>
+    <text x="711" y="494" fill="#a9bdd0" font-size="12">join_key: canonical_asset_id, not display_symbol</text>
+    <rect x="40" y="518" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="557" fill="#4f6780" font-size="15" font-weight="700">6</text>
+    <text x="80" y="557" fill="#f6f9fc" font-size="15" font-weight="700">How fresh is the data?</text>
+    <text x="361" y="557" fill="#f0a35e" font-size="13.5">pick a timestamp column and hope</text>
+    <line x1="660" y1="552" x2="690" y2="552" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="547" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">freshness: observed_at, max_age_minutes: 15</text>
+    <text x="711" y="568" fill="#a9bdd0" font-size="12">in the same contract</text>
+    <rect x="40" y="592" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="631" fill="#4f6780" font-size="15" font-weight="700">7</text>
+    <text x="80" y="631" fill="#f6f9fc" font-size="15" font-weight="700">What failed last time?</text>
+    <text x="361" y="631" fill="#f0a35e" font-size="13.5">scroll a 5,000-line terminal log</text>
+    <line x1="660" y1="626" x2="690" y2="626" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="621" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">npm run status → logs/runs.jsonl</text>
+    <text x="711" y="642" fill="#a9bdd0" font-size="12">last_run: failed, plus the run to inspect</text>
+    <rect x="40" y="666" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="705" fill="#4f6780" font-size="15" font-weight="700">8</text>
+    <text x="80" y="705" fill="#f6f9fc" font-size="15" font-weight="700">What should not be touched?</text>
+    <text x="361" y="705" fill="#f0a35e" font-size="13.5">ask whoever wrote the job</text>
+    <line x1="660" y1="700" x2="690" y2="700" stroke="#4f6780" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="711" y="695" fill="#6cb6ff" font-size="13.5" font-family="ui-monospace,Menlo,monospace">agent_access + docs → Agent boundary</text>
+    <text x="711" y="716" fill="#a9bdd0" font-size="12">stale_behavior: refuse_current_price_answer</text>
+    <text x="40" y="763" fill="#6f8aa3" font-size="12">Questions, files, commands and contract fields from the post's small CoinGecko pipeline. The guesses are illustrative.</text>
+  </g>
+</svg>
