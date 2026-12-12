@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">When to hand a task to a loop, and the caps to put on it</title>
+  <desc id="desc">Two questions in order. First: is the goal precise, so that you could write the spec in two minutes? If no, write the spec first: the agent builds against a guessed interpretation, and three correction rounds cost more than two minutes of spec; in the author's failed full-loop runs about 80 percent of tokens went to self-correction. Second: can success be checked within a few turns, for example tests pass or a failing test goes green? If no, keep a human in the loop: one clear objective per agent call, review at plan and diff, and accept a 70 percent solution that ships over a 95 percent one that costs 3 times the tokens. If both answers are yes, run a tight loop. Good fits are well-specified boilerplate such as a CRUD endpoint, a migration script or a test scaffold; bounded bug hunts pinned by a failing test; and known playbooks. Caps: 5 to 10 turns, a token cap, a runtime cap, and parallel agents in the low single digits, scaled to how fast you can review.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Loop the execution, not the exploration</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Two questions decide whether a task goes to an autonomous loop. Both need a yes.</text>
+
+    <!-- Q1 -->
+    <rect x="40" y="120" width="480" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="152" fill="#6cb6ff" font-size="13" font-weight="700">QUESTION 1</text>
+    <text x="60" y="178" fill="#f6f9fc" font-size="17" font-weight="700">Is the goal precise?</text>
+    <text x="60" y="200" fill="#a9bdd0" font-size="13">Could you write the spec in two minutes?</text>
+
+    <line x1="520" y1="168" x2="594" y2="168" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="557" y="158" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">no</text>
+
+    <rect x="600" y="120" width="560" height="96" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <text x="620" y="150" fill="#f0a35e" font-size="15" font-weight="700">Write the spec first</text>
+    <text x="620" y="174" fill="#a9bdd0" font-size="13">The agent builds a guessed interpretation, then patches it.</text>
+    <text x="620" y="194" fill="#a9bdd0" font-size="13">Three correction rounds cost more than two minutes of spec.</text>
+
+    <line x1="280" y1="216" x2="280" y2="250" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="294" y="240" fill="#6cb6ff" font-size="13" font-weight="700">yes</text>
+
+    <!-- Q2 -->
+    <rect x="40" y="256" width="480" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="60" y="288" fill="#6cb6ff" font-size="13" font-weight="700">QUESTION 2</text>
+    <text x="60" y="314" fill="#f6f9fc" font-size="17" font-weight="700">Can success be checked in a few turns?</text>
+    <text x="60" y="336" fill="#a9bdd0" font-size="13">Tests pass, or a failing test goes green.</text>
+
+    <line x1="520" y1="304" x2="594" y2="304" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="557" y="294" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">no</text>
+
+    <rect x="600" y="256" width="560" height="96" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="620" y="286" fill="#6cb6ff" font-size="15" font-weight="700">Keep a human in the loop</text>
+    <text x="620" y="310" fill="#a9bdd0" font-size="13">One clear objective per call. Reject wrong turns at plan or diff review.</text>
+    <text x="620" y="330" fill="#a9bdd0" font-size="13">Ship the 70% solution, skip the 95% one that costs 3× the tokens.</text>
+
+    <line x1="280" y1="352" x2="280" y2="386" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="294" y="376" fill="#6cb6ff" font-size="13" font-weight="700">yes</text>
+
+    <!-- loop -->
+    <rect x="40" y="392" width="1120" height="214" rx="12" fill="#1f1d3a" stroke="#c9a2ff"/>
+    <text x="60" y="424" fill="#c9a2ff" font-size="17" font-weight="700">Run a tight loop</text>
+
+    <text x="60" y="456" fill="#f6f9fc" font-size="13" font-weight="700">GOOD FITS</text>
+    <g fill="#a9bdd0" font-size="13.5">
+      <text x="60" y="484">Boilerplate: a CRUD endpoint, a migration script, a test scaffold</text>
+      <text x="60" y="512">Bounded bug hunts: "find why test X fails"</text>
+      <text x="60" y="540">Known playbooks the model has seen hundreds of times</text>
+    </g>
+
+    <text x="640" y="456" fill="#f6f9fc" font-size="13" font-weight="700">CAPS</text>
+    <g font-size="13.5">
+      <rect x="640" y="468" width="230" height="30" rx="15" fill="#2c2445"/>
+      <text x="755" y="488" fill="#c9a2ff" text-anchor="middle">5 to 10 turns</text>
+      <rect x="884" y="468" width="256" height="30" rx="15" fill="#2c2445"/>
+      <text x="1012" y="488" fill="#c9a2ff" text-anchor="middle">a token cap</text>
+      <rect x="640" y="508" width="230" height="30" rx="15" fill="#2c2445"/>
+      <text x="755" y="528" fill="#c9a2ff" text-anchor="middle">a runtime cap</text>
+      <rect x="884" y="508" width="256" height="30" rx="15" fill="#2c2445"/>
+      <text x="1012" y="528" fill="#c9a2ff" text-anchor="middle">low single-digit parallel agents</text>
+    </g>
+    <text x="640" y="566" fill="#a9bdd0" font-size="13">Scale the fleet to how fast you can review,</text>
+    <text x="640" y="586" fill="#a9bdd0" font-size="13">not to how many lanes the tool offers.</text>
+
+    <text x="40" y="650" fill="#f6f9fc" font-size="14"><tspan font-weight="700">In failed full-loop runs</tspan> the agent spent about 80% of its tokens correcting itself.</text>
+    <text x="40" y="680" fill="#6f8aa3" font-size="12">Rules, examples and numbers from the post's own practice: the 80% figure and the 70% vs 95% trade are the author's observations, not measurements.</text>
+  </g>
+</svg>
