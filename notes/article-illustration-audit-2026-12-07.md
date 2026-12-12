@@ -146,6 +146,17 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 - **`2026-08-06-agent-evaluation-reusable-environments.md`:** says Orchard supports evaluation "inside real deployment harnesses"; the source states training inside harnesses, evaluation only generally.
 - **`2026-07-21-what-is-etl-and-elt.md`:** why ELT spread (cheap storage, cloud warehouses) has no cited source.
 
+#### From `post/illustrate-remaining-articles` (batch 7)
+
+- **`2026-05-12-agent-knowledge-plugin.md` (your plugin):** the post and the agent-knowledge README say the `SessionEnd` hook "blocks exit or `/new`" until a summary is saved, but Claude Code's hooks docs say SessionEnd hooks can't block termination; the repo's `session-end.sh` only prints to stderr and exits 1. May differ in Codex/OpenCode. The new piped example runs `akw session start`, which also opens a session. "A summary can flow into … a skill" conflicts with skills being curator-only. "$5/month" is the monthly-billed price ($4 annual).
+- **`2026-06-21-aiso-agent-search-optimization.md`:** the example Agent Card uses an `authentication` block (current A2A spec: `securitySchemes` + `securityRequirements`) and object skill `examples` (spec: strings); no evidence Stripe or GitHub publish A2A Agent Cards; "Stripe processes $1B in payments/year" reads as fact (real volume ~$1.4T in 2024); metric targets, "<100ms", "40% YoY", timeline predictions and "thousands of MCP servers" unsourced.
+- **`2026-07-03-prefect-deep-dive.md`:** pricing tiers as of Dec 2026 are Hobby/Starter/Team/Enterprise (no Pro; SSO and RBAC Enterprise-only); "Basic auth (Hobby)" for Cloud looks wrong; push pools sold as a strength without saying they're Cloud-only; "90% improvement" is "up to"; several comparison rows are judgement calls; July stars/forks unverifiable.
+- **`2026-06-19-my-agentic-development-stack.md` (drift since June):** context-mode's `ctx_fetch_and_index` and the 315 KB / 56 KB / 59 KB figures no longer in its README; codegraph's numbers were re-measured on 2026-08-05 (62% fewer tokens, 53% faster, 88% fewer tool calls); agent-reach now installs with `uv tool install …` and lists 14 channels (5 default), not "6 zero-config"; git-conveyor init runs from its own clone and its README marks reviewer hooks and failure logs as unfinished; the strata-memory "Install" line isn't an install command (`./install.sh`).
+- **`2026-06-26-agent-skills-vs-workflows.md`:** OpenCode reads skills from several paths, not only `~/.agents/skills/`; OpenCode loads skills via the `skill` tool rather than automatic triggering; `<skill_content>` and `available_skills` aren't named in Claude Code's docs; in Claude Code all frontmatter is optional; "under 5k words" vs current "<500 lines ideal"; "~2000 words for 20 skills" and "30k vs 3k tokens" are estimates.
+- **`2026-07-25-keep-docs-folder-for-agent-memory.md`:** internal inconsistencies: `docs/decisions/` vs `docs/adr/`; `mcp/production-data.md` vs `docs/mcp/felts-prod-data.md`; sample ADR "0002 Raw tables are append-only" vs the tree's `0002-provider-schema-transform-layout.md`.
+- **`2026-07-20-crypto-symbols-are-not-ids.md`:** USDT on Arbitrum and BNB Chain are bridged tokens (separate CoinGecko records), not Tether-issued; `effective_from: 2013-04-28` for CoinGecko `bitcoin` is an example value.
+- **`2026-07-19-freshness-data-quality-dimension.md`:** prose `coingecko.mart__prices` vs SQL `ref('coingecko_mart__prices')`.
+
 ## Remaining by month
 
 | Month | Without illustrations |
