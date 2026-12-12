@@ -79,7 +79,13 @@ create role agent_reader nologin;
 grant usage on schema analytics to agent_reader;
 grant select on analytics.agent_portfolio_summary to agent_reader;
 grant select on analytics.agent_asset_prices to agent_reader;
+
+create role agent_mcp login password '...';
+grant agent_reader to agent_mcp;
+alter role agent_mcp set statement_timeout = '5s';
 ```
+
+`agent_reader` is `nologin`, so nothing connects as it directly. It holds the grants. The agent's MCP server connects as `agent_mcp`, a login role that inherits them, which lets you rotate or revoke one agent's credentials without touching what the agents may read.
 
 No blanket grants. No `public` schema free-for-all. No "we will clean it up later."
 
