@@ -16,7 +16,7 @@ Here is how I would read the nine updates.
 
 ## 1. Lakeflow Designer: visual work that does not have to become notebook sprawl
 
-Lakeflow Designer is a visual, no-code canvas for data preparation and basic automation. Users drag operators for filtering, joins, aggregation, and reshaping, then inspect the generated code behind each step. Databricks positions the output as production-ready code governed by Unity Catalog, rather than a disposable analyst workflow.
+Lakeflow Designer is a visual, no-code canvas for data preparation and basic automation. Users drag operators for filtering, joins, aggregation, and reshaping, then inspect the generated code behind each step. Databricks positions the output as production-ready code rather than a disposable analyst workflow.
 
 This matters when analysts understand a transformation but should not need to assemble a Spark project to try it. A finance analyst can shape an invoice feed, preview the result, and hand an engineer a versionable implementation rather than a screenshot of spreadsheet formulas.
 
@@ -24,7 +24,7 @@ The engineering control is familiar: generated code must enter source control, h
 
 ## 2. Automatic Change Data Feed: fewer write-time CDC decisions
 
-Automatic Change Data Feed (Auto CDF) is generally available in Databricks Runtime 19. It computes row-level changes at query time rather than requiring change-data-feed configuration on every source table at write time. It works with Delta tables that have row tracking and with supported Apache Iceberg v3 tables registered in Unity Catalog.
+Automatic Change Data Feed (Auto CDF) is generally available in Databricks Runtime 19. (Databricks' English and Japanese docs disagree on the minimum runtime it needs, so check the version you run.) It computes row-level changes at query time rather than requiring change-data-feed configuration on every source table at write time. It works with Delta tables that have row tracking and with supported Apache Iceberg v3 tables registered in Unity Catalog.
 
 For a lakehouse with customer records or exchange account balances, that means a downstream process can consume inserts, updates, and deletes without adding legacy CDF configuration table by table. Databricks says Auto CDF uses the same `table_changes()` and `readChangeFeed` APIs, so consumers do not need a new query pattern.
 
@@ -42,7 +42,7 @@ The advantage is that the extraction runs next to the table and can be expressed
 
 ## 4. AI Search: RAG is becoming less allergic to real data shapes
 
-Databricks AI Search now supports structured types such as `STRUCT` and `MAP`, alongside metadata filtering and filter-only queries. That helps with a common RAG failure: turning every useful field into a blob of text because the vector index cannot otherwise use it.
+Databricks AI Search now supports structured types such as `STRUCT` and `MAP`, alongside metadata filtering. That helps with a common RAG failure: turning every useful field into a blob of text because the vector index cannot otherwise use it.
 
 Consider an internal incident assistant. The semantic question may be "why did funding ingestion stop?" The hard constraints are `venue = 'coinex'`, `environment = 'prod'`, and an incident date range. A useful retrieval system needs both. It should search incident narratives semantically while applying structured filters to the operational facts.
 
@@ -74,7 +74,9 @@ ABAC does not replace baseline permissions and ownership. It adds a scalable fin
 
 ## 8. Databricks Runtime 19: Spark 4.2 needs a migration plan
 
-Databricks Runtime 19 is generally available and is powered by Apache Spark 4.2.0. It brings new engine capabilities, including support for Auto CDF, but runtime upgrades are never only about new features.
+Databricks Runtime 19 is generally available and is powered by Apache Spark 4.2.0.
+
+> **Update, December 2026:** on 13 November 2026 Databricks moved Runtime 19 to Apache Spark 4.3.0. The migration advice below applies to that bump too. It brings new engine capabilities, including support for Auto CDF, but runtime upgrades are never only about new features.
 
 Runtime 19 moves to JDK 21 and removes a large set of previously bundled Python packages. Standard-access mode also tightens some environment variable and Spark configuration behaviour. A pipeline that has quietly relied on a preinstalled package or a permissive cluster option can fail after an upgrade.
 
