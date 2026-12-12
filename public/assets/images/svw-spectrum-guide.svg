@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The post's examples on the skill-to-workflow line, and the test that sorts them</title>
+  <desc id="desc">A horizontal line runs from "one trigger, one result" on the left (skill) to "an orchestrator sequences the steps" on the right (workflow). Placement is illustrative. From left to right: agent-reach, which fetches a URL or platform; tdd, which drives a test-driven cycle inside one invocation; diagnosing-bugs, which runs a diagnosis loop inside one invocation; in the middle, a blurry zone holding a search, analyze, summarize process packaged as a skill, a skill to its caller and a workflow to its author; project-profile, which builds a profile from a GitHub URL in several sequential steps; and stock-weekly-summary, which runs a summary skill per ticker and then builds an HTML report. Below, three questions in order. 1: does an orchestrator call each step itself? Yes means workflow. 2: does it branch on conditions, run several sequential phases, or compose other skills? Yes means workflow. 3: otherwise, one entry point and one output means skill. Skills go in 3_intelligence/skill/ and workflows in 3_intelligence/workflow/.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <linearGradient id="ln" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="1140" y2="0"><stop stop-color="#6cb6ff"/><stop offset="1" stop-color="#c9a2ff"/></linearGradient>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Six examples on one line</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Internal loops don't move a skill to the right. An orchestrator calling the steps does.</text>
+
+    <!-- blurry zone -->
+    <rect x="490" y="112" width="220" height="196" rx="12" fill="#f0a35e" fill-opacity="0.08" stroke="#f0a35e" stroke-dasharray="5 5"/>
+    <text x="600" y="132" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">BLURRY ZONE</text>
+
+    <!-- axis -->
+    <line x1="60" y1="232" x2="1140" y2="232" stroke="url(#ln)" stroke-width="4" stroke-linecap="round"/>
+    <text x="60" y="270" fill="#6cb6ff" font-size="13" font-weight="700">SKILL</text>
+    <text x="60" y="290" fill="#a9bdd0" font-size="12">one trigger, one result</text>
+    <text x="1140" y="270" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="end">WORKFLOW</text>
+    <text x="1140" y="290" fill="#a9bdd0" font-size="12" text-anchor="end">an orchestrator sequences the steps</text>
+
+    <g font-size="12">
+      <!-- agent-reach -->
+      <circle cx="120" cy="232" r="8" fill="#6cb6ff"/>
+      <text x="120" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">agent-reach</text>
+      <text x="120" y="196" fill="#a9bdd0" text-anchor="middle">fetch a URL</text>
+      <!-- tdd -->
+      <circle cx="280" cy="232" r="8" fill="#6cb6ff"/>
+      <text x="280" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">tdd</text>
+      <text x="280" y="196" fill="#a9bdd0" text-anchor="middle">cycle runs inside</text>
+      <!-- diagnosing-bugs -->
+      <circle cx="420" cy="232" r="8" fill="#6cb6ff"/>
+      <text x="420" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">diagnosing-bugs</text>
+      <text x="420" y="196" fill="#a9bdd0" text-anchor="middle">loop runs inside</text>
+      <!-- packaged -->
+      <circle cx="600" cy="232" r="8" fill="#f0a35e"/>
+      <text x="600" y="162" fill="#f6f9fc" font-size="13" text-anchor="middle">search → analyze →</text>
+      <text x="600" y="180" fill="#f6f9fc" font-size="13" text-anchor="middle">summarize, as a skill</text>
+      <text x="600" y="200" fill="#a9bdd0" text-anchor="middle">skill to the caller</text>
+      <text x="600" y="262" fill="#a9bdd0" text-anchor="middle">workflow to its author</text>
+      <!-- project-profile -->
+      <circle cx="830" cy="232" r="8" fill="#c9a2ff"/>
+      <text x="830" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">project-profile</text>
+      <text x="830" y="196" fill="#a9bdd0" text-anchor="middle">sequential steps from a URL</text>
+      <!-- stock-weekly-summary -->
+      <circle cx="1040" cy="232" r="8" fill="#c9a2ff"/>
+      <text x="1040" y="176" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">stock-weekly-summary</text>
+      <text x="1040" y="196" fill="#a9bdd0" text-anchor="middle">skill per ticker, then report</text>
+    </g>
+
+    <!-- decision guide -->
+    <line x1="40" y1="330" x2="1160" y2="330" stroke="#2a3f58"/>
+    <text x="40" y="364" fill="#f6f9fc" font-size="18" font-weight="700">Where does a new one go? Ask in order.</text>
+
+    <g font-size="14">
+      <rect x="40" y="384" width="760" height="56" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="418" fill="#f6f9fc"><tspan fill="#f0a35e" font-weight="700">1 </tspan> Does an orchestrator call each step itself?</text>
+      <rect x="40" y="454" width="760" height="56" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="488" fill="#f6f9fc"><tspan fill="#f0a35e" font-weight="700">2 </tspan> Does it branch on conditions, run sequential phases, or compose other skills?</text>
+      <rect x="40" y="524" width="760" height="56" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="60" y="558" fill="#f6f9fc"><tspan fill="#f0a35e" font-weight="700">3 </tspan> Neither: one entry point and one output.</text>
+
+      <line x1="800" y1="412" x2="880" y2="412" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ag)"/>
+      <text x="840" y="404" fill="#a9bdd0" font-size="12" text-anchor="middle">yes</text>
+      <line x1="800" y1="482" x2="880" y2="482" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ag)"/>
+      <text x="840" y="474" fill="#a9bdd0" font-size="12" text-anchor="middle">yes</text>
+      <line x1="800" y1="552" x2="880" y2="552" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ag)"/>
+
+      <rect x="884" y="384" width="276" height="126" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="1022" y="436" fill="#c9a2ff" font-size="17" font-weight="700" text-anchor="middle">Workflow</text>
+      <text x="1022" y="462" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">3_intelligence/workflow/</text>
+      <rect x="884" y="524" width="276" height="56" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="1022" y="547" fill="#6cb6ff" font-size="17" font-weight="700" text-anchor="middle">Skill</text>
+      <text x="1022" y="569" fill="#a9bdd0" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">3_intelligence/skill/</text>
+    </g>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Placement on the line is illustrative. Examples and rules from the post's own setup.</text>
+  </g>
+</svg>

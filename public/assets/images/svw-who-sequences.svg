@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">A skill and a workflow differ in who calls the next step</title>
+  <desc id="desc">Two panels. Left, a skill: the caller invokes it once and gets one result back. Inside the skill, SKILL.md tells the model to search, analyze and summarize, looping back when needed; the caller never sees those steps. Right, a workflow, using the stock-weekly-summary example: an orchestrator calls step A, the weekly summary skill, once per ticker, checks each result, retries on a failure, then calls step B, which builds the HTML report. State, the ticker list and the per-ticker summaries, is carried between calls. A table below compares them. Who picks the next step: for a skill, the model reading the skill's instructions; for a workflow, the orchestrator. Calls the caller makes: one for a skill; one per step for a workflow. State between steps: kept inside one invocation for a skill; passed explicitly from step to step for a workflow. Illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a2ff"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="630" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same steps, different owner of the sequence</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The test is who calls the next step, not how many steps there are.</text>
+
+    <!-- SKILL panel -->
+    <rect x="40" y="112" width="540" height="300" rx="14" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="60" y="140" fill="#6cb6ff" font-size="13" font-weight="700">SKILL</text>
+    <rect x="64" y="210" width="140" height="70" rx="10" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="134" y="241" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Caller</text>
+    <text x="134" y="262" fill="#a9bdd0" font-size="12" text-anchor="middle">(orchestrator)</text>
+    <line x1="204" y1="228" x2="282" y2="228" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+    <text x="243" y="219" fill="#6cb6ff" font-size="12" text-anchor="middle">invoke once</text>
+    <line x1="284" y1="264" x2="206" y2="264" stroke="#6cb6ff" stroke-width="2" marker-end="url(#ab)"/>
+    <text x="243" y="284" fill="#6cb6ff" font-size="12" text-anchor="middle">one result</text>
+
+    <rect x="286" y="152" width="270" height="240" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="306" y="178" fill="#f6f9fc" font-size="13" font-family="ui-monospace,monospace">SKILL.md</text>
+    <g font-size="13" fill="#f6f9fc">
+      <rect x="306" y="194" width="150" height="34" rx="17" fill="#142337" stroke="#6cb6ff"/>
+      <text x="381" y="216" text-anchor="middle">1 search</text>
+      <rect x="306" y="250" width="150" height="34" rx="17" fill="#142337" stroke="#6cb6ff"/>
+      <text x="381" y="272" text-anchor="middle">2 analyze</text>
+      <rect x="306" y="306" width="150" height="34" rx="17" fill="#142337" stroke="#6cb6ff"/>
+      <text x="381" y="328" text-anchor="middle">3 summarize</text>
+    </g>
+    <line x1="381" y1="228" x2="381" y2="246" stroke="#6cb6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+    <line x1="381" y1="284" x2="381" y2="302" stroke="#6cb6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+    <path d="M456 323 C 520 323, 520 211, 460 211" fill="none" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ab)"/>
+    <text x="534" y="272" fill="#a9bdd0" font-size="11.5" text-anchor="middle">loop</text>
+    <text x="306" y="364" fill="#a9bdd0" font-size="12">The model follows the instructions.</text>
+    <text x="306" y="381" fill="#a9bdd0" font-size="12">The caller never sees these steps.</text>
+
+    <!-- WORKFLOW panel -->
+    <rect x="620" y="112" width="540" height="300" rx="14" fill="#0f1d2f" stroke="#c9a2ff"/>
+    <text x="640" y="140" fill="#c9a2ff" font-size="13" font-weight="700">WORKFLOW</text>
+    <text x="1140" y="140" fill="#6f8aa3" font-size="12" text-anchor="end">e.g. stock-weekly-summary</text>
+    <rect x="644" y="156" width="492" height="50" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="890" y="186" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Orchestrator</text>
+
+    <rect x="644" y="262" width="180" height="66" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="734" y="288" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Step A</text>
+    <text x="734" y="310" fill="#a9bdd0" font-size="12" text-anchor="middle">weekly summary skill</text>
+    <path d="M890 268 L918 295 L890 322 L862 295 Z" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="890" y="300" fill="#f6f9fc" font-size="12" text-anchor="middle">ok?</text>
+    <rect x="956" y="262" width="180" height="66" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="1046" y="288" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Step B</text>
+    <text x="1046" y="310" fill="#a9bdd0" font-size="12" text-anchor="middle">build HTML report</text>
+
+    <line x1="734" y1="206" x2="734" y2="258" stroke="#c9a2ff" stroke-width="2" marker-end="url(#ap)"/>
+    <text x="744" y="232" fill="#c9a2ff" font-size="12">call A per ticker</text>
+    <line x1="1046" y1="206" x2="1046" y2="258" stroke="#c9a2ff" stroke-width="2" marker-end="url(#ap)"/>
+    <text x="1036" y="232" fill="#c9a2ff" font-size="12" text-anchor="end">then call B</text>
+    <line x1="824" y1="295" x2="858" y2="295" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ag)"/>
+    <line x1="918" y1="295" x2="952" y2="295" stroke="#4f6780" stroke-width="1.5" marker-end="url(#ag)"/>
+    <path d="M890 322 C 890 346, 760 346, 748 332" fill="none" stroke="#4f6780" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ag)"/>
+    <text x="826" y="352" fill="#a9bdd0" font-size="11.5" text-anchor="middle">fail: retry</text>
+
+    <rect x="644" y="364" width="492" height="32" rx="8" fill="#2c2445"/>
+    <text x="890" y="385" fill="#c9a2ff" font-size="12.5" text-anchor="middle">state carried between calls: ticker list, per-ticker summaries</text>
+
+    <!-- comparison table -->
+    <g font-size="14">
+      <text x="300" y="448" fill="#6cb6ff" font-size="12" font-weight="700">SKILL</text>
+      <text x="760" y="448" fill="#c9a2ff" font-size="12" font-weight="700">WORKFLOW</text>
+      <line x1="40" y1="460" x2="1160" y2="460" stroke="#2a3f58"/>
+      <text x="40" y="486" fill="#a9bdd0">Who picks the next step</text>
+      <text x="300" y="486" fill="#f6f9fc">the model, reading the skill's instructions</text>
+      <text x="760" y="486" fill="#f6f9fc">the orchestrator</text>
+      <line x1="40" y1="500" x2="1160" y2="500" stroke="#2a3f58"/>
+      <text x="40" y="526" fill="#a9bdd0">Calls the caller makes</text>
+      <text x="300" y="526" fill="#f6f9fc">1</text>
+      <text x="760" y="526" fill="#f6f9fc">one per step</text>
+      <line x1="40" y1="540" x2="1160" y2="540" stroke="#2a3f58"/>
+      <text x="40" y="566" fill="#a9bdd0">State between steps</text>
+      <text x="300" y="566" fill="#f6f9fc">stays inside one invocation</text>
+      <text x="760" y="566" fill="#f6f9fc">passed explicitly from step to step</text>
+      <line x1="40" y1="580" x2="1160" y2="580" stroke="#2a3f58"/>
+    </g>
+    <text x="40" y="608" fill="#6f8aa3" font-size="12">Illustrative. Examples from the post: a search-analyze-summarize skill and the stock-weekly-summary workflow.</text>
+  </g>
+</svg>
