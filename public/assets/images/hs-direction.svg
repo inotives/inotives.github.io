@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Same Postgres, opposite direction</title>
+  <desc id="desc">Two pipelines. Hindsight: sessions, commits and documents are captured automatically on every Stop; an LLM extracts facts; a background job consolidates them into observations; another background job refreshes pages; pages are mirrored one way to disk as read-only markdown files with mode 0444. My wiki: a person or agent writes a page explicitly; it is reviewed from draft to published with an expected version; Postgres stores the page and its versions; chunks with full-text search and pgvector are derived from it; agents run hybrid search over MCP when they decide to. In Hindsight the markdown page is the output. In the wiki it is the input.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same Postgres, opposite direction</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">In my wiki the page is the source and search is derived. In Hindsight the page is a view an LLM writes over extracted facts.</text>
+
+    <text x="40" y="136" fill="#f0a35e" font-size="18" font-weight="700">Hindsight</text>
+    <g stroke="#f0a35e" stroke-width="1.5" fill="#1a2c44">
+      <rect x="40" y="152" width="196" height="72" rx="10"/>
+      <rect x="274" y="152" width="196" height="72" rx="10"/>
+      <rect x="508" y="152" width="196" height="72" rx="10"/>
+      <rect x="742" y="152" width="196" height="72" rx="10"/>
+      <rect x="976" y="152" width="184" height="72" rx="10"/>
+    </g>
+    <g fill="#f6f9fc" font-size="15">
+      <text x="56" y="183">Sessions, commits,</text><text x="56" y="205">documents</text>
+      <text x="290" y="183" font-weight="700">Facts</text><text x="290" y="205">LLM extracts</text>
+      <text x="524" y="183" font-weight="700">Observations</text><text x="524" y="205">LLM consolidates</text>
+      <text x="758" y="183" font-weight="700">Pages</text><text x="758" y="205">LLM refreshes</text>
+      <text x="992" y="183">Markdown on disk</text><text x="992" y="205">read-only, 0444</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)">
+      <line x1="238" y1="188" x2="272" y2="188"/>
+      <line x1="472" y1="188" x2="506" y2="188"/>
+      <line x1="706" y1="188" x2="740" y2="188"/>
+      <line x1="940" y1="188" x2="974" y2="188"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="40" y="250">automatic, on every Stop</text>
+      <text x="274" y="250">background, after retain</text>
+      <text x="508" y="250">background, per tag scope</text>
+      <text x="742" y="250">background, delta edits</text>
+      <text x="976" y="250">one-way mirror</text>
+    </g>
+
+    <line x1="40" y1="290" x2="1160" y2="290" stroke="#2a3f58" stroke-width="1"/>
+
+    <text x="40" y="336" fill="#6cb6ff" font-size="18" font-weight="700">My wiki in Postgres</text>
+    <g stroke="#6cb6ff" stroke-width="1.5" fill="#1a2c44">
+      <rect x="40" y="352" width="196" height="72" rx="10"/>
+      <rect x="274" y="352" width="196" height="72" rx="10"/>
+      <rect x="508" y="352" width="196" height="72" rx="10"/>
+      <rect x="742" y="352" width="196" height="72" rx="10"/>
+      <rect x="976" y="352" width="184" height="72" rx="10"/>
+    </g>
+    <g fill="#f6f9fc" font-size="15">
+      <text x="56" y="383">Person or agent</text><text x="56" y="405">writes a page</text>
+      <text x="290" y="383" font-weight="700">Review</text><text x="290" y="405">draft to published</text>
+      <text x="524" y="383" font-weight="700">Page + versions</text><text x="524" y="405">canonical rows</text>
+      <text x="758" y="383" font-weight="700">Chunks</text><text x="758" y="405">full-text + pgvector</text>
+      <text x="992" y="383">Hybrid search</text><text x="992" y="405">over MCP</text>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)">
+      <line x1="238" y1="388" x2="272" y2="388"/>
+      <line x1="472" y1="388" x2="506" y2="388"/>
+      <line x1="706" y1="388" x2="740" y2="388"/>
+      <line x1="940" y1="388" x2="974" y2="388"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13">
+      <text x="40" y="450">explicit, when it matters</text>
+      <text x="274" y="450">expected_version check</text>
+      <text x="508" y="450">source of truth</text>
+      <text x="742" y="450">derived, rebuildable</text>
+      <text x="976" y="450">when the agent asks</text>
+    </g>
+
+    <text x="40" y="500" fill="#c9a2ff" font-size="15">Both store in Postgres with full-text and vector search. What differs is who writes the durable layer, and when.</text>
+    <text x="40" y="532" fill="#a9bdd0" font-size="12">Sources: Hindsight docs (retain, observations, pages) and hindsight-cli/src/commands/fs/sync.rs at commit fe2a6dd; wiki design from my 14 Oct and 28 Nov 2026 notes.</text>
+  </g>
+</svg>
