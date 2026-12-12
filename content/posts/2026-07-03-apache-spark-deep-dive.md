@@ -3,7 +3,7 @@ title: "Apache Spark in 2026: The Compute Engine That 80% of Fortune 500 Still R
 date: 2026-07-03
 tags: [apache-spark, big-data, distributed-computing, data-engineering, sdp, machine-learning]
 series: data-engineering
-summary: "Spark handles petabytes per job, runs on 80% of Fortune 500, and just got Declarative Pipelines in version 4.1. But the modern data stack shifted from ETL to ELT, and for sub-1TB analytics dbt + Snowflake wins. Here's where Spark still matters, where it doesn't, and what SDP changes."
+summary: "Spark handles petabytes per job, is used by the project's count at 80% of the Fortune 500, and just got Declarative Pipelines in version 4.1. But the modern data stack shifted from ETL to ELT, and for sub-1TB analytics dbt + Snowflake wins. Here's where Spark still matters, where it doesn't, and what SDP changes."
 ---
 
 Apache Spark is a unified analytics engine for large-scale data processing. Created at UC Berkeley's AMPLab in 2009, open-sourced in 2010, Apache 2.0 license. 43,546 GitHub stars, 29,267 forks. Primarily Scala (71M bytes of code), with Python (17M), Java (7M), and Jupyter notebooks (4.5M). The latest release is Spark 4.1 (December 2025), which introduced Spark Declarative Pipelines (SDP).
@@ -37,7 +37,7 @@ Catalyst automatically optimizes query plans using rule-based and cost-based opt
 
 ## Who uses it
 
-80% of Fortune 500. Netflix uses it for recommendation engines and A/B testing. Uber for real-time fraud detection and pricing. Airbnb for search ranking. Apple for ML pipelines. Goldman Sachs for risk analytics. NASA for scientific data processing.
+The Apache Spark project says 80% of the Fortune 500 use it. Netflix uses it for recommendation engines and A/B testing. Uber for real-time fraud detection and pricing. Airbnb for search ranking. Apple for ML pipelines. Goldman Sachs for risk analytics. NASA for scientific data processing.
 
 ## The ETL to ELT shift
 
@@ -192,3 +192,4 @@ Spark processes the massive datasets that train ML models. MLlib provides distri
 3. Spark SQL Programming Guide: https://spark.apache.org/docs/latest/sql-programming-guide.html
 4. Spark Data Sources: https://spark.apache.org/docs/latest/sql-data-sources.html
 5. Spark MLlib: https://spark.apache.org/mllib/
+6. Apache Spark homepage ("80% of the Fortune 500"): https://spark.apache.org/
