@@ -109,6 +109,8 @@ Hard deletes are dangerous for financial data.
 
 Sometimes you need them for retention rules or privacy obligations. For reporting facts, mappings, review items, and corrections, the safer default is soft delete.
 
+The examples here use `asset_mappings`, whose full definition is under "Version rows when meaning can change" below. Create that table first if you are running the SQL in order.
+
 A soft-deleted row stays in the table:
 
 ```sql
@@ -176,12 +178,7 @@ end;
 $$;
 ```
 
-Add the reason column:
-
-```sql
-alter table asset_mappings
-add column deletion_reason text;
-```
+The reason needs its own column, `deletion_reason text`. The full `asset_mappings` definition below already has it.
 
 In crypto analytics, this is useful for delistings, provider mapping cleanup, retired manual overrides, and invalid reference data.
 
@@ -363,6 +360,7 @@ Then store the line items used for the filing:
 ```sql
 create table regulatory_report_line_items (
   report_run_id text not null references regulatory_report_runs(report_run_id),
+  line_item_id bigserial primary key,
   line_number text not null,
   canonical_asset_id text,
   amount_usd numeric(38, 8) not null,
@@ -370,9 +368,11 @@ create table regulatory_report_line_items (
   source_record_ids text[] not null,
   calculation_version text not null,
   created_at timestamptz not null default now(),
-  primary key (report_run_id, line_number, canonical_asset_id)
+  unique nulls not distinct (report_run_id, line_number, canonical_asset_id)
 );
 ```
+
+`canonical_asset_id` is null for lines that aren't about one asset, such as totals, so it can't be part of a primary key: Postgres forces primary key columns to `not null`. The unique constraint with `nulls not distinct` (Postgres 15+) still allows only one null-asset row per line.
 
 This is the table you want when someone asks:
 
