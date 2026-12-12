@@ -47,7 +47,7 @@ The system ships as a Python CLI (`akw`) plus session hooks. The lifecycle is in
 | Hook | What it does |
 |---|---|
 | `SessionStart` | Opens a session, persists `AKW_SESSION_ID`, returns recent project summaries |
-| `SessionEnd` | Blocks exit or `/new` until the agent saves a summary with `akw session close` |
+| `SessionEnd` | Checks for a saved summary and reminds the agent to write one with `akw session close` |
 
 There is no turn-level capture. No buffering prompts and responses. The agent writes one durable markdown summary at session close using `akw session close --content-file summary.md`. This is simpler, more reliable, and avoids the complexity of incremental turn assembly.
 
@@ -157,7 +157,7 @@ The old `akw group` commands are deprecated aliases. `akw group end` now fails w
 
 The three-tier system maps to how knowledge actually matures:
 
-1. **Close every session with a summary** — the `SessionEnd` hook refuses to let you exit or open a new session until the agent saves a summary with `akw session close`
+1. **Close every session with a summary**: the `SessionEnd` hook reminds the agent to save one with `akw session close`. In Claude Code the hook can't stop the session from ending, so the summary still depends on the agent acting on the reminder; Codex and OpenCode hooks may behave differently
 2. **Start every session with context** — `akw session start --json` returns the latest project summaries so the agent knows what happened recently
 3. **Curate intentionally** — review drafts in Obsidian, synthesize into knowledge pages, promote patterns to skills
 4. **Reuse across sessions** — skills load on demand, search returns relevant knowledge, project summaries compound
