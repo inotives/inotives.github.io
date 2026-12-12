@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Data quality checks are the cheap tripwires that stop bad crypto data before it reaches dashboards, agents, and reports. The useful checks are boring: row counts, freshness, uniqueness, nulls, relationships, accepted values, and a few business rules that encode how the domain actually works."
 ---
 
-# Data Quality Checks: The Boring Layer That Saves Pipelines
-
 Data quality checks are not glamorous. They are not a platform strategy. They are not a new architecture.
 
 They are the small assertions that stop a pipeline from quietly lying.
@@ -112,6 +110,8 @@ Those checks are enough. More would be decoration.
 
 This matters because `market-pipe` can ingest from `agent-pipe`. If the local store has weak identity, the warehouse inherits that weakness. If local reruns duplicate records, dbt tests later catch symptoms, but the bug started earlier.
 
+![Illustrative: the same three CoinGecko records (coins/bitcoin, coins/ethereum, coins/solana) are written to agent-pipe's SQLite store and the run is retried. With local_id = uuid4(), every write gets a new id, the rerun inserts, and the store holds 6 rows for 3 records; the problem shows up later as a failing unique test in market-pipe. With local_id = hash(project_id, entity, source key), the rerun computes the same ids and upserts, payload and metadata are replaced in place, and the store still holds 3 rows, which is checked at ingestion.](/assets/images/dqc-rerun-identity.svg)
+
 Quality checks should sit as close as possible to the point where the assumption is created.
 
 ## The crypto checks I would add first
@@ -179,6 +179,8 @@ where price_usd < 0
 
 That is a complete test. It is boring and good.
 
+![Illustrative: five rows from coingecko_mart__prices, all from provider coingecko at 09:00 UTC on 2026-07-18: btc BTC 97,250.10, eth ETH 3,412.55, sol SOL 168.20, usdc USDC 1.00, and pepe PEPE -0.0000121. The singular test selects asset_id, provider, symbol, price_usd and observed_at where price_usd < 0. On this batch it returns 1 row, the pepe row, so the test fails and shows the asset, price and timestamp to debug. On a clean batch it returns 0 rows and the test passes.](/assets/images/dqc-failing-rows.svg)
+
 If the project later needs richer validation across files, Spark, or multiple warehouses, Great Expectations, Soda, Deequ, or Data Contract CLI can enter. But I would not start there. A pile of simple SQL tests in dbt will catch the first class of failures with almost no new machinery.
 
 ## Tests are not observability
@@ -188,6 +190,8 @@ There is one trap: treating checks as the whole data quality system.
 Checks enforce known rules. Observability catches unexpected behavior.
 
 You need both eventually, but not at the same time and not everywhere. A dbt `not_null` test catches a required field going missing. It will not tell you that CoinGecko returned 40% fewer coins than usual unless you wrote a row-count threshold. It will not know that a daily file usually arrives by 00:15 UTC unless you track freshness. It will not spot distribution drift unless you measure distributions over time.
+
+![Illustrative: daily row counts for coingecko_stg__coins_list from Jul 12 to Jul 18 are 17,612, 17,618, 17,625, 17,631, 17,640, 17,646, then 10,588, which is 40% below the 17,628 median of the six days before. not_null on coingecko_id, unique on coingecko_id and row count > 0 pass on all seven days. A threshold of at least 80% of the median of prior days, a floor of 14,102 rows, passes the first six days and fails on Jul 18. The 80% floor is one possible threshold, not a dbt default.](/assets/images/dqc-row-count-drop.svg)
 
 Start with checks. Add observability where the table is important enough and failure patterns are not fully predictable.
 
