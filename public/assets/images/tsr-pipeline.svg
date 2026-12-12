@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Tool selection as a retrieval pipeline for one market-data request</title>
+  <desc id="desc">The request is: why did the BTC/USDT disagreement alert fire? The catalogue holds six tools: get_price_disagreement, get_provider_freshness, get_raw_response_status and query_daily_market_mart are read-only; query_raw_provider_table reads raw tables; open_data_incident has a side effect. Step 1, the policy filter removes query_raw_provider_table, because raw tables are denied, and open_data_incident, because the caller has no write scope, before any ranking. Step 2 ranks the remaining four with illustrative scores: get_price_disagreement 0.94, get_provider_freshness 0.76, get_raw_response_status 0.62, query_daily_market_mart 0.48. If the top score is low or the top two are too close, the selector abstains: it asks for the missing ID, routes to a person or calls a discovery tool. Step 3, constrained decoding produces get_price_disagreement with run_id run_92 and symbol BTC/USDT; the decoder can only emit candidate tools and schema-valid arguments. Step 4, the tool server checks that run_92 exists and belongs to this alert and that the caller's scope allows the production mart. Step 5, the call executes and returns a result with freshness and provenance: a 125 bps gap, with the Coinbase observation 18 minutes old.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Six tools in, one call out</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Request: "Why did the BTC/USDT disagreement alert fire?" Policy shrinks the catalogue before the model sees anything.</text>
+
+    <!-- catalogue -->
+    <rect x="40" y="114" width="330" height="260" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="58" y="142" fill="#a9bdd0" font-size="13" font-weight="700">CATALOGUE · 6 TOOLS</text>
+    <g font-size="13" font-family="ui-monospace,Menlo,monospace">
+      <text x="58" y="176" fill="#f6f9fc">get_price_disagreement</text>
+      <text x="58" y="206" fill="#f6f9fc">get_provider_freshness</text>
+      <text x="58" y="236" fill="#f6f9fc">get_raw_response_status</text>
+      <text x="58" y="266" fill="#f6f9fc">query_daily_market_mart</text>
+      <text x="58" y="296" fill="#f0a35e">query_raw_provider_table</text>
+      <text x="58" y="326" fill="#f0a35e">open_data_incident</text>
+    </g>
+    <g font-size="11" text-anchor="end">
+      <text x="354" y="176" fill="#6cb6ff">read</text>
+      <text x="354" y="206" fill="#6cb6ff">read</text>
+      <text x="354" y="236" fill="#6cb6ff">read</text>
+      <text x="354" y="266" fill="#6cb6ff">read</text>
+      <text x="354" y="296" fill="#f0a35e">raw</text>
+      <text x="354" y="326" fill="#f0a35e">write</text>
+    </g>
+    <text x="58" y="356" fill="#6f8aa3" font-size="12">each entry: owner, domain, risk, scopes</text>
+
+    <line x1="372" y1="244" x2="404" y2="244" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- policy filter -->
+    <rect x="410" y="114" width="300" height="260" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="428" y="146" fill="#f0a35e" font-size="24" font-weight="700">1</text>
+    <text x="452" y="144" fill="#f6f9fc" font-size="15" font-weight="700">Policy filter</text>
+    <text x="428" y="174" fill="#a9bdd0" font-size="13">caller: data-quality reviewer,</text>
+    <text x="428" y="193" fill="#a9bdd0" font-size="13">read-only scope</text>
+    <text x="428" y="228" fill="#f6f9fc" font-size="13">removed before ranking:</text>
+    <g font-size="12.5">
+      <text x="428" y="256" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" text-decoration="line-through">query_raw_provider_table</text>
+      <text x="428" y="275" fill="#6f8aa3">raw tables denied</text>
+      <text x="428" y="304" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" text-decoration="line-through">open_data_incident</text>
+      <text x="428" y="323" fill="#6f8aa3">side effect, no write scope</text>
+    </g>
+    <text x="428" y="356" fill="#6f8aa3" font-size="12">4 tools left</text>
+
+    <line x1="712" y1="244" x2="744" y2="244" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- rank -->
+    <rect x="750" y="114" width="410" height="260" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="768" y="146" fill="#6cb6ff" font-size="24" font-weight="700">2</text>
+    <text x="792" y="144" fill="#f6f9fc" font-size="15" font-weight="700">Rank candidates</text>
+    <g font-size="12" font-family="ui-monospace,Menlo,monospace">
+      <text x="768" y="182" fill="#f6f9fc">get_price_disagreement</text>
+      <text x="768" y="216" fill="#a9bdd0">get_provider_freshness</text>
+      <text x="768" y="250" fill="#a9bdd0">get_raw_response_status</text>
+      <text x="768" y="284" fill="#a9bdd0">query_daily_market_mart</text>
+    </g>
+    <g>
+      <rect x="962" y="170" width="141" height="16" rx="4" fill="#6cb6ff"/>
+      <rect x="962" y="204" width="114" height="16" rx="4" fill="#2f5a85"/>
+      <rect x="962" y="238" width="93" height="16" rx="4" fill="#2f5a85"/>
+      <rect x="962" y="272" width="72" height="16" rx="4" fill="#2f5a85"/>
+    </g>
+    <g font-size="12" fill="#f6f9fc">
+      <text x="1109" y="183" font-weight="700">0.94</text>
+      <text x="1082" y="217">0.76</text>
+      <text x="1061" y="251">0.62</text>
+      <text x="1040" y="285">0.48</text>
+    </g>
+    <line x1="768" y1="306" x2="1142" y2="306" stroke="#2a3f58"/>
+    <text x="768" y="330" fill="#c9a2ff" font-size="12.5" font-weight="700">Abstain if the top score is low or the top two are close:</text>
+    <text x="768" y="350" fill="#a9bdd0" font-size="12.5">ask for the missing ID, route to a person,</text>
+    <text x="768" y="368" fill="#a9bdd0" font-size="12.5">or call a low-risk discovery tool.</text>
+
+    <!-- connector to bottom row -->
+    <path d="M955 376 V404 H205 V430" fill="none" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="580" y="398" fill="#6f8aa3" font-size="12" text-anchor="middle">top candidate</text>
+
+    <!-- constrained call -->
+    <rect x="40" y="436" width="350" height="160" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="58" y="468" fill="#6cb6ff" font-size="24" font-weight="700">3</text>
+    <text x="82" y="466" fill="#f6f9fc" font-size="15" font-weight="700">Constrained call</text>
+    <g font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">
+      <text x="58" y="498">get_price_disagreement(</text>
+      <text x="78" y="517">run_id="run_92",</text>
+      <text x="78" y="536">symbol="BTC/USDT")</text>
+    </g>
+    <text x="58" y="566" fill="#a9bdd0" font-size="12.5">Decoder can only emit candidate tools</text>
+    <text x="58" y="584" fill="#a9bdd0" font-size="12.5">and schema-valid arguments.</text>
+
+    <line x1="392" y1="516" x2="424" y2="516" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- server check -->
+    <rect x="430" y="436" width="340" height="160" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="448" y="468" fill="#c9a2ff" font-size="24" font-weight="700">4</text>
+    <text x="472" y="466" fill="#f6f9fc" font-size="15" font-weight="700">Server-side check</text>
+    <text x="448" y="500" fill="#a9bdd0" font-size="13">run_92 exists and belongs to this alert</text>
+    <text x="448" y="524" fill="#a9bdd0" font-size="13">caller scope allows production-mart</text>
+    <text x="448" y="566" fill="#6f8aa3" font-size="12.5">Valid JSON is not proof of a valid call.</text>
+    <text x="448" y="584" fill="#6f8aa3" font-size="12.5">The tool server has the final say.</text>
+
+    <line x1="772" y1="516" x2="804" y2="516" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- execute -->
+    <rect x="810" y="436" width="350" height="160" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="828" y="468" fill="#f0a35e" font-size="24" font-weight="700">5</text>
+    <text x="852" y="466" fill="#f6f9fc" font-size="15" font-weight="700">Execute, return typed result</text>
+    <text x="828" y="500" fill="#f6f9fc" font-size="13">gap: 125 bps</text>
+    <text x="828" y="524" fill="#f6f9fc" font-size="13">Coinbase observation: 18 min old</text>
+    <text x="828" y="566" fill="#a9bdd0" font-size="12.5">Freshness and provenance feed the</text>
+    <text x="828" y="584" fill="#a9bdd0" font-size="12.5">next turn's retrieval query.</text>
+
+    <text x="40" y="632" fill="#6f8aa3" font-size="12">Illustrative. Tools, scores and result values from the post's market-data agent example.</text>
+  </g>
+</svg>
