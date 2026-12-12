@@ -5,8 +5,6 @@ tags: [axo, agent-experience, application-design, agent-goals, workflow-design, 
 summary: "AXO (Agent Experience Optimization) goes beyond API connection. It's the full design architecture that ensures agents achieve their goals smoothly in your application. Like UX optimizes for human goals, AXO optimizes for agent goals. Here's what it means and how to implement it."
 ---
 
-# AXO: Agent Experience Optimization — The Design Architecture Your App Is Missing
-
 Most people think connecting an agent to your API is enough. Expose an endpoint, write some docs, ship it.
 
 That's like putting a door on a building and calling it accessible. The door exists. But can someone in a wheelchair actually get through it? Can they find the right room? Can they accomplish what they came for?
@@ -29,6 +27,8 @@ Three layers:
 | **AXO** | Full goal path is optimized | Agent can achieve its goal |
 
 Most apps stop at layer 1 or 2. AXO is layer 3 — where the real value lives.
+
+![Three layers drawn as rising steps. Layer 1, API: endpoint exists, agent can call it, "Can I call it?". Layer 2, MCP: tool is discoverable, agent can find and understand it, "Can I find it and know what it does?". Layer 3, AXO: full goal path is optimized, agent can achieve its goal, "Can I finish what I came for?". Most apps stop at layer 1 or layer 2.](/assets/images/axo-three-layers.svg)
 
 ## The Agent Goal Path
 
@@ -117,6 +117,10 @@ Agent Goal: ACHIEVED
 Agent Experience: Excellent
 Agent Retries: Will use again
 ```
+
+Laid over the eight stages, the first run never gets past authentication. The second touches four stages and finishes.
+
+![The eight goal-path stages with what AXO adds at each: 1 Discovery (Agent Card, semantic tags, registry listing), 2 Understanding (tool docs, examples, schemas), 3 Auth (simple auth flow, clear errors, token handling), 4 Matching (granular tools, flexible params, several routes), 5 Errors (typed errors, retry guidance, fallbacks), 6 State (idempotent calls, stateless design, checkpoints), 7 Completion (success signal, receipt, audit trail), 8 Feedback (structured reply, next steps, integrations). API connection only: stages 1 and 2 skipped, POST /api/orders returns 401, wrong token returns 403, agent gives up at stage 3, stages 4 to 8 never reached, 2 calls, 2 errors, goal failed. With AXO: stage 1 Agent Card for office supplies, 500k+ products, MCP server; stage 3 OAuth with scopes products:read and orders:write; stage 4 search paper, add 5 to cart, check delivery in 3 calls; stage 7 POST /api/orders returns order_id, confirmation and tracking_url; stages 2, 5, 6 and 8 not exercised; goal achieved.](/assets/images/axo-goal-path.svg)
 
 ## The AXO Framework
 
@@ -233,7 +237,7 @@ API: {
   "tracking_url": "https://track.example.com/ORD-12345",
   "receipt": "https://receipt.example.com/ORD-12345.pdf"
 }
-Agent: "Order confirmed. I can tell the user it arrives Thursday."
+Agent: "Order confirmed. I can tell the user it arrives Tuesday."
 ```
 
 ## AXO Metrics
