@@ -1,14 +1,14 @@
 # Articles without illustrations — inotives.github.io
 
-First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on branch `post/illustrate-old-articles`. "Illustration" means an image reference in the article body (SVG/PNG/JPG in `public/assets/images/`, any Markdown image, any `<img>` tag, or a Mermaid diagram).
+First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on branch `post/illustrate-old-articles`, then on `post/illustrate-remaining-articles`. "Illustration" means an image reference in the article body (SVG/PNG/JPG in `public/assets/images/`, any Markdown image, any `<img>` tag, or a Mermaid diagram).
 
 - **Total posts:** 265
-- **With at least one illustration:** 137
-- **Without any illustration:** 128
+- **With at least one illustration:** 228
+- **Without any illustration:** 37 (one of them, `2026-11-29-skills-over-mcp.md`, is a paused draft)
 
 ## Progress (as of 2026-12-12)
 
-44 posts illustrated on `post/illustrate-old-articles` (not yet merged), two or three house-style SVG figures each, one commit per post. Clear-cut errors found along the way (arithmetic, contradictions, dead links, broken code, duplicate title headings) were fixed in the same or a follow-up commit.
+44 posts illustrated on `post/illustrate-old-articles` (merged in PR #131), two or three house-style SVG figures each, one commit per post. Clear-cut errors found along the way (arithmetic, contradictions, dead links, broken code, duplicate title headings) were fixed in the same or a follow-up commit.
 
 | Date | Title | File |
 |---|---|---|
@@ -56,6 +56,10 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 | 2026-09-01 | How to Engineer an AI Agent That Works in a Real Business | `2026-09-01-engineering-ai-agents-real-business-context.md` |
 | 2026-09-07 | A Private Memory Vault for a Hermes Agent Fleet | `2026-09-07-private-memory-vault-hermes-agent-fleet.md` |
 | 2026-09-16 | dbt vs Lakeflow Declarative Pipelines for a Databricks Warehouse | `2026-09-16-dbt-vs-lakeflow-declarative-pipelines.md` |
+
+### Second branch: `post/illustrate-remaining-articles` (2026-12-12)
+
+91 more posts illustrated: the Grafana post first, then nine batches of ten, longest remaining posts first. Each batch ran as ten parallel agents (one post and one figure prefix each); every figure was checked as XML and looked at in a render before commit, and each post is its own commit. Clear-cut errors were fixed in the same commit; everything that needs a source or a decision is listed under the batch headings in "Open follow-ups" below.
 
 ### Open follow-ups (not fixed, need a human decision or source)
 
@@ -168,104 +172,67 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 - **`2026-08-02-late-arriving-data-product-decision.md`:** dbt example filters to the last 24 hours with no `is_incremental()` guard (a first run or full refresh builds one day); `min_by`/`max_by` not in BigQuery or Postgres; publish at 10:05 vs watermark at 10:10 slightly ambiguous.
 - **`2026-05-20-codegraph-for-agentic-codebase-work.md`:** sources section has no `## References` heading and uses bare URLs.
 
+#### From `post/illustrate-remaining-articles` (batch 9)
+
+- **`2026-05-28-ai-work-intensification-layoffs.md`:** "113,000 year-to-date" and "48–61% cite AI" not found (Challenger: 123,653 YTD tech cuts, AI in 22% of 2026 cuts; Layoffs.fyi: 33% of events, ~72% by headcount); Oracle listed under May but cut around March 31, and "10,000–30,000" is a TD Cowen estimate (later reports ~21,000); "AI-native pods" (PayPal) and Wix "xEngineer" unverified; brain-fry "less burnout than non-AI users" only loosely supported; the GenAI Wall study doesn't find "absorbed by expanded scope"; BCG's 10–15% is elimination over ~5 years, not 2–3; Prince and Challenger quotes second-hand; Andreessen, Deutsche Bank, Yale/Goldman, Gartner 90%-by-2030, Australia psychosocial-hazard and the three-layer split unchecked; no `## References` section.
+- **`2026-06-20-ponytail-lazy-senior-dev-skill.md`:** token math inconsistent (610 × 10% = 61 vs "~67"; "~93%" / "~95%" / "~5% remaining"; context-mode "90%" vs "98%"); benchmark used Haiku 4.5 only; "41.2k stars" unverifiable (~209k now); Ponytail 5 has new numbers and a 7-rung ladder (update note?).
+- **`2026-08-06-okf-v02-agent-memory-trust-layer.md`:** `generated.by: researcher-agent` doesn't follow the `<producer>/<version>` convention; the Attested Computation's SQL isn't a fenced code block as §10.3 asks; `archived → deprecated` is a proposed mapping (no `archived` folder in Strata).
+- **`2026-06-25-agent-side-analytics-landscape.md`:** "GPTBot from Claude from Gemini" (Gemini has no crawler of its own); "Microsoft behind OpenAPI" (OpenAPI Initiative, from Swagger); "Apple behind the App Store" as a standard is loose; Cloudflare reference is the blog home page; "35.3%" vs the paper's "roughly 35%".
+- **`2026-08-03-evaluate-transitions-not-final-answers.md`:** YAML uses statuses `returned` and `accepted`, which AgentRig doesn't have (same as the graph engineering post).
+- **`2026-07-21-agent-readable-data-pipelines.md`:** the example status output ("missing required field coingecko_id") and the run log (`row_count_below_minimum`) report different failures for the same run id.
+- **`2026-07-20-dbt-small-crypto-projects.md`:** "three staging models, two marts" vs the folder tree's two staging and three marts; balances mart mentioned but absent from the tree.
+- **`2026-05-15-stock-market-close-summary-detailed-steps.md`:** sell-side example row dated May 21, after the May 15 post date; no external links or `## References` section.
+- **`2026-07-20-when-agents-should-not-touch-your-database.md`:** `agent_reader` is `nologin`, so a separate login role must be granted membership (not stated).
+
 ## Remaining by month
 
 | Month | Without illustrations |
 |---|---:|
-| 2026-05 | 14 |
-| 2026-06 | 31 |
-| 2026-07 | 54 |
-| 2026-08 | 17 |
-| 2026-09 | 10 |
-| 2026-11 | 2 |
+| 2026-05 | 4 |
+| 2026-06 | 11 |
+| 2026-07 | 17 |
+| 2026-08 | 4 |
+| 2026-11 | 1 |
 
 ## Next batch — the longest remaining posts
 
-1. 2026-05-22 — **Grafana in Agentic Workflows: Observability, Dashboards via MCP, and Common Patterns** (2,021 words)
-2. 2026-09-03 — **When an AI Agent Makes a Wrong Move: An Incident Response Playbook** (1,982 words)
-3. 2026-07-31 — **Is Kubernetes a Must for Data Engineers?** (1,964 words)
-4. 2026-07-28 — **Partitioning, Indexing, and Caching for Faster Crypto Queries** (1,958 words)
-5. 2026-06-17 — **Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity** (1,957 words)
-6. 2026-07-04 — **Production PDF Handling for RAG: Why Text Extraction Fails and What to Do Instead** (1,955 words)
-7. 2026-09-02 — **AI Agents Need Expiring Permissions, Not Permanent Access** (1,953 words)
-8. 2026-06-15 — **Web Scraping for AI Agents: Why Your webfetch Keeps Failing and What to Use Instead** (1,940 words)
-9. 2026-08-19 — **Data Engineering in 30 Days, Day 30: Build the Capstone and Choose a Direction** (1,923 words)
-10. 2026-07-28 — **Self-Healing, Auto-Scaling Crypto Data Pipelines** (1,921 words)
+1. 2026-07-22 — **Quarantine Tables: Where Bad Crypto Data Should Go** (1,220 words)
+2. 2026-06-01 — **The Provider Mesh: Why AI Agents Are Becoming a Network of Specialists** (1,211 words)
+3. 2026-05-10 — **OpenCode Alongside Claude Code: Two Agents, One Workflow** (1,205 words)
+4. 2026-05-24 — **Bumblebee — Supply-Chain Security Scanning in Daily Coding Workflows** (1,202 words)
+5. 2026-07-01 — **Enterprise AI's Split Screen: What Separates Winners From Losers in 2026** (1,195 words)
+6. 2026-07-06 — **The Right Tools at the Right Time: Why Context Matters More Than Capability** (1,182 words)
+7. 2026-07-03 — **n8n: The Low-Code Platform With 195K GitHub Stars That Isn't What You Think** (1,176 words)
+8. 2026-07-06 — **Agent-Rig: Filesystem-First Multi-Agent Workspaces That Actually Catch Bugs** (1,164 words)
+9. 2026-05-15 — **How the Pre-Market Summary Pipeline Works** (1,162 words)
+10. 2026-06-09 — **Apple Finally Gets It: Siri AI at WWDC 2026 and Why They Came Right on Time** (1,144 words)
 
-## Full remaining list — oldest first (128)
+## Full remaining list — oldest first (37)
 
 | Date | Title | Words | File |
 |---|---|---:|---|
-| 2026-05-02 | What Are Agent Harnesses? | 1,558 | `2026-05-02-what-are-agent-harnesses.md` |
-| 2026-05-06 | So You Want to Be an Agentic Engineer: Role, Learning Path, and Market in 2026 | 1,373 | `2026-05-06-agent-operator-learning-path.md` |
 | 2026-05-10 | OpenCode Alongside Claude Code: Two Agents, One Workflow | 1,205 | `2026-05-10-opencode-alongside-claude-code.md` |
-| 2026-05-12 | Building agent-knowledge: A Persistent Memory System for AI Agents | 1,381 | `2026-05-12-agent-knowledge-plugin.md` |
 | 2026-05-12 | AirLLM: Running 70B Models on a 4GB GPU (But Pack a Lunch) | 800 | `2026-05-12-airllm-deep-research.md` |
 | 2026-05-15 | How the Pre-Market Summary Pipeline Works | 1,162 | `2026-05-15-pre-market-summary-pipeline.md` |
-| 2026-05-15 | Stock Market Close Summary: Detailed Steps | 1,228 | `2026-05-15-stock-market-close-summary-detailed-steps.md` |
-| 2026-05-19 | RTK: The Token Killer for Agentic Workflows | 1,636 | `2026-05-19-rtk-token-killer-for-agentic-workflows.md` |
-| 2026-05-20 | CodeGraph for Agentic Codebase Work | 1,336 | `2026-05-20-codegraph-for-agentic-codebase-work.md` |
-| 2026-05-20 | Graphify for Agentic Knowledge Work | 1,719 | `2026-05-20-graphify-for-agentic-knowledge-work.md` |
-| 2026-05-22 | Grafana in Agentic Workflows: Observability, Dashboards via MCP, and Common Patterns | 2,021 | `2026-05-22-grafana-in-agentic-workflows.md` |
-| 2026-05-23 | Context Degradation in AI Coding Sessions — What It Looks Like and How We Work Around It | 1,553 | `2026-05-23-context-degradation-in-coding-sessions.md` |
 | 2026-05-24 | Bumblebee — Supply-Chain Security Scanning in Daily Coding Workflows | 1,202 | `2026-05-24-bumblebee-supply-chain-scanner.md` |
-| 2026-05-28 | AI Isn't Cutting Work — It's Intensifying It. The Layoff Data Proves Both. | 1,228 | `2026-05-28-ai-work-intensification-layoffs.md` |
 | 2026-06-01 | The Provider Mesh: Why AI Agents Are Becoming a Network of Specialists | 1,211 | `2026-06-01-provider-mesh-agent-delegation.md` |
-| 2026-06-02 | The AI Cost Reckoning Is Here — Local Inference Is the Only Escape Hatch | 1,662 | `2026-06-02-ai-inference-cost-crisis-local-models.md` |
-| 2026-06-05 | Free Comments on a Static Site: Giscus + Discussion-to-Issue Pipeline | 1,497 | `2026-06-05-giscus-comments-discussions-to-issues.md` |
-| 2026-06-08 | Crypto Asset Data: Why Clean Data is the Difference Between an Agent That Works and One That Hallucinates | 1,330 | `2026-06-08-crypto-asset-data-cleanup-agentic-spaces.md` |
 | 2026-06-09 | Apple Finally Gets It: Siri AI at WWDC 2026 and Why They Came Right on Time | 1,144 | `2026-06-09-apple-wwdc-2026-siri-ai-personal-assistant.md` |
-| 2026-06-09 | Your AI Agent Needs a Passport: Why Blockchain Identity is the Missing Layer for Agentic Commerce | 1,734 | `2026-06-09-crypto-agent-identity-blockchain-anchored.md` |
-| 2026-06-12 | Loop Engineering: Stop Prompting Agents, Start Building Systems That Prompt Them | 1,788 | `2026-06-12-loop-engineering-patterns.md` |
-| 2026-06-13 | Claude Fable 5 Got Jailbroken in 48 Hours, Then the US Government Shut It Down | 1,743 | `2026-06-13-claude-fable-5-jailbreak-government-shutdown.md` |
-| 2026-06-15 | Web Scraping for AI Agents: Why Your webfetch Keeps Failing and What to Use Instead | 1,940 | `2026-06-15-web-scraping-tools-for-ai-agents.md` |
-| 2026-06-17 | Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity | 1,957 | `2026-06-17-agent-identity-revocation-problem.md` |
 | 2026-06-18 | DBX: The Agent-Reach for Databases | 671 | `2026-06-18-dbx-agent-reach-for-databases.md` |
 | 2026-06-19 | From Puppeteer to Agent-Reach: My Web Scraping Evolution | 1,009 | `2026-06-19-from-puppeteer-to-agent-reach-my-web-scraping-evolution.md` |
-| 2026-06-19 | My Agentic Development Stack: The Seven Tools That Actually Work Together | 1,380 | `2026-06-19-my-agentic-development-stack.md` |
 | 2026-06-19 | Stop Chasing Models, Start Building Harnesses | 888 | `2026-06-19-stop-chasing-models-start-building-harnesses.md` |
-| 2026-06-20 | Ponytail: The Lazy Senior Dev Skill for Your AI Agent | 1,221 | `2026-06-20-ponytail-lazy-senior-dev-skill.md` |
-| 2026-06-20 | Securing Your Local AI Agent: Why VPN Isn't Enough Anymore | 1,303 | `2026-06-20-securing-your-local-ai-agent.md` |
-| 2026-06-21 | AISO: The New SEO for the Agent Era | 1,404 | `2026-06-21-aiso-agent-search-optimization.md` |
-| 2026-06-21 | AXO: Agent Experience Optimization — The Design Architecture Your App Is Missing | 1,520 | `2026-06-21-axo-agent-experience-optimization.md` |
-| 2026-06-21 | The Future of Application Design: Why Every App Needs an Agent Interface | 1,713 | `2026-06-21-future-of-application-design-dual-flow.md` |
 | 2026-06-21 | Git Worktrees: The Missing Piece for Multi-Agent Development | 1,104 | `2026-06-21-git-worktrees-multi-agent-isolation.md` |
 | 2026-06-23 | Google's OKF: The Knowledge Format We've Been Building Toward | 840 | `2026-06-23-okf-open-knowledge-format.md` |
 | 2026-06-23 | Turso: SQLite Rewritten in Rust — And Why I'm Evaluating It for strata-memory | 1,067 | `2026-06-23-turso-vs-sqlite-comparison.md` |
 | 2026-06-24 | Fusion Models: When One LLM Isn't Enough, Use Five | 852 | `2026-06-24-fusion-models-trinity-architecture.md` |
-| 2026-06-25 | Agent Analytics: Stop Trying to Detect Bots, Let Them Report Themselves | 1,253 | `2026-06-25-agent-side-analytics-landscape.md` |
-| 2026-06-25 | Web Traffic Just Flipped: 57% Is Bots Now, and Your Website Isn't Ready | 1,299 | `2026-06-25-web-traffic-composition-dead-internet-aso.md` |
-| 2026-06-26 | Agent Skills vs Agent Workflows: Where's the Line? | 1,393 | `2026-06-26-agent-skills-vs-workflows.md` |
 | 2026-06-26 | Multi-Agent Patterns and When to Actually Use Them | 825 | `2026-06-26-multi-agent-patterns-and-when-to-use-them.md` |
-| 2026-06-27 | Context Bloat: How Skills, Tools, and MCP Servers Eat Your Agent's Working Memory | 1,326 | `2026-06-27-context-bloat-from-skills-tools-mcp.md` |
-| 2026-06-27 | The Effectiveness of Loop Engineering: When Autonomy Burns More Than It Builds | 1,548 | `2026-06-27-loop-engineering-effectiveness.md` |
 | 2026-06-30 | DeepSeek DSpark: Making LLMs Faster Without Retraining | 1,032 | `2026-06-30-deepseek-dspark-speculative-decoding.md` |
-| 2026-06-30 | Before You Deploy AI, Consolidate Your Data | 1,594 | `2026-06-30-enterprise-ai-data-consolidation.md` |
 | 2026-07-01 | Enterprise AI's Split Screen: What Separates Winners From Losers in 2026 | 1,195 | `2026-07-01-enterprise-ai-split-screen-what-separates-winners-from-losers.md` |
 | 2026-07-01 | Loop Engineering Without Controls Is Just Tokenmaxxing | 1,121 | `2026-07-01-loop-engineering-without-going-broke.md` |
-| 2026-07-02 | Codex Role-Specific Plugins: Pre-Built Agent Personas? | 1,465 | `2026-07-02-codex-role-specific-plugins-deep-dive.md` |
-| 2026-07-03 | Apache Airflow: The Workflow Orchestrator That 80% of the Data Stack Still Runs On | 1,844 | `2026-07-03-apache-airflow-deep-dive.md` |
-| 2026-07-03 | Apache Spark in 2026: The Compute Engine That 80% of Fortune 500 Still Runs On | 1,465 | `2026-07-03-apache-spark-deep-dive.md` |
-| 2026-07-03 | Kestra: Open-Source Workflow Orchestrator, Compared Against Airflow, Prefect, Spark, and n8n | 1,566 | `2026-07-03-kestra-workflow-orchestrator-deep-dive.md` |
 | 2026-07-03 | n8n: The Low-Code Platform With 195K GitHub Stars That Isn't What You Think | 1,176 | `2026-07-03-n8n-deep-dive.md` |
-| 2026-07-03 | Prefect: Python-Native Orchestration That Feels Like Writing Plain Python | 1,401 | `2026-07-03-prefect-deep-dive.md` |
-| 2026-07-04 | Agentic Memory Management: How Production Agents Remember, Retrieve, and Forget | 1,893 | `2026-07-04-agentic-memory-management-production-architecture.md` |
-| 2026-07-04 | dbt Fusion and Core v2.0: The Rust Rewrite, Free Binary, and AI Integration | 1,503 | `2026-07-04-dbt-fusion-core-v2-rust-rewrite.md` |
-| 2026-07-04 | Production PDF Handling for RAG: Why Text Extraction Fails and What to Do Instead | 1,955 | `2026-07-04-production-pdf-document-handling-for-rag.md` |
 | 2026-07-06 | Agent-Rig: Filesystem-First Multi-Agent Workspaces That Actually Catch Bugs | 1,164 | `2026-07-06-agent-rig-filesystem-first-multi-agent-workspaces.md` |
-| 2026-07-06 | PostgreSQL Huge Pages: The 512x Reduction You're Probably Not Using | 1,630 | `2026-07-06-postgresql-huge-pages-deep-dive.md` |
 | 2026-07-06 | The Right Tools at the Right Time: Why Context Matters More Than Capability | 1,182 | `2026-07-06-right-tools-right-time-context-over-capability.md` |
 | 2026-07-13 | pg_durable: Durable Workflow Execution Inside PostgreSQL | 896 | `2026-07-13-pg-durable-microsoft-postgres-plugin.md` |
-| 2026-07-17 | What is Data Cleaning: The Task That Consumes 80% of a Data Scientist's Time | 1,561 | `2026-07-17-what-is-data-cleaning.md` |
-| 2026-07-18 | Data Contracts: The API Layer Your Crypto Pipeline Is Missing | 1,775 | `2026-07-18-data-contracts-crypto-pipelines.md` |
-| 2026-07-18 | Data Quality Checks: The Boring Layer That Saves Pipelines | 1,612 | `2026-07-18-data-quality-checks-save-pipelines.md` |
-| 2026-07-19 | Freshness Is a Data Quality Dimension | 1,380 | `2026-07-19-freshness-data-quality-dimension.md` |
-| 2026-07-20 | Crypto Symbols Are Not IDs | 1,421 | `2026-07-20-crypto-symbols-are-not-ids.md` |
-| 2026-07-20 | Why dbt Makes Sense Even for Small Crypto Projects | 1,288 | `2026-07-20-dbt-small-crypto-projects.md` |
-| 2026-07-20 | When Agents Should Not Touch Your Database | 1,235 | `2026-07-20-when-agents-should-not-touch-your-database.md` |
-| 2026-07-21 | Agent-Readable Data Pipelines | 1,232 | `2026-07-21-agent-readable-data-pipelines.md` |
 | 2026-07-21 | The Crypto Asset Mapping Table | 1,129 | `2026-07-21-crypto-asset-mapping-table.md` |
-| 2026-07-21 | What Is ETL and ELT? When to Use One Over the Other | 1,494 | `2026-07-21-what-is-etl-and-elt.md` |
 | 2026-07-22 | The Minimum Viable Data Catalog for a Solo Crypto Project | 1,071 | `2026-07-22-minimum-viable-data-catalog-solo-crypto-project.md` |
 | 2026-07-22 | Quarantine Tables: Where Bad Crypto Data Should Go | 1,220 | `2026-07-22-quarantine-tables-bad-crypto-data.md` |
 | 2026-07-22 | Run Logs Are Data Too | 964 | `2026-07-22-run-logs-are-data-too.md` |
@@ -275,52 +242,9 @@ First scanned 2026-12-07 against `master` `7d9d0e6e`; updated 2026-12-12 on bran
 | 2026-07-23 | The Data Quality Review Queue | 906 | `2026-07-23-data-quality-review-queue.md` |
 | 2026-07-23 | What Makes a Mart Agent-Safe | 810 | `2026-07-23-what-makes-a-mart-agent-safe.md` |
 | 2026-07-24 | Data Lineage for Small Crypto Pipelines | 864 | `2026-07-24-data-lineage-small-crypto-pipelines.md` |
-| 2026-07-24 | MCP Is Becoming the API Layer for Internal Data | 1,440 | `2026-07-24-mcp-api-layer-internal-data.md` |
 | 2026-07-24 | Point-in-Time Correctness in Crypto Analytics | 965 | `2026-07-24-point-in-time-correctness-crypto-analytics.md` |
-| 2026-07-25 | Auditable Database Design for Financial Data | 1,632 | `2026-07-25-auditable-database-design-financial-data.md` |
-| 2026-07-25 | Immutable Raw Tables for Financial Pipelines | 1,458 | `2026-07-25-immutable-raw-tables-financial-pipelines.md` |
-| 2026-07-25 | Keep a Docs Folder for Agent Memory | 1,378 | `2026-07-25-keep-docs-folder-for-agent-memory.md` |
-| 2026-07-26 | Corrections Are Not Deletions | 1,241 | `2026-07-26-corrections-are-not-deletions.md` |
-| 2026-07-26 | What Is a Data Lake, and Why Financial Pipelines Need One | 1,377 | `2026-07-26-what-is-a-data-lake-financial-data.md` |
-| 2026-07-26 | What Is CDC Streaming, and Why Financial Pipelines Need It | 1,588 | `2026-07-26-what-is-cdc-streaming-crypto-financial-data.md` |
-| 2026-07-28 | AI-Assisted Analytics with MCP and ClickHouse | 1,899 | `2026-07-28-ai-assisted-analytics-mcp-clickhouse.md` |
-| 2026-07-28 | Partnering with Data Scientists on MLOps Pipelines | 1,857 | `2026-07-28-data-science-mlops-model-serving-pipelines.md` |
-| 2026-07-28 | ELT with dbt Across Prefect, Airflow, Dagster, and n8n | 1,843 | `2026-07-28-elt-dbt-orchestrators-prefect-airflow-dagster-n8n.md` |
-| 2026-07-28 | Partitioning, Indexing, and Caching for Faster Crypto Queries | 1,958 | `2026-07-28-partitioning-indexing-caching-bigquery-clickhouse.md` |
-| 2026-07-28 | Self-Healing, Auto-Scaling Crypto Data Pipelines | 1,921 | `2026-07-28-self-healing-auto-scaling-crypto-pipelines.md` |
-| 2026-07-28 | Validation, Version Control, and Rollback in Data Engineering | 1,918 | `2026-07-28-validation-version-control-rollback-data-engineering.md` |
-| 2026-07-29 | dbt Modeling Patterns, Macros, and Tests in ELT | 1,906 | `2026-07-29-dbt-modeling-patterns-macros-tests-elt.md` |
-| 2026-07-30 | From Loop Engineering to Graph Engineering | 1,587 | `2026-07-30-graph-engineering-ai-workflows.md` |
-| 2026-07-30 | Semantic Layers for Crypto Analytics | 1,763 | `2026-07-30-semantic-layers-crypto-analytics.md` |
-| 2026-07-30 | State Is the Real Agent Interface | 1,517 | `2026-07-30-state-is-the-real-agent-interface.md` |
-| 2026-07-31 | Why CI/CD Matters in Data Stacks | 1,737 | `2026-07-31-cicd-in-data-stacks.md` |
-| 2026-07-31 | Is Kubernetes a Must for Data Engineers? | 1,964 | `2026-07-31-kubernetes-for-data-engineers.md` |
 | 2026-08-01 | The Checkpoint Is the Real Agent Interface | 1,123 | `2026-08-01-checkpoints-are-the-real-agent-interface.md` |
 | 2026-08-02 | A Review Return Needs a Schema | 1,036 | `2026-08-02-a-review-return-needs-a-schema.md` |
-| 2026-08-02 | Late-Arriving Data Is a Product Decision, Not a Scheduler Problem | 1,329 | `2026-08-02-late-arriving-data-product-decision.md` |
-| 2026-08-02 | Multi-Agent Graph Engineering Is a Workflow, Not a Swarm | 1,359 | `2026-08-02-multi-agent-graph-engineering-agent-rig.md` |
-| 2026-08-03 | Evaluate Workflow Transitions, Not Final Answers | 1,271 | `2026-08-03-evaluate-transitions-not-final-answers.md` |
-| 2026-08-03 | Tool Output Is Untrusted Input | 1,299 | `2026-08-03-tool-output-is-untrusted-input.md` |
 | 2026-08-05 | Schema Drift Is a Production Incident, Not a Parsing Error | 1,063 | `2026-08-05-schema-drift-production-incident.md` |
 | 2026-08-05 | When Two Providers Disagree, Store the Disagreement | 1,092 | `2026-08-05-when-two-providers-disagree-store-disagreement.md` |
-| 2026-08-06 | Agent Evaluation Needs Reusable Environments, Not Another Benchmark | 1,441 | `2026-08-06-agent-evaluation-reusable-environments.md` |
-| 2026-08-06 | OKF v0.2 Gives Agent Memory a Trust Layer | 1,242 | `2026-08-06-okf-v02-agent-memory-trust-layer.md` |
-| 2026-08-07 | Policy as Code Will Be the Core Skill of AI Engineering | 1,430 | `2026-08-07-policy-as-code-core-ai-engineering-skill.md` |
-| 2026-08-09 | PostgreSQL 19 Adds Property Graphs Without Leaving SQL Behind | 1,699 | `2026-08-09-postgres-19-property-graphs-sql-pgq.md` |
-| 2026-08-09 | ThinkingCap and the Case for Training Models to Stop Thinking | 1,493 | `2026-08-09-thinkingcap-efficient-reasoning-model-tuning.md` |
-| 2026-08-10 | Data Engineering in 30 Days: A Learning Path for the AI Era | 1,665 | `2026-08-10-data-engineering-in-30-days-learning-path.md` |
-| 2026-08-19 | Data Engineering in 30 Days, Day 30: Build the Capstone and Choose a Direction | 1,923 | `2026-08-19-data-engineering-day-30-capstone.md` |
-| 2026-08-25 | Needle 2: A 14MB Model for Tool Calling and Structured Extraction | 1,895 | `2026-08-25-needle-tiny-tool-calling-model.md` |
-| 2026-08-29 | Tool Selection Is Now a Retrieval Problem, Not a Prompt Problem | 1,834 | `2026-08-29-tool-selection-is-a-retrieval-problem.md` |
-| 2026-09-01 | A2A, ACP, ANP, and MCP: Four Agent Protocols, Four Different Jobs | 1,597 | `2026-09-01-a2a-acp-anp-mcp-agent-protocols.md` |
-| 2026-09-02 | AI Agents Need Expiring Permissions, Not Permanent Access | 1,953 | `2026-09-02-ai-agents-expiring-permissions.md` |
-| 2026-09-03 | The Agent Action Gateway: The Missing Layer Between an LLM and a Business System | 1,874 | `2026-09-03-agent-action-gateway.md` |
-| 2026-09-03 | When an AI Agent Makes a Wrong Move: An Incident Response Playbook | 1,982 | `2026-09-03-agent-incident-response-playbook.md` |
-| 2026-09-03 | How to Roll Out an Agent Change Without Breaking Operations | 1,859 | `2026-09-03-roll-out-agent-change-without-breaking-operations.md` |
-| 2026-09-05 | AI Agents Need Budgets, Not Just Rate Limits | 1,862 | `2026-09-05-ai-agents-need-budgets.md` |
-| 2026-09-11 | Building an AWS and Databricks Lakehouse for 10 TB of Data | 1,855 | `2026-09-11-aws-databricks-lakehouse-10tb.md` |
-| 2026-09-15 | When a Crypto Exchange Winds Down: Liquidity Pressure and the Data You Need to Save | 1,483 | `2026-09-15-crypto-exchange-closure-data-preservation.md` |
-| 2026-09-15 | How to Structure Repositories for an AWS Databricks Lakehouse | 1,655 | `2026-09-15-databricks-lakehouse-repository-structure.md` |
-| 2026-09-16 | 9 Databricks Updates That Change How Data Teams Build on the Lakehouse | 1,673 | `2026-09-16-nine-databricks-platform-updates.md` |
-| 2026-11-05 | Why banks are taking AI coding tools away from traders | 1,566 | `2026-11-05-why-banks-limit-ai-coding-for-non-engineers.md` |
 | 2026-11-29 | Skills over MCP: the skill is now part of the integration | 1,318 | `2026-11-29-skills-over-mcp.md` |
