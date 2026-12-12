@@ -82,7 +82,7 @@ For agent work, `status` is underrated. A good status command prints the current
 last_run: failed
 source: coingecko.coins
 started_at: 2026-07-21T02:10:00Z
-error: missing required field coingecko_id
+error: row_count_below_minimum (0 records)
 next: inspect .agent-pipe/runs/2026-07-21T021000Z.json
 ```
 
