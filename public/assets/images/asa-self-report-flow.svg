@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">How an agent-side SDK reports a browsing session</title>
+  <desc id="desc">A flow of five steps: the agent receives a task, plans steps, browses websites, the SDK logs each interaction and sends it to an analytics platform, and site owners query aggregates. The SDK sends six event types. page_visited: URL, referrer, intent and agent model. content_read: sections consumed, reading time and what was useful. action_taken: form submission, API call or purchase start. action_blocked: CAPTCHA, login wall, JavaScript requirement or rate limit. task_completed: whether the goal was achieved and the outcome. task_abandoned: what made the agent give up. The site owner sees only aggregates, for example the post's illustrative line: 50 agents visited your pricing page this week and 40 percent found what they needed.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agent reports its own visit</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The SDK sits inside the agent, so it logs intent and outcome that no server ever receives.</text>
+
+    <!-- flow -->
+    <g font-size="14" text-anchor="middle">
+      <rect x="40" y="114" width="180" height="64" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="130" y="141" fill="#f6f9fc" font-weight="700">1 Task</text>
+      <text x="130" y="162" fill="#a9bdd0" font-size="12.5">"compare plans"</text>
+      <rect x="260" y="114" width="180" height="64" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="350" y="141" fill="#f6f9fc" font-weight="700">2 Plan</text>
+      <text x="350" y="162" fill="#a9bdd0" font-size="12.5">agent picks steps</text>
+      <rect x="480" y="114" width="180" height="64" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="570" y="141" fill="#f6f9fc" font-weight="700">3 Browse</text>
+      <text x="570" y="162" fill="#a9bdd0" font-size="12.5">sites, forms, APIs</text>
+      <rect x="700" y="114" width="200" height="64" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="800" y="141" fill="#f0a35e" font-weight="700">4 SDK logs events</text>
+      <text x="800" y="162" fill="#a9bdd0" font-size="12.5">→ analytics platform</text>
+      <rect x="940" y="114" width="220" height="64" rx="12" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="1050" y="141" fill="#c9a2ff" font-weight="700">5 Site owner queries</text>
+      <text x="1050" y="162" fill="#a9bdd0" font-size="12.5">aggregates only</text>
+    </g>
+    <g stroke="#4f6780" stroke-width="2" marker-end="url(#a)">
+      <line x1="222" y1="146" x2="256" y2="146"/>
+      <line x1="442" y1="146" x2="476" y2="146"/>
+      <line x1="662" y1="146" x2="696" y2="146"/>
+      <line x1="902" y1="146" x2="936" y2="146"/>
+    </g>
+
+    <!-- bracket from SDK to events -->
+    <line x1="800" y1="180" x2="800" y2="206" stroke="#f0a35e" stroke-width="2"/>
+    <line x1="40" y1="206" x2="1160" y2="206" stroke="#f0a35e" stroke-width="1" opacity="0.5"/>
+    <text x="40" y="232" fill="#f0a35e" font-size="13" font-weight="700">SIX EVENTS THE SDK SENDS</text>
+
+    <!-- events: 3 x 2 grid -->
+    <g font-size="13">
+      <rect x="40" y="248" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="58" y="276" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-weight="700">page_visited</text>
+      <text x="58" y="302" fill="#a9bdd0">URL, referrer</text>
+      <text x="58" y="322" fill="#a9bdd0">intent description</text>
+      <text x="58" y="342" fill="#a9bdd0">agent model</text>
+
+      <rect x="420" y="248" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="438" y="276" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-weight="700">content_read</text>
+      <text x="438" y="302" fill="#a9bdd0">sections consumed</text>
+      <text x="438" y="322" fill="#a9bdd0">reading time</text>
+      <text x="438" y="342" fill="#a9bdd0">what was useful</text>
+
+      <rect x="800" y="248" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="818" y="276" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-weight="700">action_taken</text>
+      <text x="818" y="302" fill="#a9bdd0">form submission</text>
+      <text x="818" y="322" fill="#a9bdd0">API call</text>
+      <text x="818" y="342" fill="#a9bdd0">purchase initiation</text>
+
+      <rect x="40" y="368" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="58" y="396" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-weight="700">action_blocked</text>
+      <text x="58" y="422" fill="#a9bdd0">CAPTCHA, login wall</text>
+      <text x="58" y="442" fill="#a9bdd0">JavaScript requirement</text>
+      <text x="58" y="462" fill="#a9bdd0">rate limit</text>
+
+      <rect x="420" y="368" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#c9a2ff"/>
+      <text x="438" y="396" fill="#c9a2ff" font-family="ui-monospace,Menlo,monospace" font-weight="700">task_completed</text>
+      <text x="438" y="422" fill="#a9bdd0">goal achieved?</text>
+      <text x="438" y="442" fill="#a9bdd0">what was the outcome</text>
+
+      <rect x="800" y="368" width="360" height="104" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+      <text x="818" y="396" fill="#f0a35e" font-family="ui-monospace,Menlo,monospace" font-weight="700">task_abandoned</text>
+      <text x="818" y="422" fill="#a9bdd0">what made the agent</text>
+      <text x="818" y="442" fill="#a9bdd0">give up</text>
+    </g>
+
+    <!-- aggregate example -->
+    <rect x="40" y="492" width="1120" height="92" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="58" y="520" fill="#c9a2ff" font-size="13" font-weight="700">WHAT THE SITE OWNER SEES</text>
+    <text x="58" y="552" fill="#f6f9fc" font-size="18">“50 agents visited your pricing page this week, and 40% found what they needed.”</text>
+    <text x="58" y="574" fill="#a9bdd0" font-size="12.5">The agent logs its own experience, not the site's internal data. Sites get aggregates, not single sessions.</text>
+
+    <text x="40" y="618" fill="#6f8aa3" font-size="12">Event names and fields from the post's proposed SDK. The 50 agents and 40% are the post's illustrative example, not measured data.</text>
+  </g>
+</svg>

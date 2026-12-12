@@ -5,8 +5,6 @@ tags: [agent-analytics, agent-side, webmcp, llms-txt, bot-detection, aso, produc
 summary: "Server-side agent detection has two structural problems: a standards adoption loop nobody can break, and infrastructure incumbents who already see everything at the edge. Agent-side analytics flips the model. Instead of detecting agents on your server, let the agent report on its own browsing. No standards needed, no edge infrastructure required, and the data covers the full agent experience."
 ---
 
-# Agent Analytics: Stop Trying to Detect Bots, Let Them Report Themselves
-
 Nobody can agree on how to measure agent traffic. And the reason is structural, not technical.
 
 Cloudflare already sees every request at the edge. They know GPTBot from Claude from Gemini. They have TLS fingerprint databases, IP reputation scores, header ordering analysis, behavioral models. Adding an "Agent Analytics" dashboard to their existing Bot Management product is a spreadsheet change, not an engineering effort.
@@ -35,7 +33,7 @@ Cloudflare knows agent identity. They don't know agent outcome. Your application
 
 ```
 Edge layer (Cloudflare etc.):
-  + Agent identity (GPTBot, Claude, Google-Extended)
+  + Agent identity (GPTBot, ClaudeBot, Googlebot)
   + Request frequency and timing
   + IP reputation
   - What the agent did on the page
@@ -48,6 +46,8 @@ Application layer (your server):
   - Agent identity (looks like any HTTP client)
   - Agent intent or goal
 ```
+
+![Grid of five questions against three vantage points. Edge layer (Cloudflare and other CDNs): who is the agent, yes (GPTBot, ClaudeBot); how often and when, yes (request frequency); what did it read or call, no (only the URL); what was it looking for, no; did it succeed or what blocked it, no. Your application: who, no (any HTTP client); how often, no (not by agent); what it read or called, yes (pages, API responses); looking for, no; succeeded, partly (outcome, not who). Agent-side SDK inside the agent: yes to all five (agent and model; visits and reading time; sections it used; the task's intent; completed or blocked). Coverage: the edge sees all traffic through its network, the application all traffic but unattributed, the SDK only agents that opt in and not crawlers like GPTBot.](/assets/images/asa-who-sees-what.svg)
 
 A tool that bridges these two layers would give you something neither Cloudflare nor your existing analytics stack can. "GPTBot visited your pricing page 47 times this week, fetched the structured pricing data via WebMCP, but never proceeded to checkout. It was probably comparing prices for a user who didn't convert."
 
@@ -72,6 +72,8 @@ The SDK reports:
 - `action_blocked`: CAPTCHA, login wall, JS requirement, rate limit
 - `task_completed`: goal achieved? what was the outcome?
 - `task_abandoned`: what made the agent give up?
+
+![Flow of five steps: 1 task ("compare plans"), 2 plan, 3 browse sites, forms and APIs, 4 SDK logs events to an analytics platform, 5 site owner queries aggregates only. Six event boxes: page_visited (URL, referrer, intent description, agent model); content_read (sections consumed, reading time, what was useful); action_taken (form submission, API call, purchase initiation); action_blocked (CAPTCHA, login wall, JavaScript requirement, rate limit); task_completed (goal achieved, outcome); task_abandoned (what made the agent give up). The site owner sees the post's illustrative aggregate: 50 agents visited your pricing page this week, and 40% found what they needed.](/assets/images/asa-self-report-flow.svg)
 
 Privacy works because the agent logs its own experience, not the site's internal data. The site sees aggregates: "50 agents visited your pricing page this week and 40% found the information they needed."
 
@@ -99,6 +101,8 @@ Use the audit data to build the dashboard without needing critical mass. The das
 
 You don't need all agents instrumented. You need enough data from your own agents to demonstrate the dashboard's value. Then site owners pay for the dashboard, which funds more agent instrumentation, which improves the data.
 
+![A loop of four steps. 1 Agent Analytics SDK: open source, shipped for one agent framework first; catch, covers only agents that opt in. 2 Task Completion Audit: your instrumented agents audit high-value sites and you sell the reports; catch, doesn't scale to the whole web. 3 Agent Analytics Dashboard: built on audit data, showing agent visits, intents, blocks and conversion; the product that makes money. 4 Site owners pay: revenue funds more instrumentation and demand drives SDK adoption, back to step 1. Outside the loop: Site Certification, Agent-Ready badges that need dashboard data first, and the Agent Crawl Monitor, a public index of llms.txt, WebMCP manifests and agent-friendly headers with zero adoption friction but shallow data that is easy to copy. Banner: a window of about 12 to 18 months before standards consolidate or edge incumbents like Cloudflare move in.](/assets/images/asa-bootstrap-loop.svg)
+
 ## The Risks
 
 Agent frameworks may resist SDK integration. Adding a dependency that reports user behavior is a hard sell, especially for privacy-sensitive users.
@@ -122,8 +126,8 @@ I think the answer is yes, but not for the reasons most people assume. It's not 
 ## References
 
 - [Cloudflare: Bot Traffic Data (June 2026)](https://blog.cloudflare.com/) — 57.4% automated traffic milestone
-- [Imperva Bad Bot Report 2025](https://www.imperva.com/resources/reports/bad-bot-report/) — 53% bot traffic breakdown
+- [Thales/Imperva 2026 Bad Bot Report](https://cpl.thalesgroup.com/resources/application-security/2026-bad-bot-report) — 53% bot traffic breakdown for 2025
 - [llmstxt.org: llms.txt Standard](https://llmstxt.org/) — LLM-readable site descriptions
-- [WebMCP Specification](https://webmcp.dev/) — Google's standard for agent-web interaction
-- [Similarweb: CARE Framework for ASO](https://www.similarweb.com/blog/research/aso/) — Agent Search Optimization framework
-- [Stanford/Imperial/Internet Archive: AI-Generated Web Content Study](https://www.semanticscholar.org/) — 35.3% AI-generated new pages
+- [WebMCP Specification](https://github.com/webmachinelearning/webmcp) — Google and Microsoft's proposal for agent-web interaction
+- [Similarweb: CARE Framework for ASO](https://aisearch.similarweb.com/blog/agentic-search-optimization/) — Agent Search Optimization framework
+- [Stanford/Imperial/Internet Archive: The Impact of AI-Generated Text on the Internet](https://arxiv.org/abs/2604.26965) — 35.3% AI-generated new pages
