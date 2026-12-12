@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Waiting for approval in memory versus in a durable checkpoint</title>
+  <desc id="desc">Two runs of the same workflow, which needs approval because it will publish a corrected NAV report. Top, waiting in memory: the agent waits in memory for someone to approve, the process dies (a deploy, a restart, running out of memory), the approval is lost, and the workflow restarts from scratch from the first step. Bottom, waiting in durable state: the graph writes a checkpoint with approval status waiting, requested at 2026-07-30 10:12 UTC for reviewer group finance_data_review; the process can stop because nothing is held in memory; later a human writes the approval fields, approved_by and approved_at, into the state; the graph loads the checkpoint and resumes at the step after the approval gate, without redoing earlier work. Field values from the post's example.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A pause has to survive the process</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The run needs approval before it publishes a corrected NAV report. Where it waits decides what a crash costs.</text>
+
+    <!-- lane 1 -->
+    <text x="40" y="134" fill="#f0a35e" font-size="13" font-weight="700">WAITING IN MEMORY</text>
+    <g font-size="13">
+      <rect x="40" y="148" width="250" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="58" y="178" fill="#f6f9fc" font-size="15" font-weight="700">Agent waits</text>
+      <text x="58" y="202" fill="#a9bdd0">a live process holds the run</text>
+      <text x="58" y="222" fill="#a9bdd0">until someone approves</text>
+
+      <rect x="330" y="148" width="250" height="96" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="348" y="178" fill="#f0a35e" font-size="15" font-weight="700">Process dies</text>
+      <text x="348" y="202" fill="#a9bdd0">deploy, restart, out of memory</text>
+
+      <rect x="620" y="148" width="250" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="638" y="178" fill="#f6f9fc" font-size="15" font-weight="700">Approval is lost</text>
+      <text x="638" y="202" fill="#a9bdd0">nothing records that a</text>
+      <text x="638" y="222" fill="#a9bdd0">decision was pending</text>
+
+      <rect x="910" y="148" width="250" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="928" y="178" fill="#f6f9fc" font-size="15" font-weight="700">Restart from scratch</text>
+      <text x="928" y="202" fill="#a9bdd0">the workflow starts over</text>
+      <text x="928" y="222" fill="#a9bdd0">from the first step</text>
+    </g>
+    <path d="M292 196 H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M582 196 H616" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M872 196 H906" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <line x1="40" y1="276" x2="1160" y2="276" stroke="#2a3f58"/>
+
+    <!-- lane 2 -->
+    <text x="40" y="314" fill="#6cb6ff" font-size="13" font-weight="700">WAITING IN DURABLE STATE</text>
+    <g font-size="13">
+      <rect x="40" y="328" width="250" height="96" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="58" y="358" fill="#f6f9fc" font-size="15" font-weight="700">Checkpoint written</text>
+      <text x="58" y="382" fill="#a9bdd0">graph state saved with</text>
+      <text x="58" y="402" fill="#a9bdd0">approval.status: waiting</text>
+
+      <rect x="330" y="328" width="250" height="96" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="348" y="358" fill="#f6f9fc" font-size="15" font-weight="700">Process can stop</text>
+      <text x="348" y="382" fill="#a9bdd0">no sleeping worker; a crash</text>
+      <text x="348" y="402" fill="#a9bdd0">here loses nothing</text>
+
+      <rect x="620" y="328" width="250" height="96" rx="12" fill="#2a2140" stroke="#c9a2ff"/>
+      <text x="638" y="358" fill="#c9a2ff" font-size="15" font-weight="700">Human writes approval</text>
+      <text x="638" y="382" fill="#a9bdd0">sets approved_by and</text>
+      <text x="638" y="402" fill="#a9bdd0">approved_at in the state</text>
+
+      <rect x="910" y="328" width="250" height="96" rx="12" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="928" y="358" fill="#f6f9fc" font-size="15" font-weight="700">Graph resumes</text>
+      <text x="928" y="382" fill="#a9bdd0">loads the checkpoint, runs</text>
+      <text x="928" y="402" fill="#a9bdd0">the step after the gate</text>
+    </g>
+    <path d="M292 376 H326" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M582 376 H616" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M872 376 H906" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- state card -->
+    <rect x="40" y="452" width="540" height="130" rx="12" fill="#0f1d2f"/>
+    <text x="58" y="478" fill="#a9bdd0" font-size="12" font-weight="700">THE CHECKPOINTED FIELDS</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f6f9fc">
+      <text x="58" y="504">approval.status:<tspan x="230" fill="#f0a35e">"waiting"</tspan></text>
+      <text x="58" y="526">approval.reason:<tspan x="230" fill="#a9bdd0">"will publish corrected NAV report"</tspan></text>
+      <text x="58" y="548">requested_at:<tspan x="230" fill="#a9bdd0">2026-07-30T10:12:00Z</tspan></text>
+      <text x="58" y="570">reviewer_group:<tspan x="230" fill="#a9bdd0">finance_data_review</tspan></text>
+    </g>
+    <text x="620" y="500" fill="#f6f9fc" font-size="14" font-weight="700">The approval is a field, not a process.</text>
+    <text x="620" y="526" fill="#a9bdd0" font-size="14">Anyone can see the run is waiting, who it waits on</text>
+    <text x="620" y="548" fill="#a9bdd0" font-size="14">and since when. Resuming reads the state back in;</text>
+    <text x="620" y="570" fill="#a9bdd0" font-size="14">it does not need the worker that started the run.</text>
+
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Field values from the post's human checkpoint example. LangGraph checkpointers save graph state at each step for human-in-the-loop, time travel and fault tolerance.</text>
+  </g>
+</svg>
