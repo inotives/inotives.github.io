@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">How Prefect 3 runs a flow: code, server or Cloud, work pool, worker</title>
+  <desc id="desc">Your code is a Python file with @flow and @task functions. It reaches Prefect in two ways. Run directly with python my_pipeline.py, the flow runs in your own process and sends states and logs to the API; if no API URL is set, Prefect starts a temporary local server. Deployed with flow.deploy() or prefect deploy, it becomes a deployment stored on Prefect server or Prefect Cloud. The server holds the REST API and UI (localhost:4200 when self-hosted), a database (SQLite by default, PostgreSQL for production), deployments, a scheduler that turns schedules into Scheduled runs, events and automations, and the run history of states and logs. Scheduled runs wait in a work pool, which is typed: process, Docker, Kubernetes, ECS and others. A worker of the same type polls the pool, starts the infrastructure (a process, container or pod) and the flow run executes there, running its tasks through a task runner and reporting states and logs back to the API. Push work pools, available in Prefect Cloud only, submit runs straight to ECS, Cloud Run, Azure Container Instances or Modal with no worker.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Where a Prefect flow run comes from</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The server keeps the record and the schedule. Workers, not the server, start your code on real infrastructure.</text>
+
+    <!-- column headers -->
+    <text x="40" y="128" fill="#f0a35e" font-size="13" font-weight="700">YOUR CODE</text>
+    <text x="380" y="128" fill="#c9a2ff" font-size="13" font-weight="700">PREFECT SERVER OR PREFECT CLOUD</text>
+    <text x="860" y="128" fill="#6cb6ff" font-size="13" font-weight="700">YOUR INFRASTRUCTURE</text>
+
+    <!-- code box -->
+    <rect x="40" y="142" width="270" height="178" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="56" y="168" fill="#f6f9fc" font-size="14" font-weight="700">my_pipeline.py</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="12.5" fill="#a9bdd0">
+      <text x="56" y="196"><tspan fill="#f0a35e">@task</tspan></text>
+      <text x="56" y="214">def extract_data(): ...</text>
+      <text x="56" y="238"><tspan fill="#f0a35e">@task</tspan></text>
+      <text x="56" y="256">def transform_data(d): ...</text>
+      <text x="56" y="280"><tspan fill="#f0a35e">@flow</tspan></text>
+      <text x="56" y="298">def my_pipeline(): ...</text>
+    </g>
+
+    <!-- direct run box -->
+    <rect x="40" y="370" width="270" height="130" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="56" y="396" fill="#f6f9fc" font-size="14" font-weight="700">Run it directly</text>
+    <text x="56" y="420" fill="#f0a35e" font-size="12.5" font-family="ui-monospace,Menlo,monospace">python my_pipeline.py</text>
+    <text x="56" y="446" fill="#a9bdd0" font-size="12.5">Runs in your own process.</text>
+    <text x="56" y="466" fill="#a9bdd0" font-size="12.5">No API URL set? Prefect starts</text>
+    <text x="56" y="484" fill="#a9bdd0" font-size="12.5">a temporary local server.</text>
+    <line x1="175" y1="320" x2="175" y2="366" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- server box -->
+    <rect x="380" y="142" width="400" height="358" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <g font-size="13">
+      <rect x="396" y="158" width="368" height="50" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="179" fill="#f6f9fc" font-weight="700">REST API and UI</text>
+      <text x="412" y="198" fill="#a9bdd0" font-size="12">localhost:4200 when self-hosted</text>
+      <rect x="396" y="216" width="368" height="50" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="237" fill="#f6f9fc" font-weight="700">Database</text>
+      <text x="412" y="256" fill="#a9bdd0" font-size="12">SQLite by default, PostgreSQL for production</text>
+      <rect x="396" y="274" width="368" height="50" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="295" fill="#f6f9fc" font-weight="700">Deployments</text>
+      <text x="412" y="314" fill="#a9bdd0" font-size="12">flow + schedule + parameters + work pool</text>
+      <rect x="396" y="332" width="368" height="50" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="353" fill="#f6f9fc" font-weight="700">Scheduler</text>
+      <text x="412" y="372" fill="#a9bdd0" font-size="12">turns schedules into Scheduled flow runs</text>
+      <rect x="396" y="390" width="368" height="50" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="411" fill="#f6f9fc" font-weight="700">Events and automations</text>
+      <text x="412" y="430" fill="#a9bdd0" font-size="12">trigger runs, send notifications</text>
+      <rect x="396" y="448" width="368" height="40" rx="8" fill="#0f1d2f"/>
+      <text x="412" y="473" fill="#f6f9fc" font-weight="700">Run history <tspan fill="#a9bdd0" font-weight="400" font-size="12">  states and logs per flow and task run</tspan></text>
+    </g>
+
+    <!-- deploy arrow -->
+    <line x1="310" y1="230" x2="394" y2="296" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="318" y="296" fill="#a9bdd0" font-size="11.5" font-family="ui-monospace,Menlo,monospace">deploy</text>
+    <!-- direct-run reporting arrow -->
+    <line x1="310" y1="468" x2="394" y2="468" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ab)"/>
+    <text x="318" y="458" fill="#6cb6ff" font-size="11">states</text>
+
+    <!-- work pool -->
+    <rect x="860" y="142" width="300" height="100" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="876" y="168" fill="#f6f9fc" font-size="15" font-weight="700">Work pool</text>
+    <text x="876" y="192" fill="#a9bdd0" font-size="12.5">Holds Scheduled runs waiting to start.</text>
+    <text x="876" y="212" fill="#a9bdd0" font-size="12.5">Typed: process, Docker, Kubernetes,</text>
+    <text x="876" y="230" fill="#a9bdd0" font-size="12.5">ECS and others.</text>
+
+    <!-- worker -->
+    <rect x="860" y="272" width="300" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="876" y="298" fill="#f6f9fc" font-size="15" font-weight="700">Worker</text>
+    <text x="876" y="322" fill="#a9bdd0" font-size="12.5">Long-running process of the same</text>
+    <text x="876" y="340" fill="#a9bdd0" font-size="12.5">type. Polls the pool, starts the</text>
+    <text x="876" y="358" fill="#a9bdd0" font-size="12.5">infrastructure for each run.</text>
+
+    <!-- flow run -->
+    <rect x="860" y="398" width="300" height="102" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="876" y="424" fill="#f6f9fc" font-size="15" font-weight="700">Flow run</text>
+    <text x="876" y="448" fill="#a9bdd0" font-size="12.5">Your flow in a process, container</text>
+    <text x="876" y="466" fill="#a9bdd0" font-size="12.5">or pod. Tasks run inside it through</text>
+    <text x="876" y="484" fill="#a9bdd0" font-size="12.5">a task runner.</text>
+
+    <!-- server to pool -->
+    <line x1="780" y1="192" x2="856" y2="192" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="786" y="182" fill="#a9bdd0" font-size="11">runs</text>
+    <!-- worker polls pool -->
+    <line x1="1010" y1="270" x2="1010" y2="246" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="1020" y="263" fill="#a9bdd0" font-size="11">polls</text>
+    <!-- worker starts run -->
+    <line x1="1010" y1="368" x2="1010" y2="394" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="1020" y="388" fill="#a9bdd0" font-size="11">starts</text>
+    <!-- flow run reports back -->
+    <line x1="858" y1="468" x2="784" y2="468" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ab)"/>
+    <text x="796" y="458" fill="#6cb6ff" font-size="11">states</text>
+
+    <!-- push pool note -->
+    <rect x="40" y="530" width="1120" height="70" rx="12" fill="#3a2a1c"/>
+    <text x="60" y="558" fill="#f0a35e" font-size="14" font-weight="700">Push work pools (Prefect Cloud only)</text>
+    <text x="60" y="582" fill="#f6f9fc" font-size="13.5">Cloud submits each run straight to ECS, Cloud Run, Azure Container Instances or Modal. There is no worker to keep running.</text>
+
+    <text x="40" y="640" fill="#6f8aa3" font-size="12">Component names from the Prefect 3 docs (work pools, workers, deployments, settings), checked December 2026.</text>
+  </g>
+</svg>

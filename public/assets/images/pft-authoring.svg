@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">The same branching pipeline written for Airflow 3 and for Prefect 3</title>
+  <desc id="desc">One pipeline: extract data, then transform it if there are records, otherwise send an empty-data notice. In Airflow 3 with the TaskFlow API, the code imports dag and task from airflow.sdk, puts the schedule and start date on the @dag decorator, needs a separate @task.branch function that returns the task id to follow, and wires the branch with has_rows(data) >> [transform(data), notify_empty()], then calls my_pipeline() at module level so the scheduler can find the DAG. In Prefect 3, the @flow function uses a plain if and else on data["records"], and the file runs with python my_pipeline.py. Below the code: in Airflow the scheduler parses the file and builds the graph before any run, both branches exist as tasks and the one not taken is marked skipped; local testing is airflow dags test my_pipeline; the schedule lives in the @dag decorator. In Prefect there is no graph until the flow runs, only tasks that execute become task runs; local testing is python my_pipeline.py; the schedule lives on the deployment, for example my_pipeline.serve(cron="0 0 * * *").</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One branch, two ways to write it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Extract, then transform if there are records, otherwise send a notice. Both use decorators; they differ on when the graph exists.</text>
+
+    <!-- Airflow panel -->
+    <rect x="40" y="112" width="550" height="420" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="60" y="140" fill="#c9a2ff" font-size="14" font-weight="700">AIRFLOW 3 (TaskFlow API)</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#a9bdd0">
+      <text x="60" y="172">from airflow.sdk import dag, task</text>
+      <text x="60" y="191">import pendulum</text>
+      <text x="60" y="219"><tspan fill="#c9a2ff">@dag</tspan>(schedule="@daily", catchup=False,</text>
+      <text x="99.15" y="238">start_date=pendulum.datetime(2026, 7, 1))</text>
+      <text x="60" y="257">def my_pipeline():</text>
+      <text x="91.32" y="276"><tspan fill="#c9a2ff">@task</tspan></text>
+      <text x="91.32" y="295">def extract(): ...</text>
+      <text x="91.32" y="314"><tspan fill="#f0a35e">@task.branch</tspan></text>
+      <text x="91.32" y="333"><tspan fill="#f0a35e">def has_rows(data):</tspan></text>
+      <text x="122.64" y="352"><tspan fill="#f0a35e">return "transform" if data["records"] \</tspan></text>
+      <text x="177.45" y="371"><tspan fill="#f0a35e">else "notify_empty"</tspan></text>
+      <text x="91.32" y="390"><tspan fill="#c9a2ff">@task</tspan></text>
+      <text x="91.32" y="409">def transform(data): ...</text>
+      <text x="91.32" y="428"><tspan fill="#c9a2ff">@task</tspan></text>
+      <text x="91.32" y="447">def notify_empty(): ...</text>
+      <text x="91.32" y="466">data = extract()</text>
+      <text x="91.32" y="485"><tspan fill="#f0a35e">has_rows(data) &gt;&gt; [transform(data), notify_empty()]</tspan></text>
+      <text x="60" y="513">my_pipeline()</text>
+    </g>
+
+    <!-- Prefect panel -->
+    <rect x="610" y="112" width="550" height="420" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="630" y="140" fill="#6cb6ff" font-size="14" font-weight="700">PREFECT 3</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#a9bdd0">
+      <text x="630" y="172">from prefect import flow, task</text>
+      <text x="630" y="200"><tspan fill="#6cb6ff">@task</tspan></text>
+      <text x="630" y="219">def extract(): ...</text>
+      <text x="630" y="238"><tspan fill="#6cb6ff">@task</tspan></text>
+      <text x="630" y="257">def transform(data): ...</text>
+      <text x="630" y="276"><tspan fill="#6cb6ff">@task</tspan></text>
+      <text x="630" y="295">def notify_empty(): ...</text>
+      <text x="630" y="323"><tspan fill="#6cb6ff">@flow</tspan></text>
+      <text x="630" y="342">def my_pipeline():</text>
+      <text x="661.32" y="361">data = extract()</text>
+      <text x="661.32" y="380"><tspan fill="#f0a35e">if data["records"]:</tspan></text>
+      <text x="692.64" y="399">transform(data)</text>
+      <text x="661.32" y="418"><tspan fill="#f0a35e">else:</tspan></text>
+      <text x="692.64" y="437">notify_empty()</text>
+      <text x="630" y="466">if __name__ == "__main__":</text>
+      <text x="661.32" y="485">my_pipeline()</text>
+    </g>
+
+    <!-- comparison rows -->
+    <g font-size="13">
+      <text x="40" y="572" fill="#a9bdd0" font-weight="700">GRAPH</text>
+      <text x="160" y="572" fill="#f6f9fc">Scheduler parses the file and builds it before any run.</text>
+      <text x="160" y="592" fill="#a9bdd0">Both branches are tasks; the one not taken is skipped.</text>
+      <text x="630" y="572" fill="#f6f9fc">None until the flow runs.</text>
+      <text x="630" y="592" fill="#a9bdd0">Only tasks that actually execute become task runs.</text>
+      <line x1="40" y1="610" x2="1160" y2="610" stroke="#2a3f58"/>
+
+      <text x="40" y="638" fill="#a9bdd0" font-weight="700">RUN LOCALLY</text>
+      <text x="160" y="638" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">airflow dags test my_pipeline</text>
+      <text x="630" y="638" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace">python my_pipeline.py</text>
+      <line x1="40" y1="656" x2="1160" y2="656" stroke="#2a3f58"/>
+
+      <text x="40" y="684" fill="#a9bdd0" font-weight="700">SCHEDULE</text>
+      <text x="160" y="684" fill="#f6f9fc">In the <tspan font-family="ui-monospace,Menlo,monospace">@dag</tspan> decorator, part of the code</text>
+      <text x="630" y="684" fill="#f6f9fc">On the deployment: <tspan font-family="ui-monospace,Menlo,monospace">my_pipeline.serve(cron="0 0 * * *")</tspan></text>
+    </g>
+
+    <text x="40" y="730" fill="#6f8aa3" font-size="12">Syntax from the Airflow 3 TaskFlow docs and the Prefect 3 docs. Function bodies trimmed to fit.</text>
+  </g>
+</svg>
