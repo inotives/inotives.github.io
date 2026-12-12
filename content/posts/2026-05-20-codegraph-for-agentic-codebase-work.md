@@ -5,8 +5,6 @@ tags: [codegraph, ai-agents, mcp, workflow, developer-tools]
 summary: "How CodeGraph fits into an AI-assisted development workflow: fast structural code context, MCP-native querying, and where it complements rather than replaces mixed-content knowledge graphs."
 ---
 
-## CodeGraph for Agentic Codebase Work
-
 CodeGraph has become one of the default tools in my AI-assisted development workflow. The main reason is simple: when an agent needs to understand a codebase, most of the hard questions are structural, not textual.
 
 Instead of asking "which files contain this word?", the agent usually needs answers like:
@@ -36,6 +34,8 @@ source files
 ```
 
 The important part is that this is deterministic. CodeGraph does not ask an LLM to guess what the code means. It parses code into an AST, extracts symbols and edges, then lets the agent query that graph.
+
+![CodeGraph's indexing pipeline in five stages: source files, tree-sitter parsing into one AST per file, extraction of nodes (functions, classes) and edges (calls, imports, extends), storage in a local SQLite database at .codegraph/codegraph.db, and MCP tools such as codegraph_context, codegraph_explore and codegraph_callers. Below it, the graph slice for this site's note pages: the /notes/:slug route in App.jsx renders Note in Note.jsx, Note imports usePost from useMarkdown.js and MarkdownRenderer, and usePost calls getPostBySlug in content.js.](/assets/images/cgr-index-graph.svg)
 
 The tools we use most often are:
 
@@ -122,6 +122,8 @@ If the agent starts with grep, it often has to:
 6. Build a mental graph manually
 
 CodeGraph starts with the graph that already exists. For feature work, it cuts straight to the likely entry points and relationships.
+
+![Illustrative comparison. Grep first takes six steps before the edit: search for a word, open several files, guess which result matters, search again for imports, read related components, build the mental graph by hand; steps 3 and 6 are marked as guesswork. CodeGraph first takes three: codegraph_context returns entry points (Note.jsx, MarkdownRenderer.jsx, useMarkdown.js, content.js), codegraph_explore returns the related source in one call (route to Note to usePost to getPostBySlug, plus MarkdownRenderer), then inspect one or two concrete files, edit and run npm run build. Shell search still covers literal strings, markdown and static files.](/assets/images/cgr-grep-vs-graph.svg)
 
 That makes the workflow faster and less noisy. It also reduces the chance of editing the wrong file just because it had a matching string.
 

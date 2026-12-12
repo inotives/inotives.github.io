@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">How CodeGraph turns a repo into a queryable symbol graph</title>
+  <desc id="desc">Top row, the indexing pipeline in five stages: source files; tree-sitter parses each file into an AST; symbol extraction pulls out nodes (functions, classes) and edges (calls, imports, extends, implements); everything is stored in a local SQLite database at .codegraph/codegraph.db; MCP tools such as codegraph_search, codegraph_context, codegraph_explore, codegraph_callers and codegraph_impact query it. No LLM is involved. Bottom, a slice of this site's graph: the /notes/:slug route in App.jsx renders the Note page in Note.jsx; Note imports usePost from useMarkdown.js and MarkdownRenderer from MarkdownRenderer.jsx; usePost calls getPostBySlug in content.js. Asking codegraph_context about note detail rendering returns this path.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Parse once, query the graph</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">CodeGraph builds the index from the syntax tree. No model guesses what the code means.</text>
+
+    <!-- pipeline -->
+    <g font-size="13">
+      <rect x="40" y="116" width="190" height="130" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="58" y="144" fill="#a9bdd0" font-size="12" font-weight="700">1 · SOURCE</text>
+      <text x="58" y="172" fill="#f6f9fc" font-weight="700" font-size="15">Source files</text>
+      <text x="58" y="196" fill="#a9bdd0">.jsx .js .ts .py …</text>
+      <text x="58" y="216" fill="#a9bdd0">markdown is skipped</text>
+
+      <rect x="262" y="116" width="190" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="280" y="144" fill="#f0a35e" font-size="12" font-weight="700">2 · PARSE</text>
+      <text x="280" y="172" fill="#f6f9fc" font-weight="700" font-size="15">tree-sitter</text>
+      <text x="280" y="196" fill="#a9bdd0">one AST per file</text>
+
+      <rect x="484" y="116" width="220" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="502" y="144" fill="#f0a35e" font-size="12" font-weight="700">3 · EXTRACT + RESOLVE</text>
+      <text x="502" y="172" fill="#f6f9fc" font-weight="700" font-size="15">Nodes and edges</text>
+      <text x="502" y="196" fill="#a9bdd0">functions, classes</text>
+      <text x="502" y="216" fill="#a9bdd0">calls, imports, extends</text>
+
+      <rect x="736" y="116" width="190" height="130" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="754" y="144" fill="#c9a2ff" font-size="12" font-weight="700">4 · STORE</text>
+      <text x="754" y="172" fill="#f6f9fc" font-weight="700" font-size="15">Local SQLite</text>
+      <text x="754" y="196" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">.codegraph/</text>
+      <text x="754" y="214" fill="#a9bdd0" font-size="12" font-family="ui-monospace,monospace">codegraph.db</text>
+
+      <rect x="958" y="116" width="202" height="130" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="976" y="144" fill="#6cb6ff" font-size="12" font-weight="700">5 · QUERY</text>
+      <text x="976" y="172" fill="#f6f9fc" font-weight="700" font-size="15">MCP tools</text>
+      <g fill="#6cb6ff" font-size="11.5" font-family="ui-monospace,monospace">
+        <text x="976" y="194">codegraph_context</text>
+        <text x="976" y="212">codegraph_explore</text>
+        <text x="976" y="230">codegraph_callers …</text>
+      </g>
+    </g>
+    <g stroke="#4f6780" stroke-width="2" marker-end="url(#a)">
+      <line x1="232" y1="181" x2="259" y2="181"/>
+      <line x1="454" y1="181" x2="481" y2="181"/>
+      <line x1="706" y1="181" x2="733" y2="181"/>
+      <line x1="928" y1="181" x2="955" y2="181"/>
+    </g>
+
+    <!-- example graph -->
+    <rect x="40" y="272" width="1120" height="290" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="302" fill="#f6f9fc" font-size="15" font-weight="700">What the agent gets back: the note page path on this site</text>
+    <text x="60" y="324" fill="#a9bdd0" font-size="13">codegraph_context "note detail routing and markdown rendering"</text>
+
+    <g font-size="13" text-anchor="middle">
+      <rect x="70" y="384" width="200" height="56" rx="10" fill="#13263c" stroke="#f0a35e"/>
+      <text x="170" y="408" fill="#f6f9fc" font-family="ui-monospace,monospace">/notes/:slug</text>
+      <text x="170" y="428" fill="#a9bdd0" font-size="11">route · App.jsx</text>
+
+      <rect x="350" y="384" width="200" height="56" rx="10" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="450" y="408" fill="#f6f9fc" font-family="ui-monospace,monospace">Note</text>
+      <text x="450" y="428" fill="#a9bdd0" font-size="11">page · Note.jsx</text>
+
+      <rect x="640" y="344" width="200" height="56" rx="10" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="740" y="368" fill="#f6f9fc" font-family="ui-monospace,monospace">usePost(slug)</text>
+      <text x="740" y="388" fill="#a9bdd0" font-size="11">hook · useMarkdown.js</text>
+
+      <rect x="920" y="344" width="210" height="56" rx="10" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="1025" y="368" fill="#f6f9fc" font-family="ui-monospace,monospace">getPostBySlug</text>
+      <text x="1025" y="388" fill="#a9bdd0" font-size="11">util · content.js</text>
+
+      <rect x="640" y="460" width="200" height="56" rx="10" fill="#13263c" stroke="#6cb6ff"/>
+      <text x="740" y="484" fill="#f6f9fc" font-family="ui-monospace,monospace">MarkdownRenderer</text>
+      <text x="740" y="504" fill="#a9bdd0" font-size="11">component</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#b)">
+      <line x1="272" y1="412" x2="347" y2="412"/>
+      <path d="M552 404 L600 372 L637 372"/>
+      <path d="M552 420 L600 488 L637 488"/>
+      <line x1="842" y1="372" x2="917" y2="372"/>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="310" y="402">renders</text>
+      <text x="594" y="356">imports</text>
+      <text x="594" y="520">imports</text>
+      <text x="880" y="362">calls</text>
+    </g>
+
+    <text x="40" y="598" fill="#6f8aa3" font-size="12">Pipeline from the CodeGraph README (github.com/colbymchenry/codegraph). Example edges from this site's src/.</text>
+  </g>
+</svg>
