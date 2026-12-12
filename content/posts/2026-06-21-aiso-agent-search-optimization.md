@@ -70,10 +70,10 @@ Say an agent needs to process payments. Here's what happens:
 ```
 Agent needs to process payments
   → Queries Agent Registry for "payment processing"
-  → Finds: Stripe Agent Card, PayPal Agent Card, Square Agent Card
+  → Finds: Agent Cards from three payment providers
   → Matches capabilities to requirements
   → Evaluates: pricing, reliability, features
-  → Selects: Stripe (best fit)
+  → Selects: the best fit
   → Connects via MCP server
   → Starts processing payments
   → Agent uses tool regularly → revenue
@@ -98,36 +98,44 @@ The Agent Card is your application's "homepage" for agents. Treat it like a land
 
 This is the agent equivalent of a homepage that says "We do stuff." No agent will connect to this.
 
-**Good Agent Card**:
+**Good Agent Card** (an illustrative provider, with fields named as in the A2A specification):
 ```json
 {
-  "name": "Stripe Payment Processing Agent",
-  "description": "Process credit card payments, manage subscriptions, handle refunds, and create invoices for your business. Supports 135+ currencies, 45+ countries, and PCI DSS Level 1 compliance.",
+  "name": "Acme Payments Agent",
+  "description": "Process card payments, manage subscriptions, handle refunds, and create invoices. Supports 135+ currencies and PCI DSS Level 1 compliance.",
+  "url": "https://agents.acme-pay.example/a2a",
+  "version": "1.0.0",
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"],
   "skills": [
     {
       "id": "process-payment",
       "name": "Process Payment",
-      "description": "Charge a credit card for a given amount with optional metadata. Returns payment status, charge ID, and receipt URL.",
+      "description": "Charge a card for a given amount with optional metadata. Returns payment status, charge ID, and receipt URL.",
       "tags": ["payment", "billing", "charge", "credit-card", "transaction"],
-      "inputModes": ["application/json"],
-      "outputModes": ["application/json"],
       "examples": [
-        {
-          "input": {"amount": 2999, "currency": "usd", "description": "Order #12345"},
-          "output": {"status": "succeeded", "chargeId": "ch_3N2x8e2eZvKYlo2C0B1b8b4g"}
-        }
+        "Charge $29.99 in USD for order #12345",
+        "Refund charge ch_3N2x8e in full"
       ]
     }
   ],
-  "authentication": {
-    "schemes": ["oauth2"],
-    "oauth2": {
-      "authorizationUrl": "https://connect.stripe.com/oauth/authorize",
-      "tokenUrl": "https://connect.stripe.com/oauth/token"
+  "securitySchemes": {
+    "oauth": {
+      "type": "oauth2",
+      "flows": {
+        "authorizationCode": {
+          "authorizationUrl": "https://auth.acme-pay.example/oauth/authorize",
+          "tokenUrl": "https://auth.acme-pay.example/oauth/token",
+          "scopes": { "payments:write": "Create charges and refunds" }
+        }
+      }
     }
-  }
+  },
+  "securityRequirements": [{ "oauth": ["payments:write"] }]
 }
 ```
+
+Skill `examples` are plain strings: sample requests an agent might send. Authentication is declared in `securitySchemes` and required through `securityRequirements`. The A2A spec has renamed fields between versions, so check the version you target.
 
 This is the agent equivalent of a landing page with clear value proposition, feature list, pricing, and signup flow.
 
@@ -142,7 +150,7 @@ Your MCP server is your application's "API" for agents. Optimize it for agent co
 - **Schema completeness**: Full JSON Schema for all inputs/outputs
 - **Error messages**: Structured error responses (not just HTTP status codes)
 - **Idempotency**: Safe to retry on failure
-- **Performance**: <100ms response time for simple operations
+- **Performance**: fast, predictable responses for simple operations (I'd aim for under 100ms)
 - **Rate limiting**: Clear rate limits documented
 - **Versioning**: Semantic versioning for API stability
 
@@ -201,21 +209,24 @@ Context tags:
 
 | Company | AISO Strategy | Status |
 |---------|---------------|--------|
-| Stripe | Agent Card + MCP server + comprehensive docs | Mature |
+| Stripe | API + MCP server + agent toolkit + comprehensive docs | Mature |
 | Twilio | API-first design + MCP server + CLI | Mature |
-| GitHub | CLI + API + MCP + Agent Cards | Mature |
+| GitHub | CLI + API + MCP server | Mature |
 | Notion | API + MCP server + semantic search | Growing |
 | Linear | API + MCP server + webhooks | Growing |
 | Figma | API + MCP server + design tokens | Growing |
 
+None of them publishes an A2A Agent Card that I could find; MCP servers and good docs are what they share.
+
 **What they have in common**:
-1. Complete Agent Cards with rich descriptions and examples
-2. MCP servers with well-documented tools
-3. Semantic tags for capability matching
-4. Comprehensive documentation for agent integration
-5. Reliable infrastructure with high uptime
+1. MCP servers with well-documented tools
+2. Clear capability descriptions that agents can match against
+3. Comprehensive documentation for agent integration
+4. Reliable infrastructure with high uptime
 
 ## AISO Metrics: How to Measure Success
+
+The targets are my own starting points, not industry benchmarks.
 
 | Metric | What It Measures | Target |
 |--------|------------------|--------|
@@ -237,14 +248,13 @@ Agent-to-Agent:
   Agent discovers app → Integrates via MCP → Uses app per API call
   Revenue: $Y/API call × volume
 
-Example:
-  Stripe processes $1B in payments/year
+Illustrative example:
+  A payments provider processes $1B in payments/year
   If 10% comes via agent integrations: $100M/year
-  At 2.9% fee: $2.9M/year in agent-originated revenue
-  Growing 40% YoY as agent adoption increases
+  At a 2.9% fee: $2.9M/year in agent-originated revenue
 ```
 
-## The Timeline
+## The Timeline (My Guess)
 
 **Near-term (1-2 years)**:
 - Agent Card registries emerge (GitHub-like for agents)
