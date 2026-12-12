@@ -5,8 +5,6 @@ tags: [application-design, ai-agents, dual-flow, mcp, a2a-protocol, agent-experi
 summary: "Applications are evolving from human-only interfaces to dual-flow architectures. The human flow (UI, forms, visual) optimizes for human cognition. The agent flow (API, CLI, MCP, structured data) optimizes for machine consumption. Every app will need an agent interface — the question is when, not if."
 ---
 
-# The Future of Application Design: Why Every App Needs an Agent Interface
-
 For 40 years, apps were built for humans. Buttons, forms, menus, visual layouts. Mouse clicks, touch gestures, keyboard input.
 
 That's changing. Agents don't need buttons. They need APIs, CLIs, MCP servers, structured data.
@@ -70,6 +68,8 @@ Every app will have two flows:
 
 Both flows share the same backend: business logic, data models, authentication, rate limiting.
 
+![Two front doors, one core. The human flow, for a person, exposes buttons, forms and menus, returns visual feedback through icons, colours and animations, reports errors as messages in natural language, and is found through onboarding, tutorials and help text. The agent flow exposes API endpoints, CLI commands and an MCP server with tools, resources and prompts, returns structured data (JSON, YAML) and status codes, reports errors as error codes and structured error responses the agent can retry on, and is found through schemas, OpenAPI specs and an A2A Agent Card. Both call one shared core written once: business logic, data models, authentication, rate limiting.](/assets/images/dfl-two-flows-one-core.svg)
+
 ## The Agent-to-Agent Market
 
 The bigger shift isn't just human-to-app. It's agent-to-agent.
@@ -119,6 +119,8 @@ The classic e-commerce flow shows the difference well.
 5. `POST /checkout` with payment token
 6. Webhook notifications → status polling
 
+![Same purchase, two paths, in six stages. 1 Find: browse homepage, click categories, versus query Agent Card registry, match capabilities. 2 Search: type in search bar, use filters, versus API call with structured query params. 3 Compare: read descriptions, view images, versus parse JSON specs, compare prices in code. 4 Add to cart: click Add to Cart versus POST /cart/items with product ID. 5 Pay: fill forms, enter payment info, versus POST /checkout with payment token. 6 Follow up: wait for email, track manually, versus webhook notifications, status polling. Both paths end in the same backend: catalogue, cart, checkout, order status. Illustrative; endpoint paths are examples.](/assets/images/dfl-checkout-two-paths.svg)
+
 Same backend. Different interfaces.
 
 ## The Coffee Example: How Search Changes in the Agent Era
@@ -149,8 +151,8 @@ Your Agent
   │     └── Returns: lat/lng, address, timezone
   │
   ├──→ Search Agent: "What coffee stores are within 500m of office?"
-  │     ├── Queries Starbucks Agent Card (MCP)
-  │     ├── Queries Dunkin' Agent Card (MCP)
+  │     ├── Queries Starbucks Agent Card (A2A)
+  │     ├── Queries Dunkin' Agent Card (A2A)
   │     ├── Queries local cafe Agent Cards (MCP)
   │     └── Returns: ranked list with distance, ratings, availability
   │
@@ -246,7 +248,7 @@ There's no "Google for agents" yet. Agents currently discover tools through:
 3. Word-of-mouth (developer communities)
 4. Documentation scraping (fragile)
 
-The A2A protocol defines Agent Cards as the discovery mechanism — JSON manifests at `/.well-known/agent.json` that declare capabilities, authentication requirements, and examples.
+The A2A protocol defines Agent Cards as the discovery mechanism — JSON manifests at `/.well-known/agent-card.json` that declare capabilities, authentication requirements, and examples.
 
 **Discovery = Revenue**: If agents can't find your application, your application doesn't exist to them.
 
