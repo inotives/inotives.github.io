@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">One natural-language question through the guarded MCP path to ClickHouse</title>
+  <desc id="desc">A stakeholder asks: show BTC volume by exchange last week. Claude Code holds no database credentials and calls MCP tools such as describe_table, explain_metric and run_readonly_query. The MCP server's run_readonly_query checks that only marts tables are used, rejects blocked verbs such as insert, alter and drop, requires a report_date filter on the daily mart, adds LIMIT 100 if missing, and writes an audit log entry. ClickHouse runs it as llm_analytics_user, which can only select from marts, with readonly = 1, max_execution_time 30 seconds, max_memory_usage 2 GB, max_rows_to_read 100 million, max_bytes_to_read 5 GB and max_threads 4. The answer comes back with a provenance footer: source marts.daily_exchange_volume, window 2026-07-21 to 2026-07-27, freshness current as of 2026-07-28 08:03 UTC, rows read 48,210, query ID ch_query_9be2.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One question, two places that can say no</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The agent never holds database credentials. The MCP tool checks the SQL, then a read-only ClickHouse role runs it under hard limits.</text>
+
+    <!-- box 1 -->
+    <rect x="40" y="120" width="200" height="290" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="56" y="146" fill="#a9bdd0" font-size="13" font-weight="700">STAKEHOLDER</text>
+    <g fill="#f6f9fc" font-size="15">
+      <text x="56" y="182">"Show BTC volume</text>
+      <text x="56" y="204">by exchange</text>
+      <text x="56" y="226">last week"</text>
+    </g>
+    <text x="56" y="270" fill="#a9bdd0" font-size="12.5">plain language,</text>
+    <text x="56" y="288" fill="#a9bdd0" font-size="12.5">no SQL</text>
+
+    <!-- box 2 -->
+    <rect x="280" y="120" width="230" height="290" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="296" y="146" fill="#6cb6ff" font-size="13" font-weight="700">CLAUDE CODE</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="296" y="174">no database credentials</text>
+      <text x="296" y="194">calls MCP tools only:</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12.5">
+      <text x="310" y="222">describe_table</text>
+      <text x="310" y="242">explain_metric</text>
+      <text x="310" y="262">get_freshness_status</text>
+      <text x="310" y="282">run_readonly_query</text>
+    </g>
+    <text x="296" y="318" fill="#a9bdd0" font-size="12.5">maps "volume" to</text>
+    <text x="296" y="336" fill="#a9bdd0" font-size="12.5">daily executed volume</text>
+    <text x="296" y="354" fill="#a9bdd0" font-size="12.5">in USD</text>
+
+    <!-- box 3 -->
+    <rect x="550" y="120" width="300" height="290" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="566" y="146" fill="#c9a2ff" font-size="13" font-weight="700">MCP SERVER · run_readonly_query</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="566" y="178">✓ only marts.* tables</text>
+      <text x="566" y="204">✓ no insert, alter, drop, system …</text>
+      <text x="566" y="230">✓ report_date filter present</text>
+      <text x="566" y="256">+ adds LIMIT 100 if missing</text>
+      <text x="566" y="282">+ writes an audit log entry</text>
+    </g>
+    <text x="566" y="324" fill="#a9bdd0" font-size="12.5">friendly errors and the audit trail</text>
+    <text x="566" y="342" fill="#a9bdd0" font-size="12.5">live here</text>
+
+    <!-- box 4 -->
+    <rect x="890" y="120" width="270" height="290" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="906" y="146" fill="#f0a35e" font-size="13" font-weight="700">CLICKHOUSE · llm_analytics_user</text>
+    <text x="906" y="174" fill="#f6f9fc" font-size="12.5">grant select on marts.* only</text>
+    <g font-size="12.5">
+      <text x="906" y="204" fill="#a9bdd0">readonly</text><text x="1144" y="204" fill="#f6f9fc" text-anchor="end">1</text>
+      <text x="906" y="228" fill="#a9bdd0">max_execution_time</text><text x="1144" y="228" fill="#f6f9fc" text-anchor="end">30 s</text>
+      <text x="906" y="252" fill="#a9bdd0">max_memory_usage</text><text x="1144" y="252" fill="#f6f9fc" text-anchor="end">2 GB</text>
+      <text x="906" y="276" fill="#a9bdd0">max_rows_to_read</text><text x="1144" y="276" fill="#f6f9fc" text-anchor="end">100M</text>
+      <text x="906" y="300" fill="#a9bdd0">max_bytes_to_read</text><text x="1144" y="300" fill="#f6f9fc" text-anchor="end">5 GB</text>
+      <text x="906" y="324" fill="#a9bdd0">max_threads</text><text x="1144" y="324" fill="#f6f9fc" text-anchor="end">4</text>
+    </g>
+    <text x="906" y="364" fill="#a9bdd0" font-size="12.5">the hard boundary</text>
+
+    <!-- forward arrows -->
+    <g stroke="#4f6780" stroke-width="2" marker-end="url(#a)">
+      <line x1="242" y1="265" x2="276" y2="265"/>
+      <line x1="512" y1="265" x2="546" y2="265"/>
+      <line x1="852" y1="265" x2="886" y2="265"/>
+    </g>
+
+    <!-- return path -->
+    <path d="M1025 412 V470 H400" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#a)"/>
+    <text x="1040" y="450" fill="#6cb6ff" font-size="12.5">rows + metadata</text>
+
+    <rect x="40" y="444" width="356" height="148" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+    <text x="56" y="470" fill="#6cb6ff" font-size="13" font-weight="700">ANSWER COMES BACK WITH PROVENANCE</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="56" y="496">Source: marts.daily_exchange_volume</text>
+      <text x="56" y="514">Window: 2026-07-21 to 2026-07-27</text>
+      <text x="56" y="532">Freshness: current as of 2026-07-28 08:03 UTC</text>
+      <text x="56" y="550">Rows read: 48,210</text>
+      <text x="56" y="568">Query ID: ch_query_9be2</text>
+    </g>
+
+    <text x="430" y="520" fill="#a9bdd0" font-size="14">Users learn to trust the data trail, not the model's tone.</text>
+    <text x="430" y="544" fill="#a9bdd0" font-size="14">A query that fails a check never reaches the cluster.</text>
+
+    <text x="40" y="620" fill="#6f8aa3" font-size="12">Illustrative flow. Question, checks, role settings and response footer from the post's examples.</text>
+  </g>
+</svg>
