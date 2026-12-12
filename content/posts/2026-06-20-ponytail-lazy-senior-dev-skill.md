@@ -5,8 +5,6 @@ tags: [ai-agents, developer-tools, code-minimization, yagni, claude-code, codex,
 summary: "Found a skill that makes AI agents write minimal, necessary code — like the laziest senior dev in the room. ~54% less code, ~20% cheaper, ~27% faster, 100% safe. Works with 14 agents. When combined with context-mode and codegraph, token usage drops ~95% per task."
 ---
 
-# Ponytail: The Lazy Senior Dev Skill for Your AI Agent
-
 You know the type. Long ponytail. Oval glasses. Has been at the company longer than the version control. You show him fifty lines; he looks at them, says nothing, and replaces them with one.
 
 Ponytail puts him inside your AI agent.
@@ -26,6 +24,8 @@ Ponytail puts him inside your AI agent.
 
 Lazy, not negligent: trust-boundary validation, data-loss handling, security, and accessibility are never on the chopping block.
 
+![Ponytail's six-rung ladder run on the ticket "Add a date picker to the frontend". Rung 1, does this need to exist: yes, next. Rung 2, stdlib does it: no, a date input is UI, next. Rung 3, native platform feature: yes, the browser has one, stop, and the agent writes input type="date". Rungs 4 (installed dependency), 5 (one line) and 6 (only then the minimum that works) are never reached. Benchmark mean for this ticket: 404 added lines with no skill, 23 with Ponytail. Never cut on any rung: trust-boundary validation, data-loss handling, security, accessibility. Rung verdicts are illustrative.](/assets/images/pny-ladder.svg)
+
 ## The Numbers
 
 Measured on real Claude Code sessions editing a real open-source repo (FastAPI + React), against the same agent with no skill:
@@ -39,6 +39,8 @@ Measured on real Claude Code sessions editing a real open-source repo (FastAPI +
 | Safety | 100% |
 
 The cut is biggest where there's a real over-build trap (date picker: 404 lines to 23, color picker: 287 to 23) and near zero on code that's already minimal.
+
+![Mean added lines per ticket, no skill versus Ponytail, 4 runs each. Frontend: date picker 404 to 23 (-94%), color picker 287 to 23 (-92%), file dropzone 251 to 95 (-62%), multi-step wizard 571 to 312 (-45%), star rating 103 to 70 (-32%), command palette 268 to 233 (-13%). Backend: archive/unarchive item 175 to 116 (-34%), search items by title 44 to 44 (0%), export items as CSV 36 to 33 (-8%), bulk-delete items 33 to 26 (-21%), duplicate an item 24 to 23 (-4%), count user's items 21 to 17 (-19%). Source: Ponytail's 2026-06-18 agentic benchmark, Claude Code 2.1.177, Haiku 4.5, n=4.](/assets/images/pny-per-task.svg)
 
 ## Before / After
 
