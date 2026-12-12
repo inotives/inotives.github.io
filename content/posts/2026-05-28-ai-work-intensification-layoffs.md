@@ -21,11 +21,13 @@ These look like contradictions. They aren't. They're two sides of the same struc
 
 **Study 3: "The GenAI Wall Effect"** (Vendraminelli et al., Sep 2025). Controlled experiment with 78 workers. AI helps with ideas but not execution — at least for skills that are distant from your core expertise. Adjacent skills transfer readily. Distant skills hit a wall. The per-task time savings were massive (63-75%) but none of it translated to reduced workloads. Saved time was immediately absorbed by expanded scope.
 
+![Bar chart of average minutes per phase in the GenAI Wall Effect study of 78 employees: outlining took 63 minutes without AI and 23 with it (63% less); writing took 87 minutes without AI and 22 with it (75% less). At the writing stage marketers kept pace with web analysts while technologists fell behind.](/assets/images/awi-wall-time.svg)
+
 ## Meanwhile, the Layoff Wave
 
 May 2026 was brutal. Here's the scorecard:
 
-- **Meta**: 8,000 cut, 7,000 reassigned to AI. Record quarterly profit of $56.3B.
+- **Meta**: 8,000 cut, 7,000 reassigned to AI. Record quarterly revenue of $56.3B.
 - **Intuit**: 3,000 cut (17% of workforce). Raised full-year outlook the same day.
 - **Cloudflare**: 1,100 cut (20%). Record revenue of $639.8M, up 34% YoY.
 - **Oracle**: 10,000-30,000 cut (~20%). Reallocating $8-10B in savings to AI data centers.
@@ -33,6 +35,8 @@ May 2026 was brutal. Here's the scorecard:
 - **PayPal**: 4,760 cut. Eliminating middle management for AI-native pods.
 - **Wix**: 1,000 cut (20%). Creating new "xEngineer" and "Creator" roles.
 - **SentinelOne**: ~230 cut (8%). Revenue up 21%.
+
+![Bar chart of May 2026 job cuts and share of workforce: Meta about 8,000 (about 10%, effective May 20), PayPal about 4,760 (about 20%, announced May 5, phased over 2 to 3 years), Cisco nearly 4,000 (about 5%, May 13), Intuit about 3,000 (17%, May 20), Cloudflare about 1,100 (about 20%, May 7), Wix about 1,000 (20%, May 25), SentinelOne 200+ (about 8%, May 28). About 22,000 in total. Oracle is left out because its cuts happened around March 31 and the 20,000 to 30,000 figure is an unconfirmed TD Cowen estimate.](/assets/images/awi-may-cuts.svg)
 
 The defining feature of this wave: companies are cutting while reporting record revenues and raised guidance. These are not distress cuts. They are **capital reallocation events** — payroll budgets redirected to compute infrastructure.
 
@@ -46,7 +50,9 @@ As Cloudflare CEO Matthew Prince put it: "We haven't found another example in U.
 
 **3. The GenAI Wall Effect predicts who gets cut vs. hired.** AI helps with adjacent skills but hits a wall at distant ones. Roles being cut: mid-level managers, coordinators, measurers — structured, rule-based work AI can absorb. Roles being hired: Forward Deployed Engineers, Solution Architects, AI engineers — roles requiring judgment, client context, integration expertise. The distant-skill workers are retained; the adjacent-skill workers whose output AI can replicate are cut.
 
-**4. Brain fry compounds with headcount reduction.** Before layoffs, 10 people each supervise AI in their domain. After, 7 people remain, absorbing the work of 3 eliminated colleagues plus AI oversight. Mercer's CEO survey (May 2026) captures the correlate: worker wellbeing collapsed from 66% "thriving" in 2024 to 44% in 2026.
+**4. Brain fry compounds with headcount reduction.** Before layoffs, 10 people each supervise AI in their domain. After, 7 people remain, absorbing the work of 3 eliminated colleagues plus AI oversight. Mercer's Global Talent Trends 2026 survey (February 2026) captures the correlate: worker wellbeing collapsed from 66% "thriving" in 2024 to 44% in 2026.
+
+![Slope chart from Mercer Global Talent Trends 2026: employees thriving at work fell from 66% in 2024 to 44% in 2026 (down 22 points), while employees worried about losing their job to AI rose from 28% to 40% (up 12 points). About 12,000 respondents surveyed September to October 2025.](/assets/images/awi-thriving.svg)
 
 **5. The quiet channel: reduced hiring.** Yale Insights and Goldman Sachs both identify that the primary labor market impact is not layoffs but reduced hiring — especially for entry-level and junior roles. If entry-level roles are compressed, workers cannot gain the domain expertise that remains essential. The talent pipeline for senior roles dries up. This creates a lagged crisis 5-10 years out.
 
