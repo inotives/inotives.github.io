@@ -15,7 +15,7 @@ I have worked at a firm where this was exactly the situation. Customer data sat 
 
 McKinsey's January 2025 report *Superagency in the workplace* found that only 1% of company leaders call their AI deployment mature. Gartner predicts that through 2026, organizations will abandon 60% of AI projects unsupported by AI-ready data.
 
-The Harvard Business Review described the challenge bluntly: organizations that succeed with AI do not start with the technology. They start with the data infrastructure. The firms that rush to deploy AI without fixing their data end up with expensive chatbots that hallucinate answers because they cannot find the right information.
+Organizations that succeed with AI do not start with the technology. They start with the data infrastructure. The firms that rush to deploy AI without fixing their data end up with expensive chatbots that hallucinate answers because they cannot find the right information.
 
 This is not a technology problem. It is a data plumbing problem. And plumbing is unglamorous work, which is why most companies skip it.
 
@@ -134,4 +134,3 @@ The firms that get AI right are the ones that treat data consolidation as a prer
 
 1. McKinsey & Company -- "Superagency in the workplace: Empowering people to unlock AI's full potential" (January 2025): https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/superagency-in-the-workplace-empowering-people-to-unlock-ais-full-potential-at-work
 2. Gartner -- "Lack of AI-Ready Data Puts AI Projects at Risk" (February 2025): https://www.gartner.com/en/newsroom/press-releases/2025-02-26-lack-of-ai-ready-data-puts-ai-projects-at-risk
-3. Harvard Business Review -- "Building the AI-Powered Organization" (July–August 2019): https://hbr.org/2019/07/building-the-ai-powered-organization
