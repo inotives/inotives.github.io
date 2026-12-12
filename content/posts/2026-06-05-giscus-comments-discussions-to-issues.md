@@ -87,7 +87,7 @@ When a discussion contains a clear bug report or feature request:
 
 1. Open the discussion in your repo's Discussions tab
 2. Click **"Create issue from discussion"** (GitHub's built-in button in the discussion's right sidebar; it needs triage permission)
-3. The new issue links back to the original discussion, preserving context
+3. Check the new issue links to the original discussion, and paste the discussion URL into the issue body if it doesn't, so the context travels with it
 4. Close the discussion with a note pointing to the issue
 5. Work the issue normally
 
@@ -152,7 +152,7 @@ The key insight: **not every comment needs to become an issue.** Questions get a
 
 **No moderation burden.** Because commenters authenticate via GitHub, spam is virtually non-existent. You moderate through the same GitHub UI you already use for code.
 
-**No data lock-in.** Every comment lives in your repo as markdown. If you stop using Giscus, the data stays in GitHub Discussions — exportable, searchable, and yours.
+**No data lock-in.** Every comment lives in your repo's GitHub Discussions, written in Markdown. If you stop using Giscus, the data stays in GitHub Discussions — exportable, searchable, and yours.
 
 **The discussion-to-issue pipeline gives comments a second life.** A reader reporting a calculation error in a stock analysis post doesn't just leave a comment — they trigger a tracked issue with a fix timeline. The conversation doesn't dead-end in a widget. It feeds back into the work.
 
