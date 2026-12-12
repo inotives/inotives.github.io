@@ -77,6 +77,8 @@ models/
     mart__portfolio_exposure.sql
 ```
 
+Wallet balances are the next source to add, as one more staging model. `mart__portfolio_exposure` needs them, so it is the model that waits for that source.
+
 The staging layer preserves source meaning. Use names like `coingecko_id`, `coingecko_symbol`, `asset_platform_id`, `contract_address`, and `ingested_at`.
 
 The mart layer exposes consumer meaning. Use names like `canonical_asset_id`, `display_symbol`, `price_usd`, `observed_at`, and `as_of`.
@@ -201,8 +203,8 @@ Start with:
 
 ```text
 sources.yml
-three staging models
-two marts
+two staging models
+three marts
 one schema.yml
 a handful of tests
 ```
