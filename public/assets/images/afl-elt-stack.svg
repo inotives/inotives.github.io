@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Airflow controls the ELT pipeline while Airbyte, the warehouse, dbt and BI tools handle the data</title>
+  <desc id="desc">Two lanes. The top lane is the Airflow DAG, the control path: trigger Airbyte sync, wait for sync to finish, run dbt, notify the team. The bottom lane is the data path: sources such as APIs, databases and files, then Airbyte source connector (extract), Airbyte destination connector (load), the warehouse, dbt models running inside the warehouse (transform), and BI dashboards (serve). Dashed lines show the Airflow tasks starting or polling Airbyte and dbt. No data rows pass through Airflow itself.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Airflow sends commands, not rows</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The DAG starts and watches each tool. Data moves from sources to the warehouse without passing through Airflow.</text>
+
+    <!-- lane labels -->
+    <text x="40" y="128" fill="#f0a35e" font-size="12" font-weight="700" letter-spacing="1">CONTROL PATH · AIRFLOW DAG</text>
+    <text x="40" y="330" fill="#6cb6ff" font-size="12" font-weight="700" letter-spacing="1">DATA PATH</text>
+
+    <!-- control lane -->
+    <rect x="40" y="140" width="1120" height="120" rx="14" fill="#16273c" stroke="#2a3f58"/>
+    <g font-size="14">
+      <rect x="200" y="166" width="190" height="66" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="295" y="196" fill="#f6f9fc" font-weight="700" text-anchor="middle">Trigger sync</text>
+      <text x="295" y="218" fill="#f0a35e" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">AirbyteTriggerSync…</text>
+
+      <rect x="440" y="166" width="190" height="66" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="535" y="196" fill="#f6f9fc" font-weight="700" text-anchor="middle">Wait for finish</text>
+      <text x="535" y="218" fill="#a9bdd0" font-size="12" text-anchor="middle">poll job status</text>
+
+      <rect x="680" y="166" width="190" height="66" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="775" y="196" fill="#f6f9fc" font-weight="700" text-anchor="middle">Run dbt</text>
+      <text x="775" y="218" fill="#f0a35e" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">dbt run</text>
+
+      <rect x="920" y="166" width="190" height="66" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="1015" y="196" fill="#f6f9fc" font-weight="700" text-anchor="middle">Notify team</text>
+      <text x="1015" y="218" fill="#a9bdd0" font-size="12" text-anchor="middle">Slack, email</text>
+    </g>
+    <g stroke="#f0a35e" stroke-width="2" fill="none" marker-end="url(#o)">
+      <path d="M390 199 H436"/><path d="M630 199 H676"/><path d="M870 199 H916"/>
+    </g>
+    <text x="58" y="196" fill="#a9bdd0" font-size="13">retries,</text>
+    <text x="58" y="214" fill="#a9bdd0" font-size="13">alerts,</text>
+    <text x="58" y="232" fill="#a9bdd0" font-size="13">backfills</text>
+
+    <!-- control to data dashed -->
+    <g stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="5 5" fill="none" marker-end="url(#o)">
+      <path d="M295 232 V362"/>
+      <path d="M535 232 L420 362"/>
+      <path d="M775 232 V362"/>
+    </g>
+    <g fill="#f0a35e" font-size="12">
+      <text x="303" y="290">API call</text>
+      <text x="470" y="290" text-anchor="end">status</text>
+      <text x="783" y="290">start models</text>
+    </g>
+
+    <!-- data lane -->
+    <rect x="40" y="342" width="1120" height="150" rx="14" fill="#16273c" stroke="#2a3f58"/>
+    <g font-size="14">
+      <rect x="60" y="366" width="140" height="100" rx="10" fill="#1a2c44" stroke="#2a3f58"/>
+      <text x="130" y="398" fill="#f6f9fc" font-weight="700" text-anchor="middle">Sources</text>
+      <text x="130" y="422" fill="#a9bdd0" font-size="12" text-anchor="middle">APIs, databases,</text>
+      <text x="130" y="440" fill="#a9bdd0" font-size="12" text-anchor="middle">files</text>
+
+      <rect x="230" y="366" width="270" height="100" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="365" y="394" fill="#6cb6ff" font-weight="700" text-anchor="middle">Airbyte</text>
+      <rect x="244" y="406" width="116" height="46" rx="6" fill="#22364f"/>
+      <text x="302" y="426" fill="#f6f9fc" font-size="12" text-anchor="middle">source</text>
+      <text x="302" y="443" fill="#a9bdd0" font-size="11" text-anchor="middle">extract</text>
+      <rect x="370" y="406" width="116" height="46" rx="6" fill="#22364f"/>
+      <text x="428" y="426" fill="#f6f9fc" font-size="12" text-anchor="middle">destination</text>
+      <text x="428" y="443" fill="#a9bdd0" font-size="11" text-anchor="middle">load</text>
+
+      <rect x="530" y="366" width="380" height="100" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="550" y="394" fill="#6cb6ff" font-weight="700">Warehouse</text>
+      <rect x="550" y="406" width="150" height="46" rx="6" fill="#22364f"/>
+      <text x="625" y="426" fill="#f6f9fc" font-size="12" text-anchor="middle">raw tables</text>
+      <text x="625" y="443" fill="#a9bdd0" font-size="11" text-anchor="middle">as loaded</text>
+      <rect x="740" y="406" width="150" height="46" rx="6" fill="#22364f"/>
+      <text x="815" y="426" fill="#f6f9fc" font-size="12" text-anchor="middle">dbt models</text>
+      <text x="815" y="443" fill="#a9bdd0" font-size="11" text-anchor="middle">transform in SQL</text>
+
+      <rect x="940" y="366" width="200" height="100" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="1040" y="398" fill="#c9a2ff" font-weight="700" text-anchor="middle">BI tools</text>
+      <text x="1040" y="422" fill="#a9bdd0" font-size="12" text-anchor="middle">dashboards,</text>
+      <text x="1040" y="440" fill="#a9bdd0" font-size="12" text-anchor="middle">reports (serve)</text>
+    </g>
+    <g stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#b)">
+      <path d="M200 416 H226"/><path d="M360 429 H366"/><path d="M500 416 H526"/><path d="M700 429 H736"/><path d="M910 416 H936"/>
+    </g>
+
+    <text x="40" y="528" fill="#6f8aa3" font-size="12">Pattern from this post; the operator is AirbyteTriggerSyncOperator in apache-airflow-providers-airbyte. Illustrative pipeline.</text>
+  </g>
+</svg>
