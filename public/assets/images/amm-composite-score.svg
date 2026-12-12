@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Composite score for two memories that answer "What's Alice's risk tolerance?"</title>
+  <desc id="desc">Stacked bars of the weighted parts of each candidate's score, using final score = 0.4 times similarity plus 0.3 times recency plus 0.3 times importance. Candidate 1, the semantic memory risk_tolerance moderate written 2 hours ago: similarity 0.95 gives 0.38, recency 0.92 gives 0.276, importance 0.9 gives 0.27, total 0.926. Candidate 2, the episodic memory "Alice asked about aggressive altcoin strategy" from 3 days ago: similarity 0.7 gives 0.28, recency 0.37 gives 0.111, importance 0.4 gives 0.12, total 0.511. The semantic fact wins by 0.415, and most of the gap comes from recency and importance, not similarity. Illustrative numbers from the post's example.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Recency and importance widen the gap</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Query: "What's Alice's risk tolerance?"   final = 0.4 × similarity + 0.3 × recency + 0.3 × importance</text>
+
+    <!-- legend -->
+    <rect x="40" y="112" width="16" height="16" rx="3" fill="#6cb6ff"/><text x="64" y="125" fill="#a9bdd0" font-size="14">0.4 × similarity</text>
+    <rect x="220" y="112" width="16" height="16" rx="3" fill="#f0a35e"/><text x="244" y="125" fill="#a9bdd0" font-size="14">0.3 × recency</text>
+    <rect x="390" y="112" width="16" height="16" rx="3" fill="#c9a2ff"/><text x="414" y="125" fill="#a9bdd0" font-size="14">0.3 × importance</text>
+
+    <!-- grid: x 300..1100 = 0..1 -->
+    <g stroke="#2a3f58" stroke-width="1">
+      <line x1="300" y1="160" x2="300" y2="480"/><line x1="500" y1="160" x2="500" y2="480"/>
+      <line x1="700" y1="160" x2="700" y2="480"/><line x1="900" y1="160" x2="900" y2="480"/>
+      <line x1="1100" y1="160" x2="1100" y2="480"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <text x="300" y="502">0</text><text x="500" y="502">0.25</text><text x="700" y="502">0.5</text><text x="900" y="502">0.75</text><text x="1100" y="502">1.0</text>
+    </g>
+
+    <!-- candidate 1 -->
+    <text x="40" y="208" fill="#f6f9fc" font-size="16" font-weight="700">1. Semantic fact</text>
+    <text x="40" y="230" fill="#a9bdd0" font-size="13">risk_tolerance: "moderate"</text>
+    <text x="40" y="250" fill="#a9bdd0" font-size="13">written 2 hours ago</text>
+    <rect x="300" y="190" width="304" height="56" fill="#6cb6ff"/>
+    <rect x="604" y="190" width="220.8" height="56" fill="#f0a35e"/>
+    <rect x="824.8" y="190" width="216" height="56" fill="#c9a2ff"/>
+    <g fill="#0b1522" font-size="14" font-weight="700" text-anchor="middle">
+      <text x="452" y="223">0.38</text><text x="714.4" y="223">0.276</text><text x="932.8" y="223">0.27</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="452" y="268">sim 0.95</text><text x="714.4" y="268">recency 0.92</text><text x="932.8" y="268">importance 0.9</text>
+    </g>
+    <text x="1052" y="225" fill="#f6f9fc" font-size="20" font-weight="700">0.926</text>
+
+    <!-- candidate 2 -->
+    <text x="40" y="358" fill="#f6f9fc" font-size="16" font-weight="700">2. Episodic note</text>
+    <text x="40" y="380" fill="#a9bdd0" font-size="13">"asked about aggressive</text>
+    <text x="40" y="398" fill="#a9bdd0" font-size="13">altcoin strategy", 3 days ago</text>
+    <rect x="300" y="340" width="224" height="56" fill="#6cb6ff"/>
+    <rect x="524" y="340" width="88.8" height="56" fill="#f0a35e"/>
+    <rect x="612.8" y="340" width="96" height="56" fill="#c9a2ff"/>
+    <g fill="#0b1522" font-size="14" font-weight="700" text-anchor="middle">
+      <text x="412" y="373">0.28</text><text x="568.4" y="373">0.111</text><text x="660.8" y="373">0.12</text>
+    </g>
+    <g fill="#a9bdd0" font-size="12" text-anchor="middle">
+      <text x="412" y="418">sim 0.7</text><text x="568.4" y="418">rec 0.37</text><text x="660.8" y="418">imp 0.4</text>
+    </g>
+    <text x="720" y="375" fill="#f6f9fc" font-size="20" font-weight="700">0.511</text>
+
+    <text x="40" y="540" fill="#a9bdd0" font-size="15">The similarity parts differ by 0.10. Recency and importance add another 0.315, so the gap ends at 0.415.</text>
+    <text x="40" y="574" fill="#6f859c" font-size="12">Illustrative numbers from the post's worked example. Weights 0.4 / 0.3 / 0.3; recency = e^(−λ × time since last access).</text>
+  </g>
+</svg>

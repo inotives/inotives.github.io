@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The consolidation loop: what happens to each episodic memory</title>
+  <desc id="desc">A periodic job, run hourly or daily, takes every episodic memory and calculates its utility. Utility above the high threshold: promote it to semantic memory as a typed, schema-enforced fact and remove it from episodic memory. Utility below the low threshold: prune it. Utility in between: keep it and apply time decay. If its decay score then falls below the threshold (0.05 in the post), soft delete it, and hard delete it after the retention period. Otherwise it stays in episodic memory for the next run. Illustrative flow from the post's consolidation pattern.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every episode gets promoted, pruned or decayed</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The consolidation job runs hourly or daily over all episodic memories.</text>
+
+    <!-- source -->
+    <rect x="40" y="250" width="220" height="110" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="56" y="280" fill="#6cb6ff" font-size="13" font-weight="700">EPISODIC MEMORY</text>
+    <text x="56" y="306" fill="#f6f9fc" font-size="13">session summaries,</text>
+    <text x="56" y="326" fill="#f6f9fc" font-size="13">recent interactions</text>
+    <text x="56" y="346" fill="#a9bdd0" font-size="12">72h to 7d</text>
+
+    <line x1="260" y1="305" x2="318" y2="305" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- utility -->
+    <rect x="320" y="260" width="190" height="90" rx="12" fill="#0f1d2f" stroke="#a9bdd0"/>
+    <text x="415" y="296" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">Calculate</text>
+    <text x="415" y="318" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">utility</text>
+
+    <!-- branches -->
+    <path d="M510,280 C560,280 560,170 608,170" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="510" y1="305" x2="608" y2="305" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <path d="M510,330 C560,330 560,470 608,470" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="538" y="232" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="end">&gt; HIGH</text>
+    <text x="528" y="296" fill="#6cb6ff" font-size="13" font-weight="700">between</text>
+    <text x="538" y="388" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="end">&lt; LOW</text>
+
+    <!-- promote -->
+    <rect x="610" y="120" width="540" height="100" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="630" y="150" fill="#c9a2ff" font-size="13" font-weight="700">PROMOTE TO SEMANTIC</text>
+    <text x="630" y="176" fill="#f6f9fc" font-size="13">rewrite as a typed, schema-enforced fact</text>
+    <text x="630" y="198" fill="#f6f9fc" font-size="13">and remove it from episodic memory</text>
+
+    <!-- keep + decay -->
+    <rect x="610" y="255" width="250" height="100" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="630" y="285" fill="#6cb6ff" font-size="13" font-weight="700">KEEP, APPLY DECAY</text>
+    <text x="630" y="311" fill="#f6f9fc" font-size="13">recency = e^(−λt)</text>
+    <text x="630" y="333" fill="#a9bdd0" font-size="12">λ = 0.5 per day for episodic</text>
+    <line x1="860" y1="305" x2="898" y2="305" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="900" y="255" width="250" height="100" rx="12" fill="#0f1d2f" stroke="#a9bdd0"/>
+    <text x="920" y="285" fill="#f6f9fc" font-size="13" font-weight="700">Decay score &lt; 0.05?</text>
+    <text x="920" y="311" fill="#a9bdd0" font-size="13">no: stays for the next run</text>
+    <text x="920" y="333" fill="#f0a35e" font-size="13">yes: soft delete</text>
+    <line x1="1025" y1="355" x2="1025" y2="418" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- prune -->
+    <rect x="610" y="420" width="250" height="100" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="630" y="450" fill="#f0a35e" font-size="13" font-weight="700">PRUNE</text>
+    <text x="630" y="476" fill="#f6f9fc" font-size="13">removed from episodic</text>
+    <text x="630" y="498" fill="#f6f9fc" font-size="13">memory</text>
+
+    <rect x="900" y="420" width="250" height="100" rx="12" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="920" y="450" fill="#f0a35e" font-size="13" font-weight="700">HARD DELETE</text>
+    <text x="920" y="476" fill="#f6f9fc" font-size="13">after the retention</text>
+    <text x="920" y="498" fill="#f6f9fc" font-size="13">period ends</text>
+
+    <text x="40" y="580" fill="#a9bdd0" font-size="14">Archival records such as trade history and audit logs never enter this loop. They are kept for compliance.</text>
+    <text x="40" y="616" fill="#6f859c" font-size="12">Illustrative flow from the post's consolidation pattern. HIGH and LOW utility thresholds are set per system; the 0.05 cutoff is the post's.</text>
+  </g>
+</svg>
