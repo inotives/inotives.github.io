@@ -5,8 +5,6 @@ tags: [agentic-stack, ai-agents, mattpocock-skills, context-mode, codegraph, age
 summary: "After months of experimenting with AI coding agents, I've settled on a seven-tool stack that covers every layer of the workflow: engineering discipline, context optimization, code intelligence, internet access, browser automation, persistent memory, and multi-agent orchestration. Here's what each tool does and why they compose."
 ---
 
-# My Agentic Development Stack: The Seven Tools That Actually Work Together
-
 Everyone's building agents now. But most people's agents are flying blind — no memory, no context management, no internet access, no engineering discipline. They're just LLMs with a terminal attached.
 
 I spent months assembling a stack that actually works. Not a wishlist. Not a "this would be nice." A real, daily-driver setup that handles every layer of agentic development. Here are the seven tools and why they matter together.
@@ -33,6 +31,10 @@ I spent months assembling a stack that actually works. Not a wishlist. Not a "th
 ```
 
 Each tool operates at a different abstraction level. Together, they reduce friction in AI-assisted development.
+
+The figure below follows the data: what ends up in the agent's context window, and which tool brings it there.
+
+![Four sources feed one coder or reviewer agent. The web, 13+ platforms, via agent-reach, and live pages via playwright-mcp send raw output through context-mode, which runs the call in a sandbox, indexes the full output with SQLite FTS5 and lets only the result into context: a 315 KB web fetch becomes 5.4 KB, a Playwright snapshot is 56 KB raw, 20 GitHub issues are 59 KB raw, a 98% reduction. The codebase arrives through codegraph, one codegraph_explore call instead of a grep/Read loop. Past sessions arrive through strata-memory, strata search over markdown notes. On top, git-conveyor's SQLite Kanban (Backlog, Ready, In Progress, Review) hands the agent a task it claims atomically. Inside the agent, mattpocock/skills sets how it works: /grill-me aligns before any code, /tdd runs red-green-refactor, /diagnosing-bugs debugs with discipline, /to-prd turns a conversation into a PRD, /handoff turns the session into a handoff doc, which loops back into strata-memory. Session length is about 30 minutes without context-mode and about 3 hours with it, the author's estimate.](/assets/images/ads-context-flow.svg)
 
 ---
 
@@ -118,7 +120,7 @@ Agent-reach is a capability layer — not a browser automation tool. It routes t
 
 ## 5. playwright-mcp — The Browser Automation Layer
 
-GitHub: [microsoft/playwright](https://github.com/microsoft/playwright)
+GitHub: [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp)
 
 Agent-reach handles reading. Playwright handles interacting.
 
@@ -202,6 +204,8 @@ Here's what a typical day looks like:
 11. `/handoff` writes session to strata-memory for continuity
 12. Next agent picks up from handoff log if needed
 
+![Swimlane of the twelve steps across five lanes: PM (human), git-conveyor Kanban, coder agent, reviewer agent, strata-memory. 1, the human PM scopes issues and fills the Kanban (Ready). 2, the coder polls the Kanban and claims a task atomically (In Progress). 3, /grill-me aligns on requirements. 4, agent-reach researches the problem. 5, context-mode sandboxes web fetches. 6, codegraph reads the existing code. 7, git: write code, push branch (Review). 8, the reviewer claims the review and runs hooks: lint, test, build. 9, playwright-mcp verifies UI changes. 10, the verdict: approve, or block with a failure log (approved or Blocked), with the human approval gate above it. 11, /handoff writes the session into the strata-memory vault. 12, the next agent picks up from the handoff.](/assets/images/ads-day-workflow.svg)
+
 No human intervention except step 1 and approval gates.
 
 ---
@@ -225,7 +229,8 @@ But for a solo developer working with agents daily, this stack covers 90% of wha
 - [context-mode](https://github.com/mksglu/context-mode) — MCP server for context window optimization (98% reduction)
 - [codegraph](https://github.com/colbymchenry/codegraph) — Pre-indexed code knowledge graph for AI agents
 - [Agent-Reach](https://github.com/Panniantong/Agent-Reach) — AI agent capability layer for multi-platform internet access
-- [Playwright](https://github.com/microsoft/playwright) — Cross-browser automation framework (includes playwright-mcp)
+- [Playwright](https://github.com/microsoft/playwright) — Cross-browser automation framework
+- [playwright-mcp](https://github.com/microsoft/playwright-mcp) — Playwright MCP server (`@playwright/mcp`)
 - [strata-memory](https://github.com/inotives/strata-memory) — Local-first 3-tier persistent memory for agentic work
 - [git-conveyor](https://github.com/inotives/git-conveyor) — Multi-agent task orchestration with SQLite Kanban
 - [Loop Engineering: Stop Prompting Agents, Start Building Systems That Prompt Them](https://inotives.github.io/notes/2026-06-12-loop-engineering-patterns) — Background on the loop engineering pattern git-conveyor implements

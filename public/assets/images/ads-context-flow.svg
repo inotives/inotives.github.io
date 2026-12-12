@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">How the seven tools feed one agent's context window</title>
+  <desc id="desc">Four sources on the left feed a coder or reviewer agent on the right. The web, 13+ platforms, is reached through agent-reach, and live pages through playwright-mcp; both send their raw output through context-mode, which runs the call in a sandbox, indexes the full output with SQLite FTS5 and lets only the result into context. Example sizes: a 315 KB web fetch becomes 5.4 KB, a Playwright snapshot is 56 KB raw, and 20 GitHub issues are 59 KB raw, a 98% reduction. The codebase is reached through codegraph, one codegraph_explore call instead of a grep and Read loop. Past sessions are reached through strata-memory with strata search over markdown notes. At the top, git-conveyor's SQLite Kanban, Backlog, Ready, In Progress, Review, hands the agent a task it claims atomically. Inside the agent's context window, mattpocock/skills sets how it works: /grill-me to align before code, /tdd for red-green-refactor, /diagnosing-bugs for disciplined debugging, /to-prd to turn a conversation into a PRD, and /handoff to write the session into a handoff document. The handoff loops back into strata-memory for the next session. The author's estimate: sessions last about 30 minutes without context-mode and about 3 hours with it.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What reaches the agent's context, and through which tool</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Four ways in, one filter for the bulky ones, a task from the Kanban on top and the skills shaping the work.</text>
+
+    <!-- git-conveyor -->
+    <rect x="730" y="112" width="430" height="64" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <text x="746" y="137" fill="#6cb6ff" font-size="13" font-weight="700">GIT-CONVEYOR · SQLITE KANBAN</text>
+    <text x="746" y="160" fill="#f6f9fc" font-size="13">Backlog → Ready → In Progress → Review</text>
+    <line x1="945" y1="176" x2="945" y2="206" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="955" y="196" fill="#a9bdd0" font-size="12">task claimed atomically</text>
+
+    <!-- sources -->
+    <text x="40" y="196" fill="#a9bdd0" font-size="12" font-weight="700" letter-spacing="1">SOURCE · TOOL</text>
+    <g font-size="13">
+      <rect x="40" y="210" width="280" height="76" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="238" fill="#f6f9fc" font-weight="700">The web, 13+ platforms</text>
+      <text x="56" y="262" fill="#6cb6ff">agent-reach</text>
+      <text x="152" y="262" fill="#a9bdd0" font-size="12">reads via platform CLIs</text>
+
+      <rect x="40" y="300" width="280" height="76" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="328" fill="#f6f9fc" font-weight="700">Live pages</text>
+      <text x="56" y="352" fill="#6cb6ff">playwright-mcp</text>
+      <text x="172" y="352" fill="#a9bdd0" font-size="12">clicks, forms, UI</text>
+
+      <rect x="40" y="404" width="280" height="76" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="432" fill="#f6f9fc" font-weight="700">The codebase</text>
+      <text x="56" y="456" fill="#c9a2ff">codegraph</text>
+      <text x="136" y="456" fill="#a9bdd0" font-size="12">pre-indexed, auto-synced</text>
+
+      <rect x="40" y="498" width="280" height="76" rx="12" fill="#0f1d2f" stroke="#2a3f58"/>
+      <text x="56" y="526" fill="#f6f9fc" font-weight="700">Past sessions</text>
+      <text x="56" y="550" fill="#c9a2ff">strata-memory</text>
+      <text x="164" y="550" fill="#a9bdd0" font-size="12">markdown vault</text>
+    </g>
+
+    <!-- arrows sources to context-mode -->
+    <line x1="320" y1="248" x2="376" y2="248" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <line x1="320" y1="338" x2="376" y2="338" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="324" y="240" fill="#4f6780" font-size="11">raw</text>
+    <text x="324" y="330" fill="#4f6780" font-size="11">raw</text>
+
+    <!-- context-mode -->
+    <rect x="380" y="206" width="300" height="176" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="396" y="232" fill="#c9a2ff" font-size="13" font-weight="700">CONTEXT-MODE</text>
+    <g fill="#f6f9fc" font-size="12.5">
+      <text x="396" y="256">runs the call in a sandbox, indexes</text>
+      <text x="396" y="274">the full output (SQLite FTS5), lets</text>
+      <text x="396" y="292">only the result into context</text>
+    </g>
+    <g font-size="12.5">
+      <text x="396" y="320" fill="#f0a35e" font-weight="700">315 KB web fetch → 5.4 KB</text>
+      <text x="396" y="342" fill="#a9bdd0">Playwright snapshot: 56 KB raw</text>
+      <text x="396" y="362" fill="#a9bdd0">20 GitHub issues: 59 KB raw</text>
+    </g>
+    <line x1="680" y1="294" x2="726" y2="294" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="688" y="284" fill="#a9bdd0" font-size="11">−98%</text>
+
+    <!-- direct arrows -->
+    <line x1="320" y1="442" x2="726" y2="442" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="340" y="432" fill="#a9bdd0" font-size="12">one codegraph_explore call instead of a grep/Read loop</text>
+    <line x1="320" y1="536" x2="726" y2="536" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="340" y="526" fill="#a9bdd0" font-size="12">strata search over the markdown notes</text>
+
+    <!-- agent -->
+    <rect x="730" y="210" width="430" height="364" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+    <text x="746" y="236" fill="#f0a35e" font-size="13" font-weight="700">CODER / REVIEWER AGENT</text>
+    <text x="746" y="258" fill="#a9bdd0" font-size="12.5">its context window: task, results, code, notes</text>
+    <rect x="746" y="276" width="398" height="282" rx="10" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="762" y="300" fill="#f6f9fc" font-size="13" font-weight="700">mattpocock/skills: how it works</text>
+    <g font-size="12.5">
+      <text x="762" y="334" fill="#f0a35e">/grill-me</text>
+      <text x="900" y="334" fill="#a9bdd0">align before any code</text>
+      <text x="762" y="374" fill="#f0a35e">/tdd</text>
+      <text x="900" y="374" fill="#a9bdd0">red-green-refactor</text>
+      <text x="762" y="414" fill="#f0a35e">/diagnosing-bugs</text>
+      <text x="900" y="414" fill="#a9bdd0">disciplined debugging</text>
+      <text x="762" y="454" fill="#f0a35e">/to-prd</text>
+      <text x="900" y="454" fill="#a9bdd0">conversation → PRD</text>
+      <text x="762" y="494" fill="#f0a35e">/handoff</text>
+      <text x="900" y="494" fill="#a9bdd0">session → handoff doc</text>
+    </g>
+    <line x1="762" y1="350" x2="1128" y2="350" stroke="#2a3f58"/>
+    <line x1="762" y1="390" x2="1128" y2="390" stroke="#2a3f58"/>
+    <line x1="762" y1="430" x2="1128" y2="430" stroke="#2a3f58"/>
+    <line x1="762" y1="470" x2="1128" y2="470" stroke="#2a3f58"/>
+    <text x="762" y="538" fill="#a9bdd0" font-size="12">session length: ~30 min without context-mode, ~3 h with it</text>
+
+    <!-- handoff loop -->
+    <path d="M945,574 V630 H180 V580" fill="none" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+    <text x="400" y="622" fill="#f0a35e" font-size="12.5">/handoff writes the session back into strata-memory for the next agent</text>
+
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Sizes and the 98% figure are context-mode's README numbers as quoted in this post; session lengths are the author's estimate.</text>
+  </g>
+</svg>
