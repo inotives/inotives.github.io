@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">How MetricFlow turns a metric request into SQL</title>
+  <desc id="desc">Four steps, left to right. First, the request: metric daily_exchange_volume_usd, grouped by metric_time day and exchange, filtered with {{ Entity('base_asset') }} = 'eth'. It names a metric, not a table. Second, MetricFlow resolves the request through the YAML: the metric daily_exchange_volume_usd points to the measure volume_usd with agg sum, which lives in the semantic model exchange_volume, which is built on ref mart__daily_exchange_volume, with agg_time_dimension report_date and entities exchange as exchange_id and base_asset as base_asset_id. Third, it writes SQL, shown simplified: select report_date as metric_time__day, exchange_id as exchange, sum(volume_usd) as daily_exchange_volume_usd from mart__daily_exchange_volume where base_asset_id equals eth, group by 1, 2. Fourth, the warehouse runs it and returns rows. The consumer never chose the table, the aggregation or the join key. The real generated SQL uses nested subqueries and different aliases.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The consumer asks for a metric. MetricFlow writes the SQL.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Table, aggregation and join key come from the reviewed YAML, not from whoever is asking.</text>
+
+    <!-- step labels -->
+    <g font-size="12" font-weight="700">
+      <text x="40" y="128" fill="#6cb6ff">1  REQUEST</text>
+      <text x="320" y="128" fill="#c9a2ff">2  RESOLVE THROUGH THE YAML</text>
+      <text x="640" y="128" fill="#f0a35e">3  GENERATED SQL (SIMPLIFIED)</text>
+      <text x="1000" y="128" fill="#a9bdd0">4  WAREHOUSE</text>
+    </g>
+
+    <!-- 1 request -->
+    <rect x="40" y="144" width="240" height="380" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+    <g font-size="12.5">
+      <text x="56" y="174" fill="#a9bdd0">metric</text>
+      <text x="56" y="194" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">daily_exchange_volume_usd</text>
+      <text x="56" y="228" fill="#a9bdd0">group by</text>
+      <text x="56" y="248" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">metric_time__day</text>
+      <text x="56" y="266" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">exchange</text>
+      <text x="56" y="300" fill="#a9bdd0">where</text>
+      <text x="56" y="320" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">{{ Entity('base_asset') }}</text>
+      <text x="56" y="338" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">  = 'eth'</text>
+      <line x1="56" y1="370" x2="264" y2="370" stroke="#2a3f58"/>
+      <text x="56" y="396" fill="#a9bdd0">Names a metric and</text>
+      <text x="56" y="414" fill="#a9bdd0">dimensions. No table,</text>
+      <text x="56" y="432" fill="#a9bdd0">no join, no SUM.</text>
+      <text x="56" y="470" fill="#a9bdd0">Sent from a BI tool,</text>
+      <text x="56" y="488" fill="#a9bdd0">the dbt sl CLI or an</text>
+      <text x="56" y="506" fill="#a9bdd0">agent's query_metric tool</text>
+    </g>
+
+    <path d="M284 334 H312" stroke="#4f6780" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- 2 resolve -->
+    <g font-size="12.5">
+      <rect x="320" y="144" width="290" height="80" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="336" y="168" fill="#c9a2ff" font-size="11.5" font-weight="700">METRIC</text>
+      <text x="336" y="190" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">daily_exchange_volume_usd</text>
+      <text x="336" y="210" fill="#a9bdd0">type: simple → measure volume_usd</text>
+
+      <path d="M465 224 V242" stroke="#4f6780" stroke-width="1.6" marker-end="url(#a)"/>
+
+      <rect x="320" y="246" width="290" height="80" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="336" y="270" fill="#c9a2ff" font-size="11.5" font-weight="700">MEASURE</text>
+      <text x="336" y="292" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">volume_usd</text>
+      <text x="336" y="312" fill="#a9bdd0">agg: sum</text>
+
+      <path d="M465 326 V344" stroke="#4f6780" stroke-width="1.6" marker-end="url(#a)"/>
+
+      <rect x="320" y="348" width="290" height="176" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="336" y="372" fill="#c9a2ff" font-size="11.5" font-weight="700">SEMANTIC MODEL</text>
+      <text x="336" y="394" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="12">exchange_volume</text>
+      <text x="336" y="420" fill="#a9bdd0">model</text>
+      <text x="336" y="438" fill="#f6f9fc" font-family="ui-monospace,Menlo,monospace" font-size="11.5">ref('mart__daily_exchange_volume')</text>
+      <text x="336" y="462" fill="#a9bdd0">agg_time_dimension: report_date</text>
+      <text x="336" y="486" fill="#a9bdd0">exchange → exchange_id</text>
+      <text x="336" y="508" fill="#a9bdd0">base_asset → base_asset_id</text>
+    </g>
+
+    <path d="M614 334 H632" stroke="#4f6780" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- 3 SQL -->
+    <rect x="640" y="144" width="320" height="380" rx="12" fill="#0f1d2f" stroke="#f0a35e"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="12.5" fill="#f6f9fc">
+      <text x="658" y="178"><tspan fill="#f0a35e">select</tspan></text>
+      <text x="676" y="200">report_date</text>
+      <text x="694" y="218" fill="#a9bdd0">as metric_time__day,</text>
+      <text x="676" y="240">exchange_id</text>
+      <text x="694" y="258" fill="#a9bdd0">as exchange,</text>
+      <text x="676" y="280"><tspan fill="#f0a35e">sum</tspan>(volume_usd)</text>
+      <text x="694" y="298" fill="#a9bdd0">as daily_exchange_volume_usd</text>
+      <text x="658" y="324"><tspan fill="#f0a35e">from</tspan> mart__daily_exchange_volume</text>
+      <text x="658" y="350"><tspan fill="#f0a35e">where</tspan> base_asset_id = 'eth'</text>
+      <text x="658" y="376"><tspan fill="#f0a35e">group by</tspan> 1, 2</text>
+    </g>
+    <line x1="658" y1="406" x2="944" y2="406" stroke="#2a3f58"/>
+    <g font-size="12.5" fill="#a9bdd0">
+      <text x="658" y="432">report_date from agg_time_dimension</text>
+      <text x="658" y="452">sum from the measure</text>
+      <text x="658" y="472">base_asset_id from the entity expr,</text>
+      <text x="658" y="490">never a symbol join</text>
+    </g>
+
+    <path d="M964 334 H992" stroke="#4f6780" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- 4 warehouse -->
+    <rect x="1000" y="144" width="160" height="380" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <g font-size="12.5">
+      <text x="1016" y="174" fill="#f6f9fc" font-weight="700">Snowflake,</text>
+      <text x="1016" y="194" fill="#f6f9fc" font-weight="700">BigQuery,</text>
+      <text x="1016" y="214" fill="#f6f9fc" font-weight="700">Databricks …</text>
+      <text x="1016" y="250" fill="#a9bdd0">runs the SQL,</text>
+      <text x="1016" y="268" fill="#a9bdd0">returns one row</text>
+      <text x="1016" y="286" fill="#a9bdd0">per day and</text>
+      <text x="1016" y="304" fill="#a9bdd0">exchange</text>
+      <line x1="1016" y1="334" x2="1144" y2="334" stroke="#2a3f58"/>
+      <text x="1016" y="362" fill="#a9bdd0">Same request</text>
+      <text x="1016" y="380" fill="#a9bdd0">from any tool,</text>
+      <text x="1016" y="398" fill="#a9bdd0">same SQL,</text>
+      <text x="1016" y="416" fill="#a9bdd0">same number</text>
+    </g>
+
+    <text x="40" y="566" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Change the definition once</tspan> in the YAML and every consumer's next query picks it up.</text>
+    <text x="40" y="606" fill="#6f8aa3" font-size="12">Simplified: MetricFlow's real SQL nests subqueries and uses its own aliases. Names from the post's exchange_volume semantic model; request in dbt sl query syntax.</text>
+  </g>
+</svg>

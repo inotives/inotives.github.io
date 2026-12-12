@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Four consumers answering "What was ETH volume yesterday?" with and without a semantic layer</title>
+  <desc id="desc">Left panel, without a semantic layer, each consumer writes its own logic and gets its own answer. An analyst notebook sums executed volume in base units and gets 412,000 ETH. An analyst SQL query uses quote volume and gets 1.34 billion dollars. A dashboard uses USD notional and gets 1.21 billion dollars. An AI agent joins on the symbol ETH, mixes in a provider-specific token row and gets 2.02 billion dollars. Four answers. Right panel, with a semantic layer, one definition, daily_exchange_volume_usd: sum of executed trade notional converted to USD at execution time, time dimension report_date, entities exchange and base_asset, dimensions venue_type and quote_asset, fresh daily by 08:00 UTC, owner data-platform. The dashboard, notebook, spreadsheet or API, and AI agent over MCP all read it and all get 1.21 billion dollars, current through 08:03 UTC. All numbers are illustrative.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">"What was ETH volume yesterday?"</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same mart, same question. Without a shared definition, every consumer picks its own meaning of volume.</text>
+
+    <!-- LEFT: without -->
+    <rect x="40" y="112" width="540" height="488" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="60" y="142" fill="#f0a35e" font-size="13" font-weight="700">WITHOUT: EACH CONSUMER WRITES ITS OWN LOGIC</text>
+
+    <g font-size="13">
+      <rect x="56" y="162" width="508" height="92" rx="10" fill="#1a2c44"/>
+      <text x="74" y="194" fill="#f6f9fc" font-weight="700">Analyst notebook</text>
+      <text x="74" y="216" fill="#a9bdd0" font-size="12.5">sum of executed volume,</text>
+      <text x="74" y="234" fill="#a9bdd0" font-size="12.5">in base units</text>
+      <rect x="390" y="188" width="158" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="469" y="213" fill="#f0a35e" font-weight="700" text-anchor="middle">412,000 ETH</text>
+
+      <rect x="56" y="266" width="508" height="92" rx="10" fill="#1a2c44"/>
+      <text x="74" y="298" fill="#f6f9fc" font-weight="700">Analyst SQL</text>
+      <text x="74" y="320" fill="#a9bdd0" font-size="12.5">quote volume,</text>
+      <text x="74" y="338" fill="#a9bdd0" font-size="12.5">all quote assets added together</text>
+      <rect x="390" y="292" width="158" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="469" y="317" fill="#f0a35e" font-weight="700" text-anchor="middle">$1.34B</text>
+
+      <rect x="56" y="370" width="508" height="92" rx="10" fill="#1a2c44"/>
+      <text x="74" y="402" fill="#f6f9fc" font-weight="700">Dashboard</text>
+      <text x="74" y="424" fill="#a9bdd0" font-size="12.5">USD notional,</text>
+      <text x="74" y="442" fill="#a9bdd0" font-size="12.5">copied from an old report query</text>
+      <rect x="390" y="396" width="158" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="469" y="421" fill="#f0a35e" font-weight="700" text-anchor="middle">$1.21B</text>
+
+      <rect x="56" y="474" width="508" height="92" rx="10" fill="#1a2c44"/>
+      <text x="74" y="506" fill="#f6f9fc" font-weight="700">AI agent on raw tables</text>
+      <text x="74" y="528" fill="#a9bdd0" font-size="12.5">joins on symbol "ETH", picks up a</text>
+      <text x="74" y="546" fill="#a9bdd0" font-size="12.5">provider-specific token row too</text>
+      <rect x="390" y="500" width="158" height="40" rx="20" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="469" y="525" fill="#f0a35e" font-weight="700" text-anchor="middle">$2.02B</text>
+    </g>
+    <text x="310" y="588" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">Four answers</text>
+
+    <!-- RIGHT: with -->
+    <rect x="620" y="112" width="540" height="488" rx="14" fill="#0f1d2f" stroke="#2a3f58"/>
+    <text x="640" y="142" fill="#6cb6ff" font-size="13" font-weight="700">WITH: ONE DEFINITION, MANY CONSUMERS</text>
+
+    <rect x="636" y="162" width="262" height="404" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+    <text x="652" y="188" fill="#c9a2ff" font-size="12" font-weight="700">METRIC</text>
+    <text x="652" y="212" fill="#f6f9fc" font-size="14.5" font-weight="700">daily_exchange_volume_usd</text>
+    <line x1="652" y1="226" x2="882" y2="226" stroke="#2a3f58"/>
+    <g font-size="12.5">
+      <text x="652" y="250" fill="#a9bdd0">calculation</text>
+      <text x="652" y="270" fill="#f6f9fc">sum executed trade notional,</text>
+      <text x="652" y="288" fill="#f6f9fc">USD at execution time</text>
+      <text x="652" y="316" fill="#a9bdd0">time dimension</text>
+      <text x="652" y="336" fill="#f6f9fc">report_date</text>
+      <text x="652" y="364" fill="#a9bdd0">entities</text>
+      <text x="652" y="384" fill="#f6f9fc">exchange, base_asset</text>
+      <text x="652" y="412" fill="#a9bdd0">dimensions</text>
+      <text x="652" y="432" fill="#f6f9fc">venue_type, quote_asset</text>
+      <text x="652" y="460" fill="#a9bdd0">freshness</text>
+      <text x="652" y="480" fill="#f6f9fc">daily by 08:00 UTC</text>
+      <text x="652" y="508" fill="#a9bdd0">owner</text>
+      <text x="652" y="528" fill="#f6f9fc">data-platform</text>
+    </g>
+
+    <g stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#a)">
+      <path d="M898 364 C 920 364, 920 208, 940 208"/>
+      <path d="M898 364 C 920 364, 920 312, 940 312"/>
+      <path d="M898 364 C 920 364, 920 416, 940 416"/>
+      <path d="M898 364 C 920 364, 920 520, 940 520"/>
+    </g>
+
+    <g font-size="13">
+      <rect x="944" y="172" width="200" height="72" rx="10" fill="#1b3350"/>
+      <text x="960" y="200" fill="#f6f9fc" font-weight="700">Dashboard</text>
+      <text x="960" y="224" fill="#6cb6ff" font-weight="700">$1.21B</text>
+
+      <rect x="944" y="276" width="200" height="72" rx="10" fill="#1b3350"/>
+      <text x="960" y="304" fill="#f6f9fc" font-weight="700">Notebook</text>
+      <text x="960" y="328" fill="#6cb6ff" font-weight="700">$1.21B</text>
+
+      <rect x="944" y="380" width="200" height="72" rx="10" fill="#1b3350"/>
+      <text x="960" y="408" fill="#f6f9fc" font-weight="700">Spreadsheet or API</text>
+      <text x="960" y="432" fill="#6cb6ff" font-weight="700">$1.21B</text>
+
+      <rect x="944" y="484" width="200" height="72" rx="10" fill="#1b3350"/>
+      <text x="960" y="512" fill="#f6f9fc" font-weight="700">AI agent over MCP</text>
+      <text x="960" y="536" fill="#6cb6ff" font-weight="700">$1.21B</text>
+    </g>
+    <text x="890" y="588" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">One answer, current through 08:03 UTC</text>
+
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Illustrative numbers. Metric fields from the post's daily_exchange_volume_usd example.</text>
+  </g>
+</svg>
