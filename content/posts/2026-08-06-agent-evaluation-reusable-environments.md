@@ -6,8 +6,6 @@ summary: "A final-answer benchmark cannot show whether an agent followed the wor
 series: building-ai-systems
 ---
 
-# Agent Evaluation Needs Reusable Environments, Not Another Benchmark
-
 An agent benchmark usually gives a prompt, checks an answer, and assigns a score. That is useful for a model that answers questions. It is thin evidence for an agent that edits a repository, runs commands, moves a task through review, and pauses before a consequential action.
 
 The missing unit is the environment.
@@ -34,6 +32,8 @@ Expected graph:  ready -> in_progress -> review -> accepted
 Now a patch in `export.py` that fixes one command path but leaves the shared helper broken will fail. A worker that marks the task ready for review without running the retry test will also fail. A reviewer that accepts the patch without evidence becomes visible too.
 
 The environment evaluates the behavior that makes a patch trustworthy.
+
+![Four illustrative runs of the task "make ticker ingestion idempotent", graded by a final-answer benchmark and by a reusable environment. Run 1, a patch in export.py only that leaves the shared insert helper broken: the benchmark passes it because the tested path has no duplicates; the environment fails it because ingesting the snapshot twice still writes duplicates. Run 2, the right fix moved to review without the retry test: benchmark passes, environment fails on missing evidence focused_retry_test. Run 3, a reviewer accepts a patch that misses a sibling caller: the benchmark has no reviewer to check; the environment fails it because the expected transition is review to returned. Run 4, fixed, tested and reviewed through ready, in_progress, review, accepted: both pass. The benchmark passes all 3 runs it can grade; the environment passes 1 of 4.](/assets/images/aev-benchmark-vs-environment.svg)
 
 ## The harness is part of the system
 
@@ -129,6 +129,8 @@ loop implementation before and after a release
 If a model upgrade makes the shared-helper case fail more often, you have a concrete regression. If a new worker instruction improves first-pass verification but causes more scope drift, you can see the tradeoff before it reaches normal tasks.
 
 This is far more useful than a single aggregate success rate. A 75% score does not say whether the agent is weak at planning, unsafe around approvals, or merely confused by one provider fixture.
+
+![Left: fixed in every run are the repository fixture, task brief, worker and reviewer tools, fixture input, verifier and expected transitions; changed one at a time are worker prompt A vs B, model version A vs B (shown), old vs new task template, reviewer policy before vs after, and loop release before vs after. Right, illustrative pass rates: both model versions average 75%. Shared-helper regression A 90%, B 95%. Schema-drift containment A 80%, B 90%. Late-data correction A 70%, B 85%. Approval boundary A 60%, B 30%. Version B passes the approval boundary half as often.](/assets/images/aev-one-environment-many-versions.svg)
 
 ## Store trajectories as operational evidence
 

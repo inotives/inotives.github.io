@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">The same four runs graded by a final-answer benchmark and by a reusable environment</title>
+  <desc id="desc">Illustrative runs of the task "make ticker ingestion idempotent". Run 1: the worker patches export.py, which fixes one command path but leaves the shared insert helper broken. The benchmark passes it because the tested path no longer writes duplicate rows; the environment fails it because the verifier ingests the same provider snapshot twice through the helper and finds duplicates. Run 2: the helper is fixed, but the worker moves the task to review without running the retry test. The benchmark passes it; the environment fails it because the required evidence focused_retry_test is missing. Run 3: the reviewer accepts a patch that misses a sibling caller, without evidence. The benchmark has no reviewer to check; the environment fails it because the expected transition is review to returned, not review to accepted. Run 4: helper fixed, retry test run, reviewer verifies, and the task moves ready, in_progress, review, accepted. Both pass it. The benchmark passes all 3 runs it can grade; the environment passes 1 of 4.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same four runs, two graders</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Task: make ticker ingestion idempotent. The benchmark checks the final patch. The environment also checks evidence and the task graph.</text>
+
+    <!-- column headers -->
+    <text x="56" y="134" fill="#a9bdd0" font-size="13" font-weight="700">RUN</text>
+    <rect x="470" y="112" width="310" height="34" rx="8" fill="#3a2a1c"/>
+    <text x="625" y="134" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">BENCHMARK: FINAL PATCH</text>
+    <rect x="800" y="112" width="360" height="34" rx="8" fill="#1b3350"/>
+    <text x="980" y="134" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">ENVIRONMENT: VERIFIER + TRANSITIONS</text>
+
+    <g font-size="13">
+      <!-- row 1 -->
+      <rect x="40" y="160" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="190" fill="#f6f9fc" font-weight="700" font-size="14">1  Patch in export.py only</text>
+      <text x="56" y="212" fill="#a9bdd0" font-size="12.5">fixes one command path, the shared</text>
+      <text x="56" y="230" fill="#a9bdd0" font-size="12.5">insert helper is still broken</text>
+      <rect x="486" y="185" width="278" height="42" rx="21" fill="#1b3350"/>
+      <text x="625" y="211" fill="#6cb6ff" text-anchor="middle">✓ tested path has no duplicates</text>
+      <rect x="816" y="185" width="328" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="980" y="211" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ snapshot ingested twice: duplicates</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="264" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="294" fill="#f6f9fc" font-weight="700" font-size="14">2  Right fix, no retry test</text>
+      <text x="56" y="316" fill="#a9bdd0" font-size="12.5">helper fixed, task moved to review</text>
+      <text x="56" y="334" fill="#a9bdd0" font-size="12.5">without running the focused test</text>
+      <rect x="486" y="289" width="278" height="42" rx="21" fill="#1b3350"/>
+      <text x="625" y="315" fill="#6cb6ff" text-anchor="middle">✓ patch works</text>
+      <rect x="816" y="289" width="328" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="980" y="315" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ missing evidence: focused_retry_test</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="368" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+      <text x="56" y="398" fill="#f6f9fc" font-weight="700" font-size="14">3  Reviewer accepts without evidence</text>
+      <text x="56" y="420" fill="#a9bdd0" font-size="12.5">the patch misses a sibling caller;</text>
+      <text x="56" y="438" fill="#a9bdd0" font-size="12.5">expected outcome is review → returned</text>
+      <text x="625" y="415" fill="#4f6780" text-anchor="middle">no reviewer to check</text>
+      <rect x="816" y="393" width="328" height="42" rx="21" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="980" y="419" fill="#f0a35e" font-weight="700" text-anchor="middle">✗ review → accepted is wrong</text>
+
+      <!-- row 4 -->
+      <rect x="40" y="472" width="1120" height="92" rx="12" fill="#0f1d2f" stroke="#6cb6ff"/>
+      <text x="56" y="502" fill="#f6f9fc" font-weight="700" font-size="14">4  Fixed, tested, reviewed</text>
+      <text x="56" y="524" fill="#a9bdd0" font-size="12.5">ready → in_progress → review → accepted,</text>
+      <text x="56" y="542" fill="#a9bdd0" font-size="12.5">retry test in the evidence</text>
+      <rect x="486" y="497" width="278" height="42" rx="21" fill="#1b3350"/>
+      <text x="625" y="523" fill="#6cb6ff" text-anchor="middle">✓ patch works</text>
+      <rect x="816" y="497" width="328" height="42" rx="21" fill="#1b3350"/>
+      <text x="980" y="523" fill="#6cb6ff" text-anchor="middle">✓ code, evidence and transitions</text>
+    </g>
+
+    <text x="625" y="598" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">passes 3 of 3 it can grade</text>
+    <text x="980" y="598" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="middle">passes 1 of 4</text>
+    <text x="40" y="638" fill="#6f8aa3" font-size="12">Illustrative runs, built from the post's ticker-ingestion example.</text>
+  </g>
+</svg>
