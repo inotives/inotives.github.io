@@ -67,7 +67,9 @@ A dbt incremental model can make that boundary explicit:
 with source as (
     select *
     from {{ ref('stg_provider_trades') }}
+    {% if is_incremental() %}
     where event_time >= current_timestamp - interval '24 hours'
+    {% endif %}
 ),
 
 minutes as (
@@ -86,6 +88,8 @@ minutes as (
 
 select * from minutes
 ```
+
+The `is_incremental()` guard matters. Without it, the first run and every `--full-refresh` would build only the last day of candles. `min_by` and `max_by` exist in DuckDB, Snowflake, Databricks and Trino; on BigQuery or Postgres, take the first and last price with an ordered `array_agg` instead.
 
 The 24-hour range is a correction window, not a magic optimization. Its length belongs in the mart contract. If the provider routinely revises 48 hours of history, the model should say so or route the exception to review.
 
