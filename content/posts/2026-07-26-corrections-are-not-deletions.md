@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Financial pipelines need to distinguish corrected facts, superseded rows, provider revisions, quarantined rows, soft deletes, and true deletions. Treating every problem as a delete destroys the audit trail."
 ---
 
-# Corrections Are Not Deletions
-
 Bad financial data should not all go through the same door.
 
 A revised provider price is not the same thing as a duplicate exchange balance. A wrong asset mapping is not the same thing as a delisted token. A quarantined row is not the same thing as a deleted row. A regulatory correction is not the same thing as a hard delete.
@@ -224,6 +222,8 @@ audit can explain why
 
 That is different from deletion. Deletion says "this row is gone." Ignoring says "this row existed, but should not count."
 
+![Two copies of the same row, main, ETH, 12.5, 2026-07-26T00:00:00Z, arrive in one exchange file; counting both gives a wrong 25.0 ETH. Deleting one copy leaves one raw row, raw_record_id 2208 gone, nothing recorded as a decision, and a mart of 12.5 ETH; asked why the file had two rows but raw has one, no row can answer. Marking one ignored keeps both raw rows, records 2208 as ignored with the reason duplicate exchange balance within same source file, and the mart, which excludes ignored rows, also shows 12.5 ETH; the decision row answers the same question and raw still matches the file. Illustrative.](/assets/images/cnd-duplicate-ignored.svg)
+
 ## A quarantined row is pending, not deleted
 
 Quarantine is another distinct state.
@@ -344,6 +344,8 @@ Soft delete it with a reason.
 Must the data be physically removed?
 Hard delete through a controlled process and log it elsewhere.
 ```
+
+![Six cases and how each is recorded. Provider revised the fact (BTC at 02:15 went from 118,240.12 to 118,420.55): append a correction row in raw_provider_records with record_status corrected and supersedes_raw_record_id 1001; both rows stay, marts read the newer one and a filed report can still cite 1001. Interpretation was wrong (bridged-usdc mapped to usd-coin): close mapping 42 with effective_to and status replaced and add an active bridged-usdc-arbitrum row; old reports keep the mapping active at report time. Row arrived twice (ETH balance 12.5): mark raw_record_id 2208 ignored in staging_record_decisions with decision_reason and decided_by; both raw rows stay and the mart counts one. Row failed validation (a USDC balance with no contract address): quarantine raw_record_id 3011 with failure_reason unmapped_asset and review_status open; it can be replayed once the mapping is fixed. Out of normal use (manual override 77): soft delete with deleted_at, deleted_by and deletion_reason; normal reads skip it, an audit can still read it. Must be physically removed (privacy request, retention policy, test data in prod): hard delete and write table_name, record_id, deleted_by and deletion_reason to deletion_audit_log; the row is gone but the log proves a controlled deletion happened. Values are illustrative.](/assets/images/cnd-decision-map.svg)
 
 Corrections preserve history. Deletions remove state.
 
