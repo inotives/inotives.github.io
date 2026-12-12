@@ -6,8 +6,6 @@ series: building-ai-systems
 summary: "Graph engineering is the shift from one open-ended agent loop to explicit agent workflows made of nodes, edges, state, retries, and human checkpoints. It gives teams more control over AI systems without removing the parts where agents still need freedom."
 ---
 
-# From Loop Engineering to Graph Engineering
-
 Loop engineering was a good frame for the first wave of useful agents.
 
 The idea was simple:
@@ -123,6 +121,8 @@ graphs outside
 loops inside nodes
 ```
 
+![Two panels. Left, loop engineering: planner, tool call, observation, repeated until the agent says done, leaving five questions to the model: where can it go next, when should it stop, where does a human approve, what survives a crash, which path caused the bad output. Right, graph engineering: receive request, classify task, gather context, choose path, then run specialist agent (which contains the same planner, tool call, observation loop) or other routes. Validate output goes to publish if it passes with low risk, to human review if risky, and back to the specialist agent if it fails. Human review approves to publish or rejects back to revise. A state bar of request, task type, context, draft, validation and approval is saved after each node. Illustrative.](/assets/images/gre-loop-vs-graph.svg)
+
 ## How graph engineering works
 
 A graph-based AI workflow usually has four pieces.
@@ -222,6 +222,8 @@ If the metric is ambiguous:
 resolve_metric_definition
 -> ask_clarifying_question
 ```
+
+![The BTC volume question as a graph of nine main nodes: receive_question (code, intake), classify_as_metric_investigation (model, picks the route), resolve_metric_definition (code), check_metric_freshness (code, stale data blocks the answer), query_semantic_layer (code, approved metrics only), decompose_change (code), validate_sources (code, every number has a source), draft_answer (model, explains the movement), attach_provenance (code). Early exits: ambiguous metric goes to ask_clarifying_question; stale data goes to refuse_or_warn then suggest_retry_after_pipeline_run. Two model steps out of nine on the main path. A clean run leaves a six-line path log: question received, metric resolved, freshness checked, query executed, validation passed, answer generated. The code versus model split is illustrative.](/assets/images/gre-btc-volume-graph.svg)
 
 This is the value of the graph. The system no longer relies on the model remembering every safety rule in a prompt.
 
@@ -471,8 +473,8 @@ For serious AI workflows, that tradeoff is the whole game.
 - [3 Years of Graph Engineering with LangGraph](https://www.langchain.com/blog/3-years-of-graph-engineering-with-langgraph)
 - [Building LangGraph: Designing an Agent Runtime from first principles](https://www.langchain.com/blog/building-langgraph)
 - [LangGraph multi-agent workflows](https://www.langchain.com/blog/langgraph-multi-agent-workflows)
-- [LangGraph workflows and agents](https://langchain-ai.github.io/langgraph/agents/tools/)
-- [LlamaIndex Workflows](https://docs.llamaindex.org.cn/en/stable/understanding/workflows/)
+- [LangGraph workflows and agents](https://docs.langchain.com/oss/python/langgraph/workflows-agents)
+- [LlamaIndex Workflows](https://developers.llamaindex.ai/python/llamaagents/workflows/)
 - [Loop Engineering Without Going Broke](/notes/2026-07-01-loop-engineering-without-going-broke)
 - [Loop Engineering Effectiveness](/notes/2026-06-27-loop-engineering-effectiveness)
 - [Plan vs React Agent Patterns](/notes/2026-07-02-plan-vs-react-agent-patterns)
