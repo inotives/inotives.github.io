@@ -154,6 +154,9 @@ on:
 jobs:
   dbt-ci:
     runs-on: ubuntu-latest
+    environment: ci
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -161,10 +164,23 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Write CI profile
+        env:
+          DBT_PROFILES_YML: ${{ secrets.DBT_CI_PROFILES_YML }}
+        run: |
+          mkdir -p ~/.dbt
+          printf '%s' "$DBT_PROFILES_YML" > ~/.dbt/profiles.yml
+
       - name: Install dependencies
         run: |
           pip install dbt-postgres sqlfluff sqlfluff-templater-dbt
           dbt deps
+
+      - name: Download production manifest
+        run: |
+          run_id=$(gh run list --workflow dbt-deploy.yml --branch main \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run_id" --name prod-manifest --dir ./state
 
       - name: Lint SQL
         run: sqlfluff lint models
@@ -185,7 +201,7 @@ For larger dbt projects, state-aware builds matter. Running the entire warehouse
 
 ![Illustrative 10-model project under dbt build --select state:modified+ --defer --state ./state, where ./state holds production's manifest.json. The PR edits int_trades_unioned. It and its 3 downstream models, fct_daily_volume, mart_venue_volume and mart_portfolio_exposure, are built and tested in pr_1234: 4 built. The unchanged parents stg_binance_trades, stg_kraken_trades and dim_asset are not rebuilt; ref() resolves to the production relation: 3 deferred. The unrelated stg_coingecko_prices, fct_prices and mart_price_snapshot are not in the selection: 3 skipped. 4 of 10 models built, where a full dbt build would run all 10.](/assets/images/cds-slim-ci.svg)
 
-The state has to come from somewhere: the production deploy's `manifest.json`, downloaded into `./state` before the build step runs.
+The state has to come from somewhere. Here the deploy workflow uploads its `manifest.json` as an artifact called `prod-manifest` (see the deploy job below), and the PR job downloads the latest successful one into `./state` before it builds. The `ci` environment holds a CI profile whose user can write to the PR schema and read the production relations that `--defer` points at, and nothing more.
 
 ## SQL linting is cheap protection
 
@@ -288,6 +304,11 @@ jobs:
           mkdir -p ~/.dbt
           printf '%s' "$DBT_PROFILES_YML" > ~/.dbt/profiles.yml
           dbt build --target prod
+      - name: Keep the manifest for PR state comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-manifest
+          path: target/manifest.json
 ```
 
 If the `production` environment requires approval, the job cannot access its secrets until approval passes. That is a real guardrail.
@@ -472,7 +493,7 @@ PR:
   dbt deps
   dbt parse
   dbt compile
-  dbt build --select state:modified+
+  dbt build --select state:modified+ --defer --state ./state
 
 Main:
   dbt build --target prod
