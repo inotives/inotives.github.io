@@ -43,7 +43,7 @@ UX (User Experience) optimized interfaces for human cognition. AX (Agent Experie
 | Output | Visual feedback | Data, status codes |
 | Error handling | Friendly messages | Error codes, retries |
 | Navigation | Menus, breadcrumbs | API discovery, schemas |
-| Latency tolerance | 2-3 seconds | <100 milliseconds |
+| Latency tolerance | 2-3 seconds | Seconds per call are fine; the number of round trips is what adds up |
 | State management | Sessions, cookies | Stateless, token-based |
 
 Anthropic put it well: "Think about how much effort goes into human-computer interfaces (HCI), and plan to invest just as much effort in creating good agent-computer interfaces (ACI)."
@@ -87,6 +87,8 @@ Apps become "agent-ready" by exposing MCP servers, A2A Agent Cards, REST/GraphQL
 Apps that don't provide agent interfaces won't show up for agents. Agent-native apps will capture the agent market.
 
 ## What's Already Working
+
+The status column is my own judgment of how far each agent flow has come.
 
 | Application | Human Flow | Agent Flow | Status |
 |-------------|-----------|------------|--------|
@@ -190,7 +192,7 @@ Your Agent
 **The platform's role shifts** from "push promotions to humans" to "expose capabilities to agents." Dunkin' gets the order because their Agent Card is discoverable, their API is fast, and their promotion is agent-accessible. Not because their app looks nicer.
 
 **The business impact**:
-- Agent-originated orders could make up 30-50% of revenue within 5 years
+- Agent-originated orders could become a large share of revenue within five years (my guess, not a published forecast)
 - Stores without agent interfaces lose orders to competitors who have them
 - "Agent SEO" (AISO) becomes as important as traditional SEO
 - The cheapest latte doesn't win — the most discoverable one does
@@ -279,7 +281,7 @@ The A2A protocol defines Agent Cards as the discovery mechanism — JSON manifes
 
 ## The Bottom Line
 
-The $500B+ SaaS market was built for humans. The emerging agent-to-agent market will be built for agents.
+The SaaS market was built for humans. The emerging agent-to-agent market will be built for agents.
 
 Companies that build agent-native interfaces now will capture the agent market before competitors recognize the shift. First-mover advantage is real.
 
