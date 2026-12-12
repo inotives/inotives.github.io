@@ -6,8 +6,6 @@ summary: "OKF v0.2 adds provenance, verification, freshness, lifecycle, and atte
 series: building-ai-systems
 ---
 
-# OKF v0.2 Gives Agent Memory a Trust Layer
-
 Agent memory is useful only when an agent can decide what to trust before it acts on it.
 
 That gets harder as a vault grows. A research draft, a human-reviewed runbook, an old migration note, and a generated metric definition can all be Markdown files with similar prose. Search may find all four. A model may treat all four with the same confidence.
@@ -41,7 +39,9 @@ Lifecycle: draft, stable, or deprecated
 Attestation: whether a reported value came from an approved computation
 ```
 
-The update is additive. A v0.1 bundle remains usable, and `type` remains the only always-required field. That is important for Strata Memory. A useful adoption path should not require a full vault migration or make existing notes invalid.
+![OKF v0.2 frontmatter compared with v0.1. Left, the v0.1 base carried forward: type is the only required key, with title, description, resource, tags, a Markdown body and the reserved index.md and log.md files. Superseded in v0.2: timestamp becomes generated.at, and the body Citations list becomes sources; v0.1 files still load via fallbacks. Right, five optional families. Provenance, where did it come from: sources with resource, id, title, author, usage_count and last_modified, plus usage_window; credibility is inferred from per-source signals, never stored as a score. Trust, who wrote it and who checked it: generated with by and at, verified as a list of by and at; the tier is unverified, machine-confirmed or human-reviewed. Freshness, is it still true: stale_after, an instant; stale when now is on or after it. Lifecycle, is it the current version: status draft, stable or deprecated; absent status means stable. Attestation, was the number produced the sanctioned way: type Attested Computation with runtime, parameters, computation, executor and attester; a deterministic attester checks each run's receipt. All five are optional, so v0.1 files stay valid.](/assets/images/okf-v02-fields.svg)
+
+The update is mostly additive. It supersedes two v0.1 fields (`timestamp` becomes `generated.at`, and the body `# Citations` list becomes `sources`), but a v0.2 consumer still reads a v0.1 bundle, and `type` remains the only always-required field. That is important for Strata Memory. A useful adoption path should not require a full vault migration or make existing notes invalid.
 
 The best part is the ordering. An agent can inspect a few frontmatter fields before spending context on a long Markdown body. A stable, human-reviewed note with a recent source deserves different treatment from an unverified draft that is past its review date.
 
@@ -65,16 +65,16 @@ For a durable knowledge note, an optional frontmatter block could look like this
 type: Concept
 title: "Provider identifiers for market data"
 status: stable
-stale_after: 2026-12-01
+stale_after: 2026-12-01T00:00:00Z
 generated:
   by: researcher-agent
   at: 2026-08-06T09:30:00Z
 verified:
-  - by: human-review
+  - by: human:reviewer
     at: 2026-08-06T11:00:00Z
 sources:
-  - uri: docs/provider-contract.md
-    last_modified: 2026-08-05
+  - resource: docs/provider-contract.md
+    last_modified: 2026-08-05T00:00:00Z
 ---
 ```
 
@@ -109,6 +109,8 @@ This gives a retrieval policy that is easy to explain:
 3. Surface drafts only when the task explicitly calls for recent research.
 4. Keep deprecated notes searchable for history, but do not use them as current guidance.
 
+![Three checks an agent runs on a note's frontmatter before loading the body. The example note has status stable, stale_after 2026-12-01, generated.by researcher-agent and verified.by human:reviewer. Check 1, status: deprecated means history only, never current guidance, rank 4; draft means only when the task asks for recent research, rank 3; stable or absent goes on. Check 2, stale_after: if now is on or after stale_after the note is stale, out of current results and re-checked against sources. Check 3, trust tier from verified[].by: a human: actor means human-reviewed, preferred as guidance, rank 1; non-human verifiers only means machine-confirmed, supporting evidence, rank 2; no verified key means unverified, supporting evidence, rank 2. The example note lands in the human-reviewed box. Below, Strata Memory folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable plus operational use, archived to deprecated. An agent may write generated.by; only a human review, a deterministic check or a named approval adds verified.](/assets/images/okf-trust-decision.svg)
+
 No vector database or complex scoring model is required for the first version. The frontmatter is canonical; SQLite derives filters from it during `strata refresh` or `strata index`.
 
 ## Attested computations are the practical extension
@@ -139,6 +141,8 @@ where trade_date = {{ date }}
 ```
 
 The agent may run or propose this computation. The attester checks the receipt with deterministic code, rather than asking another model whether the answer sounds right. If the query, dependency, or result contract changes, the verification fails and the consumer can decline to present the value as approved.
+
+![One run of the Daily BTC trading volume Attested Computation in five steps. 1, Load the contract: runtime dbt, parameters [date], and the SQL under the Computation heading. 2, Parameterize: the agent supplies date = 2026-08-05 (illustrative) and must not write or edit the SQL. 3, Execute: the executor runs the bound computation and returns a receipt of run_id, compiled_sql and result_hash. 4, Attest: deterministic code with no LLM re-binds the sanctioned SQL with the date, compares it to compiled_sql and checks the value against the result; a rewritten query, swapped file or changed dependency fails. 5, Gate: pass shows the value with its verdict, fail means it is not shown as approved, past stale_after the consumer warns or refuses. Below, verified compared with attestation: verified confirms the definition still matches policy, per document and slow, stored in the bundle frontmatter; attestation confirms one run produced the value the sanctioned way, per call at runtime, not stored in the bundle. A freshly verified definition still has to attest on every run.](/assets/images/okf-attested-run.svg)
 
 This is a better fit for Strata Memory's intelligence tier than turning every note into executable code. Start with the small set of financial metrics, runbooks, or compliance checks where an agent must not improvise the implementation.
 

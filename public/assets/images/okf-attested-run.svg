@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">One run of an Attested Computation, using the daily BTC trading volume example</title>
+  <desc id="desc">Five steps for the Daily BTC trading volume concept. 1, Load: the consumer reads the contract from frontmatter, runtime dbt and parameters [date], and the sanctioned SQL from the Computation section. 2, Parameterize: the agent supplies only a value for date; it must not write or edit the SQL. 3, Execute: the executor runs the bound computation and returns a receipt of run_id, compiled_sql and result_hash. 4, Attest: the attester is deterministic code with no LLM; it re-derives the sanctioned SQL bound with the date, compares it to compiled_sql, and checks the reported value against the result. 5, Gate: on pass the value is shown as approved with the verdict; on fail the value is not shown as approved; past stale_after the consumer warns or refuses. A rewritten query, swapped computation file or changed dependency fails the comparison. Below, verified and attestation compared: verified confirms the definition still matches policy, is per document, slow, and stored in the bundle frontmatter; attestation confirms one run produced the value the sanctioned way, is per call, happens at runtime, and is not stored in the bundle. Both are needed.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The agent fills in a date. Code checks the rest.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">One run of the "Daily BTC trading volume" Attested Computation from this post. The SQL is fixed; only parameters move.</text>
+
+    <!-- zones -->
+    <rect x="40" y="112" width="200" height="24" rx="6" fill="#1b3350"/><text x="140" y="129" fill="#6cb6ff" font-size="12" font-weight="700" text-anchor="middle">CONTRACT</text>
+    <rect x="260" y="112" width="200" height="24" rx="6" fill="#3a2a1c"/><text x="360" y="129" fill="#f0a35e" font-size="12" font-weight="700" text-anchor="middle">AGENT</text>
+    <rect x="480" y="112" width="680" height="24" rx="6" fill="#2c2445"/><text x="820" y="129" fill="#c9a2ff" font-size="12" font-weight="700" text-anchor="middle">CONSUMER-SIDE CODE</text>
+
+    <g font-size="12.5">
+      <!-- 1 load -->
+      <rect x="40" y="150" width="200" height="220" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="182" fill="#6cb6ff" font-size="22" font-weight="700">1</text>
+      <text x="80" y="181" fill="#f6f9fc" font-size="15" font-weight="700">Load</text>
+      <g font-family="ui-monospace,monospace" font-size="11.5" fill="#f6f9fc">
+        <text x="56" y="212">runtime: dbt</text>
+        <text x="56" y="232">parameters: [date]</text>
+        <text x="56" y="262" fill="#a9bdd0"># Computation</text>
+        <text x="56" y="282" fill="#a9bdd0">select volume_usd</text>
+        <text x="56" y="300" fill="#a9bdd0">from mart_btc_…</text>
+        <text x="56" y="318" fill="#a9bdd0">where trade_date</text>
+        <text x="56" y="336" fill="#a9bdd0">  = {{ date }}</text>
+      </g>
+
+      <!-- 2 parameterize -->
+      <rect x="260" y="150" width="200" height="220" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="276" y="182" fill="#f0a35e" font-size="22" font-weight="700">2</text>
+      <text x="300" y="181" fill="#f6f9fc" font-size="15" font-weight="700">Parameterize</text>
+      <text x="276" y="212" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12">date = 2026-08-05</text>
+      <text x="276" y="250" fill="#a9bdd0">May supply values for</text>
+      <text x="276" y="270" fill="#a9bdd0">declared parameters.</text>
+      <text x="276" y="304" fill="#f0a35e" font-weight="700">Must not write or</text>
+      <text x="276" y="324" fill="#f0a35e" font-weight="700">edit the SQL.</text>
+
+      <!-- 3 execute -->
+      <rect x="480" y="150" width="210" height="220" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="496" y="182" fill="#c9a2ff" font-size="22" font-weight="700">3</text>
+      <text x="520" y="181" fill="#f6f9fc" font-size="15" font-weight="700">Execute</text>
+      <text x="496" y="210" fill="#a9bdd0">executor runs the bound</text>
+      <text x="496" y="230" fill="#a9bdd0">computation, returns</text>
+      <text x="496" y="250" fill="#a9bdd0">a receipt:</text>
+      <g font-family="ui-monospace,monospace" font-size="12" fill="#f6f9fc">
+        <text x="510" y="282">run_id</text>
+        <text x="510" y="304">compiled_sql</text>
+        <text x="510" y="326">result_hash</text>
+      </g>
+
+      <!-- 4 attest -->
+      <rect x="710" y="150" width="230" height="220" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="726" y="182" fill="#c9a2ff" font-size="22" font-weight="700">4</text>
+      <text x="750" y="181" fill="#f6f9fc" font-size="15" font-weight="700">Attest</text>
+      <text x="726" y="210" fill="#a9bdd0">Deterministic code, no LLM.</text>
+      <text x="726" y="240" fill="#f6f9fc">Re-binds the sanctioned</text>
+      <text x="726" y="260" fill="#f6f9fc">SQL with the date, compares</text>
+      <text x="726" y="280" fill="#f6f9fc">it to compiled_sql, checks</text>
+      <text x="726" y="300" fill="#f6f9fc">the value against the result</text>
+      <text x="726" y="334" fill="#6f8aa3" font-size="11.5">rewritten query, swapped file</text>
+      <text x="726" y="352" fill="#6f8aa3" font-size="11.5">or changed dependency → fail</text>
+
+      <!-- 5 gate -->
+      <rect x="960" y="150" width="200" height="220" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="976" y="182" fill="#c9a2ff" font-size="22" font-weight="700">5</text>
+      <text x="1000" y="181" fill="#f6f9fc" font-size="15" font-weight="700">Gate</text>
+      <rect x="976" y="198" width="168" height="48" rx="8" fill="#1b3350"/>
+      <text x="988" y="218" fill="#6cb6ff" font-weight="700">✓ pass</text>
+      <text x="988" y="236" fill="#f6f9fc" font-size="11.5">show value + verdict</text>
+      <rect x="976" y="254" width="168" height="48" rx="8" fill="#3a2a1c"/>
+      <text x="988" y="274" fill="#f0a35e" font-weight="700">✗ fail</text>
+      <text x="988" y="292" fill="#f6f9fc" font-size="11.5">not shown as approved</text>
+      <rect x="976" y="310" width="168" height="48" rx="8" fill="#2c2445"/>
+      <text x="988" y="330" fill="#c9a2ff" font-weight="700">past stale_after</text>
+      <text x="988" y="348" fill="#f6f9fc" font-size="11.5">warn or refuse</text>
+    </g>
+
+    <path d="M240 260 H256" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M460 260 H476" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M690 260 H706" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M940 260 H956" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- verified vs attestation -->
+    <rect x="40" y="398" width="1120" height="204" rx="12" fill="#0f1d2f"/>
+    <text x="60" y="428" fill="#f6f9fc" font-size="15" font-weight="700">Two separate checks, both needed</text>
+    <g font-size="13">
+      <text x="300" y="460" fill="#6cb6ff" font-weight="700" font-family="ui-monospace,monospace">verified</text>
+      <text x="720" y="460" fill="#c9a2ff" font-weight="700">attestation</text>
+      <line x1="60" y1="472" x2="1140" y2="472" stroke="#2a3f58"/>
+      <text x="60" y="496" fill="#a9bdd0">Confirms</text>
+      <text x="300" y="496" fill="#f6f9fc">the definition still matches policy</text>
+      <text x="720" y="496" fill="#f6f9fc">one run produced the value the sanctioned way</text>
+      <line x1="60" y1="510" x2="1140" y2="510" stroke="#2a3f58"/>
+      <text x="60" y="534" fill="#a9bdd0">Granularity</text>
+      <text x="300" y="534" fill="#f6f9fc">per document, slow</text>
+      <text x="720" y="534" fill="#f6f9fc">per call, at runtime</text>
+      <line x1="60" y1="548" x2="1140" y2="548" stroke="#2a3f58"/>
+      <text x="60" y="572" fill="#a9bdd0">Stored</text>
+      <text x="300" y="572" fill="#f6f9fc">in the bundle frontmatter</text>
+      <text x="720" y="572" fill="#f6f9fc">not in the bundle</text>
+    </g>
+
+    <text x="40" y="636" fill="#f6f9fc" font-size="14">A freshly verified definition still has to attest on every run.</text>
+    <text x="40" y="664" fill="#6f8aa3" font-size="12">Steps from OKF v0.2 §10.3, §10.5 and §10.6. Field values from this post's example contract; the date is illustrative.</text>
+  </g>
+</svg>

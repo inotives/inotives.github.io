@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">What OKF v0.2 adds to a v0.1 concept's frontmatter</title>
+  <desc id="desc">Left: the v0.1 base that v0.2 carries forward. A Markdown file with YAML frontmatter where type is the only required key, with recommended title, description, resource and tags, plus the reserved index.md and log.md files. Two v0.1 items are superseded: timestamp by generated.at, and the body Citations list by sources. Right: five optional families added in v0.2, each answering one question from frontmatter. Provenance, where did it come from: sources entries with resource (required within an entry), id, title, author, usage_count and last_modified, plus a usage_window sibling; credibility is inferred from these signals, not stored as a score. Trust, who wrote it and who checked it: generated with by and at, and verified as a list of by and at events; consumers derive a tier of unverified, machine-confirmed or human-reviewed. Freshness, is it still true: stale_after, an absolute instant; the concept is stale when now is on or after it. Lifecycle, is it the current version: status of draft, stable or deprecated; absent means stable. Attestation, was the number produced the sanctioned way: type Attested Computation with runtime, parameters, computation, executor and attester; a deterministic attester checks each run's receipt. All five families are optional and a consumer must not reject a concept that lacks them.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same Markdown file, five new questions in frontmatter</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">v0.2 keeps the v0.1 base and adds optional field families. An agent can answer each question before it reads the body.</text>
+
+    <!-- v0.1 base -->
+    <rect x="40" y="116" width="300" height="400" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+    <text x="58" y="144" fill="#a9bdd0" font-size="13" font-weight="700">v0.1 BASE, CARRIED FORWARD</text>
+    <g font-family="ui-monospace,monospace" font-size="13">
+      <text x="58" y="180" fill="#f6f9fc">---</text>
+      <text x="58" y="202" fill="#f6f9fc">type: Concept <tspan fill="#f0a35e" font-family="system-ui,sans-serif" font-size="11" font-weight="700">REQUIRED</tspan></text>
+      <text x="58" y="224" fill="#a9bdd0">title: …</text>
+      <text x="58" y="246" fill="#a9bdd0">description: …</text>
+      <text x="58" y="268" fill="#a9bdd0">resource: …</text>
+      <text x="58" y="290" fill="#a9bdd0">tags: […]</text>
+      <text x="58" y="312" fill="#f6f9fc">---</text>
+      <text x="58" y="336" fill="#6f8aa3"># Markdown body</text>
+    </g>
+    <text x="58" y="368" fill="#a9bdd0" font-size="12.5">plus reserved index.md and log.md</text>
+    <line x1="58" y1="390" x2="322" y2="390" stroke="#2a3f58"/>
+    <text x="58" y="416" fill="#f6f9fc" font-size="13" font-weight="700">Superseded in v0.2</text>
+    <g font-size="12.5" fill="#a9bdd0">
+      <text x="58" y="442"><tspan font-family="ui-monospace,monospace">timestamp</tspan> → <tspan font-family="ui-monospace,monospace" fill="#6cb6ff">generated.at</tspan></text>
+      <text x="58" y="466"><tspan font-family="ui-monospace,monospace"># Citations</tspan> body list → <tspan font-family="ui-monospace,monospace" fill="#6cb6ff">sources</tspan></text>
+      <text x="58" y="494" fill="#6f8aa3" font-size="12">v0.1 files still load via fallbacks</text>
+    </g>
+
+    <path d="M340 316 H364" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+
+    <!-- column headers -->
+    <g font-size="11" font-weight="700" fill="#6f8aa3">
+      <text x="388" y="112">FAMILY · QUESTION</text>
+      <text x="640" y="112">FIELDS</text>
+      <text x="942" y="112">HOW A CONSUMER READS IT</text>
+    </g>
+
+    <!-- rows -->
+    <g font-size="13">
+      <!-- provenance -->
+      <rect x="370" y="122" width="790" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="388" y="150" fill="#6cb6ff" font-size="15" font-weight="700">Provenance</text>
+      <text x="388" y="172" fill="#a9bdd0">Where did it come from?</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5" fill="#f6f9fc">
+        <text x="640" y="150">sources: [ resource, id, title,</text>
+        <text x="640" y="170">  author, usage_count,</text>
+        <text x="640" y="190">  last_modified ]  + usage_window</text>
+      </g>
+      <text x="942" y="150" fill="#a9bdd0">Credibility is inferred from</text>
+      <text x="942" y="170" fill="#a9bdd0">per-source signals, never</text>
+      <text x="942" y="190" fill="#a9bdd0">stored as a score</text>
+
+      <!-- trust -->
+      <rect x="370" y="228" width="790" height="96" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="388" y="256" fill="#6cb6ff" font-size="15" font-weight="700">Trust</text>
+      <text x="388" y="278" fill="#a9bdd0">Who wrote it? Who checked it?</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5" fill="#f6f9fc">
+        <text x="640" y="256">generated: { by, at }</text>
+        <text x="640" y="276">verified: [ { by, at }, … ]</text>
+      </g>
+      <text x="942" y="256" fill="#a9bdd0">Tier from verified: unverified,</text>
+      <text x="942" y="276" fill="#a9bdd0">machine-confirmed or</text>
+      <text x="942" y="296" fill="#a9bdd0">human-reviewed</text>
+
+      <!-- freshness -->
+      <rect x="370" y="334" width="790" height="76" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="388" y="362" fill="#f0a35e" font-size="15" font-weight="700">Freshness</text>
+      <text x="388" y="384" fill="#a9bdd0">Is it still true?</text>
+      <text x="640" y="362" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">stale_after: &lt;instant&gt;</text>
+      <text x="942" y="362" fill="#a9bdd0">Stale when now ≥ stale_after</text>
+
+      <!-- lifecycle -->
+      <rect x="370" y="420" width="790" height="76" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="388" y="448" fill="#f0a35e" font-size="15" font-weight="700">Lifecycle</text>
+      <text x="388" y="470" fill="#a9bdd0">Is it the current version?</text>
+      <text x="640" y="448" fill="#f6f9fc" font-family="ui-monospace,monospace" font-size="12.5">status: draft | stable | deprecated</text>
+      <text x="942" y="448" fill="#a9bdd0">Absent status means stable</text>
+
+      <!-- attestation -->
+      <rect x="370" y="506" width="790" height="96" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="388" y="534" fill="#c9a2ff" font-size="15" font-weight="700">Attestation</text>
+      <text x="388" y="556" fill="#a9bdd0">Was the number produced</text>
+      <text x="388" y="576" fill="#a9bdd0">the sanctioned way?</text>
+      <g font-family="ui-monospace,monospace" font-size="12.5" fill="#f6f9fc">
+        <text x="640" y="534">type: Attested Computation</text>
+        <text x="640" y="554">runtime, parameters, computation,</text>
+        <text x="640" y="574">executor, attester</text>
+      </g>
+      <text x="942" y="534" fill="#a9bdd0">A deterministic attester</text>
+      <text x="942" y="554" fill="#a9bdd0">checks each run's receipt</text>
+    </g>
+
+    <text x="40" y="648" fill="#f6f9fc" font-size="14"><tspan font-weight="700">All five are optional.</tspan> A consumer must not reject a concept that lacks them, so v0.1 files stay valid.</text>
+    <text x="40" y="690" fill="#6f8aa3" font-size="12">Source: Open Knowledge Format v0.2 specification (GoogleCloudPlatform/knowledge-catalog, okf/SPEC.md), §4, §5, §10, §11 and §13.</text>
+  </g>
+</svg>
