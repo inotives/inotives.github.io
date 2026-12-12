@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Rolling back an agent release with tasks pinned to their manifest</title>
+  <desc id="desc">A timeline with a rollback at time T. At T, three steps run in order: first disable release .2's action grants, then route new tasks to release .1, then let the action gateway reconcile requests already in pending_confirmation. Four tasks are shown. Task A started under .2 before T and completes under .2. Task B started under .2 and resumes under a compatible migration. Task C started under .2 with no compatible path and goes to a human review queue. Task D is created after T and runs under .1 from the start. A .2 task never silently continues under .1.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Rollback moves new work, not work in flight</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each task carries the release manifest it started under. Flipping the flag changes only where new tasks go.</text>
+
+    <!-- rollback steps -->
+    <g font-size="13">
+      <rect x="40" y="112" width="360" height="58" rx="10" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="56" y="136" fill="#f0a35e" font-weight="700">1 · Disable .2 action grants</text>
+      <text x="56" y="156" fill="#a9bdd0" font-size="12">the candidate can no longer act</text>
+      <rect x="420" y="112" width="360" height="58" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="436" y="136" fill="#6cb6ff" font-weight="700">2 · Route new tasks to .1</text>
+      <text x="436" y="156" fill="#a9bdd0" font-size="12">the previous manifest, still runnable</text>
+      <rect x="800" y="112" width="360" height="58" rx="10" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="816" y="136" fill="#c9a2ff" font-weight="700">3 · Reconcile pending_confirmation</text>
+      <text x="816" y="156" fill="#a9bdd0" font-size="12">calls may already have reached downstream</text>
+    </g>
+
+    <!-- axis -->
+    <line x1="220" y1="210" x2="1160" y2="210" stroke="#2a3f58" stroke-width="2"/>
+    <text x="220" y="200" fill="#6f8aa3" font-size="12">time →</text>
+    <line x1="600" y1="196" x2="600" y2="560" stroke="#f0a35e" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="600" y="190" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">rollback at T</text>
+
+    <g font-size="13">
+      <!-- A -->
+      <text x="40" y="258" fill="#f6f9fc" font-weight="700">Task A</text>
+      <text x="40" y="276" fill="#a9bdd0" font-size="12">started under .2</text>
+      <rect x="300" y="244" width="560" height="34" rx="17" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="320" y="266" fill="#c9a2ff">.2</text>
+      <text x="580" y="266" fill="#f6f9fc" text-anchor="middle">completes under .2</text>
+      <text x="876" y="266" fill="#a9bdd0">done</text>
+
+      <!-- B -->
+      <text x="40" y="330" fill="#f6f9fc" font-weight="700">Task B</text>
+      <text x="40" y="348" fill="#a9bdd0" font-size="12">started under .2</text>
+      <rect x="340" y="316" width="260" height="34" rx="17" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="360" y="338" fill="#c9a2ff">.2</text>
+      <rect x="600" y="316" width="340" height="34" rx="17" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="770" y="338" fill="#6cb6ff" text-anchor="middle">resumes under a compatible migration</text>
+
+      <!-- C -->
+      <text x="40" y="402" fill="#f6f9fc" font-weight="700">Task C</text>
+      <text x="40" y="420" fill="#a9bdd0" font-size="12">started under .2,</text>
+      <text x="40" y="436" fill="#a9bdd0" font-size="12">no compatible path</text>
+      <rect x="400" y="388" width="200" height="34" rx="17" fill="#2c2445" stroke="#c9a2ff"/>
+      <text x="420" y="410" fill="#c9a2ff">.2</text>
+      <rect x="600" y="388" width="300" height="34" rx="17" fill="#3a2a1c" stroke="#f0a35e"/>
+      <text x="750" y="410" fill="#f0a35e" text-anchor="middle">human review queue</text>
+
+      <!-- D -->
+      <text x="40" y="482" fill="#f6f9fc" font-weight="700">Task D</text>
+      <text x="40" y="500" fill="#a9bdd0" font-size="12">created after T</text>
+      <rect x="680" y="468" width="400" height="34" rx="17" fill="#1b3350" stroke="#6cb6ff"/>
+      <text x="700" y="490" fill="#6cb6ff">.1</text>
+      <text x="890" y="490" fill="#f6f9fc" text-anchor="middle">runs under .1 from the start</text>
+    </g>
+
+    <line x1="40" y1="584" x2="1160" y2="584" stroke="#2a3f58"/>
+    <text x="40" y="614" fill="#f6f9fc" font-size="14"><tspan font-weight="700" fill="#f0a35e">Never:</tspan> a task started under .2 silently continuing under .1 because a feature flag changed overnight.</text>
+    <text x="40" y="642" fill="#6f8aa3" font-size="12">Illustrative timeline. Steps and task outcomes from the post's rollback rules.</text>
+  </g>
+</svg>

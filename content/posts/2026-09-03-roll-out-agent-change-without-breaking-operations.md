@@ -6,8 +6,6 @@ summary: "A practical release process for agent prompts, models, tools, and work
 series: building-ai-systems
 ---
 
-# How to Roll Out an Agent Change Without Breaking Operations
-
 Changing an agent is a production release, even when the diff is one sentence in a system prompt.
 
 That sentence can alter which tool the agent calls, when it escalates a case, how much context it retrieves, or whether it treats an ambiguous record as safe. Replacing a model can change latency, cost, output format, and the cases where the agent becomes overconfident. A new tool can silently expand the agent’s authority.
@@ -89,6 +87,8 @@ live load -> current agent -> real daily report
 
 Run shadow mode long enough to cover the input patterns that matter: month-end traffic, provider maintenance windows, quiet days, and high-volume days. Compare results by case type, provider, customer segment, and severity. An aggregate match rate can conceal the exact provider the change was meant to handle.
 
+![Shadow mode flow and agreement by provider. Each live load goes to the current agent (release .1, real tools and side effects), which writes the real daily report, and a copy goes to the candidate (release .2, read-only tools or mirrors), which writes a shadow report and comparison record; the two are compared by case type, provider, segment and severity. Illustrative agreement over 1,000 shadowed loads: 96% overall, 99% for provider-a (500 loads), 98% for provider-b (400 loads), and 73% for provider-x (100 loads, the target), leaving 27 cases to label.](/assets/images/roc-shadow-split.svg)
+
 Shadow mode is also where a team discovers operational regressions: a candidate makes four tool calls where the old one made one, needs a context window that blows the latency budget, or fails because a production identity lacks a permission the test identity had.
 
 ## Canary by risk instead of percentage alone
@@ -132,6 +132,8 @@ One dashboard metric will not decide an agent release. Track four groups.
 
 Set stop conditions before exposure. "We will roll back if it feels worse" is a promise to debate during an incident. A better rule is: pause expansion if invalid outputs exceed 0.5%, p95 latency exceeds the service level for 30 minutes, or two high-severity false positives appear in a day. The thresholds differ by workflow; deciding them in advance is the important part.
 
+![The canary policy as gates. Daily load checks enter the canary only when provider is provider-x, report_tier is internal and action_mode is proposal_only. Work with customer_report true, mapping_change_required true or low confidence is held on release .1. The canary (release .2) proposes and never acts. It expands only when all hold: at least 100 cases, false positives at or below 3%, invalid outputs 0%, p95 latency at or below 45 s, and review owner sign-off. It pauses if any fires: invalid outputs above 0.5%, p95 above the service level for 30 minutes, or 2 high-severity false positives in one day.](/assets/images/roc-canary-gates.svg)
+
 Investigate disagreement as well as outright failures. When the candidate and control agent reach different outcomes, sample and label those cases. The candidate may have found an old blind spot, or it may be inventing one. This comparison is where business-domain reviewers earn their keep.
 
 ## Roll back new work without abandoning old work
@@ -139,6 +141,8 @@ Investigate disagreement as well as outright failures. When the candidate and co
 An agent rollback should route new tasks to the previous manifest. It should not switch a half-completed task from one prompt, model, tool schema, or policy interpretation to another.
 
 Pin the release manifest to each task at creation. Persist the input snapshot, retrieved evidence IDs, tool calls, approvals, and workflow state. A task started under release `.2` either completes under `.2`, resumes under a compatible migration, or is sent to a human review queue. It does not silently continue under `.1` because a feature flag changed overnight.
+
+![Rollback timeline. At rollback time T three steps run in order: 1, disable .2 action grants; 2, route new tasks to .1; 3, reconcile pending_confirmation calls that may already have reached downstream. Task A, started under .2, completes under .2. Task B, started under .2, resumes under a compatible migration. Task C, started under .2 with no compatible path, goes to the human review queue. Task D, created after T, runs under .1 from the start. Never: a .2 task silently continuing under .1 because a feature flag changed overnight.](/assets/images/roc-pinned-rollback.svg)
 
 For side effects, disable the candidate’s action grants first, then route new work away from it. The action gateway should still reconcile requests already in `pending_confirmation`. Rolling back the model does not cancel a payment or deployment API call that may already have reached the downstream system.
 
