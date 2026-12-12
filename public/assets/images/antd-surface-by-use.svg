@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Which database surface each kind of agent use gets</title>
+  <desc id="desc">The narrowest surface that can answer the question, by use. Exploration by internal analysis agents with trusted operators: read-only SQL against a sandbox or replica, the widest surface. Production workflows: agent-facing views and narrow MCP tools such as get_portfolio_exposure, get_asset_price, get_freshness_status and search_transactions, which validate inputs, cap result size and log calls. Customer-facing answers: curated marts only, with freshness status and identity-safe fields such as canonical_asset_id and display_symbol, the narrowest read surface. Writes are a separate category: the agent drafts SQL, a migration or a pull request, and execution needs explicit user approval, idempotency keys, transaction boundaries, rollback or compensating actions, durable audit logs and dry-run previews.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The narrowest surface that answers the question</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The closer an answer gets to a customer or to production state, the less of the database the agent sees.</text>
+
+    <g font-size="13" font-weight="700">
+      <text x="56" y="128" fill="#a9bdd0">USE</text>
+      <text x="330" y="128" fill="#a9bdd0">SURFACE THE AGENT GETS</text>
+    </g>
+
+    <!-- row 1 exploration -->
+    <rect x="40" y="142" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="176" fill="#f6f9fc" font-size="16" font-weight="700">Exploration</text>
+    <text x="56" y="200" fill="#a9bdd0" font-size="12.5">internal analysis agents,</text>
+    <text x="56" y="218" fill="#a9bdd0" font-size="12.5">trusted operators</text>
+    <rect x="330" y="160" width="810" height="30" rx="8" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="346" y="181" fill="#6cb6ff" font-size="14" font-weight="700">Read-only SQL against a sandbox or replica</text>
+    <text x="330" y="216" fill="#a9bdd0" font-size="13">Widest read surface, kept off production.</text>
+
+    <!-- row 2 production -->
+    <rect x="40" y="244" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="278" fill="#f6f9fc" font-size="16" font-weight="700">Production workflows</text>
+    <text x="56" y="302" fill="#a9bdd0" font-size="12.5">recurring questions,</text>
+    <text x="56" y="320" fill="#a9bdd0" font-size="12.5">automated runs</text>
+    <rect x="330" y="262" width="540" height="30" rx="8" fill="#2a2440" stroke="#c9a2ff"/>
+    <text x="346" y="283" fill="#c9a2ff" font-size="14" font-weight="700">Agent views and narrow MCP tools</text>
+    <text x="330" y="318" fill="#a9bdd0" font-size="13">get_portfolio_exposure, get_asset_price, get_freshness_status, search_transactions</text>
+
+    <!-- row 3 customer -->
+    <rect x="40" y="346" width="1120" height="92" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="380" fill="#f6f9fc" font-size="16" font-weight="700">Customer-facing answers</text>
+    <text x="56" y="404" fill="#a9bdd0" font-size="12.5">anything a user reads</text>
+    <text x="56" y="422" fill="#a9bdd0" font-size="12.5">as the truth</text>
+    <rect x="330" y="364" width="340" height="30" rx="8" fill="#1a2c44" stroke="#a9bdd0"/>
+    <text x="346" y="385" fill="#f6f9fc" font-size="14" font-weight="700">Curated marts only</text>
+    <text x="330" y="420" fill="#a9bdd0" font-size="13">with freshness status and identity-safe fields: canonical_asset_id, display_symbol</text>
+
+    <!-- row 4 writes -->
+    <rect x="40" y="448" width="1120" height="104" rx="12" fill="#1f1a14" stroke="#f0a35e" stroke-dasharray="6 5"/>
+    <text x="56" y="482" fill="#f6f9fc" font-size="16" font-weight="700">Writes</text>
+    <text x="56" y="506" fill="#a9bdd0" font-size="12.5">create, update, delete</text>
+    <text x="56" y="524" fill="#a9bdd0" font-size="12.5">a separate category</text>
+    <text x="330" y="484" fill="#f0a35e" font-size="14" font-weight="700">The agent drafts SQL, a migration or a PR. Execution is gated by:</text>
+    <text x="330" y="512" fill="#f6f9fc" font-size="13">explicit user approval · idempotency keys · transaction boundaries</text>
+    <text x="330" y="534" fill="#f6f9fc" font-size="13">rollback or compensating actions · durable audit logs · dry-run previews</text>
+
+    <text x="40" y="580" fill="#6f8aa3" font-size="12">From the post's practical rule and approval boundary. Bar length shows relative read surface and is illustrative.</text>
+  </g>
+</svg>
