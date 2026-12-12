@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Who reads the mart, and what each consumer does with a late correction</title>
+  <desc id="desc">Five consumers of mart_exchange_minute_prices from the post. A trading alert takes the fast provisional number at 10:05, reads data_status, and lets a revision replace the value. An API client chooses whether to accept provisional candles by filtering on data_status, and uses revised_at to see that a candle changed. A weekly or finance report waits for a stable close, records the mart version it used, and keeps its number when a later version arrives. An analyst or agent explaining a past number reads the mart contract and the report's pinned version, not today's query, because a current query is not historical truth. A data-quality agent compares event_time with the correction window: inside the window it triggers a recompute of the affected minutes, outside it opens a review item.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Same mart, different promises</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each consumer of mart_exchange_minute_prices decides how much movement it can live with.</text>
+
+    <g fill="#a9bdd0" font-size="12" font-weight="700">
+      <text x="56" y="128">CONSUMER</text>
+      <text x="320" y="128">TAKES</text>
+      <text x="590" y="128">READS</text>
+      <text x="850" y="128">WHEN A LATE RECORD LANDS</text>
+    </g>
+
+    <g font-size="13">
+      <!-- row 1 -->
+      <rect x="40" y="142" width="1120" height="80" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="56" y="176" fill="#f0a35e" font-weight="700" font-size="15">Trading alert</text>
+      <text x="56" y="198" fill="#a9bdd0" font-size="12">speed beats stability</text>
+      <text x="320" y="176" fill="#f6f9fc">the provisional number</text>
+      <text x="320" y="196" fill="#a9bdd0">at 10:05</text>
+      <text x="590" y="186" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">data_status</text>
+      <text x="850" y="176" fill="#f6f9fc">the revision replaces</text>
+      <text x="850" y="196" fill="#f6f9fc">the value</text>
+
+      <!-- row 2 -->
+      <rect x="40" y="232" width="1120" height="80" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="266" fill="#6cb6ff" font-weight="700" font-size="15">API client</text>
+      <text x="56" y="288" fill="#a9bdd0" font-size="12">chooses per call</text>
+      <text x="320" y="266" fill="#f6f9fc">provisional or final only,</text>
+      <text x="320" y="286" fill="#a9bdd0">its own choice</text>
+      <text x="590" y="266" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">data_status</text>
+      <text x="590" y="286" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">revised_at</text>
+      <text x="850" y="266" fill="#f6f9fc">sees a new revised_at</text>
+      <text x="850" y="286" fill="#f6f9fc">and can refetch</text>
+
+      <!-- row 3 -->
+      <rect x="40" y="322" width="1120" height="80" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="56" y="356" fill="#c9a2ff" font-weight="700" font-size="15">Weekly or finance report</text>
+      <text x="56" y="378" fill="#a9bdd0" font-size="12">stability beats speed</text>
+      <text x="320" y="356" fill="#f6f9fc">a stable close, after</text>
+      <text x="320" y="376" fill="#a9bdd0">a longer wait</text>
+      <text x="590" y="366" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">mart version (pinned)</text>
+      <text x="850" y="356" fill="#f6f9fc">keeps the number it published;</text>
+      <text x="850" y="376" fill="#f6f9fc">and the version it pinned</text>
+
+      <!-- row 4 -->
+      <rect x="40" y="412" width="1120" height="80" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="446" fill="#f6f9fc" font-weight="700" font-size="15">Analyst or agent</text>
+      <text x="56" y="468" fill="#a9bdd0" font-size="12">explaining a past number</text>
+      <text x="320" y="446" fill="#f6f9fc">the report's pinned version,</text>
+      <text x="320" y="466" fill="#a9bdd0">not today's query</text>
+      <text x="590" y="446" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">mart contract</text>
+      <text x="590" y="466" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">historical_policy</text>
+      <text x="850" y="446" fill="#f6f9fc">can say why today's value</text>
+      <text x="850" y="466" fill="#f6f9fc">differs from the report</text>
+
+      <!-- row 5 -->
+      <rect x="40" y="502" width="1120" height="80" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="56" y="536" fill="#f6f9fc" font-weight="700" font-size="15">Data-quality agent</text>
+      <text x="56" y="558" fill="#a9bdd0" font-size="12">acts on the late record itself</text>
+      <text x="320" y="536" fill="#f6f9fc">the record's event_time</text>
+      <text x="320" y="556" fill="#a9bdd0">and ingested_at</text>
+      <text x="590" y="536" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">stability:</text>
+      <text x="590" y="556" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="12">revised for 24 hours</text>
+      <text x="850" y="536" fill="#f0a35e">inside 24 h: recompute the minutes</text>
+      <text x="850" y="556" fill="#c9a2ff">outside: open a review item</text>
+    </g>
+
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Consumers, fields and the 24-hour window from the post's provisional-state section and agent contract.</text>
+  </g>
+</svg>

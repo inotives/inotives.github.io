@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">One 10:00 BTC candle, published then corrected</title>
+  <desc id="desc">Timeline of the post's example, not to scale. At 10:00 trades happen; that is their event_time. At 10:05 version 1 of the 10:00 candle is published at $104,200 with data_status provisional. At 10:10 the watermark passes and the candle is final for live consumers. At 10:17 late trades from the 10:00 minute arrive, with ingested_at 10:17 and event_time 10:00. At 10:18 the minute is recomputed and version 2 is published with revised_at 10:18. At 11:00 the provider corrects one trade and version 3 is published with revised_at 11:00. At 10:00 the next day, 24 hours after event time, the correction window closes; later records go to a review item. The candle is provisional from 10:05 to 10:10, final but still revisable from 10:10 until the window closes, and closed after that. A report run at 10:05 used version 1; pinning that version keeps its $104,200 reproducible after versions 2 and 3 exist.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One candle, three versions</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">The 10:00 BTC candle is published at 10:05, then corrected twice inside its 24-hour correction window.</text>
+
+    <!-- event cards -->
+    <g font-size="12">
+      <rect x="40" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#4f6780"/>
+      <text x="54" y="144" fill="#a9bdd0" font-size="17" font-weight="700">10:00</text>
+      <text x="54" y="170" fill="#f6f9fc" font-weight="700">Trades happen</text>
+      <text x="54" y="192" fill="#a9bdd0">event_time in</text>
+      <text x="54" y="210" fill="#a9bdd0">the 10:00 minute</text>
+
+      <rect x="188" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="202" y="144" fill="#f0a35e" font-size="17" font-weight="700">10:05</text>
+      <text x="202" y="170" fill="#f6f9fc" font-weight="700">v1 published</text>
+      <text x="202" y="192" fill="#f6f9fc">BTC $104,200</text>
+      <text x="202" y="214" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">data_status:</text>
+      <text x="202" y="230" fill="#f0a35e" font-family="ui-monospace,monospace" font-size="11">provisional</text>
+
+      <rect x="336" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="350" y="144" fill="#6cb6ff" font-size="17" font-weight="700">10:10</text>
+      <text x="350" y="170" fill="#f6f9fc" font-weight="700">Watermark</text>
+      <text x="350" y="188" fill="#f6f9fc" font-weight="700">passes</text>
+      <text x="350" y="210" fill="#a9bdd0">final for live</text>
+      <text x="350" y="228" fill="#a9bdd0">consumers</text>
+
+      <rect x="484" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="498" y="144" fill="#f0a35e" font-size="17" font-weight="700">10:17</text>
+      <text x="498" y="170" fill="#f6f9fc" font-weight="700">Late trades</text>
+      <text x="498" y="188" fill="#f6f9fc" font-weight="700">arrive</text>
+      <text x="498" y="210" fill="#a9bdd0">ingested_at 10:17</text>
+      <text x="498" y="228" fill="#a9bdd0">event_time 10:00</text>
+
+      <rect x="632" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="646" y="144" fill="#6cb6ff" font-size="17" font-weight="700">10:18</text>
+      <text x="646" y="170" fill="#f6f9fc" font-weight="700">v2 published</text>
+      <text x="646" y="192" fill="#a9bdd0">minute rebuilt</text>
+      <text x="646" y="214" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">revised_at</text>
+      <text x="646" y="230" fill="#6cb6ff" font-family="ui-monospace,monospace" font-size="11">10:18</text>
+
+      <rect x="780" y="118" width="124" height="130" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="794" y="144" fill="#6cb6ff" font-size="17" font-weight="700">11:00</text>
+      <text x="794" y="170" fill="#f6f9fc" font-weight="700">Provider fixes</text>
+      <text x="794" y="188" fill="#f6f9fc" font-weight="700">one trade</text>
+      <text x="794" y="210" fill="#a9bdd0">v3 published,</text>
+      <text x="794" y="228" fill="#a9bdd0">revised_at 11:00</text>
+
+      <rect x="1000" y="118" width="160" height="130" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="1014" y="144" fill="#c9a2ff" font-size="16" font-weight="700">next day 10:00</text>
+      <text x="1014" y="170" fill="#f6f9fc" font-weight="700">Window closes</text>
+      <text x="1014" y="192" fill="#a9bdd0">24 h after event time</text>
+      <text x="1014" y="214" fill="#a9bdd0">later records go to</text>
+      <text x="1014" y="232" fill="#a9bdd0">a review item</text>
+    </g>
+
+    <!-- axis -->
+    <g stroke="#4f6780" stroke-width="1.5">
+      <line x1="102" y1="248" x2="102" y2="290"/>
+      <line x1="250" y1="248" x2="250" y2="290"/>
+      <line x1="398" y1="248" x2="398" y2="290"/>
+      <line x1="546" y1="248" x2="546" y2="290"/>
+      <line x1="694" y1="248" x2="694" y2="290"/>
+      <line x1="842" y1="248" x2="842" y2="290"/>
+      <line x1="1085" y1="248" x2="1085" y2="290"/>
+    </g>
+    <line x1="60" y1="290" x2="940" y2="290" stroke="#2a3f58" stroke-width="3"/>
+    <line x1="970" y1="290" x2="1160" y2="290" stroke="#2a3f58" stroke-width="3"/>
+    <text x="955" y="295" fill="#4f6780" font-size="16" text-anchor="middle">//</text>
+    <g fill="#f6f9fc">
+      <circle cx="102" cy="290" r="6"/><circle cx="250" cy="290" r="6" fill="#f0a35e"/><circle cx="398" cy="290" r="6" fill="#6cb6ff"/>
+      <circle cx="546" cy="290" r="6" fill="#f0a35e"/><circle cx="694" cy="290" r="6" fill="#6cb6ff"/><circle cx="842" cy="290" r="6" fill="#6cb6ff"/>
+      <circle cx="1085" cy="290" r="6" fill="#c9a2ff"/>
+    </g>
+
+    <!-- state band -->
+    <text x="40" y="336" fill="#a9bdd0" font-size="12" font-weight="700">STATE OF THE 10:00 CANDLE</text>
+    <rect x="250" y="348" width="148" height="34" rx="8" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="324" y="370" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">provisional</text>
+    <rect x="398" y="348" width="687" height="34" rx="8" fill="#1b3350" stroke="#6cb6ff"/>
+    <text x="741" y="370" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">final, but may still be revised under the correction policy</text>
+    <rect x="1085" y="348" width="75" height="34" rx="8" fill="#2c2445" stroke="#c9a2ff"/>
+    <text x="1122" y="370" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">closed</text>
+
+    <!-- versions -->
+    <text x="40" y="426" fill="#a9bdd0" font-size="12" font-weight="700">WHAT A READER GETS</text>
+    <rect x="40" y="440" width="1120" height="112" rx="12" fill="#0f1d2f"/>
+    <g font-size="13">
+      <rect x="60" y="458" width="300" height="76" rx="10" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="76" y="484" fill="#f0a35e" font-weight="700">Report run at 10:05</text>
+      <text x="76" y="506" fill="#f6f9fc">pins v1: $104,200</text>
+      <text x="76" y="524" fill="#a9bdd0" font-size="12">reproducible tomorrow</text>
+
+      <rect x="380" y="458" width="300" height="76" rx="10" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="396" y="484" fill="#6cb6ff" font-weight="700">Dashboard query at 10:20</text>
+      <text x="396" y="506" fill="#f6f9fc">current value: v2</text>
+      <text x="396" y="524" fill="#a9bdd0" font-size="12">sees revised_at 10:18</text>
+
+      <rect x="700" y="458" width="440" height="76" rx="10" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="716" y="484" fill="#c9a2ff" font-weight="700">Analyst reruns the 10:05 report tomorrow</text>
+      <text x="716" y="506" fill="#f6f9fc">current query returns v3, not the published number</text>
+      <text x="716" y="524" fill="#a9bdd0" font-size="12">only the pinned version explains the difference</text>
+    </g>
+
+    <text x="40" y="586" fill="#6f8aa3" font-size="12">Times, $104,200 and the 24-hour window from the post's example. Time axis not to scale. The values of v2 and v3 are not given and not shown.</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Where a late record goes, by how late it is</title>
+  <desc id="desc">The mart policy from the post sorts records by arrival lag, ingested_at minus event_time, on an axis not to scale. Up to 5 minutes (publish_after: 5 minutes), the record is in the first published version; an illustrative trade a few seconds late lands here. From 5 minutes to 24 hours (correction_window: 24 hours, late_record_policy: recompute_affected_minutes), the pipeline recomputes the affected minutes and publishes a revision with revised_at; the post's 10:00 trades that arrived at 10:17, 17 minutes late, and the provider correction at 11:00, 60 minutes late, land here. After 24 hours (after_correction_window: quarantine_and_open_review_item), the record is quarantined and a review item is opened; the post's record with event_time 2026-02-01 10:00 and ingested_at 2026-08-02 09:00, about six months late, lands here, and the review decides between a versioned historical backfill, a contract change, or rejecting a bad record. A note: if p99 lag is 12 minutes and the watermark is 5, the pipeline keeps revising data it called complete.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The contract decides where a late record goes</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Arrival lag is ingested_at minus event_time. Each band of lag has a written rule in mart_exchange_minute_prices.</text>
+
+    <!-- axis -->
+    <line x1="40" y1="140" x2="1150" y2="140" stroke="#4f6780" stroke-width="2" marker-end="url(#a)"/>
+    <text x="40" y="124" fill="#a9bdd0" font-size="12" font-weight="700">ARRIVAL LAG (NOT TO SCALE)</text>
+    <g fill="#a9bdd0" font-size="13" text-anchor="middle">
+      <line x1="300" y1="132" x2="300" y2="148" stroke="#a9bdd0" stroke-width="2"/><text x="300" y="124" fill="#f6f9fc" font-weight="700">5 min</text>
+      <line x1="820" y1="132" x2="820" y2="148" stroke="#a9bdd0" stroke-width="2"/><text x="820" y="124" fill="#f6f9fc" font-weight="700">24 h</text>
+    </g>
+
+    <!-- zones -->
+    <g font-size="13">
+      <rect x="40" y="164" width="250" height="300" rx="12" fill="#1a2c44" stroke="#6cb6ff"/>
+      <text x="56" y="192" fill="#6cb6ff" font-weight="700">BEFORE THE WATERMARK</text>
+      <text x="56" y="216" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">publish_after: 5 minutes</text>
+      <text x="56" y="250" fill="#f6f9fc" font-weight="700">In the first version</text>
+      <text x="56" y="272" fill="#a9bdd0">Published at 10:05 as</text>
+      <text x="56" y="290" fill="#a9bdd0">provisional, final at 10:10.</text>
+      <line x1="56" y1="318" x2="274" y2="318" stroke="#2a3f58"/>
+      <circle cx="64" cy="346" r="6" fill="#6cb6ff"/>
+      <text x="78" y="351" fill="#f6f9fc">a few seconds late</text>
+      <text x="78" y="371" fill="#a9bdd0" font-size="12">illustrative normal trade</text>
+
+      <rect x="310" y="164" width="500" height="300" rx="12" fill="#1a2c44" stroke="#f0a35e"/>
+      <text x="326" y="192" fill="#f0a35e" font-weight="700">INSIDE THE CORRECTION WINDOW</text>
+      <text x="326" y="216" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">correction_window: 24 hours</text>
+      <text x="326" y="232" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">late_record_policy: recompute_affected_minutes</text>
+      <text x="326" y="266" fill="#f6f9fc" font-weight="700">Recompute the affected minutes, publish a revision</text>
+      <text x="326" y="288" fill="#a9bdd0">The bucket changes. revised_at and the version say so.</text>
+      <line x1="326" y1="318" x2="794" y2="318" stroke="#2a3f58"/>
+      <circle cx="334" cy="346" r="6" fill="#f0a35e"/>
+      <text x="348" y="351" fill="#f6f9fc">17 min late</text>
+      <text x="348" y="371" fill="#a9bdd0" font-size="12">10:00 trades delivered at 10:17 → v2</text>
+      <circle cx="334" cy="406" r="6" fill="#f0a35e"/>
+      <text x="348" y="411" fill="#f6f9fc">60 min late</text>
+      <text x="348" y="431" fill="#a9bdd0" font-size="12">provider corrects a 10:00 trade at 11:00 → v3</text>
+
+      <rect x="830" y="164" width="330" height="300" rx="12" fill="#1a2c44" stroke="#c9a2ff"/>
+      <text x="846" y="192" fill="#c9a2ff" font-weight="700">OUTSIDE THE WINDOW</text>
+      <text x="846" y="216" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">after_correction_window:</text>
+      <text x="846" y="232" fill="#a9bdd0" font-family="ui-monospace,monospace" font-size="11">  quarantine_and_open_review_item</text>
+      <text x="846" y="266" fill="#f6f9fc" font-weight="700">Quarantine, open a review item</text>
+      <text x="846" y="288" fill="#a9bdd0">Not forced into today's run, not dropped.</text>
+      <line x1="846" y1="318" x2="1144" y2="318" stroke="#2a3f58"/>
+      <circle cx="854" cy="346" r="6" fill="#c9a2ff"/>
+      <text x="868" y="351" fill="#f6f9fc">about six months late</text>
+      <text x="868" y="371" fill="#a9bdd0" font-size="12">event_time 2026-02-01 10:00</text>
+      <text x="868" y="389" fill="#a9bdd0" font-size="12">ingested_at 2026-08-02 09:00</text>
+      <text x="868" y="417" fill="#c9a2ff" font-size="12">review picks: versioned backfill,</text>
+      <text x="868" y="435" fill="#c9a2ff" font-size="12">contract change, or reject</text>
+    </g>
+
+    <rect x="40" y="484" width="1120" height="62" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="511" fill="#f6f9fc" font-size="14"><tspan font-weight="700">Check the bands against measured lag.</tspan> If p99 lag is 12 minutes and the watermark is 5, the pipeline</text>
+    <text x="56" y="532" fill="#f6f9fc" font-size="14">keeps revising data it called complete. If nothing ever arrives after 2 minutes, a 24-hour window wastes compute.</text>
+
+    <text x="40" y="576" fill="#6f8aa3" font-size="12">Policy keys, lags and records from the post's example mart and review item. The few-seconds trade is illustrative.</text>
+  </g>
+</svg>
