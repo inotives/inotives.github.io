@@ -6,8 +6,6 @@ series: data-engineering
 summary: "Change data capture streams database changes from logs instead of polling tables. For financial and crypto systems, CDC keeps replicas, lakes, marts, and audit workflows current without overloading production databases."
 ---
 
-# What Is CDC Streaming, and Why Financial Pipelines Need It
-
 CDC means change data capture.
 
 The simple version: CDC watches a database for inserts, updates, and deletes, then emits those changes as a stream of events.
@@ -46,6 +44,8 @@ If a pipeline keeps scanning a production `transactions` table looking for new r
 Second, CDC captures updates and deletes more reliably.
 
 Polling often depends on `updated_at`. That works until a table misses the column, a batch job forgets to update it, clocks drift, or a delete removes the row before the poller sees it.
+
+![Timeline of three illustrative balance rows between a poll at 02:13 and the next poll at 02:18. bal_123 (ETH) is updated at 02:15:03 from 12.0 to 12.5. bal_321 (BTC) drops from 0.80 to 0.30 at 02:14:10 in a 0.50 BTC transfer, then goes back to 0.80 at 02:16:40 when it is reversed. bal_456 (SOL) is inserted with 40.0 at 02:13:40 as a duplicate import and deleted at 02:17:20. The poll at 02:18 for updated_at after 02:13 returns 2 rows: bal_123 at 12.5 and bal_321 at 0.80, which looks unchanged; bal_456 is gone, and the transfer and reversal leave no trace. The CDC log holds 5 events: c bal_456 null to 40.0, u bal_321 0.80 to 0.30, u bal_123 12.0 to 12.5, u bal_321 0.30 to 0.80, d bal_456 40.0 to null.](/assets/images/cdc-polling-gap.svg)
 
 CDC can capture row-level changes from the database log. For Postgres, this usually means logical replication. For MySQL, it often means the binlog. Tools like Debezium build on those database-native logs.
 
@@ -110,6 +110,8 @@ production Postgres
 ```
 
 Now the pipeline sees changes as they happen without repeatedly scanning production.
+
+![A Postgres CDC pipeline in five stages. Production Postgres (accounts, wallets, balances, transactions, asset_mappings) writes every commit to the write-ahead log first, with wal_level = logical. A replication slot and publication: the publication picks tables, pgoutput decodes the WAL into row changes, and the slot keeps WAL until the connector confirms it, so a stalled slot piles WAL up on the production disk. Debezium on Kafka Connect emits one event per row change with op c, u or d (r in the snapshot) and before, after and source fields; its offset is the last LSN, kept in Kafka Connect's offsets topic so a restart resumes where it stopped. Kafka has one topic per table, such as prod.public.balances, prod.public.transactions and prod.public.wallets, keyed by primary key so changes to one row stay in order. In the lake, a sink connector writes append-only raw_cdc events, then staging, marts and report snapshots, and replica current tables. Replication lag runs from the commit in Postgres to the event landing in raw_cdc. On first start the connector reads the current LSN (illustrative 0/16A0000), snapshots every row as op r, then streams op c, u and d from 0/16A0000, so changes committed during the snapshot are replayed. MySQL has the same shape, with the ROW-format binlog in place of the WAL and slot.](/assets/images/cdc-pipeline.svg)
 
 ## CDC is not the same as a data lake
 
