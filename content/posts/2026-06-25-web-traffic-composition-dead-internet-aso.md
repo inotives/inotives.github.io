@@ -2,10 +2,10 @@
 title: "Web Traffic Just Flipped: 57% Is Bots Now, and Your Website Isn't Ready"
 date: 2026-06-25
 tags: [bots, agent-traffic, aso, dead-internet, webmcp, care-framework, seo, ai-web]
-summary: "For the first time in history, automated traffic outnumbers human visitors on the web. Cloudflare reports 57.4% bot traffic. Stanford found 35% of new pages are AI-generated or AI-assisted. The dead internet theory is becoming measurable fact. And a new discipline called Agent Search Optimization (ASO) is emerging to help websites survive in a bot-first world."
+summary: "Automated traffic now outnumbers human visitors on the web. Cloudflare reports 57.4% bot traffic. Stanford found 35% of new pages are AI-generated or AI-assisted. The dead internet theory is becoming measurable fact. And a new discipline called Agent Search Optimization (ASO) is emerging to help websites survive in a bot-first world."
 ---
 
-Something happened on the web in May-June 2026 that nobody really celebrated. Automated traffic, bots, crawlers, AI agents, overtook human traffic for the first time. Cloudflare, which handles about 20% of all web traffic, reported that 57.4% of requests are now machine-generated.
+Something happened on the web in May-June 2026 that nobody really celebrated. Automated traffic, bots, crawlers, AI agents, overtook human traffic for the first time in Cloudflare's data. Cloudflare, which sits in front of about 20% of websites, reported that 57.4% of requests are now machine-generated.
 
 ![Two horizontal bars. Cloudflare Radar, HTTP requests over 7 days to 3 June 2026: automated 57.4%, human 42.6%. Imperva/Thales 2026 Bad Bot Report, full year 2025: bad bots 40%, good bots 13%, human 47%, so automated 53%. Different networks, windows and bot definitions.](/assets/images/wtc-two-measures.svg)
 
@@ -66,23 +66,23 @@ Similarweb proposed CARE, four layers of optimization for agent consumption:
 
 **Executability.** Can agents take action on your content? This is where it gets interesting.
 
-### WebMCP: Google's Play for the Agent Layer
+### WebMCP: Letting the Page Itself Be the Tool
 
-In April 2026, Google published the WebMCP specification. It's simple in concept: websites publish a JSON manifest at `/.well-known/webmcp.json` that describes what actions agents can perform, search, query, book, purchase, and how to invoke them via HTTP.
+WebMCP is a proposal from Google and Microsoft engineers, first published in August 2025 through the W3C Web Machine Learning community group. It is not a manifest file. It is a browser JavaScript API: a page calls `document.modelContext.registerTool()` with a name, a natural-language description, an input schema and a function, and an AI agent running in the browser can then call that function directly.
 
-No SDK required. No MCP server to build. Just a JSON file that tells agents: here's what I can do, here's how to call me.
+The difference from a backend MCP server matters. The tool runs in the page, with the user's session and the site's own UI, so a site can expose search, filtering or checkout to an agent without building and securing a separate server.
 
-Think of it like API documentation that machines actually read. A website with a WebMCP manifest becomes a service that agents can interact with programmatically. Your e-commerce site's search function, your SaaS platform's project creation flow, your docs site's search, all become agent-invocable.
+Think of it as an API that lives where the website already is. Your e-commerce site's search, your SaaS platform's project creation flow, your docs site's search: each can become a function an agent calls instead of a page it has to click through.
 
-It's early. Google proposed it but hasn't committed to building it into their products. But the direction is clear: the web is becoming an API, and websites that treat themselves as services will outperform those that only treat themselves as pages.
+It's early. As of December 2026 Chrome and Edge run origin trials, and a polyfill covers other browsers. But the direction is clear: the web is becoming an API, and websites that treat themselves as services will outperform those that only treat themselves as pages.
 
 ## What This Means for Different Sites
 
 **If you run a blog or content site:** Crawlability and Readability are your highest-leverage moves. Add `llms.txt`. Use Schema.org structured data. Write in BLUF style, answer first, then explain. Your content needs to be useful to both humans skimming and agents summarizing.
 
-**If you run SaaS or e-commerce:** All four CARE layers matter. WebMCP for search and catalog access. Structured pricing data. Documentation that agents can parse. Your competitors who do this will surface in agent-mediated shopping; you won't.
+**If you run SaaS or e-commerce:** All four CARE layers matter. WebMCP tools for search and catalog access. Structured pricing data. Documentation that agents can parse. Your competitors who do this will surface in agent-mediated shopping; you won't.
 
-**If you build APIs or developer tools:** Executability is your focus. OpenAPI specs, MCP servers, WebMCP manifests. The developer tools that agents can discover and use programmatically will win the next generation of developer adoption.
+**If you build APIs or developer tools:** Executability is your focus. OpenAPI specs, MCP servers, WebMCP tools. The developer tools that agents can discover and use programmatically will win the next generation of developer adoption.
 
 ## The Uncomfortable Questions
 
@@ -96,7 +96,7 @@ The bad bot arms race. Making your content more accessible to "good" agents also
 
 ## The Bottom Line
 
-The web has crossed a threshold. For the first time, machines outnumber humans as consumers of web content. This isn't coming. It's here.
+The web has crossed a threshold. Machines now outnumber humans as consumers of web content. This isn't coming. It's here.
 
 The websites that survive won't be the ones with the prettiest designs or the best SEO keywords. They'll be the ones that are legible to both humans and machines. That provide structured data alongside visual design. That expose agent-invocable interfaces. That write content useful for summarization, not just reading.
 

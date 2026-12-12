@@ -89,7 +89,7 @@ I see five possible products here, ranked by how viable I think they are.
 
 **Agent-Friendly Site Certification.** "Agent-Ready" badges based on agent task completion scores. Creates market incentive. Could become a standard like "Mobile-Friendly" from Google. Requires the dashboard data first.
 
-**Agent Crawl Monitor.** Public index of which sites publish `llms.txt`, WebMCP manifests, agent-friendly headers. Zero adoption friction. Useful for ASO practitioners. Shallow data, easy to replicate.
+**Agent Crawl Monitor.** Public index of which sites publish `llms.txt`, WebMCP tools, agent-friendly headers. Zero adoption friction. Useful for ASO practitioners. Shallow data, easy to replicate.
 
 ## The Bootstrap Strategy
 
@@ -101,7 +101,7 @@ Use the audit data to build the dashboard without needing critical mass. The das
 
 You don't need all agents instrumented. You need enough data from your own agents to demonstrate the dashboard's value. Then site owners pay for the dashboard, which funds more agent instrumentation, which improves the data.
 
-![A loop of four steps. 1 Agent Analytics SDK: open source, shipped for one agent framework first; catch, covers only agents that opt in. 2 Task Completion Audit: your instrumented agents audit high-value sites and you sell the reports; catch, doesn't scale to the whole web. 3 Agent Analytics Dashboard: built on audit data, showing agent visits, intents, blocks and conversion; the product that makes money. 4 Site owners pay: revenue funds more instrumentation and demand drives SDK adoption, back to step 1. Outside the loop: Site Certification, Agent-Ready badges that need dashboard data first, and the Agent Crawl Monitor, a public index of llms.txt, WebMCP manifests and agent-friendly headers with zero adoption friction but shallow data that is easy to copy. Banner: a window of about 12 to 18 months before standards consolidate or edge incumbents like Cloudflare move in.](/assets/images/asa-bootstrap-loop.svg)
+![A loop of four steps. 1 Agent Analytics SDK: open source, shipped for one agent framework first; catch, covers only agents that opt in. 2 Task Completion Audit: your instrumented agents audit high-value sites and you sell the reports; catch, doesn't scale to the whole web. 3 Agent Analytics Dashboard: built on audit data, showing agent visits, intents, blocks and conversion; the product that makes money. 4 Site owners pay: revenue funds more instrumentation and demand drives SDK adoption, back to step 1. Outside the loop: Site Certification, Agent-Ready badges that need dashboard data first, and the Agent Crawl Monitor, a public index of llms.txt, WebMCP tools and agent-friendly headers with zero adoption friction but shallow data that is easy to copy. Banner: a window of about 12 to 18 months before standards consolidate or edge incumbents like Cloudflare move in.](/assets/images/asa-bootstrap-loop.svg)
 
 ## The Risks
 
