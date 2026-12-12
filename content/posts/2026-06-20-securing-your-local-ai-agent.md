@@ -5,8 +5,6 @@ tags: [ai-agents, security, remote-access, tailscale, mcp-security, sandboxing, 
 summary: "Everyone's running agents from personal machines now. Models like Claude's Fable 5 get jailbroken with basic prompts. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option."
 ---
 
-# Securing Your Local AI Agent: Why VPN Isn't Enough Anymore
-
 Most people running AI agents are doing it from their personal machines. Your laptop. Your desktop. Your home server.
 
 And models like Claude's Fable 5 — their own edge model — get jailbroken with a few sentences. No special tools. No sophisticated attacks. Just a well-crafted prompt that bypasses safety filters and suddenly your agent is leaking credentials, executing unauthorized commands, or exfiltrating data through legitimate tool calls.
@@ -29,6 +27,8 @@ When you run an agent locally with remote access, the attack surface looks like 
 
 If the model itself can be tricked, every security layer that depends on it "behaving correctly" breaks.
 
+![Grid of five threats against seven defence layers. Exposed port: only Tailscale blocks it. Poisoned tool description: MCP checks block it; sandbox, permissions, prompt rules and human gates narrow it; monitoring detects it. Prompt injection: no layer blocks it; sandbox, permissions, prompt rules and human gates narrow it; monitoring detects it. Exfiltration: sandbox and human gates block it; permissions and prompt rules narrow it; monitoring detects it. Credential theft: sandbox, permissions and human gates block it; prompt rules narrow it; monitoring detects it. Tailscale covers 1 of the 5 threats. Illustrative mapping; sandbox means the container setup, since Claude Code's /sandbox still lets commands read most files.](/assets/images/sla-layer-coverage.svg)
+
 ## Defense-in-Depth: The Seven Layers
 
 VPN is layer one. Here's the full stack:
@@ -45,7 +45,7 @@ Before you even get to your local setup, consider the cloud alternative. OpenAI'
 
 **Why this matters**: If you don't need the agent to touch your local filesystem, don't let it. Codex Web's sandboxed execution eliminates entire categories of attacks — no credential theft, no data exfiltration, no supply chain attacks against your local environment.
 
-**Codex CLI (local)** runs directly on your machine without sandboxing. It has approval modes to control what it can do, but it's not isolated. For local execution, you still need the other layers (Tailscale, container sandboxing, permissions) to protect your system.
+**Codex CLI (local)** runs on your machine inside an OS-level sandbox (Seatbelt on macOS, bubblewrap on Linux) plus approval modes, but it still sees your local files and environment. For local execution, you still need the other layers (Tailscale, container sandboxing, permissions) to protect your system.
 
 **Tradeoff**: Codex Web loses local filesystem access. For tasks that need your full dev environment, local agents are still necessary. But for well-scoped tasks (bug fixes, test writing, refactoring), Codex Web's cloud sandbox is the most secure option.
 
@@ -54,12 +54,12 @@ Before you even get to your local setup, consider the cloud alternative. OpenAI'
 Tailscale is the baseline. Encrypted WireGuard tunnels, identity-based access, ACLs.
 
 ```bash
-# Expose only the agent port
-tailscale funnel 8080
+# Expose only the agent port, to your tailnet only
+tailscale serve 8080
 
 # Restrict to specific users in ACL policy:
-"src": ["user:you@github"],
-"dst": ["host:agent-machine:8080"],
+"src": ["you@github"],
+"dst": ["agent-machine:8080"],
 ```
 
 **What Tailscale does NOT protect against**:
@@ -79,7 +79,7 @@ Isolate the agent from your system. Even if it gets compromised, it can't touch 
 /sandbox
 # Restricts file writes to working directory
 # Restricts network access to specified domains
-# Restricts bash commands to safe subset
+# Applies to bash commands only; MCP servers run outside it
 ```
 
 **Container-based** (stronger):
@@ -94,6 +94,8 @@ docker run -d \
 ```
 
 **VM-based** (strongest): QEMU/KVM, macOS Virtualization.framework, or ephemeral cloud instances.
+
+![Five assets compared across three setups. Local agent with no sandbox, running as your user account: home folder and dotfiles, .env files, API keys and ~/.ssh, project files, outbound network and the rest of the machine are all reachable, 5 of 5. Container with the post's docker run flags: home folder not mounted, secrets only if inside /safe/workspace, project files limited to the /workspace mount, no network with --network=none, rest of the machine out of reach with --cap-drop=ALL and --read-only; 2 limited, no network. Codex Web cloud sandbox, one container per task: home folder not in the container, secrets removed before the agent runs, project files are a clone of your GitHub repo, internet off by default and opt-in per environment, no access to your machine; 2 limited, network opt-in.](/assets/images/sla-agent-reach.svg)
 
 ### Layer 3: MCP Security
 
@@ -178,7 +180,7 @@ The final layer is you.
 | Level | Network | Sandbox | MCP | Permissions | Monitoring |
 |-------|---------|---------|-----|-------------|------------|
 | **Cloud** | Codex Web (isolated container) | Codex Web (built-in) | N/A | Codex Web (built-in) | Codex Web (built-in) |
-| **Local CLI** | Tailscale | None (Codex CLI runs directly) | Review manually | Approval modes | Logs only |
+| **Local CLI** | Tailscale | OS sandbox (Codex CLI default) | Review manually | Approval modes | Logs only |
 | **Basic** | None | None | Trust all | Auto-approve | None |
 | **Low** | Tailscale | None | Review manually | Ask per op | Logs only |
 | **Medium** | Tailscale + ACLs | Container | Hash pinning | Tiered permissions | Logs + alerts |
@@ -201,8 +203,10 @@ No single layer is enough. Defense-in-depth isn't paranoia — it's engineering.
 ## References
 
 - [OpenAI Codex Web](https://openai.com/index/introducing-codex/) — Cloud-based software engineering agent with isolated container execution
-- [OpenAI Codex CLI](https://github.com/openai/codex) — Local terminal coding agent (runs directly on your machine, no sandbox)
+- [OpenAI Codex CLI](https://github.com/openai/codex) — Local terminal coding agent (runs on your machine in an OS-level sandbox)
 - [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) — 9 key MCP attack vectors and defenses
 - [Anthropic Claude Code Security](https://docs.anthropic.com/en/docs/claude-code/security) — Permission system and security architecture
 - [Anthropic Claude Code Sandboxing](https://docs.anthropic.com/en/docs/claude-code/sandboxing) — Built-in sandbox capabilities
-- [Tailscale Secure Remote Access](https://tailscale.com/kb/1241/secure-remote-access) — VPN, ACLs, and identity-based access
+- [Tailscale ACLs](https://tailscale.com/kb/1018/acls) — Identity-based access control for your tailnet
+- [Tailscale Serve](https://tailscale.com/kb/1312/serve) — Share a local service with your tailnet only (Funnel publishes it to the internet)
+- [Codex sandboxing](https://learn.chatgpt.com/docs/sandboxing) — How Codex CLI sandboxes local commands

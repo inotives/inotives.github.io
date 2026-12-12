@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">Which defence layer covers which local-agent threat</title>
+  <desc id="desc">A grid of five threats against seven defence layers. Exposed port: only Tailscale blocks it; no other layer covers it. Poisoned tool description: MCP checks block it; the sandbox, permissions, prompt rules and human gates narrow it; monitoring detects it; Tailscale does nothing. Prompt injection: no layer blocks it; the sandbox, permissions, prompt rules and human gates narrow it; monitoring detects it; Tailscale and MCP checks do nothing. Exfiltration through normal tool calls: the sandbox and human gates block it; permissions and prompt rules narrow it; monitoring detects it; Tailscale and MCP checks do nothing. Credential theft from .env files, API keys and tokens: the sandbox, permissions and human gates block it; prompt rules narrow it; monitoring detects it; Tailscale and MCP checks do nothing. Tailscale covers 1 of the 5 threats. Sandbox here means the container setup; Claude Code's /sandbox still lets commands read most files. The mapping follows the post's layer descriptions and is a judgement, not a measurement.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">A VPN covers one threat out of five</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Tailscale keeps strangers off the port. The other four threats come through the agent itself.</text>
+    <text x="408" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 1</text>
+    <text x="408" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Tailscale</text>
+    <text x="522" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 2</text>
+    <text x="522" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Sandbox</text>
+    <text x="638" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 3</text>
+    <text x="638" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">MCP checks</text>
+    <text x="752" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 4</text>
+    <text x="752" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Permissions</text>
+    <text x="868" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 5</text>
+    <text x="868" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Prompt rules</text>
+    <text x="982" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 6</text>
+    <text x="982" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Monitoring</text>
+    <text x="1098" y="146" fill="#4f6780" font-size="12" font-weight="700" text-anchor="middle">LAYER 7</text>
+    <text x="1098" y="168" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">Human gates</text>
+    <rect x="40" y="190" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="219" fill="#f6f9fc" font-size="15" font-weight="700">Exposed port</text>
+    <text x="56" y="240" fill="#a9bdd0" font-size="12.5">someone scans and finds the agent</text>
+    <rect x="362" y="207" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="408" y="228" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <text x="522" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <text x="638" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <text x="752" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <text x="868" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <text x="982" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <text x="1098" y="228" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="40" y="264" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="293" fill="#f6f9fc" font-size="15" font-weight="700">Poisoned tool description</text>
+    <text x="56" y="314" fill="#a9bdd0" font-size="12.5">hidden instructions in an MCP tool</text>
+    <text x="408" y="302" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="476" y="281" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="522" y="302" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="592" y="281" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="638" y="302" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <rect x="706" y="281" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="752" y="302" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="822" y="281" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="868" y="302" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="936" y="281" width="92" height="32" rx="16" fill="#2c2445"/>
+    <text x="982" y="302" fill="#c9a2ff" font-size="13" font-weight="400" text-anchor="middle">detects</text>
+    <rect x="1052" y="281" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="1098" y="302" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="40" y="338" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="367" fill="#f6f9fc" font-size="15" font-weight="700">Prompt injection</text>
+    <text x="56" y="388" fill="#a9bdd0" font-size="12.5">in a web page, file or tool output</text>
+    <text x="408" y="376" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="476" y="355" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="522" y="376" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <text x="638" y="376" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="706" y="355" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="752" y="376" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="822" y="355" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="868" y="376" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="936" y="355" width="92" height="32" rx="16" fill="#2c2445"/>
+    <text x="982" y="376" fill="#c9a2ff" font-size="13" font-weight="400" text-anchor="middle">detects</text>
+    <rect x="1052" y="355" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="1098" y="376" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="40" y="412" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="441" fill="#f6f9fc" font-size="15" font-weight="700">Exfiltration</text>
+    <text x="56" y="462" fill="#a9bdd0" font-size="12.5">data sent out through normal tool calls</text>
+    <text x="408" y="450" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="476" y="429" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="522" y="450" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <text x="638" y="450" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="706" y="429" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="752" y="450" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="822" y="429" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="868" y="450" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="936" y="429" width="92" height="32" rx="16" fill="#2c2445"/>
+    <text x="982" y="450" fill="#c9a2ff" font-size="13" font-weight="400" text-anchor="middle">detects</text>
+    <rect x="1052" y="429" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="1098" y="450" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <rect x="40" y="486" width="1120" height="66" rx="12" fill="#0f1d2f"/>
+    <text x="56" y="515" fill="#f6f9fc" font-size="15" font-weight="700">Credential theft</text>
+    <text x="56" y="536" fill="#a9bdd0" font-size="12.5">.env files, API keys, tokens</text>
+    <text x="408" y="524" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="476" y="503" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="522" y="524" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <text x="638" y="524" fill="#4f6780" font-size="15" text-anchor="middle">—</text>
+    <rect x="706" y="503" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="752" y="524" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <rect x="822" y="503" width="92" height="32" rx="16" fill="#1b3350"/>
+    <text x="868" y="524" fill="#6cb6ff" font-size="13" font-weight="400" text-anchor="middle">narrows</text>
+    <rect x="936" y="503" width="92" height="32" rx="16" fill="#2c2445"/>
+    <text x="982" y="524" fill="#c9a2ff" font-size="13" font-weight="400" text-anchor="middle">detects</text>
+    <rect x="1052" y="503" width="92" height="32" rx="16" fill="#3a2a1c" stroke="#f0a35e"/>
+    <text x="1098" y="524" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">blocks</text>
+    <rect x="354" y="118" width="107" height="446" rx="12" fill="none" stroke="#f0a35e" stroke-dasharray="5 5"/>
+    <g font-size="13">
+      <rect x="40" y="574" width="72" height="26" rx="13" fill="#3a2a1c" stroke="#f0a35e"/><text x="76" y="592" fill="#f0a35e" font-weight="700" text-anchor="middle">blocks</text>
+      <text x="122" y="592" fill="#a9bdd0">stops it outright</text>
+      <rect x="260" y="574" width="72" height="26" rx="13" fill="#1b3350"/><text x="296" y="592" fill="#6cb6ff" text-anchor="middle">narrows</text>
+      <text x="342" y="592" fill="#a9bdd0">shrinks what it can reach</text>
+      <rect x="530" y="574" width="72" height="26" rx="13" fill="#2c2445"/><text x="566" y="592" fill="#c9a2ff" text-anchor="middle">detects</text>
+      <text x="612" y="592" fill="#a9bdd0">shows up in logs or alerts</text>
+      <text x="826" y="592" fill="#4f6780">—</text><text x="846" y="592" fill="#a9bdd0">no effect</text>
+    </g>
+    <text x="40" y="630" fill="#f6f9fc" font-size="14"><tspan font-weight="700">No layer blocks prompt injection.</tspan> The rest of the stack limits what a tricked agent can do with it.</text>
+    <text x="40" y="654" fill="#6f8aa3" font-size="12">Illustrative mapping of the post's layers. Sandbox means the container setup: Claude Code's /sandbox still lets commands read most files.</text>
+  </g>
+</svg>
