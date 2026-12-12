@@ -81,7 +81,8 @@ create table raw_provider_records (
   request_url text,
   request_params jsonb not null default '{}'::jsonb,
   response_status integer,
-  payload jsonb not null,
+  payload_text text not null,
+  payload jsonb generated always as (payload_text::jsonb) stored,
   payload_sha256 text not null,
   record_status text not null default 'received',
   supersedes_raw_record_id bigint references raw_provider_records(raw_record_id),
@@ -98,20 +99,23 @@ source_run_id              Which pipeline run loaded this?
 source_record_id           What identity did the provider expose?
 source_observed_at         When did the provider say the fact was true?
 ingested_at                When did we store it?
-payload                    What did the provider send?
+payload_text               What did the provider send, byte for byte?
+payload                    The same payload as jsonb, for querying
 payload_sha256             Can we prove the payload did not change?
-record_status              Is this received, corrected, superseded, or invalid?
+record_status              Is this received, a correction, or invalid?
 supersedes_raw_record_id   Which raw row does this correction replace?
 correction_reason          Why did we add the correction?
 ```
 
 This is enough for replay and investigation without pretending raw is already clean.
 
+There is no `superseded` status. Marking an old row superseded would mean updating it, and the trigger further down blocks updates. A row is superseded when a later row's `supersedes_raw_record_id` points at it, and staging works that out.
+
 ## Hash the source payload
 
 Payload hashes are cheap evidence.
 
-When the pipeline writes raw data, hash the canonical payload string and store it:
+When the pipeline writes raw data, keep the payload string exactly as it arrived, hash that string and store both:
 
 ```sql
 create extension if not exists pgcrypto;
@@ -125,7 +129,7 @@ insert into raw_provider_records (
   source_observed_at,
   request_params,
   response_status,
-  payload,
+  payload_text,
   payload_sha256
 ) values (
   'coingecko',
@@ -143,6 +147,15 @@ insert into raw_provider_records (
 
 In application code, you may hash before sending the row to Postgres. That is fine. The point is to store the hash beside the payload.
 
+Hash the text, not the `jsonb`. Postgres parses `jsonb` into its own binary form: it drops insignificant whitespace, reorders keys and keeps only the last of any duplicate keys. Cast it back with `payload::text` and you get different bytes, so the hash no longer matches. That is why the table keeps `payload_text` as the evidence and derives `payload` from it. To check a row later:
+
+```sql
+select raw_record_id,
+       encode(digest(payload_text, 'sha256'), 'hex') = payload_sha256 as hash_matches
+  from raw_provider_records
+ where raw_record_id = 1001;
+```
+
 Later, if someone asks whether a filed report was built from unchanged inputs, you can recompute hashes for the raw rows used by the report.
 
 That does not prove the provider was correct. It proves your stored evidence did not silently change.
@@ -155,7 +168,7 @@ Suppose a provider later revises a price. The bad pattern is:
 
 ```sql
 update raw_provider_records
-   set payload = '{"current_price":118420.55}'
+   set payload_text = '{"current_price":118420.55}'
  where raw_record_id = 1001;
 ```
 
@@ -171,7 +184,7 @@ insert into raw_provider_records (
   source_run_id,
   source_record_id,
   source_observed_at,
-  payload,
+  payload_text,
   payload_sha256,
   record_status,
   supersedes_raw_record_id,
@@ -207,7 +220,7 @@ This is especially useful for exchange balances. If an exchange export omits a s
 
 If raw tables are supposed to be immutable, enforce it.
 
-Postgres can block updates and deletes:
+Postgres can block updates, deletes and truncation:
 
 ```sql
 create or replace function prevent_raw_mutation()
@@ -223,11 +236,20 @@ create trigger trg_raw_provider_records_no_update
 before update or delete on raw_provider_records
 for each row
 execute function prevent_raw_mutation();
+
+create trigger trg_raw_provider_records_no_truncate
+before truncate on raw_provider_records
+for each statement
+execute function prevent_raw_mutation();
+
+revoke truncate on raw_provider_records from public;
 ```
+
+The second trigger is not optional. `TRUNCATE` empties a table without touching rows one at a time, so row-level triggers never fire for it. Only a statement-level `before truncate` trigger catches it. The table owner can still drop or disable triggers, so pipelines, apps and agents should connect as a role that only has `select` and `insert` on raw tables.
 
 Now the database protects the rule.
 
-![Five writes against raw_provider_records with a BEFORE UPDATE OR DELETE, FOR EACH ROW trigger calling prevent_raw_mutation(). A scheduled pipeline run, run_20260725_0200, INSERTs a new payload and payload_sha256 and is stored as row 1001. A correction run, run_20260725_correction_01, INSERTs a row with record_status correction that supersedes 1001; it is stored as a new row and 1001 is untouched. A pipeline or app fix running UPDATE … SET payload where raw_record_id = 1001 makes the trigger raise an exception. An agent with database access running DELETE or UPDATE on any row gets the same exception: raw table raw_provider_records is append-only; insert correction rows instead. The agent instead proposes a correction row, opens a review task or reruns staging. Emergency maintenance stays outside this path: privileged role, migration, audit note. Row numbers illustrative.](/assets/images/irt-append-only-guard.svg)
+![Five writes against raw_provider_records with a BEFORE UPDATE OR DELETE, FOR EACH ROW trigger calling prevent_raw_mutation(). A scheduled pipeline run, run_20260725_0200, INSERTs a new payload and payload_sha256 and is stored as row 1001. A correction run, run_20260725_correction_01, INSERTs a row with record_status correction that supersedes 1001; it is stored as a new row and 1001 is untouched. A pipeline or app fix running UPDATE … SET payload_text where raw_record_id = 1001 makes the trigger raise an exception. An agent with database access running DELETE or UPDATE on any row gets the same exception: raw table raw_provider_records is append-only; insert correction rows instead. The agent instead proposes a correction row, opens a review task or reruns staging. Emergency maintenance stays outside this path: privileged role, migration, audit note. Row numbers illustrative.](/assets/images/irt-append-only-guard.svg)
 
 If you need emergency maintenance, do it through a privileged role, a migration, and an audit note. Do not let normal pipelines, apps, or agents update raw facts.
 
