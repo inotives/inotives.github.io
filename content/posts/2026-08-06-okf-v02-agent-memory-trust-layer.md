@@ -53,7 +53,7 @@ Strata Memory's promotion path gives it a natural mapping:
 1_draft        -> status: draft
 2_knowledge    -> status: stable
 3_intelligence -> stable knowledge with executable or operational use
-archived        -> status: deprecated
+archived        -> status: deprecated   (proposed; Strata has no archived folder yet)
 ```
 
 The folders should remain the workflow. They are simple to inspect and hard to misunderstand. OKF metadata should describe that workflow, not replace it with a new hierarchy.
@@ -67,7 +67,7 @@ title: "Provider identifiers for market data"
 status: stable
 stale_after: 2026-12-01T00:00:00Z
 generated:
-  by: researcher-agent
+  by: strata-researcher/0.3
   at: 2026-08-06T09:30:00Z
 verified:
   - by: human:reviewer
@@ -109,7 +109,7 @@ This gives a retrieval policy that is easy to explain:
 3. Surface drafts only when the task explicitly calls for recent research.
 4. Keep deprecated notes searchable for history, but do not use them as current guidance.
 
-![Three checks an agent runs on a note's frontmatter before loading the body. The example note has status stable, stale_after 2026-12-01, generated.by researcher-agent and verified.by human:reviewer. Check 1, status: deprecated means history only, never current guidance, rank 4; draft means only when the task asks for recent research, rank 3; stable or absent goes on. Check 2, stale_after: if now is on or after stale_after the note is stale, out of current results and re-checked against sources. Check 3, trust tier from verified[].by: a human: actor means human-reviewed, preferred as guidance, rank 1; non-human verifiers only means machine-confirmed, supporting evidence, rank 2; no verified key means unverified, supporting evidence, rank 2. The example note lands in the human-reviewed box. Below, Strata Memory folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable plus operational use, archived to deprecated. An agent may write generated.by; only a human review, a deterministic check or a named approval adds verified.](/assets/images/okf-trust-decision.svg)
+![Three checks an agent runs on a note's frontmatter before loading the body. The example note has status stable, stale_after 2026-12-01, generated.by strata-researcher/0.3 and verified.by human:reviewer. Check 1, status: deprecated means history only, never current guidance, rank 4; draft means only when the task asks for recent research, rank 3; stable or absent goes on. Check 2, stale_after: if now is on or after stale_after the note is stale, out of current results and re-checked against sources. Check 3, trust tier from verified[].by: a human: actor means human-reviewed, preferred as guidance, rank 1; non-human verifiers only means machine-confirmed, supporting evidence, rank 2; no verified key means unverified, supporting evidence, rank 2. The example note lands in the human-reviewed box. Below, Strata Memory folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable plus operational use, archived (proposed) to deprecated. An agent may write generated.by; only a human review, a deterministic check or a named approval adds verified.](/assets/images/okf-trust-decision.svg)
 
 No vector database or complex scoring model is required for the first version. The frontmatter is canonical; SQLite derives filters from it during `strata refresh` or `strata index`.
 
@@ -119,7 +119,7 @@ The most interesting v0.2 addition is `Attested Computation`. It separates a met
 
 Suppose an agent needs to answer, "What was the daily BTC trading volume?" A prose note may describe the metric correctly while the agent still writes an incorrect query. An attested computation can bind the definition to an allowed executable path and a deterministic verifier.
 
-```yaml
+````markdown
 ---
 type: Attested Computation
 title: "Daily BTC trading volume"
@@ -135,10 +135,12 @@ attester:
 
 # Computation
 
+```sql
 select volume_usd
 from mart_btc_daily_volume
 where trade_date = {{ date }}
 ```
+````
 
 The agent may run or propose this computation. The attester checks the receipt with deterministic code, rather than asking another model whether the answer sounds right. If the query, dependency, or result contract changes, the verification fails and the consumer can decline to present the value as approved.
 

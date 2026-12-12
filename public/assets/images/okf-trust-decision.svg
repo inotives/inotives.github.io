@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
   <title id="title">How an agent decides how far to trust a memory note from frontmatter alone</title>
-  <desc id="desc">A note's frontmatter passes three checks before the agent reads the body. The example note has status stable, stale_after 2026-12-01, generated.by researcher-agent and verified.by human:reviewer. Check 1, status: deprecated means keep it for history but not as current guidance (rank 4); draft means surface it only when the task asks for recent research (rank 3); stable, or no status, continues. Check 2, stale_after: if now is on or after stale_after the note is stale, drops out of current results and needs a re-check against its sources; otherwise it continues. Check 3, the trust tier from verified: any verifier with a human: actor means human-reviewed, preferred (rank 1); only non-human verifiers means machine-confirmed, used as supporting evidence (rank 2); no verified key means unverified, also supporting evidence (rank 2). The example note ends as human-reviewed. Below, Strata Memory's folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable with operational use, archived to deprecated. An agent can set generated.by; only a human review, a deterministic check or a named approval adds verified.</desc>
+  <desc id="desc">A note's frontmatter passes three checks before the agent reads the body. The example note has status stable, stale_after 2026-12-01, generated.by strata-researcher/0.3 and verified.by human:reviewer. Check 1, status: deprecated means keep it for history but not as current guidance (rank 4); draft means surface it only when the task asks for recent research (rank 3); stable, or no status, continues. Check 2, stale_after: if now is on or after stale_after the note is stale, drops out of current results and needs a re-check against its sources; otherwise it continues. Check 3, the trust tier from verified: any verifier with a human: actor means human-reviewed, preferred (rank 1); only non-human verifiers means machine-confirmed, used as supporting evidence (rank 2); no verified key means unverified, also supporting evidence (rank 2). The example note ends as human-reviewed. Below, Strata Memory's folders map to status: 1_draft to draft, 2_knowledge to stable, 3_intelligence to stable with operational use, archived (proposed) to deprecated. An agent can set generated.by; only a human review, a deterministic check or a named approval adds verified.</desc>
   <defs>
     <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f6780"/></marker>
@@ -17,7 +17,7 @@
       <text x="56" y="170">status: stable</text>
       <text x="56" y="192">stale_after: 2026-12-01…</text>
       <text x="56" y="214">generated.by:</text>
-      <text x="72" y="232" fill="#a9bdd0">researcher-agent</text>
+      <text x="72" y="232" fill="#a9bdd0">strata-researcher/0.3</text>
       <text x="56" y="254">verified.by: <tspan fill="#6cb6ff">human:reviewer</tspan></text>
     </g>
 
@@ -86,7 +86,7 @@
       <text x="60" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">1_draft</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">draft</tspan></text>
       <text x="250" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">2_knowledge</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">stable</tspan></text>
       <text x="480" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">3_intelligence</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">stable</tspan> + operational use</text>
-      <text x="850" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">archived</tspan> → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">deprecated</tspan></text>
+      <text x="850" y="604"><tspan font-family="ui-monospace,monospace" fill="#f6f9fc">archived</tspan> (proposed) → <tspan font-family="ui-monospace,monospace" fill="#f0a35e">deprecated</tspan></text>
       <text x="60" y="626" fill="#6f8aa3" font-size="12">An agent may write generated.by. Only a human review, a deterministic check or a named approval adds verified.</text>
     </g>
 
