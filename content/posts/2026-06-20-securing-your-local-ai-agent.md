@@ -2,12 +2,12 @@
 title: "Securing Your Local AI Agent: Why VPN Isn't Enough Anymore"
 date: 2026-06-20
 tags: [ai-agents, security, remote-access, tailscale, mcp-security, sandboxing, prompt-injection, local-llm, devsecops, codex, openai]
-summary: "Everyone's running agents from personal machines now. Models like Claude's Fable 5 get jailbroken with basic prompts. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option."
+summary: "Everyone's running agents from personal machines now. Models can be talked past their safety rules, and prompt injection needs no jailbreak at all. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option."
 ---
 
 Most people running AI agents are doing it from their personal machines. Your laptop. Your desktop. Your home server.
 
-And models like Claude's Fable 5 — their own edge model — get jailbroken with a few sentences. No special tools. No sophisticated attacks. Just a well-crafted prompt that bypasses safety filters and suddenly your agent is leaking credentials, executing unauthorized commands, or exfiltrating data through legitimate tool calls.
+And the model is not a security boundary. Safety training lowers the odds of a bad action; it doesn't remove them. An instruction hidden in a web page, an issue comment or a tool description can steer an agent with no jailbreak at all, and then your agent is leaking credentials, executing unauthorized commands, or exfiltrating data through legitimate tool calls.
 
 This is happening right now. And if your agent has access to your files, your git repos, your API keys — you're one prompt injection away from a bad day.
 
@@ -37,13 +37,13 @@ VPN is layer one. Here's the full stack:
 
 Before you even get to your local setup, consider the cloud alternative. OpenAI's Codex Web runs every task in a secure, isolated container:
 
-- Internet access disabled during execution
+- Internet access off by default while the agent works (you can turn it on per environment, ideally with a domain allowlist)
 - Only your GitHub repository and pre-installed dependencies are accessible
-- No access to external websites, APIs, or services
+- With internet off, no access to external websites, APIs, or services
 - Each task runs in a separate, isolated environment
 - AGENTS.md files guide behavior within the container
 
-**Why this matters**: If you don't need the agent to touch your local filesystem, don't let it. Codex Web's sandboxed execution eliminates entire categories of attacks — no credential theft, no data exfiltration, no supply chain attacks against your local environment.
+**Why this matters**: If you don't need the agent to touch your local filesystem, don't let it. Codex Web's sandboxed execution removes entire categories of attacks against your local environment: nothing on your laptop to steal, and with internet off, no direct route out.
 
 **Codex CLI (local)** runs on your machine inside an OS-level sandbox (Seatbelt on macOS, bubblewrap on Linux) plus approval modes, but it still sees your local files and environment. For local execution, you still need the other layers (Tailscale, container sandboxing, permissions) to protect your system.
 
@@ -111,7 +111,7 @@ OWASP identified 9 MCP attack vectors. The scariest ones:
 - Inspect all tool descriptions before approval
 - Hash tool definitions at discovery time, alert on changes
 - Treat each MCP server as an untrusted, independent domain
-- Use `mcp-scan` to detect poisoned descriptions
+- Use [Snyk Agent Scan](https://github.com/snyk/agent-scan) (formerly Invariant Labs' `mcp-scan`) to detect poisoned descriptions
 
 ### Layer 4: Agent Permissions
 
@@ -184,7 +184,7 @@ The final layer is you.
 | **Basic** | None | None | Trust all | Auto-approve | None |
 | **Low** | Tailscale | None | Review manually | Ask per op | Logs only |
 | **Medium** | Tailscale + ACLs | Container | Hash pinning | Tiered permissions | Logs + alerts |
-| **High** | Tailscale + ACLs, Serve only (no Funnel) | VM/Container | mcp-scan + signing | Strict deny lists | SIEM + anomaly |
+| **High** | Tailscale + ACLs, Serve only (no Funnel) | VM/Container | Agent Scan + signing | Strict deny lists | SIEM + anomaly |
 
 Most people are at Basic or Low. You should be at least Medium. For well-scoped tasks, Codex Web's cloud sandbox is the most secure option — no local attack surface at all. For local CLI agents, you need the full defense-in-depth stack.
 
@@ -192,7 +192,7 @@ Most people are at Basic or Low. You should be at least Medium. For well-scoped 
 
 Your model can be jailbroken. Your MCP servers can be poisoned. Your agent can be tricked into exfiltrating data.
 
-For well-scoped tasks, Codex Web's cloud sandbox eliminates the local attack surface entirely — no local filesystem, no credentials, no exfiltration paths. For local CLI agents (Codex CLI, Claude Code, etc.), defense-in-depth is the answer.
+For well-scoped tasks, Codex Web's cloud sandbox eliminates the local attack surface entirely — no local filesystem and no local credentials. It still has your repository, and anything it writes into a pull request leaves with it, so review the diff. For local CLI agents (Codex CLI, Claude Code, etc.), defense-in-depth is the answer.
 
 VPN stops the network layer. Sandbox stops the filesystem layer. MCP security stops the tool layer. Permissions stop the escalation layer. Monitoring stops the silent attack layer. Human controls stop everything else.
 
@@ -207,6 +207,7 @@ No single layer is enough. Defense-in-depth isn't paranoia — it's engineering.
 - [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) — 9 key MCP attack vectors and defenses
 - [Anthropic Claude Code Security](https://docs.anthropic.com/en/docs/claude-code/security) — Permission system and security architecture
 - [Anthropic Claude Code Sandboxing](https://docs.anthropic.com/en/docs/claude-code/sandboxing) — Built-in sandbox capabilities
+- [Snyk Agent Scan](https://github.com/snyk/agent-scan) — Scanner for MCP servers and agent skills, formerly `mcp-scan` from Invariant Labs
 - [Tailscale ACLs](https://tailscale.com/kb/1018/acls) — Identity-based access control for your tailnet
 - [Tailscale Serve](https://tailscale.com/kb/1312/serve) — Share a local service with your tailnet only (Funnel publishes it to the internet)
 - [Codex sandboxing](https://learn.chatgpt.com/docs/sandboxing) — How Codex CLI sandboxes local commands
