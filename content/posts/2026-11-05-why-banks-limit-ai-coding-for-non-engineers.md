@@ -9,7 +9,11 @@ In July, Goldman Sachs CIO Marco Argenti was talking up "vibe coding" by non-tec
 
 By October the internal guidance had changed. According to [Bloomberg's report on 2 November](https://www.bloomberg.com/news/articles/2026-11-02/goldman-restricts-traders-and-bankers-from-using-some-ai-tools), Anthropic's Claude Code and Microsoft's GitHub coding tools are now limited to engineers. About 12,000 engineers keep access, and so do the "strats", Goldman's hybrid roles that already mix trading, quant research and code. Traders and bankers, who had spent months using the tools to monitor client trading flows, model positions and produce written and graphic content, lost them. The firm's broader multi-model assistant is still available to everyone.
 
+![Table of who kept which tools after Goldman's October 2026 guidance. Engineers, about 12,000 people, keep Claude Code, GitHub coding tools and the multi-model assistant. Strats, hybrid trading, quant research and code roles, keep all three. Traders and bankers, who had used the tools for client flow monitors, position models and content, lose Claude Code and the GitHub coding tools and keep the multi-model assistant.](/assets/images/bnk-access.svg)
+
 Goldman's spokesperson gave a short reason: "a variety of factors including productivity and risk management". The experiment phase was over, and the tools would stay with the people "best suited to leverage them for the long term".
+
+![Timeline from April to November 2026. 17 April: Fed, OCC and FDIC issue SR 26-2, replacing SR 11-7 model risk guidance. Late April: Goldman cuts Claude off for Hong Kong staff, a strict contract reading. July: CIO Marco Argenti praises vibe coding by non-technical staff, prototype then hand to an engineer. August: Chris Churchman of Marquee warns of "cognitive atrophy" on the Exchanges podcast. October: internal guidance limits Claude Code and GitHub tools to about 12,000 engineers and the strats. 2 November: Bloomberg reports the restriction.](/assets/images/bnk-timeline.svg)
 
 That wording is short on detail. Goldman has not said publicly how many tools were built, what broke, or which data worried them. What follows is my reading of the risks a bank's control functions would weigh, not something Goldman has confirmed. The risks are not new, though. Banks have been fighting the same problem with spreadsheets for twenty years.
 
@@ -64,6 +68,8 @@ But knowledge alone isn't the reason. Engineers leak data too: in 2023 Samsung e
 - **Tests and CI.** The code has to pass checks before it reaches production.
 - **Deployment and access control.** Code runs in managed environments with scoped credentials, not on a laptop with the user's full access.
 - **Ownership and monitoring.** A team owns the service, gets paged when it fails, and has a runbook.
+
+![Two lanes. Engineer: AI-written code passes version control (every change recorded, can be rolled back), code review (a second person reads it before it ships), tests and CI (checks must pass before production), managed deploy (controlled environment, scoped credentials) and a named owner (a team gets paged and has a runbook) before it is relied on. Trader: an AI-written script runs on a laptop with the user's full access and goes straight to being relied on, with no version control, no review, no tests, no managed deploy and no owner. How it fails: a feed renames a field and the script quietly returns nothing, a hard-coded holiday calendar goes stale, the author moves desk. Illustrative.](/assets/images/bnk-two-paths.svg)
 
 AI-generated code from an engineer goes through all of that. AI-generated code from a trader goes straight to use. So the rule isn't really "engineers are trustworthy and traders aren't". It's "this code enters a controlled path, and that code doesn't". Strats fit the same logic: they sit inside a desk but already work in code under engineering practices.
 
