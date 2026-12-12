@@ -184,7 +184,7 @@ The final layer is you.
 | **Basic** | None | None | Trust all | Auto-approve | None |
 | **Low** | Tailscale | None | Review manually | Ask per op | Logs only |
 | **Medium** | Tailscale + ACLs | Container | Hash pinning | Tiered permissions | Logs + alerts |
-| **High** | Tailscale + ACLs + Funnel | VM/Container | mcp-scan + signing | Strict deny lists | SIEM + anomaly |
+| **High** | Tailscale + ACLs, Serve only (no Funnel) | VM/Container | mcp-scan + signing | Strict deny lists | SIEM + anomaly |
 
 Most people are at Basic or Low. You should be at least Medium. For well-scoped tasks, Codex Web's cloud sandbox is the most secure option — no local attack surface at all. For local CLI agents, you need the full defense-in-depth stack.
 
