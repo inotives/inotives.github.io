@@ -29,8 +29,8 @@ At minimum:
 
 Before changing code:
 
-1. Read `docs/project.md`.
-2. Read any relevant file in `docs/decisions/`.
+1. Read `docs/project_specs.md`.
+2. Read any relevant file in `docs/adr/`.
 3. Read the runbook for the area you are touching.
 4. Preserve documented decisions unless the user explicitly changes them.
 ```
@@ -142,7 +142,7 @@ When should we revisit it?
 Example:
 
 ```markdown
-# 0002 Raw tables are append-only
+# 0004 Raw tables are append-only
 
 Decision: raw financial tables are append-only. Pipelines insert correction rows instead of updating raw records.
 
@@ -233,7 +233,7 @@ Good docs do not replace code reading. They prevent unnecessary code reading.
 
 Agent memory should travel with the code.
 
-If the project rule lives only in one chat session, it is already half-lost. If it lives in `docs/decisions/` and `AGENTS.md` points to it, every future agent can find it.
+If the project rule lives only in one chat session, it is already half-lost. If it lives in `docs/adr/` and `AGENTS.md` points to it, every future agent can find it.
 
 This matters for financial data projects:
 
@@ -260,7 +260,7 @@ docs/project_specs.md
 docs/architecture.md
 docs/adr/0002-provider-schema-transform-layout.md
 docs/runbooks/local_operations.md
-docs/mcp/felts-prod-data.md
+docs/mcp/production-data.md
 docs/phases/phase_13_coingecko_ohlc_capture.md
 ```
 
