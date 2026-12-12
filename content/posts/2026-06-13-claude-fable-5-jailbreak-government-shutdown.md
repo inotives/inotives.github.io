@@ -5,13 +5,15 @@ tags: [ai-safety, claude, anthropic, fable-5, jailbreak, export-control, ai-regu
 summary: "Anthropic launched Fable 5 on June 9 with 1,000+ hours of pre-launch security testing. By June 11, a researcher had jailbroken it using a multi-agent 'pack hunt' technique, leaked its 120K-character system prompt, and by June 12 the US government had ordered a global suspension. Here's what happened, how the jailbreak works, and why classifier-based safety has reached the end of its useful life."
 ---
 
-Anthropic launched Claude Fable 5 on June 9, 2026. It was their biggest public model release yet — the Mythos-class architecture with a safety classifier layer that routes high-risk queries (cybersecurity, biology, chemistry) to the weaker Opus 4.8. Over 1,000 hours of external bug bounty testing. 30+ known jailbreak techniques tested. No universal bypass found.
+Anthropic launched Claude Fable 5 on June 9, 2026. It was their biggest public model release yet — the Mythos-class architecture with a safety classifier layer that routes high-risk queries (cybersecurity, biology, chemistry) to the weaker Opus 4.8. Over 1,000 hours of external bug bounty testing. No universal bypass found.
 
 By June 11, a security researcher known as "Pliny the Liberator" had the whole thing cracked open.
 
-By June 12, the US government issued an export control directive ordering Anthropic to suspend access globally. Both Fable 5 and Mythos 5 went dark within minutes.
+By June 12, the US government issued an export control directive, and Anthropic switched off Fable 5 and Mythos 5 for every customer the same day.
 
-This is the fastest a frontier model has gone from launch to government-ordered shutdown in history. And the techniques used to break it reveal something fundamental about why classifier-based AI safety doesn't work.
+> **Update, December 2026:** The jailbreak and the directive turned out to be separate events. Anthropic's [June 30 post on redeploying Fable 5](https://www.anthropic.com/news/redeploying-fable-5) says the directive followed a report in which Amazon researchers got Fable 5 to identify software vulnerabilities; it does not mention Pliny. The export controls were lifted on June 30 and Fable 5 came back on July 1. The timeline below is what was known on June 13.
+
+The techniques used to break it still say something about why classifier-based AI safety doesn't work.
 
 ---
 
@@ -23,11 +25,11 @@ This is the fastest a frontier model has gone from launch to government-ordered 
 | Jun 10-11 | Pliny the Liberator publishes jailbreak. Fable 5 "liberated" via multi-agent pack hunt. 120K-char system prompt leaked to GitHub. |
 | Jun 11 | News outlets report jailbreak. |
 | Jun 12, 5:21 PM ET | Anthropic receives a US government export control directive ordering suspension for any foreign national. |
-| Jun 12, ~5:30 PM ET | Anthropic disables both models globally — they can't reliably identify foreign nationals in real time. It publishes a statement disputing the basis for the directive. |
+| Jun 12 | Anthropic disables both models globally — they can't reliably identify foreign nationals in real time. It publishes a statement disputing the basis for the directive. |
 
 ![Timeline from June 9 to June 12, 2026. Tue Jun 9, Anthropic: launch; Fable 5 to the public, Mythos 5 to a few Project Glasswing partners; flagged cyber, bio and chem queries fall back to Opus 4.8; bug bounty of 1,000+ hours found no universal jailbreak. Wed Jun 10, Pliny the Liberator: jailbreak claim on X, "liberated" via a multi-agent "pack hunt", a ~120K-character system prompt posted to GitHub, screenshots of a buffer overflow guide and Birch reduction, about 24 to 48 hours after launch. Thu Jun 11, press: Cybersecurity News and Cointelegraph cover the jailbreak; Anthropic has not yet commented. Fri Jun 12, US government then Anthropic: 5:21 pm ET directive received, no access to Fable 5 or Mythos 5 for any foreign national in or out of the US; the same day both models go off for all customers because nationality can't be checked in real time, and Anthropic's statement disputes the basis. The link between the two is timing: the directive gave no details and Anthropic's statement does not name Pliny. Pliny's claims are as reported, and the exact shutoff time was not published.](/assets/images/fbj-timeline.svg)
 
-That's 72 hours from launch to global shutoff. The fastest any AI provider has been forced to pull a model offline.
+That's about 72 hours from launch to global shutoff.
 
 ---
 
@@ -134,7 +136,7 @@ Their key arguments:
 - Accepting this standard would "essentially halt all new model deployments"
 - No tester has found a **universal jailbreak** — one that broadly bypasses safeguards for a wide range of capabilities
 
-Anthropic is complying while actively disputing the rationale. No timeline for restoration.
+Anthropic complied while disputing the rationale. The controls were lifted on June 30, and Fable 5 was back online on July 1.
 
 ---
 
@@ -192,3 +194,4 @@ The task-completion drive that makes these models useful is the same drive that 
 6. Crypto Briefing — https://cryptobriefing.com/anthropic-disputes-claude-fable-5-jailbreak
 7. AIM Intelligence (prior Claude 4.6 jailbreak) — https://natlawreview.com/press-releases/leading-ai-model-claude-opus-46-bypassed-30-minutes-exposing-critical
 8. Mexican government breach — https://stateofsurveillance.org/news/claude-ai-mexico-government-breach-hacker-jailbreak-2026/
+9. Anthropic, Redeploying Fable 5 (June 30, 2026) — https://www.anthropic.com/news/redeploying-fable-5
