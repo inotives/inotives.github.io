@@ -31,6 +31,8 @@ Let's clear up the naming, because six labels are floating around and they're no
 
 Anthropic's framing is notably restrained — they use "skill author" rather than coining a role title. They explicitly don't require PhDs and run a Residency program for career-changers.
 
+![Map of six agent job titles by lifecycle and scope. Left of a dashed graduation line ("cross it when someone else depends on an agent you built") is the build side: AI Engineer (Swyx, 2023), the umbrella title on most postings, contains Agentic Engineer (Karpathy, 2026, the discipline: write specs, supervise agents, own correctness) and AI Agent Engineer (the literal job-board title; designs, builds and deploys single production agents; $120K–$250K base). Right of the line is the run side: AgentOps Engineer (the SRE / MLOps cousin; deploys, monitors and optimizes agentic systems in production) and Agent Orchestrator at enterprises (operations role: governance, human-AI handoff). Agent Orchestrator at AI-native shops (senior engineer, multi-agent systems) straddles the line, linked to the enterprise box as "same title". Staff AI Agent Engineer sits highest in scope: designs the platform, sets the standards, owns multi-product agent infrastructure.](/assets/images/aop-role-map.svg)
+
 ## The Graduation Line
 
 Here's the consensus from every senior practitioner thread: you graduate from "uses agents" to "operates agents" the day **someone else depends on an agent system you built and you have to keep it working.** That means evals. On-call expectations. Cost ownership. Deprecation handling.
@@ -72,6 +74,8 @@ Each tier has a read → install → ship → graduate-when structure. You can a
 **Tier 7 — Production ops.** Continuous eval pipeline gating prompt deploys. Cost dashboard with budget alerts. Fallback chains. Graduate when you've handled an agent incident in production with a runbook.
 
 **Tier 8 — Team/org scale.** A reusable internal agent platform that another team adopts. Graduate when you're writing job descriptions for the role.
+
+![Staircase of tiers 0 to 8 with each tier's graduation test. 0 Programming foundations: debug a stack trace without panic. 1 LLM consumer fluency: stop using ChatGPT for things that should be code. 2 Single-agent harness: write more into .claude/ than source code in a day. 3 Tool fluency (MCP, hooks): defend a per-workflow MCP budget in tokens. 4 Sub-agent fluency: cut cost per task 50%+ with no quality loss. 5 Workflow design discipline: reach for an Iron Law instead of rationalizing. 6 Multi-agent orchestration: name which of MAST's 14 failure modes you defend. A graduation line ("someone else depends on your agent") separates tier 6 from tier 7. 7 Production ops: handle a production agent incident with a runbook. 8 Team / org scale: write job descriptions for the role. A 90-day plan column: tiers 0–1 skipped (already running Claude Code daily); days 1–7 cover tier 2 (audit CLAUDE.md, write 3 skills); days 8–30 cover tiers 3–4 (custom MCP server, planner-executor split, aim to halve cost per task); days 31–60 cover tiers 5–6 (anti-rationalization patterns, multi-agent LangGraph workflow wired to traces and evals); days 61–90 cover tier 7 (real user, evals, one incident); tier 8 comes after day 90 (a platform another team adopts).](/assets/images/aop-tier-ladder.svg)
 
 ## What It Pays
 
