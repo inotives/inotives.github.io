@@ -150,7 +150,7 @@ Property graphs fit data that is relational in storage but relationship-heavy in
 
 It is not a universal improvement over joins. Use regular SQL for facts, aggregates, and straightforward dimensions. Use SQL/PGQ when the path is the question. The two styles compose in one statement, which is the point: teams can adopt graph patterns where they help instead of turning every table into a graph problem.
 
-There are also operational limits to keep in view. This is a beta feature, property graphs are read-only definitions rather than a new storage engine, and graph syntax does not create missing indexes or repair weak keys. Start with one reporting or investigation workflow, compare plans and latency with the existing SQL, and keep the relational query as the baseline.
+There are also operational limits to keep in view. It never left beta in v19, property graphs are read-only definitions rather than a new storage engine, and graph syntax does not create missing indexes or repair weak keys. Start with one reporting or investigation workflow, compare plans and latency with the existing SQL, and keep the relational query as the baseline.
 
 ## The other PostgreSQL 19 changes worth knowing
 
@@ -199,7 +199,7 @@ FROM markets
 GROUP BY ALL;
 ```
 
-It groups by each select-list expression that is neither an aggregate nor a window function. That is convenient for exploratory reports, though explicit grouping is still clearer when a query is meant to be a durable business definition. (It was reverted before release; see the note at the top.)
+It groups by each select-list expression that is neither an aggregate nor a window function. That is convenient for exploratory reports, though explicit grouping is still clearer when a query is meant to be a durable business definition.
 
 Finally, `COPY TO` can output JSON directly:
 
