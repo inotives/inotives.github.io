@@ -1,12 +1,12 @@
 ---
-title: "What is Data Cleaning: The Task That Consumes 80% of a Data Scientist's Time"
+title: "What is Data Cleaning: The Task That Eats Most of a Data Scientist's Time"
 date: 2026-07-17
 tags: [data-cleaning, data-quality, data-preparation, ai-data, machine-learning]
-summary: "Data cleaning is the unsexy part of AI that eats 60-80% of working hours. This covers what it actually involves, how AI has shifted the patterns from static rules to learning-based detection, and what the modern tool landscape looks like for practitioners."
+summary: "Data cleaning is the unsexy part of AI that eats most of a data scientist's working hours. This covers what it actually involves, how AI has shifted the patterns from static rules to learning-based detection, and what the modern tool landscape looks like for practitioners."
 series: data-engineering
 ---
 
-Data cleaning is the process of detecting and fixing errors, inconsistencies, and gaps in a dataset. It is not glamorous. It is not what gets you a conference talk. And data scientists spend 60-80% of their time doing it.
+Data cleaning is the process of detecting and fixing errors, inconsistencies, and gaps in a dataset. It is not glamorous. It is not what gets you a conference talk. And it takes most of a data scientist's time: in CrowdFlower's 2016 survey of about 80 data scientists, cleaning and organizing data took 60% of their time, and nearly 80% once collecting data sets is added.
 
 The field has shifted. What used to be a manual, rule-based grind is moving toward AI-assisted approaches that learn from data behavior. Here is what that looks like in practice.
 
@@ -28,7 +28,7 @@ These apply across structured data (databases, CSVs, dataframes) and increasingl
 
 ## Why It Takes So Long
 
-The 60-80% time figure is not an exaggeration. It is a structural cost of working with real-world data. The sources of dirty data are predictable:
+That survey is small and comes from a vendor that sells data preparation, but the share is not an exaggeration. It is a structural cost of working with real-world data. The sources of dirty data are predictable:
 
 - Different systems encoding the same field differently (dates in DD/MM/YYYY vs MM/DD/YYYY)
 - Manual entry typos and miscategorized records
@@ -168,6 +168,7 @@ Dirty data has quantifiable costs. Gartner estimates poor data quality costs org
 
 ## References
 
+- [CrowdFlower 2016 Data Science Report](https://www2.cs.uh.edu/~ceick/UDM/CFDS16.pdf) — 60% of time cleaning and organizing data, 19% collecting data sets
 - [What is AI Data Cleaning - Ovaledge](https://www.ovaledge.com/blog/ai-data-cleaning)
 - [AI in Data Cleaning - Sombra](https://www.sombra.com/resources/ai-in-data-cleaning)
 - [AI Data Preparation - Energent](https://www.energent.ai/en/use-cases/data-preparation)
