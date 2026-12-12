@@ -31,7 +31,7 @@ For most pipeline tables, I want these checks first:
 
 That is it. No machine learning. No anomaly platform. No profiler dashboard with fifty charts.
 
-If `coingecko.stg__coins_list` has zero rows, I do not need AI to diagnose the first failure. The ingestion broke, the provider changed, credentials failed, or the transform read the wrong source. Stop the run.
+If `coingecko_stg__coins_list` has zero rows, I do not need AI to diagnose the first failure. The ingestion broke, the provider changed, credentials failed, or the transform read the wrong source. Stop the run.
 
 If `coingecko_id` is null, stop the run.
 
@@ -43,7 +43,7 @@ The boring checks catch the expensive failures.
 
 ## Where this fits in `market-pipe`
 
-`market-pipe` already has the right shape for this: raw data lands, staging normalizes it, marts expose consumer-facing tables, and dbt sits in the transform layer. The project has also moved toward source-owned model names like `coingecko.stg__<entity>` and `coingecko.mart__<entity>`.
+`market-pipe` already has the right shape for this: raw data lands, staging normalizes it, marts expose consumer-facing tables, and dbt sits in the transform layer. The project has also moved toward source-owned model names like `coingecko_stg__<entity>` and `coingecko_mart__<entity>`.
 
 That gives a clean testing rule:
 
