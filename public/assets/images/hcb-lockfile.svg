@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">What a Terraform lock file protects against, and what it doesn't</title>
+  <desc id="desc">Three paths through terraform init. First, a provider version already in .terraform.lock.hcl: init downloads it and the hash must match the lock file, so a swapped package is rejected even if it carries a valid signature. Second, a new version from a Renovate bump, init -upgrade or a missing lock file: the registry sends SHA256SUMS and a signature, which is checked against HashiCorp's signing key, then the package is accepted and its hashes written to the lock file; a stolen signing key gets through at this point. Third, CI running init -lockfile=readonly: any version not in the lock file makes init fail, so upgrades only happen in a reviewed pull request that changes the lock file. The lock file is trust on first use: it protects only versions already recorded.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The lock file guards what you already have</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Signatures prove who built a package. Recorded hashes prove it's the same package you ran last week.</text>
+
+    <!-- boxes -->
+    <g fill="#1a2c44" stroke="#2a3f58" stroke-width="1.5">
+      <rect x="40" y="120" width="260" height="96" rx="12"/>
+      <rect x="330" y="120" width="210" height="96" rx="12"/>
+      <rect x="570" y="120" width="210" height="96" rx="12"/>
+      <rect x="40" y="246" width="260" height="96" rx="12"/>
+      <rect x="330" y="246" width="210" height="96" rx="12"/>
+      <rect x="570" y="246" width="210" height="96" rx="12"/>
+      <rect x="40" y="372" width="260" height="96" rx="12"/>
+      <rect x="330" y="372" width="210" height="96" rx="12"/>
+      <rect x="570" y="372" width="210" height="96" rx="12"/>
+    </g>
+    <rect x="810" y="120" width="350" height="96" rx="12" fill="#16304a" stroke="#6cb6ff" stroke-width="1.5"/>
+    <rect x="810" y="246" width="350" height="96" rx="12" fill="#3a2a1f" stroke="#f0a35e" stroke-width="1.5"/>
+    <rect x="810" y="372" width="350" height="96" rx="12" fill="#16304a" stroke="#6cb6ff" stroke-width="1.5"/>
+
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)">
+      <line x1="302" y1="168" x2="326" y2="168"/><line x1="542" y1="168" x2="566" y2="168"/><line x1="782" y1="168" x2="806" y2="168"/>
+      <line x1="302" y1="294" x2="326" y2="294"/><line x1="542" y1="294" x2="566" y2="294"/><line x1="782" y1="294" x2="806" y2="294"/>
+      <line x1="302" y1="420" x2="326" y2="420"/><line x1="542" y1="420" x2="566" y2="420"/><line x1="782" y1="420" x2="806" y2="420"/>
+    </g>
+
+    <!-- lane A -->
+    <g font-size="15">
+      <text x="58" y="160" fill="#f6f9fc" font-weight="700">Version already in</text>
+      <text x="58" y="180" fill="#f6f9fc" font-weight="700">.terraform.lock.hcl</text>
+      <text x="58" y="202" fill="#a9bdd0" font-size="13">e.g. hashicorp/aws 6.70.0, locked</text>
+      <text x="348" y="164" fill="#f6f9fc">init downloads it</text>
+      <text x="348" y="186" fill="#a9bdd0" font-size="13">from the registry or cache</text>
+      <text x="588" y="164" fill="#f6f9fc">Hash must match</text>
+      <text x="588" y="186" fill="#a9bdd0" font-size="13">the recorded h1: / zh:</text>
+      <text x="828" y="164" fill="#6cb6ff" font-weight="700">A swapped package is rejected,</text>
+      <text x="828" y="186" fill="#f6f9fc">even one with a valid signature.</text>
+    </g>
+
+    <!-- lane B -->
+    <g font-size="15">
+      <text x="58" y="282" fill="#f6f9fc" font-weight="700">A new version</text>
+      <text x="58" y="304" fill="#a9bdd0" font-size="13">Renovate bump, init -upgrade,</text>
+      <text x="58" y="322" fill="#a9bdd0" font-size="13">or no lock file committed</text>
+      <text x="348" y="290" fill="#f6f9fc">Registry sends</text>
+      <text x="348" y="312" fill="#a9bdd0" font-size="13">SHA256SUMS + signature</text>
+      <text x="588" y="290" fill="#f6f9fc">Checked against</text>
+      <text x="588" y="312" fill="#a9bdd0" font-size="13">HashiCorp's signing key</text>
+      <text x="828" y="290" fill="#f0a35e" font-weight="700">Accepted, hashes written to the lock.</text>
+      <text x="828" y="312" fill="#f6f9fc">A stolen signing key gets through here.</text>
+    </g>
+
+    <!-- lane C -->
+    <g font-size="15">
+      <text x="58" y="410" fill="#f6f9fc" font-weight="700">CI runs</text>
+      <text x="58" y="432" fill="#6cb6ff" font-family="ui-monospace,Menlo,monospace" font-size="13">init -lockfile=readonly</text>
+      <text x="348" y="416" fill="#f6f9fc">Version not in</text>
+      <text x="348" y="438" fill="#a9bdd0" font-size="13">the lock file?</text>
+      <text x="588" y="416" fill="#f6f9fc">init fails</text>
+      <text x="588" y="438" fill="#a9bdd0" font-size="13">nothing is downloaded</text>
+      <text x="828" y="416" fill="#6cb6ff" font-weight="700">Upgrades only happen in a reviewed</text>
+      <text x="828" y="438" fill="#f6f9fc">PR that changes the lock file.</text>
+    </g>
+
+    <text x="40" y="508" fill="#f6f9fc" font-size="15" font-weight="700">Trust on first use: the lock file can't vouch for a version it has never seen.</text>
+    <text x="40" y="534" fill="#a9bdd0" font-size="13">Version number is illustrative. Behaviour per Terraform's dependency lock file docs; OpenTofu works the same way.</text>
+  </g>
+</svg>

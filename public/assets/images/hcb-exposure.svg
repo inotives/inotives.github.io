@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Who is exposed to which part of the HashiCorp incident</title>
+  <desc id="desc">Matrix of five setups against three exposures: the HCP Terraform intrusion, the provider supply chain, and service outage. HCP Terraform: breached, a small subset of customers notified, rotate everything stored there; providers from registry.terraform.io; down since 9 December 16:13 UTC. Terraform Enterprise or self-hosted: not affected per HashiCorp; providers from registry.terraform.io; uptime is your own. Scalr with Terraform workspaces, capped at 1.5.7: separate SaaS on Google Cloud with no HCP dependency; providers from registry.terraform.io; init failed during the 10 December registry outage. Scalr with OpenTofu workspaces: separate SaaS; providers from the OpenTofu registry mirror, updates frozen 9 December; not hit by the 10 December outage. Terraform CLI in your own CI: not affected by the intrusion; providers from registry.terraform.io; init fails while the registry is down. Any leftover HCP Terraform token or workspace moves a team into the first row.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Everyone shares the supply chain. Not everyone was breached.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Where each setup sits against the three parts of the incident, as of 12 December 2026.</text>
+
+    <!-- legend -->
+    <rect x="40" y="104" width="14" height="14" rx="3" fill="#f0a35e"/><text x="62" y="116" fill="#f6f9fc" font-size="14">Hit</text>
+    <rect x="110" y="104" width="14" height="14" rx="3" fill="#c9a2ff"/><text x="132" y="116" fill="#f6f9fc" font-size="14">Watch: depends on what you pin</text>
+    <rect x="370" y="104" width="14" height="14" rx="3" fill="#6cb6ff"/><text x="392" y="116" fill="#f6f9fc" font-size="14">Not affected</text>
+
+    <!-- column headers -->
+    <g font-size="15" font-weight="700" fill="#f6f9fc">
+      <text x="345" y="158">HCP Terraform intrusion</text>
+      <text x="630" y="158">Provider supply chain</text>
+      <text x="915" y="158">Outage</text>
+    </g>
+
+    <!-- row labels -->
+    <g font-size="15" font-weight="700" fill="#f6f9fc">
+      <text x="40" y="200">HCP Terraform</text>
+      <text x="40" y="272">Terraform Enterprise</text>
+      <text x="40" y="344">Scalr, Terraform</text>
+      <text x="40" y="416">Scalr, OpenTofu</text>
+      <text x="40" y="488">Terraform CLI in CI</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="40" y="219">formerly Terraform Cloud</text>
+      <text x="40" y="291">self-hosted</text>
+      <text x="40" y="363">workspaces, up to 1.5.7</text>
+      <text x="40" y="435">workspaces</text>
+      <text x="40" y="507">GitHub Actions, GitLab, etc.</text>
+    </g>
+
+    <!-- cells: hit -->
+    <g fill="#3a2a1f" stroke="#f0a35e" stroke-width="1.5">
+      <rect x="345" y="175" width="270" height="60" rx="10"/>
+      <rect x="915" y="175" width="245" height="60" rx="10"/>
+    </g>
+    <!-- cells: watch -->
+    <g fill="#2a2540" stroke="#c9a2ff" stroke-width="1.5">
+      <rect x="630" y="175" width="270" height="60" rx="10"/>
+      <rect x="630" y="247" width="270" height="60" rx="10"/>
+      <rect x="630" y="319" width="270" height="60" rx="10"/>
+      <rect x="915" y="319" width="245" height="60" rx="10"/>
+      <rect x="630" y="391" width="270" height="60" rx="10"/>
+      <rect x="630" y="463" width="270" height="60" rx="10"/>
+      <rect x="915" y="463" width="245" height="60" rx="10"/>
+    </g>
+    <!-- cells: ok -->
+    <g fill="#16304a" stroke="#6cb6ff" stroke-width="1.5">
+      <rect x="345" y="247" width="270" height="60" rx="10"/>
+      <rect x="915" y="247" width="245" height="60" rx="10"/>
+      <rect x="345" y="319" width="270" height="60" rx="10"/>
+      <rect x="345" y="391" width="270" height="60" rx="10"/>
+      <rect x="915" y="391" width="245" height="60" rx="10"/>
+      <rect x="345" y="463" width="270" height="60" rx="10"/>
+    </g>
+
+    <g font-size="14" fill="#f6f9fc">
+      <text x="360" y="200">Breached. A small subset</text><text x="360" y="220">notified. Rotate what's there.</text>
+      <text x="645" y="200">hashicorp/* providers from</text><text x="645" y="220">registry.terraform.io</text>
+      <text x="930" y="200">Suspended since</text><text x="930" y="220">9 Dec 16:13 UTC</text>
+
+      <text x="360" y="272">Not affected,</text><text x="360" y="292">says HashiCorp</text>
+      <text x="645" y="272">hashicorp/* providers from</text><text x="645" y="292">registry.terraform.io</text>
+      <text x="930" y="272">Your own uptime</text>
+
+      <text x="360" y="344">Separate SaaS on Google</text><text x="360" y="364">Cloud; no HCP dependency</text>
+      <text x="645" y="344">hashicorp/* providers from</text><text x="645" y="364">registry.terraform.io</text>
+      <text x="930" y="344">init failed in the</text><text x="930" y="364">10 Dec registry outage</text>
+
+      <text x="360" y="416">Separate SaaS on Google</text><text x="360" y="436">Cloud; no HCP dependency</text>
+      <text x="645" y="416">OpenTofu registry mirror,</text><text x="645" y="436">updates frozen 9 Dec</text>
+      <text x="930" y="416">Not hit by the</text><text x="930" y="436">10 Dec outage</text>
+
+      <text x="360" y="488">Not affected</text>
+      <text x="645" y="488">hashicorp/* providers from</text><text x="645" y="508">registry.terraform.io</text>
+      <text x="930" y="488">init fails while the</text><text x="930" y="508">registry is down</text>
+    </g>
+
+    <text x="40" y="560" fill="#f0a35e" font-size="15" font-weight="700">Any leftover HCP Terraform token, workspace or private-registry module moves a team into the top row.</text>
+    <text x="40" y="592" fill="#a9bdd0" font-size="13">Sources: HashiCorp HCSEC-2026-64 and status page; Scalr docs (IaC platform, security and data overview) and status page; OpenTofu blog, 9 Dec.</text>
+  </g>
+</svg>

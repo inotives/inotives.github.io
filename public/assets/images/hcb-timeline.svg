@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Timeline of the HashiCorp CI breach and HCP Terraform suspension, 4 to 12 December 2026</title>
+  <desc id="desc">Swimlane timeline in UTC. GitHub CI lane: 4 December 23:01, last normal bot sync commit to hashicorp/vault; 5 December 13:59 to 19:54, probe branches pushed by two bot accounts into 12 repositories. HashiCorp bulletin lane: 7 December 18:51, HCSEC-2026-64 published and releases frozen; 8 December 21:49, no evidence the signing key was taken; 9 December 16:13, unauthorized access found in HCP Terraform; 11 December 18:25, a small subset of customers notified. Services lane: HCP Terraform and HCP Waypoint suspended from 9 December 16:13 and still down on 12 December; OpenTofu freezes its hashicorp provider mirror on 9 December; registry.terraform.io down 10 December 01:01 to 03:50. Sources: Kodem reconstruction of GitHub records, HashiCorp HCSEC-2026-64 and status page, OpenTofu blog, Scalr status page.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Eight days, two incidents</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">All times UTC. The CI break-in came first; the hosted service was breached four days later.</text>
+
+    <!-- day grid -->
+    <g stroke="#2a3f58" stroke-width="1" stroke-dasharray="3 5">
+      <line x1="200" y1="120" x2="200" y2="520"/><line x1="306.7" y1="120" x2="306.7" y2="520"/>
+      <line x1="413.3" y1="120" x2="413.3" y2="520"/><line x1="520" y1="120" x2="520" y2="520"/>
+      <line x1="626.7" y1="120" x2="626.7" y2="520"/><line x1="733.3" y1="120" x2="733.3" y2="520"/>
+      <line x1="840" y1="120" x2="840" y2="520"/><line x1="946.7" y1="120" x2="946.7" y2="520"/>
+      <line x1="1053.3" y1="120" x2="1053.3" y2="520"/><line x1="1160" y1="120" x2="1160" y2="520"/>
+    </g>
+    <line x1="200" y1="520" x2="1160" y2="520" stroke="#a9bdd0" stroke-width="1.5"/>
+    <g fill="#a9bdd0" font-size="14" text-anchor="middle">
+      <text x="253.3" y="545">4 Dec</text><text x="360" y="545">5 Dec</text><text x="466.7" y="545">6 Dec</text>
+      <text x="573.3" y="545">7 Dec</text><text x="680" y="545">8 Dec</text><text x="786.7" y="545">9 Dec</text>
+      <text x="893.3" y="545">10 Dec</text><text x="1000" y="545">11 Dec</text><text x="1106.7" y="545">12 Dec</text>
+    </g>
+
+    <!-- lane titles -->
+    <g font-size="15" font-weight="700" fill="#f6f9fc">
+      <text x="40" y="180">GitHub CI</text>
+      <text x="40" y="305">HashiCorp</text>
+      <text x="40" y="425">Services</text>
+    </g>
+    <g font-size="13" fill="#a9bdd0">
+      <text x="40" y="198">attacker activity</text>
+      <text x="40" y="323">HCSEC-2026-64</text>
+      <text x="40" y="443">availability</text>
+    </g>
+
+    <!-- lane lines -->
+    <g stroke="#2a3f58" stroke-width="2">
+      <line x1="200" y1="175" x2="1160" y2="175"/>
+      <line x1="200" y1="300" x2="1160" y2="300"/>
+      <line x1="200" y1="420" x2="1160" y2="420"/>
+    </g>
+
+    <!-- lane 1 -->
+    <circle cx="302.3" cy="175" r="6" fill="#6cb6ff"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="302.3" y="140" fill="#f6f9fc" font-weight="700">4 Dec 23:01</text>
+      <text x="302.3" y="157" fill="#a9bdd0">last normal bot sync</text>
+    </g>
+    <rect x="368.9" y="165" width="26.2" height="20" rx="4" fill="#f0a35e"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="382" y="208" fill="#f6f9fc" font-weight="700">5 Dec 13:59–19:54</text>
+      <text x="382" y="225" fill="#a9bdd0">probe branches pushed</text>
+      <text x="382" y="242" fill="#a9bdd0">into 12 repos</text>
+    </g>
+
+    <!-- lane 2 -->
+    <circle cx="603.8" cy="300" r="6" fill="#c9a2ff"/>
+    <circle cx="723.6" cy="300" r="6" fill="#c9a2ff"/>
+    <circle cx="805.5" cy="300" r="7" fill="#f0a35e"/>
+    <circle cx="1028.5" cy="300" r="6" fill="#c9a2ff"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="603.8" y="265" fill="#f6f9fc" font-weight="700">7 Dec 18:51</text>
+      <text x="603.8" y="282" fill="#a9bdd0">bulletin out, releases frozen</text>
+      <text x="723.6" y="330" fill="#f6f9fc" font-weight="700">8 Dec 21:49</text>
+      <text x="723.6" y="347" fill="#a9bdd0">"no evidence" signing</text>
+      <text x="723.6" y="364" fill="#a9bdd0">key was taken</text>
+      <text x="820" y="248" fill="#f6f9fc" font-weight="700">9 Dec 16:13</text>
+      <text x="820" y="265" fill="#a9bdd0">access found inside</text>
+      <text x="820" y="282" fill="#a9bdd0">HCP Terraform</text>
+      <text x="1028.5" y="330" fill="#f6f9fc" font-weight="700">11 Dec 18:25</text>
+      <text x="1028.5" y="347" fill="#a9bdd0">"small subset" of</text>
+      <text x="1028.5" y="364" fill="#a9bdd0">customers notified</text>
+    </g>
+
+    <!-- lane 3 -->
+    <rect x="805.5" y="411" width="354.5" height="18" rx="4" fill="#f0a35e"/>
+    <path d="M1160 405 L1172 420 L1160 435 Z" fill="#f0a35e"/>
+    <g font-size="13">
+      <text x="812" y="386" fill="#f6f9fc" font-weight="700">HCP Terraform + Waypoint suspended</text>
+      <text x="812" y="403" fill="#a9bdd0">9 Dec 16:13, still "full outage" on 12 Dec</text>
+    </g>
+    <line x1="738" y1="446" x2="835" y2="446" stroke="#c9a2ff" stroke-width="3"/>
+    <g font-size="13" text-anchor="end">
+      <text x="835" y="470" fill="#f6f9fc" font-weight="700">OpenTofu freezes its</text>
+      <text x="835" y="487" fill="#a9bdd0">hashicorp/* mirror (9 Dec)</text>
+    </g>
+    <rect x="844.5" y="439" width="12.6" height="14" rx="2" fill="#6cb6ff"/>
+    <g font-size="13">
+      <text x="852" y="470" fill="#f6f9fc" font-weight="700">registry.terraform.io down</text>
+      <text x="852" y="487" fill="#a9bdd0">10 Dec, Scalr notice 01:01–03:50</text>
+    </g>
+
+    <text x="40" y="590" fill="#a9bdd0" font-size="13">Sources: Kodem's reconstruction of public GitHub records (CI lane); HashiCorp HCSEC-2026-64 and status page; OpenTofu blog, 9 Dec; Scalr status page (registry outage).</text>
+  </g>
+</svg>
