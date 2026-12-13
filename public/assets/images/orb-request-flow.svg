@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">How a job reaches an Orca bot and comes back</title>
+  <desc id="desc">Flow diagram. Jobs reach a bot from six places: its chat in Orca or an @mention (desktop or phone), Slack (its own Slack app, @scout or a direct message), GitHub (a mention, or events such as CI results), Linear (@Orca scout or the label bot:scout), a webhook URL, or a schedule (cron, RRULE, weekdays). Slack, GitHub, Linear and webhooks go through Orca Cloud, which checks the Who can ask list and holds a request for up to a day if the computer is asleep; the computer dials out, nothing reaches in. On the computer or a paired server, the bot chat runs the agent CLI in the bot’s home, answers questions itself, opens an item per deliverable and hands code to workers, each in its own git worktree and branch, which reproduce, fix, test and open a pull request with your git login and report back to the bot. Items move through Planned, In progress, Waiting, Needs you and Done; Needs you is a question with suggested replies waiting in Orca on desktop or phone, or as a Slack card with buttons; Waiting means blocked on CI, a review, a deploy or a usage reset. The answer goes back where it was asked.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9a2ff"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4caf7d"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">How a job reaches a bot and comes back</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Your computer dials out to Orca Cloud; nothing reaches in. If it’s asleep, a request waits up to a day.</text>
+    <rect x="40" y="120" width="250" height="54" rx="10" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-opacity="0.5"/>
+    <text x="56" y="143" fill="#f6f9fc" font-size="15" font-weight="700">Its chat in Orca, or @bot</text>
+    <text x="56" y="163" fill="#a9bdd0" font-size="13">desktop or phone</text>
+    <rect x="40" y="186" width="250" height="54" rx="10" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-opacity="0.5"/>
+    <text x="56" y="209" fill="#f6f9fc" font-size="15" font-weight="700">Slack @scout / DM</text>
+    <text x="56" y="229" fill="#a9bdd0" font-size="13">its own Slack app</text>
+    <rect x="40" y="252" width="250" height="54" rx="10" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-opacity="0.5"/>
+    <text x="56" y="275" fill="#f6f9fc" font-size="15" font-weight="700">GitHub mention, CI event</text>
+    <text x="56" y="295" fill="#a9bdd0" font-size="13">issue, PR, checks</text>
+    <rect x="40" y="318" width="250" height="54" rx="10" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-opacity="0.5"/>
+    <text x="56" y="341" fill="#f6f9fc" font-size="15" font-weight="700">Linear @Orca scout</text>
+    <text x="56" y="361" fill="#a9bdd0" font-size="13">or label bot:scout</text>
+    <rect x="40" y="384" width="250" height="54" rx="10" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-opacity="0.5"/>
+    <text x="56" y="407" fill="#f6f9fc" font-size="15" font-weight="700">Webhook URL</text>
+    <text x="56" y="427" fill="#a9bdd0" font-size="13">any script</text>
+    <rect x="40" y="450" width="250" height="54" rx="10" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-opacity="0.5"/>
+    <text x="56" y="473" fill="#f6f9fc" font-size="15" font-weight="700">Schedule</text>
+    <text x="56" y="493" fill="#a9bdd0" font-size="13">cron, RRULE, weekdays</text>
+    <rect x="350" y="230" width="170" height="120" rx="12" fill="#1b2d44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="435" y="270" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">Orca Cloud</text>
+    <text x="435" y="294" fill="#a9bdd0" font-size="13" text-anchor="middle">checks Who can ask,</text>
+    <text x="435" y="314" fill="#a9bdd0" font-size="13" text-anchor="middle">holds ≤ 1 day</text>
+    <path d="M 292 213 C 320 213 320 290 346 290" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#aP)"/>
+    <path d="M 292 279 C 320 279 320 290 346 290" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#aP)"/>
+    <path d="M 292 345 C 320 345 320 290 346 290" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#aP)"/>
+    <path d="M 292 411 C 320 411 320 290 346 290" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#aP)"/>
+    <path d="M 292 147 C 560 110 560 160 600 200" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#aB)"/>
+    <path d="M 292 477 C 480 500 560 440 600 380" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#aB)"/>
+    <rect x="600" y="120" width="560" height="380" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="620" y="150" fill="#f6f9fc" font-size="18" font-weight="700">Your computer (or a paired server)</text>
+    <rect x="620" y="170" width="250" height="140" rx="10" fill="#f0a35e" fill-opacity="0.18"/>
+    <text x="636" y="196" fill="#f6f9fc" font-size="16" font-weight="700">Bot chat</text>
+    <text x="636" y="220" fill="#a9bdd0" font-size="13">agent CLI in the bot’s home</text>
+    <text x="636" y="240" fill="#a9bdd0" font-size="13">answers questions itself,</text>
+    <text x="636" y="260" fill="#a9bdd0" font-size="13">opens an item per deliverable</text>
+    <text x="636" y="280" fill="#a9bdd0" font-size="13">and hands code to a worker</text>
+    <path d="M 512 290 L 616 250" stroke="#c9a2ff" stroke-width="2" fill="none" marker-end="url(#aP)"/>
+    <rect x="890" y="170" width="250" height="140" rx="10" fill="#4caf7d" fill-opacity="0.18"/>
+    <text x="906" y="196" fill="#f6f9fc" font-size="16" font-weight="700">Worker(s)</text>
+    <text x="906" y="220" fill="#a9bdd0" font-size="13">own git worktree, own branch</text>
+    <text x="906" y="240" fill="#a9bdd0" font-size="13">reproduce, fix, test, open PR</text>
+    <text x="906" y="260" fill="#a9bdd0" font-size="13">with your git login; reports</text>
+    <text x="906" y="280" fill="#a9bdd0" font-size="13">back as mail to the bot</text>
+    <path d="M 872 225 L 886 225" stroke="#4caf7d" stroke-width="2" fill="none" marker-end="url(#aG)"/>
+    <path d="M 886 270 L 872 270" stroke="#4caf7d" stroke-width="2" fill="none" marker-end="url(#aG)"/>
+    <rect x="620" y="330" width="520" height="150" rx="10" fill="#c9a2ff" fill-opacity="0.14"/>
+    <text x="636" y="356" fill="#f6f9fc" font-size="16" font-weight="700">Items: the bot’s to-do list you can see</text>
+    <rect x="636" y="372" width="92" height="30" rx="15" fill="#a9bdd0" fill-opacity="0.3" stroke="#a9bdd0"/>
+    <text x="682" y="392" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">Planned</text>
+    <rect x="736" y="372" width="92" height="30" rx="15" fill="#6cb6ff" fill-opacity="0.3" stroke="#6cb6ff"/>
+    <text x="782" y="392" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">In progress</text>
+    <rect x="836" y="372" width="92" height="30" rx="15" fill="#f0a35e" fill-opacity="0.3" stroke="#f0a35e"/>
+    <text x="882" y="392" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">Waiting</text>
+    <rect x="936" y="372" width="92" height="30" rx="15" fill="#c9a2ff" fill-opacity="0.3" stroke="#c9a2ff"/>
+    <text x="982" y="392" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">Needs you</text>
+    <rect x="1036" y="372" width="92" height="30" rx="15" fill="#4caf7d" fill-opacity="0.3" stroke="#4caf7d"/>
+    <text x="1082" y="392" fill="#f6f9fc" font-size="13" font-weight="700" text-anchor="middle">Done</text>
+    <text x="636" y="428" fill="#a9bdd0" font-size="13">Needs you = a question with suggested replies, waiting</text>
+    <text x="636" y="448" fill="#a9bdd0" font-size="13">in Orca (desktop or phone) or as a Slack card with buttons.</text>
+    <text x="636" y="468" fill="#a9bdd0" font-size="13">Waiting = blocked on CI, a review, a deploy, a usage reset.</text>
+    <text x="40" y="536" fill="#a9bdd0" font-size="13">The answer goes back where it was asked: the Slack thread, the issue or PR, or the chat. “Open this thread in Orca” jumps from Slack to the same conversation.</text>
+  </g>
+</svg>
