@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 564" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomy of an Orca bot</title>
+  <desc id="desc">Diagram. An Orca bot’s home is a folder on one computer holding plain files: SOUL.md (what it is for and how it works, owned by you), MEMORY.md (dated facts, rules and lessons), memory/topic.md files for details, and skills/name/SKILL.md abilities; automations and connectors are kept by Orca. Each chat starts with a prompt Orca assembles in this order: “You are Scout, a bot that runs in Orca”, a Tools section listing which orca or gh command does which job, SOUL.md in full, the first 200 lines of MEMORY.md quoted as notes rather than instructions, and a Rules section (code goes to workers, ask before acting). That prompt goes to your own signed-in agent CLI: Claude Code first, then Codex, Antigravity, Grok, OpenCode, Pi, Cursor, Gemini and others, 25 in all. The model is whatever that agent is set to, and your plan pays. Code work goes to workers: a Claude Code or Codex session in a new git worktree tied to an item, which owns its pull request until checks are green; the bot never touches the repository itself.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9a2ff"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4caf7d"/></marker>
+  </defs>
+  <rect width="1200" height="564" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">What a bot is: a folder, a prompt, and an agent you already pay for</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Read from Orca’s source (src/main/bots/bot-preamble.ts) and docs. Orca hosts no model: the bot is a session of your own agent CLI.</text>
+    <rect x="40" y="120" width="330" height="380" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="60" y="152" fill="#f6f9fc" font-size="18" font-weight="700">The bot’s home folder</text>
+    <text x="60" y="174" fill="#a9bdd0" font-size="14">on one computer, plain files</text>
+    <rect x="60" y="200" width="290" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.16"/>
+    <text x="74" y="221" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">SOUL.md</text>
+    <text x="74" y="240" fill="#a9bdd0" font-size="13">what it’s for, how it works; yours</text>
+    <rect x="60" y="258" width="290" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.16"/>
+    <text x="74" y="279" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">MEMORY.md</text>
+    <text x="74" y="298" fill="#a9bdd0" font-size="13">dated facts, rules, lessons</text>
+    <rect x="60" y="316" width="290" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.16"/>
+    <text x="74" y="337" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">memory/&lt;topic&gt;.md</text>
+    <text x="74" y="356" fill="#a9bdd0" font-size="13">details MEMORY.md points to</text>
+    <rect x="60" y="374" width="290" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.16"/>
+    <text x="74" y="395" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">skills/&lt;name&gt;/SKILL.md</text>
+    <text x="74" y="414" fill="#a9bdd0" font-size="13">its abilities, any agent</text>
+    <rect x="60" y="432" width="290" height="48" rx="8" fill="#a9bdd0" fill-opacity="0.16"/>
+    <text x="74" y="453" fill="#f6f9fc" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,monospace">automations + connectors</text>
+    <text x="74" y="472" fill="#a9bdd0" font-size="13">kept by Orca, not in the folder</text>
+    <rect x="430" y="120" width="360" height="380" rx="12" fill="#1b2d44" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="450" y="152" fill="#f6f9fc" font-size="18" font-weight="700">The prompt each chat starts with</text>
+    <text x="450" y="174" fill="#a9bdd0" font-size="14">assembled by Orca, in this order</text>
+    <rect x="450" y="200" width="320" height="48" rx="8" fill="#c9a2ff" fill-opacity="0.16"/>
+    <text x="464" y="221" fill="#f6f9fc" font-size="14" font-weight="700">“You are Scout, a bot that runs in Orca.”</text>
+    <text x="464" y="240" fill="#a9bdd0" font-size="13">home = current folder</text>
+    <rect x="450" y="258" width="320" height="48" rx="8" fill="#c9a2ff" fill-opacity="0.16"/>
+    <text x="464" y="279" fill="#f6f9fc" font-size="14" font-weight="700">## Tools</text>
+    <text x="464" y="298" fill="#a9bdd0" font-size="13">which orca / gh command for which job</text>
+    <rect x="450" y="316" width="320" height="48" rx="8" fill="#c9a2ff" fill-opacity="0.16"/>
+    <text x="464" y="337" fill="#f6f9fc" font-size="14" font-weight="700">## SOUL.md</text>
+    <text x="464" y="356" fill="#a9bdd0" font-size="13">pasted in full</text>
+    <rect x="450" y="374" width="320" height="48" rx="8" fill="#c9a2ff" fill-opacity="0.16"/>
+    <text x="464" y="395" fill="#f6f9fc" font-size="14" font-weight="700">## MEMORY.md</text>
+    <text x="464" y="414" fill="#a9bdd0" font-size="13">first 200 lines, quoted as notes</text>
+    <rect x="450" y="432" width="320" height="48" rx="8" fill="#c9a2ff" fill-opacity="0.16"/>
+    <text x="464" y="453" fill="#f6f9fc" font-size="14" font-weight="700">## Rules</text>
+    <text x="464" y="472" fill="#a9bdd0" font-size="13">code goes to workers; ask before acting</text>
+    <path d="M 372 310 L 426 310" stroke="#a9bdd0" stroke-width="2.5" fill="none" marker-end="url(#aT)"/>
+    <rect x="850" y="120" width="310" height="170" rx="12" fill="#1b2d44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="870" y="152" fill="#f6f9fc" font-size="18" font-weight="700">Your agent CLI, signed in</text>
+    <text x="870" y="178" fill="#a9bdd0" font-size="14">Claude Code first, then Codex,</text>
+    <text x="870" y="198" fill="#a9bdd0" font-size="14">Antigravity, Grok, OpenCode, Pi,</text>
+    <text x="870" y="218" fill="#a9bdd0" font-size="14">Cursor, Gemini … 25 in all</text>
+    <text x="870" y="250" fill="#f0a35e" font-size="14" font-weight="700">the model = whatever that</text>
+    <text x="870" y="270" fill="#f0a35e" font-size="14" font-weight="700">agent is set to; your plan pays</text>
+    <path d="M 792 250 L 846 210" stroke="#a9bdd0" stroke-width="2.5" fill="none" marker-end="url(#aT)"/>
+    <rect x="850" y="330" width="310" height="170" rx="12" fill="#1b2d44" stroke="#4caf7d" stroke-width="2"/>
+    <text x="870" y="362" fill="#f6f9fc" font-size="18" font-weight="700">Workers for code</text>
+    <text x="870" y="388" fill="#a9bdd0" font-size="14">a Claude Code or Codex session</text>
+    <text x="870" y="408" fill="#a9bdd0" font-size="14">in a new git worktree, tied to</text>
+    <text x="870" y="428" fill="#a9bdd0" font-size="14">an item; it owns its PR until</text>
+    <text x="870" y="448" fill="#a9bdd0" font-size="14">checks are green</text>
+    <text x="870" y="478" fill="#4caf7d" font-size="14" font-weight="700">the bot never touches the repo</text>
+    <path d="M 1005 292 L 1005 326" stroke="#4caf7d" stroke-width="2.5" fill="none" marker-end="url(#aG)"/>
+    <text x="40" y="540" fill="#a9bdd0" font-size="13">Chat history stays in Orca’s storage on the same computer. Whatever the bot reads is sent to the agent’s model provider.</text>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 544" role="img" aria-labelledby="title desc">
+  <title id="title">Running an Orca bot on a local model through Ollama</title>
+  <desc id="desc">Diagram, from Orca’s source rather than an end-to-end test. An Orca bot (SOUL.md, MEMORY.md and its Tools and Rules prompt) has an Agent picker for agent, model and effort, and the Ollama server must already be running. Three agent CLIs connect it to Ollama at localhost:11434. OpenCode: add an ollama provider in opencode.jsonc with base URL http://localhost:11434/v1; Orca lists its models through opencode models; simplest, but approval modes are unconfirmed. Codex: set model_provider to ollama in config.toml; Orca skips the OpenAI sign-in for it, and it keeps look-around and memory upkeep, but the root setting moves every Codex session. Claude Code: set ANTHROPIC_BASE_URL in the agent’s environment under Settings, Agents; Orca passes it through; it needs a recent Ollama with an Anthropic-compatible API. The model needs tool calling and a long context window, for example a 128K tag. Workers start on the bot’s own agent, so the code is written locally too.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9a2ff"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4caf7d"/></marker>
+  </defs>
+  <rect width="1200" height="544" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">Running a bot on a local model: Orca → agent CLI → Ollama</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Orca has no model setting. You point the agent CLI at Ollama; Orca launches the CLI. From Orca’s source, not an end-to-end test.</text>
+    <rect x="40" y="130" width="230" height="330" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="155" y="166" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Orca bot</text>
+    <text x="155" y="192" fill="#a9bdd0" font-size="14" text-anchor="middle">SOUL.md, MEMORY.md,</text>
+    <text x="155" y="212" fill="#a9bdd0" font-size="14" text-anchor="middle">Tools + Rules prompt</text>
+    <text x="155" y="250" fill="#a9bdd0" font-size="14" text-anchor="middle">Agent picker:</text>
+    <text x="155" y="270" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">agent, model, effort</text>
+    <text x="155" y="420" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">Ollama server must</text>
+    <text x="155" y="440" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">already be running</text>
+    <rect x="330" y="120" width="560" height="104" rx="12" fill="#4caf7d" fill-opacity="0.14" stroke="#4caf7d"/>
+    <text x="350" y="148" fill="#f6f9fc" font-size="17" font-weight="700">OpenCode</text>
+    <text x="350" y="172" fill="#a9bdd0" font-size="14">provider "ollama" in opencode.jsonc</text>
+    <text x="350" y="192" fill="#a9bdd0" font-size="14">baseURL http://localhost:11434/v1</text>
+    <text x="350" y="212" fill="#a9bdd0" font-size="14">models listed via `opencode models`</text>
+    <text x="875" y="148" fill="#4caf7d" font-size="13" font-weight="700" text-anchor="end">simplest; approval modes unconfirmed</text>
+    <path d="M 272 295 C 300 295 300 172 326 172" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <path d="M 892 172 C 930 172 930 295 956 295" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <rect x="330" y="238" width="560" height="104" rx="12" fill="#f0a35e" fill-opacity="0.14" stroke="#f0a35e"/>
+    <text x="350" y="266" fill="#f6f9fc" font-size="17" font-weight="700">Codex</text>
+    <text x="350" y="290" fill="#a9bdd0" font-size="14">model_provider = "ollama" in config.toml</text>
+    <text x="350" y="310" fill="#a9bdd0" font-size="14">Orca skips the OpenAI sign-in for it</text>
+    <text x="350" y="330" fill="#a9bdd0" font-size="14">keeps look-around + memory upkeep</text>
+    <text x="875" y="266" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="end">root setting: moves every Codex session</text>
+    <path d="M 272 295 C 300 295 300 290 326 290" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <path d="M 892 290 C 930 290 930 295 956 295" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <rect x="330" y="356" width="560" height="104" rx="12" fill="#c9a2ff" fill-opacity="0.14" stroke="#c9a2ff"/>
+    <text x="350" y="384" fill="#f6f9fc" font-size="17" font-weight="700">Claude Code</text>
+    <text x="350" y="408" fill="#a9bdd0" font-size="14">ANTHROPIC_BASE_URL in the agent’s env</text>
+    <text x="350" y="428" fill="#a9bdd0" font-size="14">(Settings → Agents)</text>
+    <text x="350" y="448" fill="#a9bdd0" font-size="14">Orca passes it through to Claude</text>
+    <text x="875" y="384" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="end">needs a recent Anthropic-compatible Ollama</text>
+    <path d="M 272 295 C 300 295 300 408 326 408" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <path d="M 892 408 C 930 408 930 295 956 295" stroke="#a9bdd0" stroke-width="2" fill="none" marker-end="url(#aT)"/>
+    <rect x="960" y="200" width="200" height="190" rx="12" fill="#1b2d44" stroke="#f0a35e" stroke-width="2"/>
+    <text x="1060" y="236" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">Ollama</text>
+    <text x="1060" y="260" fill="#a9bdd0" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">localhost:11434</text>
+    <text x="1060" y="296" fill="#a9bdd0" font-size="14" text-anchor="middle">model needs tool</text>
+    <text x="1060" y="316" fill="#a9bdd0" font-size="14" text-anchor="middle">calling and a long</text>
+    <text x="1060" y="336" fill="#a9bdd0" font-size="14" text-anchor="middle">context window</text>
+    <text x="1060" y="368" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">(use a -128k tag)</text>
+    <text x="40" y="520" fill="#a9bdd0" font-size="13">Workers start on the bot’s own agent, so with a local model the code is written locally too. Slack, GitHub and Linear requests still travel through Orca Cloud.</text>
+  </g>
+</svg>
