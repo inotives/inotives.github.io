@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Where supply-chain controls sit in a Scalr run</title>
+  <desc id="desc">Six stages of a Scalr run with the control that belongs at each. Pull request: commit the lock file, set an exact required_version in the root module, pin module versions, turn off Renovate automerge and add a release cooldown. Pre-plan policy: a hard-mandatory OPA policy denies a run with no lock file or an unapproved hashicorp provider version, following Scalr's own example. Init: providers come from the public registry, the agent's provider cache or a private registry, and the supply chain tab records each provider's version, h1 hash and where it came from. Plan: providers execute here with your cloud credentials, so a bad provider acts at this point. Post-plan policy: sees the plan, not the binaries, so it is too late to stop a download. Apply: approval gate for production and short-lived OIDC credentials. Callout: if the root module has no required_version, Scalr applies the latest Terraform or OpenTofu version, and constraints in child modules are not evaluated.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Stop it before plan, because plan runs the provider</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">A Scalr run, left to right, with the control that belongs at each stage.</text>
+
+    <!-- stage boxes -->
+    <g stroke-width="1.5">
+      <rect x="40" y="115" width="170" height="60" rx="12" fill="#16304a" stroke="#6cb6ff"/>
+      <rect x="226" y="115" width="170" height="60" rx="12" fill="#16304a" stroke="#6cb6ff"/>
+      <rect x="412" y="115" width="170" height="60" rx="12" fill="#2a2540" stroke="#c9a2ff"/>
+      <rect x="598" y="115" width="170" height="60" rx="12" fill="#3a2a1f" stroke="#f0a35e"/>
+      <rect x="784" y="115" width="170" height="60" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+      <rect x="970" y="115" width="170" height="60" rx="12" fill="#1a2c44" stroke="#2a3f58"/>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)">
+      <line x1="211" y1="145" x2="222" y2="145"/><line x1="397" y1="145" x2="408" y2="145"/>
+      <line x1="583" y1="145" x2="594" y2="145"/><line x1="769" y1="145" x2="780" y2="145"/>
+      <line x1="955" y1="145" x2="966" y2="145"/>
+    </g>
+    <g font-size="16" font-weight="700" fill="#f6f9fc" text-anchor="middle">
+      <text x="125" y="151">Pull request</text>
+      <text x="311" y="151">Pre-plan policy</text>
+      <text x="497" y="151">init</text>
+      <text x="683" y="151">plan</text>
+      <text x="869" y="151">Post-plan policy</text>
+      <text x="1055" y="151">apply</text>
+    </g>
+
+    <!-- cards -->
+    <g fill="#1a2c44" stroke="#2a3f58" stroke-width="1">
+      <rect x="40" y="195" width="170" height="225" rx="12"/>
+      <rect x="226" y="195" width="170" height="225" rx="12"/>
+      <rect x="412" y="195" width="170" height="225" rx="12"/>
+      <rect x="598" y="195" width="170" height="225" rx="12"/>
+      <rect x="784" y="195" width="170" height="225" rx="12"/>
+      <rect x="970" y="195" width="170" height="225" rx="12"/>
+    </g>
+    <g font-size="11" font-weight="700" letter-spacing="1">
+      <text x="56" y="220" fill="#6cb6ff">PREVENT</text>
+      <text x="242" y="220" fill="#6cb6ff">PREVENT</text>
+      <text x="428" y="220" fill="#c9a2ff">RECORD</text>
+      <text x="614" y="220" fill="#f0a35e">EXPOSED</text>
+      <text x="800" y="220" fill="#a9bdd0">TOO LATE</text>
+      <text x="986" y="220" fill="#a9bdd0">LIMIT DAMAGE</text>
+    </g>
+    <g font-size="13" fill="#f6f9fc">
+      <text x="56" y="246">Commit the lock file</text>
+      <text x="56" y="272">Exact required_version</text>
+      <text x="56" y="290">in the root module</text>
+      <text x="56" y="316">Pin module versions</text>
+      <text x="56" y="342">No Renovate</text>
+      <text x="56" y="360">automerge; add a</text><text x="56" y="378">release cooldown</text>
+
+      <text x="242" y="246">OPA, hard-mandatory:</text>
+      <text x="242" y="264">deny a run with no</text>
+      <text x="242" y="282">lock file, or with</text>
+      <text x="242" y="300">an unapproved</text>
+      <text x="242" y="318">provider version</text>
+      <text x="242" y="344" fill="#a9bdd0">Scalr's learning centre</text>
+      <text x="242" y="362" fill="#a9bdd0">has a Rego example</text>
+
+      <text x="428" y="246">From the public</text>
+      <text x="428" y="264">registry, the agent</text>
+      <text x="428" y="282">cache or a private one</text>
+      <text x="428" y="308">Supply chain tab logs</text>
+      <text x="428" y="326">version, h1: hash and</text>
+      <text x="428" y="344">where it came from</text>
+      <text x="428" y="370" fill="#a9bdd0">Not for Terragrunt</text>
+
+      <text x="614" y="246">Providers execute here</text>
+      <text x="614" y="264">with the workspace's</text>
+      <text x="614" y="282">cloud credentials</text>
+      <text x="614" y="308">A malicious provider</text>
+      <text x="614" y="326">acts at plan time,</text>
+      <text x="614" y="344">before any approval</text>
+
+      <text x="800" y="246">Sees the plan, not</text>
+      <text x="800" y="264">the binaries</text>
+      <text x="800" y="290">Good for resource</text>
+      <text x="800" y="308">rules; can't stop a</text>
+      <text x="800" y="326">download that</text>
+      <text x="800" y="344">already happened</text>
+
+      <text x="986" y="246">Approval gate for</text>
+      <text x="986" y="264">production</text>
+      <text x="986" y="290">Short-lived OIDC</text>
+      <text x="986" y="308">credentials scoped</text>
+      <text x="986" y="326">per workspace, so a</text>
+      <text x="986" y="344">bad run reaches less</text>
+    </g>
+
+    <!-- callout -->
+    <rect x="40" y="445" width="1100" height="90" rx="14" fill="#3a2a1f" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="60" y="477" fill="#f0a35e" font-size="16" font-weight="700">The Scalr default to check first</text>
+    <text x="60" y="503" fill="#f6f9fc" font-size="15">No required_version in the root module? Scalr applies the latest Terraform or OpenTofu version.</text>
+    <text x="60" y="523" fill="#a9bdd0" font-size="14">Only the root module counts: constraints in child modules aren't evaluated. Terraform itself stops at 1.5.7 in Scalr.</text>
+
+    <text x="40" y="570" fill="#a9bdd0" font-size="13">Sources: Scalr docs on IaC platform, policy as code, workspace runs (supply chain tab) and provider cache; Scalr learning centre article on HCSEC-2026-64.</text>
+  </g>
+</svg>

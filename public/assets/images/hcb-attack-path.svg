@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">How the HashiCorp CI breach worked</title>
+  <desc id="desc">Four-step attack path. One: two HashiCorp GitHub bot accounts, hc-github-team-secure-vault-core and hashibot-web, which normally push sync commits; how they were taken is not public. Two: they pushed short-lived probe branches into 12 repositories including vault, packer and the AWS, Azure and Google Terraform providers; main and release branches were not changed. Three: CI ran the attacker's code through new push-triggered workflows dumping secrets, Go test files with init payloads, an edited composite action, and requests for cloud OIDC tokens. Four: secrets left CI hex or base64 encoded in job logs so masking missed them, in one-day workflow artifacts, and in requests to attacker hosts; credentials left CI from at least six repositories. Reportedly taken, per researchers: release signing keys, Signore signing-service credentials, an Artifactory token, a Terraform Registry sync token, GitHub tokens and a Vercel token. HashiCorp said on 8 December it found no evidence the Signore1 key was taken and no unauthorized signing from 4 to 8 December. What held: some runs waited for maintainer approval and never ran, GitHub blocked some runs, and attempts to reach the internal CI Vault failed. Two risks follow: a provider signed with a real key would pass signature checks, though HashiCorp says releases and its providers are verified; and unauthorized access inside HCP Terraform found on 9 December, with no stated link to the CI breach.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">From a bot account to the signing pipeline</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Nothing was merged. The attacker only needed CI to run on a branch it could push to.</text>
+
+    <!-- row 1 boxes -->
+    <g fill="#1a2c44" stroke="#2a3f58" stroke-width="1.5">
+      <rect x="40" y="120" width="255" height="215" rx="14"/>
+      <rect x="325" y="120" width="255" height="215" rx="14"/>
+      <rect x="610" y="120" width="255" height="215" rx="14"/>
+      <rect x="895" y="120" width="255" height="215" rx="14" stroke="#f0a35e"/>
+    </g>
+    <g stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)">
+      <line x1="297" y1="227" x2="321" y2="227"/>
+      <line x1="582" y1="227" x2="606" y2="227"/>
+      <line x1="867" y1="227" x2="891" y2="227"/>
+    </g>
+    <g font-size="16" font-weight="700" fill="#f6f9fc">
+      <text x="60" y="152">1 · Two bot accounts</text>
+      <text x="345" y="152">2 · Push side branches</text>
+      <text x="630" y="152">3 · CI runs their code</text>
+      <text x="915" y="152">4 · Secrets leave CI</text>
+    </g>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="60" y="184" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">hc-github-team-secure-</text>
+      <text x="60" y="200" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">vault-core</text>
+      <text x="60" y="220" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">hashibot-web</text>
+      <text x="60" y="248">Normally push sync commits</text>
+      <text x="60" y="268">to vault and the docs.</text>
+      <text x="60" y="300">How they were taken:</text>
+      <text x="60" y="320">not public.</text>
+
+      <text x="345" y="184" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">probe-*  ci/envprobe-*</text>
+      <text x="345" y="212">12 repos, including vault,</text>
+      <text x="345" y="232">packer, dev-portal and the</text>
+      <text x="345" y="252">AWS, Azure and Google</text>
+      <text x="345" y="272">Terraform providers.</text>
+      <text x="345" y="300">Main and release branches</text>
+      <text x="345" y="320">were never touched.</text>
+
+      <text x="630" y="184">Push-triggered workflows</text>
+      <text x="630" y="204">dumping</text>
+      <text x="696" y="204" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">toJSON(secrets)</text>
+      <text x="630" y="232">Go test files with</text>
+      <text x="760" y="232" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6cb6ff">init()</text>
+      <text x="630" y="252">payloads</text>
+      <text x="630" y="280">An edited composite action</text>
+      <text x="630" y="308">Requests for OIDC tokens</text>
+      <text x="630" y="328">to AWS, Azure, GCP roles</text>
+
+      <text x="915" y="184">Hex or base64 in job logs,</text>
+      <text x="915" y="204">so log masking missed them</text>
+      <text x="915" y="232">One-day workflow artifacts</text>
+      <text x="915" y="260">Requests to attacker hosts</text>
+      <text x="915" y="300" fill="#f0a35e" font-weight="700">Credentials left CI from</text>
+      <text x="915" y="320" fill="#f0a35e" font-weight="700">at least 6 repos</text>
+    </g>
+
+    <!-- row 2 -->
+    <rect x="40" y="365" width="720" height="150" rx="14" fill="#1a2c44" stroke="#2a3f58" stroke-width="1.5"/>
+    <text x="60" y="395" fill="#f6f9fc" font-size="16" font-weight="700">Reportedly taken (researchers; HashiCorp hasn't listed them)</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="60" y="425">Production and staging release signing keys · Signore signing-service credentials</text>
+      <text x="60" y="447">Artifactory token · Terraform Registry sync token · GitHub tokens · Vercel token</text>
+      <text x="60" y="483" fill="#c9a2ff" font-weight="700">HashiCorp, 8 Dec:</text>
+      <text x="198" y="483" fill="#c9a2ff">no evidence the Signore1 key was taken, and no</text>
+      <text x="60" y="503" fill="#c9a2ff">unauthorized release signing between 4 and 8 Dec.</text>
+    </g>
+    <rect x="790" y="365" width="360" height="150" rx="14" fill="#1a2c44" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="810" y="395" fill="#f6f9fc" font-size="16" font-weight="700">What held</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="810" y="425">Some runs waited for maintainer</text>
+      <text x="810" y="445">approval and never ran.</text>
+      <text x="810" y="473">GitHub blocked some runs. Reaching</text>
+      <text x="810" y="493">HashiCorp's internal CI Vault failed.</text>
+    </g>
+
+    <!-- row 3 -->
+    <rect x="40" y="545" width="545" height="105" rx="14" fill="#2b2230" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="60" y="575" fill="#f0a35e" font-size="16" font-weight="700">Risk A · signed but malicious</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="60" y="603">With a real key, a trojan provider passes every signature</text>
+      <text x="60" y="623">check. HashiCorp says releases and its providers verify.</text>
+    </g>
+    <rect x="605" y="545" width="545" height="105" rx="14" fill="#2b2230" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="625" y="575" fill="#f0a35e" font-size="16" font-weight="700">Risk B · inside HCP Terraform</text>
+    <g font-size="14" fill="#a9bdd0">
+      <text x="625" y="603">Unauthorized access found 9 Dec. HashiCorp hasn't said</text>
+      <text x="625" y="623">how the attacker got in, or whether it's the same one.</text>
+    </g>
+
+    <text x="40" y="680" fill="#a9bdd0" font-size="13">Sources: Kodem and Aikido reconstructions of public GitHub records; Orca (stolen-secret list, what held); HashiCorp HCSEC-2026-64.</text>
+  </g>
+</svg>
