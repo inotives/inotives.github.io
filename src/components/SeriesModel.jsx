@@ -10,10 +10,8 @@ const SPACING = 0.95
 const ROW_GAP = 1.1
 const STACK_GAP = 1.4
 const LIFT = 0.28
-// Alone, a series snakes in short rows; on the overview each series is a
-// long strip, one behind the other, so the scene fits a wide frame
-const PER_ROW_ALONE = 6
-const PER_ROW_OVERVIEW = 24
+// The series snakes in short rows
+const PER_ROW = 6
 
 const SIGNAL = 0x1fefd7
 const AMBER = 0xf6c453
@@ -28,7 +26,7 @@ function chainSlot(i, perRow) {
   return { x: col * SPACING, z: -row * ROW_GAP }
 }
 
-export default function SeriesModel({ stacks, highlightSlug, onHoverSlug, className = '' }) {
+export default function SeriesModel({ stacks, highlightSlug, onHoverSlug }) {
   const containerRef = useRef(null)
   const highlightRef = useRef(highlightSlug)
   const hoverCallbackRef = useRef(onHoverSlug)
@@ -78,7 +76,7 @@ export default function SeriesModel({ stacks, highlightSlug, onHoverSlug, classN
         const linkGeometries = []
         const disposables = [blockGeometry, edgeGeometry, linkMaterial]
 
-        const perRow = stacks.length === 1 ? PER_ROW_ALONE : PER_ROW_OVERVIEW
+        const perRow = PER_ROW
         const blocks = []
         let offsetZ = 0
         stacks.forEach((stack) => {
@@ -140,8 +138,7 @@ export default function SeriesModel({ stacks, highlightSlug, onHoverSlug, classN
         bounds.max.y += LIFT
 
         const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200)
-        // a lower, flatter view on the overview keeps its wide strips large
-        const viewDir = (stacks.length === 1 ? new THREE.Vector3(0.35, 0.9, 1) : new THREE.Vector3(0.12, 0.62, 1)).normalize()
+        const viewDir = new THREE.Vector3(0.35, 0.9, 1).normalize()
 
         const resize = () => {
           const { clientWidth: w, clientHeight: h } = container
@@ -176,7 +173,7 @@ export default function SeriesModel({ stacks, highlightSlug, onHoverSlug, classN
               block
                 ? {
                     title: block.post.title,
-                    meta: `${stacks.length > 1 ? `${block.stack.label}, block` : 'Block'} ${block.i + 1} of ${block.count}`,
+                    meta: `Block ${block.i + 1} of ${block.count}`,
                   }
                 : null
             )
@@ -263,7 +260,7 @@ export default function SeriesModel({ stacks, highlightSlug, onHoverSlug, classN
   if (failed) return null
 
   return (
-    <div className={`series-model ${className}`}>
+    <div className="series-model">
       <div ref={containerRef} className="series-model-canvas" aria-hidden="true" />
       {tooltip && tooltip.x != null && (
         <div className="scene-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
