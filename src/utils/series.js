@@ -29,6 +29,11 @@ export const SERIES_META = {
     description:
       'Four primers on runners, model listings, dense vs MoE and benchmarking, then one open-weight model per entry, taken apart and sized for a 32 GB Mac mini M6. Each lab covers where the model came from, what changed from its predecessor with diagrams, how it scores, and what it actually takes to run at home: memory, quants, speed, context and the cost of thinking.',
   },
+  'cryptocurrency-blockchain': {
+    title: 'Cryptocurrency and blockchain',
+    description:
+      'Notes on crypto markets, Bitcoin and blockchain security: monthly market reads from the raw data, the post-quantum and cryptography stories as they hit wallets and prices, crypto data and compliance work, and blockchain-anchored identity for AI agents.',
+  },
 }
 
 export const SERIES_SLUGS = Object.keys(SERIES_META)

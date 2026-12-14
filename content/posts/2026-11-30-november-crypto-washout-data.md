@@ -1,6 +1,7 @@
 ---
 title: "November's crypto washout, read as data: fear at 10, difficulty up 7.6%"
 date: 2026-11-30
+series: cryptocurrency-blockchain
 tags: [crypto, bitcoin, ethereum, etf, market-data, backtesting, macro, federal-reserve]
 summary: "Bitcoin fell about 23% in November 2026, its worst month since June 2022, while spot ETF outflows set a record and the Fear & Greed index sat at 10. This note rebuilds the month from the raw series, checks who was actually selling, looks at the difficulty and RSI divergences, reruns the month through the same signal panel as the 14 November backtest, and then puts November in its ten-year and macro context. The data says capitulation and liquidity event at the same time, and it says nothing reliable about December."
 ---

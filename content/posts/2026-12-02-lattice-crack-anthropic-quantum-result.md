@@ -1,6 +1,7 @@
 ---
 title: "The lattice crack: what Anthropic's quantum result does — and doesn't — break"
 date: 2026-12-02
+series: cryptocurrency-blockchain
 tags: [cryptography, post-quantum, quantum-computing, anthropic, bitcoin, ethereum, crypto, security]
 summary: "An internal Claude model found a quantum algorithm that attacks the lattice maths behind NIST's ML-KEM and ML-DSA in quasi-polynomial time. Bitcoin and Ethereum don't use lattices, and the attack needs more than 2^1000 quantum operations at real key sizes, yet BTC still dipped below $58,000 before bouncing to about $61,400. This note explains the result in plain words, shows why crypto panicked and why its signatures are out of scope, and argues that the real story is a clock that just started for everything that does use lattices."
 ---

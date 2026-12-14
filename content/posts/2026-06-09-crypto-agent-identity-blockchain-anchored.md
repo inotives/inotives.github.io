@@ -1,6 +1,7 @@
 ---
 title: "Your AI Agent Needs a Passport: Why Blockchain Identity is the Missing Layer for Agentic Commerce"
 date: 2026-06-09
+series: cryptocurrency-blockchain
 tags: [ai-agents, blockchain, identity, solana, did, verifiable-credentials, agent-identity, crypto, hermes, agent-commerce, sas, said]
 summary: "I run my own Hermes agent. In 2-3 years, everyone will have a personal AI acting as their online avatar. How do you know which agent belongs to whom? And would you let your agent send money to a stranger's agent? Blockchain-based identity — anchored in cryptographic keys and peer-to-peer networks — is the most solid answer I've found."
 ---
