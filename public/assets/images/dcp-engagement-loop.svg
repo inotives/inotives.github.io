@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">One Decepticon engagement</title>
+  <desc id="desc">Flow of one Decepticon engagement. The operator creates the engagement with in-scope targets and exclusions, which writes plan/roe.json with machine rules and a seven-day authorized window. An optional plan mode runs the Soundwave agent, which drafts seven planning documents: threat profile, ConOps, deconfliction, contacts, data handling, abort conditions and cleanup; it cannot edit the RoE. The Decepticon orchestrator owns plan/opplan.json and loops: pick the next pending objective, spawn a specialist with a fresh context holding only the objective, the RoE guard rails and relevant findings, run tools in the sandbox, write findings to the workspace and the Neo4j graph, return PASSED or BLOCKED, and update the OPPLAN. Findings then go to finding_verifier, which reproduces them against negative controls, and finding_reporter, which writes the report and has no shell.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9a2ff"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">One engagement: humans set the envelope, agents loop inside it</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each objective gets a new agent with a clean context. Memory lives on disk and in the graph, not in the conversation.</text>
+    <rect x="40" y="120" width="300" height="110" rx="12" fill="#f0a35e" fill-opacity="0.18" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="56" y="150" fill="#f6f9fc" font-size="15" font-weight="700">1 · Operator creates engagement</text>
+    <text x="56" y="176" fill="#a9bdd0" font-size="13">targets + exclusions → plan/roe.json</text>
+    <text x="56" y="195" fill="#a9bdd0" font-size="13">machine rules, 7-day window</text>
+    <text x="56" y="214" fill="#a9bdd0" font-size="13">only a human writes scope</text>
+    <rect x="40" y="260" width="300" height="190" rx="12" fill="#1b2d44" stroke="#2a3f58" stroke-width="1" stroke-dasharray="6 4"/>
+    <text x="56" y="290" fill="#f6f9fc" font-size="15" font-weight="700">2 · Plan mode (optional)</text>
+    <text x="56" y="312" fill="#a9bdd0" font-size="13">Soundwave drafts 7 JSON docs:</text>
+    <text x="72" y="336" fill="#c9a2ff" font-size="13">threat-profile · conops</text>
+    <text x="72" y="355" fill="#c9a2ff" font-size="13">deconfliction · contact</text>
+    <text x="72" y="374" fill="#c9a2ff" font-size="13">data-handling · abort</text>
+    <text x="72" y="393" fill="#c9a2ff" font-size="13">cleanup</text>
+    <text x="56" y="432" fill="#a9bdd0" font-size="13">cannot touch roe.json</text>
+    <line x1="190" y1="232" x2="190" y2="256" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="342" y1="165" x2="416" y2="165" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="420" y="150" width="440" height="76" rx="12" fill="#6cb6ff" fill-opacity="0.18" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="640" y="180" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">3 · Decepticon orchestrator</text>
+    <text x="640" y="204" fill="#a9bdd0" font-size="13" text-anchor="middle">owns plan/opplan.json, picks next pending objective</text>
+    <rect x="420" y="290" width="440" height="100" rx="12" fill="#1b2d44" stroke="#2a3f58" stroke-width="1"/>
+    <text x="640" y="318" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">4 · Spawn specialist, fresh context</text>
+    <text x="640" y="342" fill="#a9bdd0" font-size="13" text-anchor="middle">gets: objective + RoE guard rails + relevant findings</text>
+    <text x="640" y="364" fill="#c9a2ff" font-size="13" text-anchor="middle">recon · exploit · postexploit · ad_operator · cloud_hunter …</text>
+    <rect x="420" y="440" width="440" height="80" rx="12" fill="#f0a35e" fill-opacity="0.14" stroke="#f0a35e" stroke-width="1"/>
+    <text x="640" y="470" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">5 · Tools run in the Kali sandbox</text>
+    <text x="640" y="494" fill="#a9bdd0" font-size="13" text-anchor="middle">evidence → findings/FIND-*.md + Neo4j graph</text>
+    <line x1="640" y1="228" x2="640" y2="286" stroke="#6cb6ff" stroke-width="2.5" marker-end="url(#arrB)"/>
+    <line x1="640" y1="392" x2="640" y2="436" stroke="#6cb6ff" stroke-width="2.5" marker-end="url(#arrB)"/>
+    <path d="M 420 480 C 330 480 330 190 416 190" stroke="#6cb6ff" stroke-width="2.5" fill="none" marker-end="url(#arrB)"/>
+    <text x="40" y="490" fill="#6cb6ff" font-size="14" font-weight="700">↺ specialist returns PASSED or</text>
+    <text x="40" y="510" fill="#6cb6ff" font-size="14" font-weight="700">BLOCKED, OPPLAN updated, next</text>
+    <rect x="900" y="300" width="260" height="100" rx="12" fill="#7ad6a0" fill-opacity="0.14" stroke="#7ad6a0" stroke-width="1"/>
+    <text x="916" y="330" fill="#f6f9fc" font-size="15" font-weight="700">6 · finding_verifier</text>
+    <text x="916" y="354" fill="#a9bdd0" font-size="13">reproduces each finding</text>
+    <text x="916" y="374" fill="#a9bdd0" font-size="13">against negative controls</text>
+    <rect x="900" y="430" width="260" height="90" rx="12" fill="#7ad6a0" fill-opacity="0.08" stroke="#7ad6a0" stroke-width="1"/>
+    <text x="916" y="460" fill="#f6f9fc" font-size="15" font-weight="700">7 · finding_reporter</text>
+    <text x="916" y="484" fill="#a9bdd0" font-size="13">writes report/ · no shell tool</text>
+    <path d="M 862 480 C 880 480 880 350 896 350" stroke="#7ad6a0" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+    <line x1="1030" y1="402" x2="1030" y2="426" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="900" y="150" width="260" height="120" rx="12" fill="#1b2d44" stroke="#2a3f58" stroke-width="1"/>
+    <text x="916" y="178" fill="#f6f9fc" font-size="15" font-weight="700">Runs end on their own</text>
+    <text x="916" y="202" fill="#a9bdd0" font-size="13">outside the RoE time window</text>
+    <text x="916" y="221" fill="#a9bdd0" font-size="13">when the spend cap is hit</text>
+    <text x="916" y="240" fill="#a9bdd0" font-size="13">on abort conditions</text>
+    <text x="916" y="259" fill="#a9bdd0" font-size="13">a blocked objective ≠ coverage</text>
+    <text x="40" y="636" fill="#a9bdd0" font-size="13">Source: Decepticon docs/engagement-workflow.md, docs/agents.md, docs/architecture.md (Dec 2026). Workflows: red-team, pentest, bug-bounty, vulnerability-research.</text>
+  </g>
+</svg>
