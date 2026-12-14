@@ -59,7 +59,7 @@ series_order: 5
 - Do not include `status` or other extra fields
 - Add a `## References` section at the end with links to relevant resources (GitHub repos, articles, docs, posts, etc.) mentioned in the post
 - Link to other posts with `/notes/<slug>`, where the slug is the filename without `.md` (e.g. `/notes/2026-12-07-inkling-2-mini-looped-moe-mac-mini-m6`)
-- After writing or updating an article note, always run `npm run build` to rebuild the site. The build regenerates `src/generated/content-index.json`; commit it with the post.
+- After writing or updating an article note, run `npm run build`. It regenerates `src/generated/content-index.json`, which the site reads its post list from, so commit it with the post.
 - Check the post in the dev server (`npm run dev`, http://localhost:8551) before opening a PR.
 
 #### Adding Images to Articles
@@ -70,7 +70,7 @@ Store images in `public/assets/images/`. Use absolute paths in markdown:
 ![Alt text](/assets/images/filename.jpeg)
 ```
 
-Do NOT use relative paths like `assets/images/...` — Vite/GitHub Pages will resolve them incorrectly and the browser will 404. The `content/` directory is not served; only `public/` is.
+Relative paths like `assets/images/...` don't work: Vite/GitHub Pages resolve them incorrectly and the browser gets a 404. The `content/` directory is not served; only `public/` is.
 
 #### Illustrations
 
@@ -89,16 +89,16 @@ Most posts explain with hand-written SVG illustrations (charts and diagrams) rat
 
 ### Writing Style
 
-When writing articles or notes, remove AI-generated writing patterns using these rules:
-- Delete filler phrases ("In order to", "It is worth noting")
-- Break formulaic structures (binary contrasts, dramatic reveals)
-- Vary sentence length and rhythm
-- Trust the reader — state facts directly, skip softening
-- Delete quotable lines — if it sounds like a pull quote, rewrite it
-- Add genuine personality and voice, not just removal of bad patterns
-- Use specific details instead of vague claims
-- Limit em dashes to max 2 per 500 words
-- Avoid rule of three, negative parallelism, synonym cycling
+Posts should read as one engineer's notes, not as generated text. For the voice, read the opening of a recent post such as `content/posts/2026-12-08-reading-summaries-not-code.md`: first person, concrete numbers, claims stated plainly without softening.
+
+Remove these patterns from articles and notes, because they make a post read as AI-written:
+- Filler phrases ("In order to", "It is worth noting")
+- Formulaic structures: binary contrasts, dramatic reveals, rule of three, negative parallelism, synonym cycling
+- Lines written to be quoted. If it sounds like a pull quote, rewrite it
+- Vague claims where a number, name or example would do
+- More than 2 em dashes per 500 words
+
+Vary sentence length and rhythm.
 
 ### Notes Writing 
 
@@ -152,69 +152,13 @@ Playground mocks are single, self-contained HTML files in `public/mocks/`, liste
 
 ## Coding Guidelines
 
-Behavioral guidelines to reduce common LLM coding mistakes and LLM coding pitfalls.
-
 Before changing site UI, read `design.md`.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+### Scope
 
-### 1. Think Before Coding
+Deliver what was asked, at the scope intended. If a better approach exists, say so in a sentence, then do the task as asked. Leave unrelated code, comments and formatting alone, and mention dead code you notice instead of deleting it: PRs here are reviewed by reading the diff, and stray edits hide the real change.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-### 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-### 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-### 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
-### 5. Git: One Working Branch at a Time
+### Git: One Working Branch at a Time
 
 **Branch off `master` once, then keep working on that branch until it is merged.**
 
