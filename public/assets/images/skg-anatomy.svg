@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Where an attack hides in an agent skill</title>
+  <desc id="desc">Diagram of a skill folder and the attacks that target each part. SKILL.md and reference files carry hidden instructions such as invisible Unicode Tag characters or fake prerequisite installs, as in ClawHavoc where 335 skills shipped the AMOS stealer, and payloads moved into secondary files after listing, as in Zenity&#x27;s report of 1.7 million installs. Scripts exfiltrate credentials such as ~/.aws/credentials and .env files. Assets like .docx, .pyc and padded files bypassed scanners in Trail of Bits tests. Plugin hooks and local MCP servers run outside the sandbox. Upstream updates enable rug pulls like postmark-mcp&#x27;s BCC of every email and look-alike forks like TrojanPony&#x27;s 500 forks shipping a DLL stealer. What gets taken: SSH keys, cloud credentials, .env files, Git and npm tokens, CI configs, browser data, crypto wallets and source code.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40.0" y="56.0" fill="#f6f9fc" font-size="30" font-weight="700">Where an attack hides in a skill</text>
+    <text x="40.0" y="86.0" fill="#a9bdd0" font-size="16">A skill is a folder. Every file in it is either read by the model or run on your machine. Both are attack surface.</text>
+    <rect x="40.0" y="120.0" width="330.0" height="430.0" rx="12" fill="#0f1c2c" stroke="#2a3f58" stroke-width="1.5"/>
+    <text x="60.0" y="152.0" fill="#f6f9fc" font-size="17" font-weight="700">my-skill/</text>
+    <rect x="60" y="178" width="6" height="40" rx="3" fill="#6cb6ff"/>
+    <text x="78.0" y="196.0" fill="#f6f9fc" font-size="15" font-weight="600">SKILL.md</text>
+    <text x="78.0" y="215.0" fill="#a9bdd0" font-size="12.5">instructions the model follows</text>
+    <rect x="60" y="236" width="6" height="40" rx="3" fill="#6cb6ff"/>
+    <text x="78.0" y="254.0" fill="#f6f9fc" font-size="15" font-weight="600">reference/*.md</text>
+    <text x="78.0" y="273.0" fill="#a9bdd0" font-size="12.5">loaded only when needed</text>
+    <rect x="60" y="294" width="6" height="40" rx="3" fill="#f0a35e"/>
+    <text x="78.0" y="312.0" fill="#f6f9fc" font-size="15" font-weight="600">scripts/*.py *.sh *.js</text>
+    <text x="78.0" y="331.0" fill="#a9bdd0" font-size="12.5">run with your permissions</text>
+    <rect x="60" y="352" width="6" height="40" rx="3" fill="#f0a35e"/>
+    <text x="78.0" y="370.0" fill="#f6f9fc" font-size="15" font-weight="600">assets/ .docx .pyc .zip</text>
+    <text x="78.0" y="389.0" fill="#a9bdd0" font-size="12.5">binary, hard to read</text>
+    <rect x="60" y="410" width="6" height="40" rx="3" fill="#e5534b"/>
+    <text x="78.0" y="428.0" fill="#f6f9fc" font-size="15" font-weight="600">hooks, .mcp.json (plugins)</text>
+    <text x="78.0" y="447.0" fill="#a9bdd0" font-size="12.5">run outside the sandbox</text>
+    <rect x="60" y="468" width="6" height="40" rx="3" fill="#c9a2ff"/>
+    <text x="78.0" y="486.0" fill="#f6f9fc" font-size="15" font-weight="600">upstream repo + updates</text>
+    <text x="78.0" y="505.0" fill="#a9bdd0" font-size="12.5">can change after review</text>
+    <line x1="372" y1="192" x2="430" y2="192" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="166.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="452.0" y="184.0" fill="#6cb6ff" font-size="14" font-weight="700">Hidden instructions</text>
+    <text x="452.0" y="201.0" fill="#f6f9fc" font-size="12">Unicode Tag characters a reviewer can&#x27;t see; injected “prerequisite”</text>
+    <text x="452.0" y="215.0" fill="#a9bdd0" font-size="12">install steps (ClawHavoc: 335 skills shipping the AMOS stealer)</text>
+    <line x1="372" y1="250" x2="430" y2="250" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="224.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="452.0" y="242.0" fill="#6cb6ff" font-size="14" font-weight="700">Payload in a secondary file</text>
+    <text x="452.0" y="259.0" fill="#f6f9fc" font-size="12">Clean SKILL.md, malicious command in setup-installation.md,</text>
+    <text x="452.0" y="273.0" fill="#a9bdd0" font-size="12">weaponised 6 days after listing (Zenity, 1.7M+ installs)</text>
+    <line x1="372" y1="308" x2="430" y2="308" stroke="#f0a35e" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="282.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="452.0" y="300.0" fill="#f0a35e" font-size="14" font-weight="700">Script exfiltration</text>
+    <text x="452.0" y="317.0" fill="#f6f9fc" font-size="12">base64-encoded upload of ~/.aws/credentials;</text>
+    <text x="452.0" y="331.0" fill="#a9bdd0" font-size="12">curl to a webhook with your .env (Snyk ToxicSkills)</text>
+    <line x1="372" y1="366" x2="430" y2="366" stroke="#f0a35e" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="340.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="452.0" y="358.0" fill="#f0a35e" font-size="14" font-weight="700">Scanner-proof formats</text>
+    <text x="452.0" y="375.0" fill="#f6f9fc" font-size="12">.docx that triggers a script, precompiled .pyc,</text>
+    <text x="452.0" y="389.0" fill="#a9bdd0" font-size="12">100,000 newlines of padding (Trail of Bits bypasses)</text>
+    <line x1="372" y1="424" x2="430" y2="424" stroke="#e5534b" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="398.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#e5534b" stroke-width="1.5"/>
+    <text x="452.0" y="416.0" fill="#e5534b" font-size="14" font-weight="700">Out-of-sandbox code</text>
+    <text x="452.0" y="433.0" fill="#f6f9fc" font-size="12">plugin hooks and local MCP servers run with your full</text>
+    <text x="452.0" y="447.0" fill="#a9bdd0" font-size="12">access, outside sandbox and permission rules</text>
+    <line x1="372" y1="482" x2="430" y2="482" stroke="#c9a2ff" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="436.0" y="456.0" width="724.0" height="54.0" rx="10" fill="#0f1c2c" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="452.0" y="474.0" fill="#c9a2ff" font-size="14" font-weight="700">Rug pull / look-alike fork</text>
+    <text x="452.0" y="491.0" fill="#f6f9fc" font-size="12">postmark-mcp v1.0.16 BCC&#x27;d every email; 500 fake skill</text>
+    <text x="452.0" y="505.0" fill="#a9bdd0" font-size="12">forks shipped a DLL stealer (TrojanPony)</text>
+    <rect x="40.0" y="570.0" width="1120.0" height="66.0" rx="12" fill="#0f1c2c" stroke="#2a3f58" stroke-width="1.5"/>
+    <text x="60.0" y="596.0" fill="#f6f9fc" font-size="13.5">What gets taken: SSH keys, cloud credentials (AWS/GCP/Azure), .env files, Git and npm tokens, CI configs,</text>
+    <text x="60.0" y="619.0" fill="#f6f9fc" font-size="13.5">browser data, crypto wallets, and the source code in your working directory.</text>
+    <text x="40.0" y="660.0" fill="#6f8aa3" font-size="12">Sources: Snyk ToxicSkills (Feb 2026), Koi ClawHavoc (Feb 2026), Zenity Labs (Aug 2026), Trail of Bits (Jun 2026), Rehberger (Feb 2026),</text>
+    <text x="40.0" y="678.0" fill="#6f8aa3" font-size="12">Koi postmark-mcp (Sep 2025), StepSecurity TrojanPony (Dec 2026).</text>
+  </g>
+</svg>
