@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">How a biased signing nonce leaks a private key</title>
+  <desc id="desc">Diagram. A Schnorr signature computes s equals k plus e times x, mod n, where s and e are public, x is the private key and k is a one-time random nonce. Left, an illustrative histogram of a fair nonce with every value equally likely, so s reveals nothing. Right, an illustrative biased nonce where low values are slightly more likely, so each signature leaks a sliver of x. Below, a pipeline: one signature is useless alone; about 50 to 55 signatures from the same key, per researcher estimates; lattice reduction solves the hidden number problem; the attacker recovers private key x. Ledger has not published the size of the bias.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="630" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40.0" y="56.0" fill="#f6f9fc" font-size="30" font-weight="700">How a slightly unfair coin flip leaks a key</text>
+    <text x="40.0" y="86.0" fill="#a9bdd0" font-size="16">A Schnorr signature hides the private key x behind a one-time random number k. Bias in k is the crack.</text>
+    <rect x="40" y="112" width="1120" height="70" rx="14" fill="#0f1c2c" stroke="#2a3f58"/>
+    <text x="600.0" y="145.0" fill="#f6f9fc" font-size="26" font-weight="700" text-anchor="middle">s  =  k  +  e · x     (mod n)</text>
+    <text x="600.0" y="170.0" fill="#a9bdd0" font-size="14" text-anchor="middle">s and e are public in every signature.  x is the private key.  k must be fresh, secret and perfectly uniform.</text>
+    <text x="60.0" y="230.0" fill="#6cb6ff" font-size="17" font-weight="700">Fair nonce</text>
+    <text x="60.0" y="252.0" fill="#a9bdd0" font-size="14">Every value of k equally likely: s reveals nothing about x.</text>
+    <rect x="62.0" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="98.7" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="135.3" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="172.0" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="208.7" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="245.3" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="282.0" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="318.7" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="355.3" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="392.0" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="428.7" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <rect x="465.3" y="300.0" width="32.7" height="80.0" rx="3" fill="#6cb6ff" fill-opacity="0.75"/>
+    <line x1="60" y1="380" x2="500" y2="380" stroke="#2a3f58" stroke-width="2"/>
+    <text x="60.0" y="400.0" fill="#6f8aa3" font-size="12">0</text>
+    <text x="500.0" y="400.0" fill="#6f8aa3" font-size="12" text-anchor="end">n</text>
+    <text x="280.0" y="400.0" fill="#6f8aa3" font-size="12" text-anchor="middle">possible values of k</text>
+    <text x="640.0" y="230.0" fill="#f0a35e" font-size="17" font-weight="700">Biased nonce (illustrative)</text>
+    <text x="640.0" y="252.0" fill="#a9bdd0" font-size="14">Low values a little likelier: each s leaks a sliver of x.</text>
+    <rect x="642.0" y="284.0" width="32.7" height="96.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="678.7" y="286.0" width="32.7" height="94.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="715.3" y="288.0" width="32.7" height="92.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="752.0" y="290.0" width="32.7" height="90.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="788.7" y="292.0" width="32.7" height="88.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="825.3" y="294.0" width="32.7" height="86.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="862.0" y="306.0" width="32.7" height="74.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="898.7" y="308.0" width="32.7" height="72.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="935.3" y="310.0" width="32.7" height="70.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="972.0" y="312.0" width="32.7" height="68.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="1008.7" y="314.0" width="32.7" height="66.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <rect x="1045.3" y="316.0" width="32.7" height="64.0" rx="3" fill="#f0a35e" fill-opacity="0.75"/>
+    <line x1="640" y1="380" x2="1080" y2="380" stroke="#2a3f58" stroke-width="2"/>
+    <text x="640.0" y="400.0" fill="#6f8aa3" font-size="12">0</text>
+    <text x="1080.0" y="400.0" fill="#6f8aa3" font-size="12" text-anchor="end">n</text>
+    <text x="860.0" y="400.0" fill="#6f8aa3" font-size="12" text-anchor="middle">possible values of k</text>
+    <line x1="640" y1="300" x2="1080" y2="300" stroke="#a9bdd0" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <text x="1080.0" y="294.0" fill="#6f8aa3" font-size="12" text-anchor="end">fair level</text>
+    <rect x="60" y="470" width="240" height="96" rx="14" fill="#0f1c2c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="180.0" y="502.0" fill="#f0a35e" font-size="17" font-weight="700" text-anchor="middle">One signature</text>
+    <text x="180.0" y="526.0" fill="#f6f9fc" font-size="13" text-anchor="middle">a sliver of information,</text>
+    <text x="180.0" y="546.0" fill="#a9bdd0" font-size="13" text-anchor="middle">useless alone</text>
+    <line x1="306" y1="518" x2="394" y2="518" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="340" y="470" width="240" height="96" rx="14" fill="#0f1c2c" stroke="#f0a35e" stroke-width="2"/>
+    <text x="460.0" y="502.0" fill="#f0a35e" font-size="17" font-weight="700" text-anchor="middle">~50–55 signatures</text>
+    <text x="460.0" y="526.0" fill="#f6f9fc" font-size="13" text-anchor="middle">from the same key</text>
+    <text x="460.0" y="546.0" fill="#a9bdd0" font-size="13" text-anchor="middle">(researcher estimates)</text>
+    <line x1="586" y1="518" x2="674" y2="518" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="620" y="470" width="240" height="96" rx="14" fill="#0f1c2c" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="740.0" y="502.0" fill="#c9a2ff" font-size="17" font-weight="700" text-anchor="middle">Lattice reduction</text>
+    <text x="740.0" y="526.0" fill="#f6f9fc" font-size="13" text-anchor="middle">solves the “hidden number</text>
+    <text x="740.0" y="546.0" fill="#a9bdd0" font-size="13" text-anchor="middle">problem” with standard tools</text>
+    <line x1="866" y1="518" x2="954" y2="518" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="900" y="470" width="240" height="96" rx="14" fill="#0f1c2c" stroke="#e5534b" stroke-width="2"/>
+    <text x="1020.0" y="502.0" fill="#e5534b" font-size="17" font-weight="700" text-anchor="middle">Private key x</text>
+    <text x="1020.0" y="526.0" fill="#f6f9fc" font-size="13" text-anchor="middle">every coin on that key,</text>
+    <text x="1020.0" y="546.0" fill="#a9bdd0" font-size="13" text-anchor="middle">and its past is on-chain</text>
+    <text x="40.0" y="610.0" fill="#6f8aa3" font-size="12">Histogram shapes are illustrative; Ledger has not published the size of the bias. Signature counts: Galaxy Research and other researchers, as reported 11–13 Dec 2026.</text>
+  </g>
+</svg>
