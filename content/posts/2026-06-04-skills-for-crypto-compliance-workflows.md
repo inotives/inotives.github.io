@@ -1,6 +1,7 @@
 ---
 title: "How to Build Agent Skills the Right Way — With Real Data Workflow Examples"
 date: 2026-06-04
+series: cryptocurrency-blockchain
 tags: [claude-skills, agent-skills, workflow-automation, crypto-compliance, data-analyst, progressive-disclosure, skill-design]
 summary: "Anthropic's skills guide defines a clear architecture and set of patterns for building repeatable agent workflows. This post walks through the guidelines and shows how they apply to real data analyst workflows — regulatory reporting, KYC tooling, and CRM reconciliation."
 ---

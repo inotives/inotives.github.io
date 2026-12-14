@@ -1,6 +1,7 @@
 ---
 title: "December's quantum washout, read as data: fear at 2, $9bn realised in two days"
 date: 2026-12-08
+series: cryptocurrency-blockchain
 tags: [crypto, bitcoin, ethereum, etf, market-data, macro, federal-reserve, post-quantum]
 summary: "Bitcoin fell about 21% in the first week of December 2026, its worst week since June 2022, on a chain of cryptography statements that named no coin and proved no attack. This note rebuilds the week from the raw series, checks who was actually selling, follows a 2009 miner moving 17,050 BTC that sold nothing, and puts December in its ten-year context. The data says panic and preparation at the same time, and it says nothing reliable about the rest of the month."
 ---

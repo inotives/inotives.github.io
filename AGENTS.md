@@ -50,7 +50,7 @@ series: building-ai-systems
 series_order: 5
 ```
 - When writing articles for a series, include the `series` field in frontmatter. This auto-populates the series listing page at `/series/<slug>`.
-- Current series: `building-ai-systems`, `data-engineering`, `data-engineering-in-30-days`, `ai-engineer-with-claude`, `building-motherduck-warehouse`, `llm-model-labs`. The list lives in `SERIES_META` in `src/utils/series.js`.
+- Current series: `building-ai-systems`, `data-engineering`, `data-engineering-in-30-days`, `ai-engineer-with-claude`, `building-motherduck-warehouse`, `llm-model-labs`, `cryptocurrency-blockchain`. The list lives in `SERIES_META` in `src/utils/series.js`.
 - `series_order` (optional number) orders posts in a series that share a date; higher means later. `llm-model-labs` numbers every new lab.
 - To create a new series, add its slug, `title` and `description` to `SERIES_META` in `src/utils/series.js`. `SeriesPage.jsx` serves every series at `/series/<slug>`, so no new route or page component is needed.
 

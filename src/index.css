@@ -886,8 +886,70 @@ button.heat-cell[aria-pressed="true"] {
   height: 380px;
 }
 
-.series-model-wide .series-model-canvas {
-  height: 340px;
+.series-shelf {
+  position: relative;
+  min-width: 0;
+}
+
+.series-shelf-canvas {
+  height: 360px;
+}
+
+.series-shelf-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Flat shelf when WebGL is missing: one spine per series */
+.series-shelf-flat {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 300px;
+  margin: 0;
+  padding: 0 0 6px;
+  border-bottom: 6px solid var(--line);
+  list-style: none;
+}
+
+.series-shelf-flat li {
+  flex-basis: 0;
+  min-width: 28px;
+  height: 100%;
+}
+
+.series-shelf-flat a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  padding: 12px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--raise);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.series-shelf-flat a:hover {
+  border-color: var(--ink-2);
+  color: var(--signal);
+}
+
+.series-shelf-flat-title {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  writing-mode: vertical-rl;
+}
+
+.series-shelf-flat-count {
+  color: var(--fog);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .series-model-canvas canvas {
@@ -901,6 +963,141 @@ button.heat-cell[aria-pressed="true"] {
   color: var(--fog);
   font-size: 0.85rem;
   text-align: center;
+}
+
+/* Series index: one outlined card per series, with a flat staircase of its notes */
+.series-cards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 20px;
+}
+
+.series-cards-head .section-title {
+  margin: 0;
+}
+
+.series-cards-axis {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--fog);
+  font-size: 0.95rem;
+}
+
+.series-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.series-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 20px;
+}
+
+.series-card:hover {
+  border-color: var(--ink-2);
+}
+
+.series-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.series-card-head .record-title {
+  font-size: 1.4rem;
+}
+
+.series-card-head .record-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.series-card-head .record-title a:hover {
+  color: var(--signal);
+}
+
+.series-card-count {
+  flex: none;
+  color: var(--fog);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.series-card-copy {
+  margin-top: 4px;
+  max-width: 62ch;
+}
+
+.series-heat {
+  margin: auto 0 14px;
+  padding-top: 18px;
+}
+
+.series-heat-cells,
+.series-heat-months {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  column-gap: 2px;
+}
+
+.series-heat-cells {
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  row-gap: 2px;
+}
+
+.series-heat .heat-cell {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.series-heat .heat-cell.is-outside {
+  background: transparent;
+}
+
+.series-heat .heat-cell.is-latest {
+  background: var(--amber);
+}
+
+.series-heat-months {
+  margin-top: 6px;
+  color: var(--fog);
+  font-size: 0.78rem;
+}
+
+.series-heat-months span {
+  white-space: nowrap;
+}
+
+.series-card-notes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.series-card-notes dt {
+  color: var(--fog);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.series-card-notes dd {
+  margin: 2px 0 0;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .heatmap-3d {
@@ -2463,7 +2660,8 @@ a.contribution-cell.has-report:hover {
     position: static;
   }
 
-  .series-hero {
+  .series-hero,
+  .series-cards {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2482,6 +2680,10 @@ a.contribution-cell.has-report:hover {
 
   .series-model-canvas {
     height: 300px;
+  }
+
+  .series-shelf-canvas {
+    height: 280px;
   }
 
   .resume-layout {

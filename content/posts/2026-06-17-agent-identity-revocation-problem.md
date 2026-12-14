@@ -1,6 +1,7 @@
 ---
 title: "Who Revokes the Rogue Agent? The Revocation Gap in AI Agent Identity"
 date: 2026-06-17
+series: cryptocurrency-blockchain
 tags: [ai-agents, blockchain, identity, revocation, agent-identity, pkli, ocsp, crl, did, solana, agent-commerce, trust]
 summary: "Agent identity standards are shipping fast — SAID, SAS, Entra Agent ID, AIS-1. But a comment on my last post pointed out the gap nobody's solving well: what happens when an agent key goes rogue? There's no OCSP for agents. No revocation list. No emergency kill switch. This is the hardest unsolved piece of the agent identity stack."
 ---

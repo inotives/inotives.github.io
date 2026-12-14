@@ -1,6 +1,7 @@
 ---
 title: "The lattice crack, repriced: what 24 hours of market panic actually cost"
 date: 2026-12-04
+series: cryptocurrency-blockchain
 tags: [crypto, bitcoin, ethereum, post-quantum, cryptography, nsa, market-data, liquidations, cybersecurity, anthropic]
 summary: "On 30 November Anthropic published four papers on a theoretical quantum attack on lattice cryptography. Bitcoin dipped and recovered. On 2 December the NSA urged an immediate move to post-quantum cryptography, citing undisclosed 'recent discoveries' by AI companies. By midday on 3 December Bitcoin was down about 14% at $50,730, roughly $1.8 billion of positions had been liquidated, and the big cybersecurity stocks closed up 13% to 14%. The papers hadn't changed. This note goes through what the papers said, what the government actually wrote, the 24 hours by the numbers, and what the panic got wrong and right."
 ---

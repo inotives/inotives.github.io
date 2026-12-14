@@ -1,6 +1,7 @@
 ---
 title: "The FRAME Workflow: How I Structure My Day as a Crypto Data Analyst"
 date: 2026-05-29
+series: cryptocurrency-blockchain
 tags: [data-analyst, workflow, crypto, automation, dagster, dbt, compliance]
 summary: "A practical breakdown of FRAME (Find, Review, Analyse, Model, Evaluate) — the workflow I use to cut through the chaos of crypto finance data work."
 ---

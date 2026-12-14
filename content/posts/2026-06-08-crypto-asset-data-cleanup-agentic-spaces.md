@@ -1,6 +1,7 @@
 ---
 title: "Crypto Asset Data: Why Clean Data is the Difference Between an Agent That Works and One That Hallucinates"
 date: 2026-06-08
+series: cryptocurrency-blockchain
 tags: [crypto, data-quality, normalization, asset-mapping, agentic-systems, travel-rule, reporting, compliance, coinmarketcap, coingecko]
 summary: "Every crypto firm that consumes data from multiple vendors faces the same problem: BTC on one provider is not the same BTC on another. This post covers the asset-provider mapping model we use at the firm, why data cleanliness determines whether your agents produce trustworthy output, and what happens when you pipe garbage into an AI agent."
 ---
