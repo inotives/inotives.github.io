@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomy of a UTCP manual</title>
+  <desc id="desc">An annotated UTCP manual with one tool, get_weather. The top level has utcp_version, which spec version the document follows; manual_version, the provider's own version of its tool list; and tools, an array. Each tool has a name, a description and tags that the client's tool search matches on, inputs and outputs as JSON Schema that the model sees, and a tool_call_template that the model never needs: call_template_type http, the real URL, the HTTP method, and an auth block of type api_key whose value is the placeholder ${WEATHER_API_KEY}, resolved by the client from its own config so the manual never contains the secret.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What a UTCP manual looks like</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">One tool from the manual my test API serves at GET /utcp. The model needs the top half; the client needs the bottom half.</text>
+  </g>
+  <rect x="40" y="110" width="640" height="530" rx="14" fill="#0a1320" stroke="#2a3f58"/>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" fill="#a9bdd0">
+    <text x="64" y="144">{</text>
+    <text x="82" y="168"><tspan fill="#f0a35e">"utcp_version"</tspan>: "1.0.1",</text>
+    <text x="82" y="192"><tspan fill="#f0a35e">"manual_version"</tspan>: "1.0.0",</text>
+    <text x="82" y="216"><tspan fill="#f0a35e">"tools"</tspan>: [{</text>
+    <text x="100" y="240"><tspan fill="#c9a2ff">"name"</tspan>: "get_weather",</text>
+    <text x="100" y="264"><tspan fill="#c9a2ff">"description"</tspan>: "Current weather for a city.",</text>
+    <text x="100" y="288"><tspan fill="#c9a2ff">"tags"</tspan>: ["weather", "current"],</text>
+    <text x="100" y="312"><tspan fill="#c9a2ff">"inputs"</tspan>: {"type": "object",</text>
+    <text x="118" y="336">"properties": {"city": {"type": "string"}},</text>
+    <text x="118" y="360">"required": ["city"]},</text>
+    <text x="100" y="384"><tspan fill="#c9a2ff">"outputs"</tspan>: {"type": "object"},</text>
+    <text x="100" y="408"><tspan fill="#6cb6ff">"tool_call_template"</tspan>: {</text>
+    <text x="118" y="432">"call_template_type": "http",</text>
+    <text x="118" y="456">"url": "https://api.example.com/weather",</text>
+    <text x="118" y="480">"http_method": "GET",</text>
+    <text x="118" y="504">"auth": {"auth_type": "api_key",</text>
+    <text x="136" y="528">"api_key": <tspan fill="#f6f9fc">"${WEATHER_API_KEY}"</tspan>,</text>
+    <text x="136" y="552">"var_name": "X-Api-Key",</text>
+    <text x="136" y="576">"location": "header"}}</text>
+    <text x="82" y="600">}]</text>
+    <text x="64" y="624">}</text>
+  </g>
+  <g font-family="system-ui,sans-serif">
+    <rect x="52" y="152" width="4" height="48" fill="#f0a35e"/>
+    <rect x="52" y="226" width="4" height="166" fill="#c9a2ff"/>
+    <rect x="52" y="394" width="4" height="190" fill="#6cb6ff"/>
+
+    <rect x="710" y="140" width="450" height="96" rx="12" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-width="1.2"/>
+    <text x="728" y="168" fill="#f0a35e" font-size="16" font-weight="700">Versions</text>
+    <text x="728" y="192" fill="#a9bdd0" font-size="14">utcp_version: which spec the file follows.</text>
+    <text x="728" y="214" fill="#a9bdd0" font-size="14">manual_version: your own version of the tool list.</text>
+
+    <rect x="710" y="252" width="450" height="140" rx="12" fill="#c9a2ff" fill-opacity="0.1" stroke="#c9a2ff" stroke-width="1.2"/>
+    <text x="728" y="280" fill="#c9a2ff" font-size="16" font-weight="700">What the model sees</text>
+    <text x="728" y="304" fill="#a9bdd0" font-size="14">Name, description, input and output JSON</text>
+    <text x="728" y="326" fill="#a9bdd0" font-size="14">Schema: the same shape as an MCP tool.</text>
+    <text x="728" y="348" fill="#a9bdd0" font-size="14">Tags feed the client's tool search. The spec</text>
+    <text x="728" y="370" fill="#a9bdd0" font-size="14">also allows average_response_size.</text>
+
+    <rect x="710" y="408" width="450" height="176" rx="12" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-width="1.2"/>
+    <text x="728" y="436" fill="#6cb6ff" font-size="16" font-weight="700">What the client needs, the model doesn't</text>
+    <text x="728" y="460" fill="#a9bdd0" font-size="14">The real endpoint and protocol: http, sse,</text>
+    <text x="728" y="482" fill="#a9bdd0" font-size="14">streamable_http, cli, text, mcp, websocket.</text>
+    <text x="728" y="510" fill="#f6f9fc" font-size="14" font-weight="700">${WEATHER_API_KEY} is a placeholder.</text>
+    <text x="728" y="532" fill="#a9bdd0" font-size="14">The client fills it from its own config or .env,</text>
+    <text x="728" y="554" fill="#a9bdd0" font-size="14">so the secret never lives in the manual.</text>
+
+    <text x="710" y="620" fill="#6f8aa3" font-size="13">Field names from python-utcp 1.2.0. The older RFC draft</text>
+    <text x="710" y="640" fill="#6f8aa3" font-size="13">calls the call template "tool_transport" / "provider".</text>
+  </g>
+</svg>

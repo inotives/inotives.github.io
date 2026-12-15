@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">The UTCP client lifecycle, from config to result</title>
+  <desc id="desc">Eight steps. Once per manual: 1, register: the client config lists a manual call template named weather pointing at the API's /utcp URL. 2, fetch: the client GETs the manual; if the document is an OpenAPI file instead, the http and text plugins convert it to tools on the fly. 3, store: tools go into a tool repository, in memory by default, named manual.tool such as weather.get_weather, and tools using a protocol not in allowed_communication_protocols are dropped. Per agent turn: 4, search: search_tools ranks tools by tag and description word match. 5, the model picks a tool and arguments from name, description and schema. 6, substitute: the client replaces ${WEATHER_API_KEY} with the variable weather_WEATHER_API_KEY from its config, or fails with UtcpVariableNotFound. 7, call: the protocol plugin, here utcp-http, sends the native request. 8, result: the API's own JSON comes back unchanged; a failure is the API's HTTP error.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">What the UTCP client does, step by step</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">All of this runs inside the agent's process. There is no server of your own anywhere in the picture.</text>
+
+    <text x="40" y="136" fill="#f0a35e" font-size="14" font-weight="700">ONCE PER MANUAL (at startup, or when you refresh)</text>
+    <rect x="40" y="152" width="340" height="140" rx="12" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-width="1.2"/>
+    <text x="58" y="180" fill="#f0a35e" font-size="16" font-weight="700">1  Register</text>
+    <text x="58" y="206" fill="#a9bdd0" font-size="14">Client config lists manual_call_templates:</text>
+    <text x="58" y="228" fill="#f6f9fc" font-size="14">name "weather", url ".../utcp"</text>
+    <text x="58" y="250" fill="#a9bdd0" font-size="14">The name you pick becomes the</text>
+    <text x="58" y="272" fill="#a9bdd0" font-size="14">namespace for tools and secrets.</text>
+    <line x1="382" y1="222" x2="416" y2="222" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="420" y="152" width="340" height="140" rx="12" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-width="1.2"/>
+    <text x="438" y="180" fill="#f0a35e" font-size="16" font-weight="700">2  Fetch</text>
+    <text x="438" y="206" fill="#a9bdd0" font-size="14">GET the manual. If the document is an</text>
+    <text x="438" y="228" fill="#a9bdd0" font-size="14">OpenAPI 2/3 file instead, the http and</text>
+    <text x="438" y="250" fill="#a9bdd0" font-size="14">text plugins convert every endpoint</text>
+    <text x="438" y="272" fill="#a9bdd0" font-size="14">into a tool on the fly.</text>
+    <line x1="762" y1="222" x2="796" y2="222" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="800" y="152" width="360" height="140" rx="12" fill="#f0a35e" fill-opacity="0.1" stroke="#f0a35e" stroke-width="1.2"/>
+    <text x="818" y="180" fill="#f0a35e" font-size="16" font-weight="700">3  Store</text>
+    <text x="818" y="206" fill="#a9bdd0" font-size="14">Tools go into a repository (in memory by</text>
+    <text x="818" y="228" fill="#a9bdd0" font-size="14">default) as <tspan fill="#f6f9fc">weather.get_weather</tspan></text>
+    <text x="818" y="250" fill="#a9bdd0" font-size="14">Tools on a protocol the manual isn't</text>
+    <text x="818" y="272" fill="#a9bdd0" font-size="14">allowed to use (e.g. cli) are dropped.</text>
+
+    <text x="40" y="344" fill="#6cb6ff" font-size="14" font-weight="700">EVERY AGENT TURN</text>
+    <rect x="40" y="360" width="212" height="170" rx="12" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-width="1.2"/>
+    <text x="56" y="388" fill="#6cb6ff" font-size="16" font-weight="700">4  Search</text>
+    <text x="56" y="414" fill="#a9bdd0" font-size="14">search_tools("forecast")</text>
+    <text x="56" y="436" fill="#a9bdd0" font-size="14">ranks by tag and</text>
+    <text x="56" y="458" fill="#a9bdd0" font-size="14">description words.</text>
+    <text x="56" y="486" fill="#a9bdd0" font-size="14">Plug in your own</text>
+    <text x="56" y="508" fill="#a9bdd0" font-size="14">strategy for semantic.</text>
+    <line x1="254" y1="445" x2="270" y2="445" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="274" y="360" width="212" height="170" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="290" y="388" fill="#f6f9fc" font-size="16" font-weight="700">5  Model picks</text>
+    <text x="290" y="414" fill="#a9bdd0" font-size="14">The LLM sees name,</text>
+    <text x="290" y="436" fill="#a9bdd0" font-size="14">description, schema.</text>
+    <text x="290" y="458" fill="#a9bdd0" font-size="14">It returns a tool name</text>
+    <text x="290" y="480" fill="#a9bdd0" font-size="14">and arguments, as with</text>
+    <text x="290" y="502" fill="#a9bdd0" font-size="14">any tool call.</text>
+    <line x1="488" y1="445" x2="504" y2="445" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="508" y="360" width="212" height="170" rx="12" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-width="1.2"/>
+    <text x="524" y="388" fill="#6cb6ff" font-size="16" font-weight="700">6  Substitute</text>
+    <text x="524" y="414" fill="#a9bdd0" font-size="14">${WEATHER_API_KEY}</text>
+    <text x="524" y="436" fill="#a9bdd0" font-size="14">is looked up as</text>
+    <text x="524" y="458" fill="#f6f9fc" font-size="13">weather_WEATHER_API_KEY</text>
+    <text x="524" y="486" fill="#a9bdd0" font-size="14">Missing: the call fails,</text>
+    <text x="524" y="508" fill="#a9bdd0" font-size="14">UtcpVariableNotFound</text>
+    <line x1="722" y1="445" x2="738" y2="445" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="742" y="360" width="200" height="170" rx="12" fill="#6cb6ff" fill-opacity="0.1" stroke="#6cb6ff" stroke-width="1.2"/>
+    <text x="758" y="388" fill="#6cb6ff" font-size="16" font-weight="700">7  Call</text>
+    <text x="758" y="414" fill="#a9bdd0" font-size="14">The protocol plugin</text>
+    <text x="758" y="436" fill="#a9bdd0" font-size="14">(utcp-http here) sends</text>
+    <text x="758" y="458" fill="#a9bdd0" font-size="14">GET /weather?city=...</text>
+    <text x="758" y="480" fill="#a9bdd0" font-size="14">straight to the API.</text>
+    <line x1="944" y1="445" x2="960" y2="445" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="964" y="360" width="196" height="170" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="980" y="388" fill="#f6f9fc" font-size="16" font-weight="700">8  Result</text>
+    <text x="980" y="414" fill="#a9bdd0" font-size="14">The API's own JSON,</text>
+    <text x="980" y="436" fill="#a9bdd0" font-size="14">unwrapped. A failure</text>
+    <text x="980" y="458" fill="#a9bdd0" font-size="14">is the API's own</text>
+    <text x="980" y="480" fill="#a9bdd0" font-size="14">HTTP error.</text>
+
+    <text x="40" y="572" fill="#6f8aa3" font-size="13">Names from python-utcp 1.2.0 (UtcpClient, search_tools, call_tool, TagAndDescriptionWordMatchStrategy, allowed_communication_protocols).</text>
+  </g>
+</svg>
