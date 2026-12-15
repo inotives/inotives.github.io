@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Exposure check for CVE-2026-140097</title>
+  <desc id="desc">A decision flow. Question 1: is the Vite that actually runs in an affected range? Check the installed version, not the lockfile. Affected ranges are 4.0.0 to 6.4.5, 7.0.0 to 7.3.7, 8.0.0 to 8.1.6, 8.2.0 to 8.2.4 and 8.3.0 to 8.3.6; fixed versions are 8.3.7, 8.2.5, 8.1.7, 7.3.8 and 6.4.6, and vite-plus 1.5.1. If no, keep the dev server on localhost. If yes, upgrade, reinstall with npm ci and restart every running dev server. Question 2: was the dev server ever reachable from another machine, through --host, server.host, a container port mapping, a forwarded or preview port, or a tunnel? If no, the upgrade is enough. If yes, treat the machine as compromised: kill -9 the dev server, check authorized_keys for unknown keys, check /etc/sudoers.d for 99- files, list privileged containers started since 12 December, search request logs for /_sw_rpc and __vite-browser-external: followed by a backtick, and rotate AI agent tokens, API keys, cloud keys, .env secrets and SSH keys. Sources: Vite advisory GHSA-p4f5-76q4-ffq7; Lupovis, 13 December 2026.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Two questions decide what you owe</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Version alone decides whether you upgrade. Network exposure decides whether you rotate everything.</text>
+
+    <!-- Q1 -->
+    <rect x="40" y="118" width="520" height="168" rx="14" fill="#1b2f47" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="64" y="150" fill="#6cb6ff" font-size="17" font-weight="700">1  Is the Vite that runs affected?</text>
+    <text x="64" y="178" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">node -p "require('vite/package.json').version"</text>
+    <text x="64" y="206" fill="#a9bdd0" font-size="13">Affected: 4.0.0–6.4.5, 7.0.0–7.3.7, 8.0.0–8.1.6,</text>
+    <text x="64" y="226" fill="#a9bdd0" font-size="13">8.2.0–8.2.4, 8.3.0–8.3.6 (vite-plus ≤1.5.0)</text>
+    <text x="64" y="254" fill="#a9bdd0" font-size="13">Check node_modules, not the lockfile: they</text>
+    <text x="64" y="274" fill="#a9bdd0" font-size="13">drift apart until someone runs npm ci.</text>
+
+    <line x1="560" y1="170" x2="640" y2="170" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="574" y="160" fill="#a9bdd0" font-size="13">no</text>
+    <rect x="648" y="128" width="512" height="80" rx="14" fill="#0b1522" stroke="#2a3f58"/>
+    <text x="672" y="160" fill="#f6f9fc" font-size="15" font-weight="700">Fine. Keep the dev server on localhost.</text>
+    <text x="672" y="186" fill="#a9bdd0" font-size="13">The next one of these will need the same precondition.</text>
+
+    <line x1="300" y1="286" x2="300" y2="318" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="312" y="308" fill="#a9bdd0" font-size="13">yes</text>
+    <rect x="40" y="324" width="520" height="72" rx="14" fill="#0b1522" stroke="#2a3f58"/>
+    <text x="64" y="354" fill="#f6f9fc" font-size="15" font-weight="700">Upgrade: 8.3.7, 8.2.5, 8.1.7, 7.3.8 or 6.4.6</text>
+    <text x="64" y="380" fill="#a9bdd0" font-size="13">then npm ci, then restart every running dev server</text>
+
+    <line x1="300" y1="396" x2="300" y2="428" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Q2 -->
+    <rect x="40" y="434" width="520" height="168" rx="14" fill="#1b2f47" stroke="#f0a35e" stroke-width="2"/>
+    <text x="64" y="466" fill="#f0a35e" font-size="17" font-weight="700">2  Was it ever reachable from another machine?</text>
+    <text x="64" y="496" fill="#a9bdd0" font-size="13">vite --host, server.host, docker -p 5173:5173,</text>
+    <text x="64" y="516" fill="#a9bdd0" font-size="13">a forwarded or preview port, a tunnel, an agent</text>
+    <text x="64" y="536" fill="#a9bdd0" font-size="13">sandbox that publishes ports for you</text>
+    <text x="64" y="566" fill="#a9bdd0" font-size="13" font-family="ui-monospace,Menlo,monospace">lsof -nP -iTCP -sTCP:LISTEN | grep node</text>
+    <text x="64" y="588" fill="#a9bdd0" font-size="13">127.0.0.1 or [::1] is local. * or 0.0.0.0 is not.</text>
+
+    <line x1="560" y1="470" x2="640" y2="470" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="574" y="460" fill="#a9bdd0" font-size="13">no</text>
+    <rect x="648" y="430" width="512" height="80" rx="14" fill="#0b1522" stroke="#2a3f58"/>
+    <text x="672" y="462" fill="#f6f9fc" font-size="15" font-weight="700">The upgrade is enough.</text>
+    <text x="672" y="488" fill="#a9bdd0" font-size="13">Note which config kept it local, and keep it there.</text>
+
+    <line x1="560" y1="570" x2="640" y2="570" stroke="#f0a35e" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="574" y="560" fill="#f0a35e" font-size="13">yes</text>
+    <rect x="648" y="530" width="512" height="130" rx="14" fill="#2a1f1a" stroke="#f0a35e" stroke-width="2"/>
+    <text x="672" y="560" fill="#f0a35e" font-size="15" font-weight="700">Treat the machine as compromised</text>
+    <text x="672" y="584" fill="#a9bdd0" font-size="13">kill -9 the server; check authorized_keys, sudoers.d/99-*,</text>
+    <text x="672" y="604" fill="#a9bdd0" font-size="13">privileged containers since 12 Dec; grep logs for /_sw_rpc.</text>
+    <text x="672" y="628" fill="#f6f9fc" font-size="13">Rotate: AI agent logins, API keys, cloud keys,</text>
+    <text x="672" y="648" fill="#f6f9fc" font-size="13">.env secrets, SSH keys.</text>
+
+    <text x="40" y="684" fill="#a9bdd0" font-size="12">Sources: Vite advisory GHSA-p4f5-76q4-ffq7 (10 Nov 2026); Lupovis (13 Dec 2026).</text>
+  </g>
+</svg>
