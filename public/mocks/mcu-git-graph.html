@@ -6,34 +6,22 @@
 <meta name="color-scheme" content="dark" />
 <title>MCU Git Graph</title>
 <!--
-  MCU git graph. Three.js draws the Marvel Cinematic Universe as a git branch graph:
-  Earth-616 is main (the Sacred Timeline), Earth-828 / Earth-10005 / Earth-838 and pruned
-  variant branches run as lanes, films and series are commit nodes by release year, and
-  crossovers (Endgame, No Way Home, Multiverse of Madness, Deadpool & Wolverine, Avengers:
-  Doomsday) are merges with dashed crossover edges. Secret Wars is a wireframe future node.
-  The Heroes roster tab lists hero cards with current status, branch, team and actor.
+  MCU git graph. The Marvel Cinematic Universe drawn as `git log --graph` turned sideways, in SVG
+  with d3: Earth-616 is main (the Sacred Timeline); Earth-828, Earth-10005, Earth-838 and pruned
+  variant branches are lanes; films and series are commits placed by release year; crossovers
+  (Endgame, No Way Home, Multiverse of Madness, Deadpool & Wolverine, Avengers: Doomsday) are
+  merges. Drag to pan, scroll or pinch to zoom the time axis, arrow keys to walk the log.
+  The Heroes and Villains roster tabs list character cards (status, branch, powers, appearances);
+  a card opens a sheet with the story so far and links to each appearance on the graph.
   Data hand-compiled in this file from released Marvel canon and Avengers: Doomsday billing
   (premiered 14 Dec 2026, US release 18 Dec 2026); no live fetch, nothing stored.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<!-- Optional, uncomment what the mock needs (same versions as the mocks that use them):
-<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-brands/css/uicons-brands.css" />   brand logos, e.g. fi-brands-bitcoin (block-explorer)
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />                  street maps (sg-hdb-3d, sg-pulse)
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>                   Chart.js charts (chartjs-3d)
--->
-
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-} }
-</script>
 <style type="text/tailwindcss">
   @theme {
     --color-background: #15171b;
@@ -49,6 +37,7 @@
     --color-ring: #1fefd7;
     --color-amber: #f6c453;
     --color-pink: #e58fb0;
+    --color-sky: #7cc4dc;
     --color-danger: #ff7a7a;
     --color-ink-2: #b8b5ac;
     --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -58,14 +47,75 @@
   @layer base { *, ::before, ::after { border-color: var(--color-border); } }
 </style>
 <style>
+  :root { --mcu-panel: 380px; }
   body { margin: 0; background: #15171b; }
   .fi { display: inline-flex; line-height: 1; }
   #stage { isolation: isolate; background: radial-gradient(ellipse 80% 70% at 60% 48%, #1b1e24 0%, #15171b 72%); touch-action: none; }
-  #stage canvas { display: block; }
-  .labels { position: absolute; inset: 0; pointer-events: none; }
-  .lbl { font: 400 10.5px "Source Code Pro", monospace; color: #8b9099; white-space: nowrap; }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
-  #drawer { --pg-panel-w: 380px; }   /* desktop panel width for this mock */
+  #drawer { --pg-panel-w: var(--mcu-panel); }   /* desktop panel width for this mock */
+  kbd { font: 500 10px "Source Code Pro", monospace; padding: 0 4px; border: 1px solid #343943; border-bottom-width: 2px; border-radius: 4px; color: #b8b5ac; }
+
+  /* graph */
+  #graph { display: block; width: 100%; height: 100%; cursor: grab; user-select: none; -webkit-user-select: none; }
+  #graph:active { cursor: grabbing; }
+  #graph:focus-visible { outline: none; }
+  #graph text { font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; }
+  #graph .mono { font-family: "Source Code Pro", ui-monospace, monospace; }
+  .grid line { stroke: #2b2f37; stroke-opacity: .55; }
+  text.yr { fill: #8b9099; font-size: 10.5px; }
+  .lane { fill: none; stroke-linecap: round; }
+  .lane-future { fill: none; stroke-opacity: .5; stroke-dasharray: 3 6; stroke-width: 2; }
+  .today line { stroke: #1fefd7; stroke-opacity: .5; stroke-dasharray: 2 4; }
+  .today rect { fill: #1d2026; fill-opacity: .55; }
+  .today text { fill: #1fefd7; font-size: 10.5px; }
+  .title.upcoming { fill: #8b9099; font-style: italic; }
+  .title.upcoming.major { fill: #b8b5ac; }
+  .edge { fill: none; stroke-width: 2; stroke-linecap: round; transition: stroke-opacity .15s, stroke-width .15s; }
+  .edge-label { font-size: 10.5px; font-style: italic; paint-order: stroke; stroke: #15171b; stroke-width: 4px; stroke-linejoin: round; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .edge-label.on { opacity: 1; }
+  .commit { cursor: pointer; transition: opacity .15s; }
+  .commit .dot { transition: r .12s; }
+  .commit .hit { fill: transparent; }
+  .commit.dim, .edge.dim, .title.dim, .ref.dim { opacity: .16; }
+  .title { font-size: 11.5px; fill: #b8b5ac; paint-order: stroke; stroke: #15171b; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; transition: opacity .15s; }
+  .title.major { fill: #e4e1d8; font-weight: 600; font-size: 12.5px; }
+  .title.sel { fill: #1fefd7; }
+  .sel-ring { fill: none; stroke: #1fefd7; stroke-width: 2; pointer-events: none; }
+  .head-ring { fill: none; stroke: #1fefd7; stroke-width: 1.5; stroke-opacity: .55; pointer-events: none; }
+  .ref rect { fill: #15171b; stroke-width: 1; }
+  .ref text { font-size: 10.5px; }
+  .gutter-bg { fill: url(#gutter-fade); }
+  .gutter-lane { cursor: pointer; }
+  .gutter-lane:hover .gl-name { text-decoration: underline; }
+  .gl-name { font-size: 12px; font-weight: 600; }
+  .gl-sub { font-size: 10.5px; fill: #8b9099; }
+  .ruler-bg { fill: #15171b; fill-opacity: .82; }
+  @keyframes mcu-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes mcu-pop { from { opacity: 0; } to { opacity: 1; } }
+  .intro .lane, .intro .edge { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mcu-draw 1.1s cubic-bezier(.4,0,.2,1) forwards; }
+  .intro .edge { animation-delay: .8s; }
+  .intro .commit, .intro .title, .intro .ref { opacity: 0; animation: mcu-pop .4s ease forwards; animation-delay: var(--d, 0s); }
+
+  /* log list */
+  .log-row { display: grid; grid-template-columns: 10px 4.4em 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 3px 8px; border-radius: 6px; text-align: left; font-size: 12px; }
+  .log-row:hover { background: #23262d; }
+  .log-row[aria-current="true"] { background: rgb(31 239 215 / .1); box-shadow: inset 2px 0 0 #1fefd7; }
+  .log-row:focus-visible { outline: 1px solid #1fefd7; outline-offset: -1px; }
+
+  /* roster: starts right of the floating panel so cards are never under it */
+  #roster { padding: 4.5rem 1rem 1.5rem; }
+  @media (min-width: 640px) { #roster { padding-inline: 1.5rem; } }
+  @media (min-width: 900px) { #roster { padding-left: calc(1.5rem + var(--mcu-panel) + 1.5rem); } }
+  /* character sheet: slides over from the right */
+  #sheet { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: flex; flex-direction: column; background: #1d2026; border-left: 1px solid #2b2f37; box-shadow: -10px 0 40px rgb(0 0 0 / .45); }
+  #sheet[hidden], #sheet-scrim[hidden] { display: none; }
+  #sheet-scrim { position: fixed; inset: 0; z-index: 49; background: rgb(0 0 0 / .45); }
+  @media (prefers-reduced-motion: no-preference) { #sheet:not([hidden]) { animation: sheet-in .2s ease-out; } @keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } } }
+
+  /* phone peek bar for the selected commit */
+  #peek { display: none; }
+  @media (max-width: 899px) { #peek:not([hidden]) { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { .commit .dot, .edge, .edge-label, .title, .commit { transition: none; } }
 
   /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
      Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
@@ -91,13 +141,17 @@
 </head>
 <body class="bg-background font-sans text-foreground antialiased">
 <div class="fixed inset-0 overflow-hidden">
-  <div id="stage" class="absolute inset-0"></div>
+  <div id="stage" class="absolute inset-0"><svg id="graph" tabindex="0" role="application" aria-label="MCU git graph. Arrow keys walk the log; the commit list in the panel is the accessible view." aria-describedby="graph-help"></svg></div>
+  <p id="graph-help" class="sr-only">Left and right arrows step through commits by release date. Up and down switch branch. Slash searches. Zero fits the whole graph. H jumps to HEAD.</p>
   <header class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 py-3 sm:px-6">
     <button id="drawer-btn" type="button" class="pg-drawer-btn pointer-events-auto size-9 shrink-0 items-center justify-center rounded-md border bg-background/80 text-base backdrop-blur hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the panel"><i class="fi fi-rr-menu-burger"></i></button>
     <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
     <span class="hidden text-sm text-muted-foreground xl:inline">Playground · MCU git graph</span>
     <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
-    <button id="action" type="button" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-code-merge text-primary"></i><span class="hidden sm:inline">Jump to Doomsday</span></button>
+    <div class="pointer-events-auto flex items-center gap-1.5">
+      <button id="fit" type="button" title="Fit the whole graph (0)" class="inline-flex size-9 items-center justify-center rounded-md border bg-background/80 text-sm backdrop-blur transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Fit the whole graph"><i class="fi fi-rr-expand"></i></button>
+      <button id="action" type="button" title="Jump to HEAD (h)" class="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium backdrop-blur transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-code-merge text-primary"></i><span class="hidden sm:inline">Jump to HEAD</span></button>
+    </div>
   </header>
   <aside id="drawer" class="pg-drawer pg-float overflow-hidden rounded-xl border bg-card/90 shadow backdrop-blur" aria-label="Panel">
     <div class="pg-drawer-head">
@@ -109,11 +163,14 @@
     <div id="drawer-legend" class="pg-drawer-legend"></div>
   </aside>
   <div id="scrim" class="pg-scrim"></div>
-  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
-  <div id="heroes" hidden class="scroll-thin absolute inset-0 z-[5] overflow-auto bg-background/70 px-4 pb-6 pt-16 backdrop-blur-sm sm:px-6 min-[900px]:pl-[428px]"></div>
+  <div id="legend" class="pg-legend pointer-events-none absolute right-4 top-[3.9rem] z-10 rounded-lg border bg-card/80 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur sm:right-6"></div>
+  <div id="roster" hidden class="scroll-thin absolute inset-0 z-[5] overflow-auto bg-background/80 backdrop-blur-sm"></div>
+  <div id="peek" hidden class="absolute inset-x-3 bottom-3 z-30 items-center gap-2 rounded-xl border bg-card/95 p-2 pl-3 shadow-lg backdrop-blur"></div>
   <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
 </div>
-<div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
+<div id="sheet-scrim" hidden></div>
+<aside id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"></aside>
+<div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[300px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
 
 <script>
 /* <pg-layout-js v1> Playground layout standard: the mobile drawer (scripts/mocks/template/playground.html).
@@ -142,87 +199,37 @@
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-
 // ================= helpers =================
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const B = { paper: '#15171b', raise: '#1d2026', muted: '#23262d', line: '#2b2f37', ink: '#e4e1d8', ink2: '#b8b5ac', fog: '#8b9099', signal: '#1fefd7', amber: '#f6c453', pink: '#e58fb0', sky: '#7cc4dc' };
-const RAMP_STOPS = ['#174d49', '#1fefd7', '#f6c453', '#e58fb0'];
-const RAMP = d3.interpolateRgbBasis(RAMP_STOPS);
 let toastTimer;
 const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
-
-// shadcn/ui-style building blocks for the panel
 const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
-const section = (title, body, icon = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}${esc(title)}</div>${body}</div>`;
+const section = (title, body, icon = '', extra = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}<span class="flex-1">${esc(title)}</span>${extra}</div>${body}</div>`;
 
-// ================= browser datastore (IndexedDB) =================
-// Data synced from an API is kept in IndexedDB, so the page reopens on the last sync;
-// bundled data in public/mocks/data/ is only the fallback. Wrap every call: storage can be blocked.
-const IDB = { name: 'inotives-template', store: 'kv' };
-function idbOpen() {
-  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-}
-async function idb(mode, fn) {
-  const db = await idbOpen();
-  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = () => no(tx.error); }); }
-  finally { db.close(); }
-}
-const store = {
-  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
-  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); } catch { /* private mode or quota */ } },
-};
-
-// ================= stage =================
-const stage = $('#stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-stage.appendChild(renderer.domElement);
-// HTML labels pinned to 3D positions; styled by .lbl, drawn in a layer over the canvas
-const labelR = new CSS2DRenderer(); labelR.domElement.className = 'labels'; stage.appendChild(labelR.domElement);
-const label = (parent, html, x, y, z, cls = '') => {
-  const el = document.createElement('div'); el.className = `lbl ${cls}`; el.innerHTML = html;
-  const o = new CSS2DObject(el); o.position.set(x, y, z); parent.add(o); return o;
-};
-const scene = new THREE.Scene();
-scene.add(new THREE.HemisphereLight('#cfe9ff', B.paper, 1.25));
-const keyLight = new THREE.DirectionalLight('#ffffff', 1.5); keyLight.position.set(-8, 16, 12); scene.add(keyLight);
-const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 300);
-camera.position.set(6, 6, 9);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
-
-// From 900px the panel floats on the left, so the view is shifted right by half its width.
-// Below 900px the panel is a drawer over the stage, so the stage uses the whole screen.
-const panelOffset = () => (innerWidth >= 900 ? ($('#drawer').offsetWidth + 24) / 2 : 0);
-const resize = () => {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h;
-  const off = panelOffset();
-  if (off) camera.setViewOffset(w, h, -off, 0, w, h); else camera.clearViewOffset();
-  camera.updateProjectionMatrix();
-};
-addEventListener('resize', resize);
-
-// ================= MCU as a git graph =================
-// Earth-616 is main (the Sacred Timeline). Films and series are commits on
-// branch lanes; crossovers are merges. Data hand-compiled from Marvel canon
-// and Avengers: Doomsday billing (Dec 2026). Positions are by release year.
+// ================= data =================
+// Earth-616 is main (the Sacred Timeline). Films and series are commits on branch lanes;
+// crossovers are merges. Lanes are listed top to bottom. Main is ink: the signal colour
+// is kept for what is selected and for HEAD.
 const BRANCHES = {
-  'earth-616':   { name: 'Earth-616 · main',        short: 'main',        y: 0,   color: '#1fefd7', note: 'The Sacred Timeline. Every MCU film since Iron Man (2008) commits here.' },
-  'earth-828':   { name: 'Earth-828 · fantastic-four', short: 'earth-828', y: 3.2, color: '#7cc4dc', note: 'Retro-future Earth of the Fantastic Four: First Steps, and of Victor von Doom\u2019s Latveria.' },
-  'earth-10005': { name: 'Earth-10005 · x-men',     short: 'earth-10005', y: -3.2, color: '#f6c453', note: 'The Fox X-Men universe, folded into the MCU by Deadpool & Wolverine.' },
-  'earth-838':   { name: 'Earth-838 · illuminati',  short: 'earth-838',   y: 6.0, color: '#e58fb0', note: 'The Illuminati\u2019s Earth, visited in Multiverse of Madness. Incursion-scarred.' },
-  'pruned':      { name: 'pruned/* · variants',     short: 'pruned',      y: -6.0, color: '#8b9099', note: 'Nexus branches the TVA pruned, What If\u2026? timelines, and Loki variants.' },
+  'earth-838':   { name: 'Earth-838',   short: 'earth-838',   sub: 'illuminati',     color: B.pink,  note: 'The Illuminati’s Earth, visited in Multiverse of Madness. Incursion-scarred.' },
+  'earth-828':   { name: 'Earth-828',   short: 'earth-828',   sub: 'fantastic four', color: B.sky,   note: 'Retro-future Earth of the Fantastic Four: First Steps, and of Victor von Doom’s Latveria.' },
+  'earth-616':   { name: 'Earth-616',   short: 'main',        sub: 'sacred timeline', color: B.ink,  note: 'The Sacred Timeline. Every MCU film since Iron Man (2008) commits here.' },
+  'earth-96283': { name: 'Earth-96283', short: 'earth-96283', sub: 'raimi spider-man', color: '#ef8a7a', note: 'Sam Raimi\u2019s Spider-Man trilogy with Tobey Maguire, 2002 to 2007. Merged into the MCU by No Way Home.' },
+  'earth-120703': { name: 'Earth-120703', short: 'earth-120703', sub: 'webb spider-man', color: '#a99cf0', note: 'Marc Webb\u2019s Amazing Spider-Man films with Andrew Garfield, 2012 and 2014. Merged into the MCU by No Way Home.' },
+  'earth-10005': { name: 'Earth-10005', short: 'earth-10005', sub: 'fox x-men',      color: B.amber, note: 'The Fox X-Men universe, folded into the MCU by Deadpool & Wolverine.' },
+  'pruned':      { name: 'pruned/*',    short: 'pruned/*',    sub: 'variants, animated',   color: B.fog,   note: 'Nexus branches the TVA pruned, the Endgame heist spurs, What If…? timelines and the animated universes.' },
 };
+const LANES = Object.keys(BRANCHES);
 // [branch, year, title, kind, note]  kind: film | series | merge | fork | future
 const COMMITS = [
   ['earth-10005',2000,'X-Men','film','Fox era begins on its own branch.'],
+  ['earth-96283',2002.4,'Spider-Man','film','Sam Raimi\u2019s first: Tobey Maguire\u2019s Peter against the Green Goblin.'],
   ['earth-10005',2003,'X2: X-Men United','film',''],
+  ['earth-96283',2004.5,'Spider-Man 2','film','Doctor Octopus, and a Peter who nearly quits.'],
+  ['earth-96283',2007.35,'Spider-Man 3','film','Sandman, Venom and the symbiote suit. Last commit on 96283 until No Way Home.'],
   ['earth-10005',2006,'X-Men: The Last Stand','film',''],
   ['earth-616',2008,'Iron Man','film','Initial commit. Tony Stark builds the MCU in a cave.'],
   ['earth-616',2008.4,'The Incredible Hulk','film',''],
@@ -232,6 +239,7 @@ const COMMITS = [
   ['earth-616',2011.4,'Captain America: The First Avenger','film','Steve Rogers, 1940s. Frozen, not deleted.'],
   ['earth-10005',2011.6,'X-Men: First Class','film','Soft reboot of the 10005 line.'],
   ['earth-616',2012,'The Avengers','merge','First big merge: six heroes, one branch.'],
+  ['earth-120703',2012.5,'The Amazing Spider-Man','film','Marc Webb\u2019s reboot: Andrew Garfield\u2019s Peter, Gwen Stacy and the Lizard.'],
   ['earth-616',2013,'Iron Man 3','film',''],
   ['earth-10005',2013.4,'The Wolverine','film',''],
   ['earth-616',2013.8,'Thor: The Dark World','film','Reality Stone. Later revisited by the time heist.'],
@@ -241,6 +249,7 @@ const COMMITS = [
   ['earth-616',2015,'Avengers: Age of Ultron','film','Ultron, Vision, Wanda. Sokovia falls.'],
   ['earth-616',2015.5,'Ant-Man','film','Quantum Realm introduced. Remember this lane.'],
   ['earth-10005',2016,'Deadpool','film',''],
+  ['earth-120703',2014.35,'The Amazing Spider-Man 2','film','Electro and the Green Goblin. Gwen Stacy dies. The planned sequels were cancelled.'],
   ['earth-616',2016.3,'Captain America: Civil War','fork','Team Cap vs Team Iron Man: main splits in two.'],
   ['earth-616',2016.8,'Doctor Strange','film','Mystic arts; the Time Stone.'],
   ['earth-10005',2016.9,'X-Men: Apocalypse','film',''],
@@ -283,23 +292,41 @@ const COMMITS = [
   ['earth-10005',2024.5,'Deadpool & Wolverine','merge','10005 merges into the MCU. Wade and Logan cross to 616\u2019s doorstep.'],
   ['earth-616',2024.7,'Agatha All Along','series','Billy Maximoff returns.'],
   ['earth-616',2025,'Captain America: Brave New World','film','Sam Wilson vs Red Hulk. Adamantium enters play.'],
+  ['earth-616',2025.17,'Daredevil: Born Again','series','Matt Murdock back in Hell\u2019s Kitchen; Wilson Fisk runs for mayor and wins.'],
   ['earth-616',2025.3,'Thunderbolts*','film','The New Avengers are assembled, asterisk and all.'],
+  ['earth-616',2025.48,'Ironheart','series','Riri Williams builds armour; the Hood brings magic. Mephisto turns up.'],
+  ['pruned',2025.73,'Marvel Zombies','series','Animated. The What If\u2026? zombie outbreak gets its own run.'],
   ['earth-828',2025.6,'The Fantastic Four: First Steps','film','Earth-828, 1960s retro-future. Galactus repelled; Franklin born. Doom watches from Latveria.'],
+  ['earth-616',2026.07,'Wonder Man','series','Simon Williams, a powered actor, in Hollywood.'],
+  ['earth-616',2026.23,'Daredevil: Born Again S2','series','Mayor Fisk\u2019s New York. Released 24 Mar 2026.'],
+  ['earth-616',2026.37,'The Punisher: One Last Kill','series','Special, May 2026 (sources differ on the day).'],
+  ['earth-616',2026.58,'Spider-Man: Brand New Day','film','Peter Parker, forgotten by everyone, starts over. Released 31 Jul 2026.'],
+  ['earth-616',2026.78,'VisionQuest','series','White Vision goes looking for who he was. Ran 13 Oct to 10 Nov 2026.'],
   ['earth-616',2026.95,'Avengers: Doomsday','merge','THE BIG MERGE. 14 months after Thunderbolts*. Avengers, Wakandans and New Avengers (616) + Fantastic Four (828) + X-Men (10005) converge against Doctor Doom. Premiered 14 Dec 2026, Intuit Dome; US release 18 Dec 2026.'],
-  ['earth-616',2027.95,'Avengers: Secret Wars','future','HEAD~? The next merge, Dec 2027. Battleworld, presumably.'],
+  // upcoming: anything after TODAY is drawn dashed. Dates as announced by Dec 2026; they can move.
+  ['pruned',2027.03,'Your Friendly Neighborhood Spider-Man S2','series','Animated, in its own universe. Due 13 Jan 2027.'],
+  ['earth-616',2027.2,'Daredevil: Born Again S3','series','The final season, expected March 2027.'],
+  ['pruned',2027.8,'Marvel Zombies: The Winter Soldier','series','Animated special, expected around Halloween 2027.'],
+  ['earth-616',2027.96,'Avengers: Secret Wars','merge','The next big merge, due 17 Dec 2027, and the end of Phase Six and the Multiverse Saga. Every branch is expected to converge; Battleworld is the comics setup, the plot is unannounced.'],
+  ['earth-616',2028.34,'X-Men (2028)','film','The MCU\u2019s own X-Men, after Secret Wars. Due 5 May 2028; Jake Schreier directing.'],
+  ['earth-616',2028.95,'Black Panther III','film','Ryan Coogler returns. Due 15 Dec 2028.'],
 ];
-// merge/fork edges: [fromCommitTitle, toCommitTitle, label]
+// Cross-lane edges, git style: [from, to, label]. A fork leaves main; a merge comes back.
 const EDGES = [
-  ['Loki S1','What If\u2026? S1\u2013S3','branching opens'],
-  ['Avengers: Endgame','Endgame heist branches','time heist'],
-  ['Earth-838 Illuminati','Doctor Strange in the Multiverse of Madness','incursion'],
-  ['Deadpool & Wolverine','Avengers: Doomsday','X-Men cross over'],
-  ['The Fantastic Four: First Steps','Avengers: Doomsday','828 converges'],
-  ['Avengers: Doomsday','Avengers: Secret Wars','next'],
+  ['Avengers: Endgame', 'Endgame heist branches', 'time heist'],
+  ['Loki S1', 'What If…? S1–S3', 'branching opens'],
+  ['What If…? S1–S3', 'Loki S2', 'Loki holds every branch'],
+  ['Earth-838 Illuminati', 'Doctor Strange in the Multiverse of Madness', 'incursion'],
+  ['The Marvels', 'Deadpool & Wolverine', 'Monica crosses over'],
+  ['Spider-Man 3', 'Spider-Man: No Way Home', 'Tobey crosses over'],
+  ['The Amazing Spider-Man 2', 'Spider-Man: No Way Home', 'Andrew crosses over'],
+  ['Deadpool & Wolverine', 'Avengers: Doomsday', 'X-Men cross over'],
+  ['The Fantastic Four: First Steps', 'Avengers: Doomsday', '828 converges'],
+  ['The Fantastic Four: First Steps', 'Avengers: Secret Wars', 'Battleworld'],
+  ['Earth-838 Illuminati', 'Avengers: Secret Wars', 'incursions end'],
 ];
 // [name, alias, actor, branch, team, status, note]
 const HEROES = [
-  ['Victor von Doom','Doctor Doom','Robert Downey Jr.','Earth-828','Latveria','returning','The Doomsday antagonist. RDJ returns, not as Tony.'],
   ['Steve Rogers','Captain America','Chris Evans','Earth-616','Avengers','returning','Retired to the past in Endgame; billed for Doomsday.'],
   ['Thor Odinson','Thor','Chris Hemsworth','Earth-616','Avengers','alive','God of Thunder, raising Love.'],
   ['Reed Richards','Mr Fantastic','Pedro Pascal','Earth-828','Fantastic Four','alive','Smartest man on 828.'],
@@ -323,6 +350,8 @@ const HEROES = [
   ['Cassie Lang','Stature','Kathryn Newton','Earth-616','Young Avengers','alive','Scott\u2019s daughter, suit of her own.'],
   ['Joaquin Torres','Falcon','Danny Ramirez','Earth-616','Avengers','alive','Sam\u2019s wingman.'],
   ['M\u2019Baku','M\u2019Baku','Winston Duke','Earth-616','Wakanda','alive','King of Wakanda.'],
+  ['Peter Parker (Raimi)','Spider-Man','Tobey Maguire','Earth-96283','Friendly neighbourhood','alive','Went home after No Way Home, back still sore.'],
+  ['Peter Parker (Webb)','Spider-Man','Andrew Garfield','Earth-120703','Friendly neighbourhood','alive','Caught MJ in No Way Home: the save he missed with Gwen.'],
   ['Kurt Wagner','Nightcrawler','Alan Cumming','Earth-10005','X-Men','returning','Bamf. Back for Doomsday.'],
   ['Ava Starr','Ghost','Hannah John-Kamen','Earth-616','New Avengers','alive','Phasing, stabilised.'],
   ['Raven Darkholme','Mystique','Rebecca Romijn','Earth-10005','X-Men','returning','Original-trilogy Mystique returns.'],
@@ -349,208 +378,712 @@ const HEROES = [
   ['Gamora','Gamora','Zoe Salda\u00f1a','Earth-616 (2014)','Ravagers','variant','2014 Gamora stayed; the original died on Vormir.'],
 ];
 const STATUS = {
-  alive:     { label: 'Alive',     cls: 'bg-primary/15 text-primary border-primary/30' },
-  dead:      { label: 'Dead',      cls: 'bg-danger/15 text-danger border-danger/30' },
-  retired:   { label: 'Retired',   cls: 'bg-muted text-muted-foreground border-border' },
-  variant:   { label: 'Variant',   cls: 'bg-amber/15 text-amber border-amber/30' },
+  alive:     { label: 'Alive',          cls: 'border-border bg-muted text-foreground' },
+  dead:      { label: 'Dead',           cls: 'bg-danger/15 text-danger border-danger/30' },
+  retired:   { label: 'Retired',        cls: 'border-border bg-transparent text-muted-foreground' },
+  variant:   { label: 'Variant',        cls: 'bg-amber/15 text-amber border-amber/30' },
   returning: { label: 'Returning in Doomsday', cls: 'bg-pink/15 text-pink border-pink/30' },
-  god:       { label: 'God of Stories', cls: 'bg-primary/15 text-primary border-primary/30' },
+  god:       { label: 'God of Stories', cls: 'bg-sky/15 text-sky border-sky/30' },
+  imprisoned: { label: 'Imprisoned',    cls: 'bg-sky/10 text-sky border-sky/30' },
+  redeemed:  { label: 'Redeemed',       cls: 'border-border bg-muted text-ink-2' },
+  unknown:   { label: 'Fate unknown',   cls: 'border-dashed border-input bg-transparent text-muted-foreground' },
 };
-const VIEWS = { graph: { name: 'Timeline graph', icon: 'fi-rr-code-branch' }, heroes: { name: 'Heroes roster', icon: 'fi-rr-users' } };
-const state = { view: 'graph', selected: null, filter: 'all', query: '' };
-const X = (year) => (year - 2014) * 1.55;
+// [name, alias, actor, branch, affiliation, status, note]
+const VILLAINS = [
+  ['Victor von Doom','Doctor Doom','Robert Downey Jr.','Earth-828','Latveria','returning','The Doomsday antagonist. RDJ returns, not as Tony.'],
+  ['Thanos','The Mad Titan','Josh Brolin','Earth-616','Black Order','dead','Beheaded by Thor in 2018; his 2014 variant was dusted by Tony’s snap.'],
+  ['Kang','He Who Remains','Jonathan Majors','TVA / all branches','Council of Kangs','dead','He Who Remains was killed by Sylvie; Kang the Conqueror was lost in the Quantum Realm.'],
+  ['Ultron','Ultron','James Spader','Earth-616','None','dead','Last body destroyed by Vision in Sokovia.'],
+  ['Johann Schmidt','Red Skull','Hugo Weaving / Ross Marquand','Earth-616','HYDRA','unknown','Last seen as the Stonekeeper on Vormir.'],
+  ['Hela','Goddess of Death','Cate Blanchett','Earth-616','Asgard','dead','Ended with Asgard, under Surtur’s sword.'],
+  ['Erik Stevens','Killmonger','Michael B. Jordan','Earth-616','Wakanda','dead','Chose death over prison at the end of Black Panther.'],
+  ['Wenwu','The Mandarin','Tony Leung','Earth-616','Ten Rings','dead','Killed by the Dweller-in-Darkness he set loose.'],
+  ['Ego','The Living Planet','Kurt Russell','Earth-616','Celestial','dead','Blown apart from the inside by Groot and Rocket’s bomb.'],
+  ['Gorr','God Butcher','Christian Bale','Earth-616','None','dead','Wished his daughter back instead of killing the gods, then died.'],
+  ['Ronan','The Accuser','Lee Pace','Earth-616','Kree','dead','Destroyed by the Power Stone, held by the Guardians.'],
+  ['Arthur Harrow','Arthur Harrow','Ethan Hawke','Earth-616','Ammit','dead','Shot by Jake Lockley in the post-credits scene.'],
+  ['Gravik','Gravik','Kingsley Ben-Adir','Earth-616','Skrull rebels','dead','Killed by G’iah in the Secret Invasion finale.'],
+  ['Cassandra Nova','Cassandra Nova','Emma Corrin','TVA / Void','The Void','dead','Disintegrated reaching into the Time Ripper.'],
+  ['Agatha Harkness','Agatha','Kathryn Hahn','Earth-616','Witches’ Road','dead','Died on the Witches’ Road and came back as a ghost.'],
+  ['Adrian Toomes','Vulture','Michael Keaton','Earth-616','Toomes’ crew','imprisoned','In prison, keeping Peter’s identity to himself.'],
+  ['Quentin Beck','Mysterio','Jake Gyllenhaal','Earth-616','None','dead','Died in London, but his doctored video outed Peter.'],
+  ['Helmut Zemo','Baron Zemo','Daniel Brühl','Earth-616','Sokovia','imprisoned','Back in the Raft after The Falcon and the Winter Soldier.'],
+  ['Thaddeus Ross','Red Hulk','Harrison Ford','Earth-616','U.S. government','imprisoned','Former President, now in the Raft by choice.'],
+  ['Samuel Sterns','The Leader','Tim Blake Nelson','Earth-616','None','imprisoned','In the Raft, warning of other worlds.'],
+  ['Wilson Fisk','Kingpin','Vincent D’Onofrio','Earth-616','City Hall','alive','Mayor of New York.'],
+  ['Valentina Allegra de Fontaine','Val','Julia Louis-Dreyfus','Earth-616','O.X.E. Group','alive','Director of the CIA turned sponsor of the New Avengers.'],
+  ['Dormammu','Dormammu','Benedict Cumberbatch','Dark Dimension','Dark Dimension','alive','Bargained with in a time loop; left Earth alone, for now.'],
+  ['Mephisto','Mephisto','Sacha Baron Cohen','Earth-616','Hell','alive','Made his MCU debut in Ironheart, dealing in souls.'],
+  ['Parker Robbins','The Hood','Anthony Ramos','Earth-616','The Hood’s crew','alive','Cloak powers on loan from Mephisto.'],
+  ['Galactus','Devourer of Worlds','Ralph Ineson','Earth-828','None','alive','Sent away from 828’s Earth, still hungry.'],
+  ['Shalla-Bal','Silver Surfer','Julia Garner','Earth-828','Herald of Galactus','redeemed','Turned on Galactus to save Earth-828.'],
+  ['Nebula','Nebula','Karen Gillan','Earth-616','Guardians','redeemed','Thanos’s daughter, now Knowhere’s keeper.'],
+  ['Emil Blonsky','Abomination','Tim Roth','Earth-616','None','redeemed','Paroled; runs a wellness retreat, he says reformed.'],
+  ['Norman Osborn','Green Goblin','Willem Dafoe','Earth-96283','Oscorp','redeemed','Cured and sent home at the end of No Way Home.'],
+  ['Otto Octavius','Doctor Octopus','Alfred Molina','Earth-96283','None','redeemed','Inhibitor chip fixed by MCU Peter; helped in the final fight.'],
+  ['Flint Marko','Sandman','Thomas Haden Church','Earth-96283','None','redeemed','Cured and sent home, hoping to see his daughter.'],
+  ['Max Dillon','Electro','Jamie Foxx','Earth-120703','None','redeemed','Cured, and liked the MCU\u2019s power better than his own.'],
+  ['Curt Connors','Lizard','Rhys Ifans','Earth-120703','Oscorp','redeemed','Cured and sent home.'],
+];
+
+// Extra detail per character: powers, a short story and key appearances by commit title.
+// The appearance list is the main ones, not every cameo. Shared by both rosters.
+const INFO = {
+  // heroes
+  'Steve Rogers': { p: 'Super-soldier serum: peak strength, speed and healing. Vibranium shield; once lifted Mjolnir.', b: 'Frozen in 1945 and thawed in 2011, he led the Avengers until the Sokovia Accords split them. After returning the stones he stayed in the past with Peggy, and passed the shield to Sam as an old man.', a: ['Captain America: The First Avenger', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Avengers: Doomsday'] },
+  'Thor Odinson': { p: 'God of Thunder: lightning, flight, Stormbreaker, a lifespan of millennia.', b: 'Lost Asgard, both parents, his brother (twice) and Jane over the saga. Last seen raising Love, the daughter Gorr wished back, in New Asgard.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Thor: Love and Thunder', 'Avengers: Doomsday'] },
+  'Reed Richards': { p: 'Stretches his body to any shape; the smartest man on his Earth.', b: 'Leader of the Fantastic Four on Earth-828, where a 1960s cosmic-ray flight gave the team their powers. Faced Galactus to protect Earth and his newborn son, Franklin. An Earth-838 Reed sat on the Illuminati.', a: ['Earth-838 Illuminati', 'The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Scott Lang': { p: 'Shrinks and grows with Pym particles; talks to ants.', b: 'An ex-con turned Ant-Man. Stranded in the Quantum Realm during the Blip, his return gave the Avengers the idea for the time heist. Fought Kang in Quantumania.', a: ['Ant-Man', 'Captain America: Civil War', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania', 'Avengers: Doomsday'] },
+  'Sam Wilson': { p: 'No serum: a vibranium wingsuit, combat training and the shield.', b: 'Steve’s wingman since The Winter Soldier. Took the shield in The Falcon and the Winter Soldier, faced Red Hulk in Brave New World, and is rebuilding the Avengers.', a: ['Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Captain America: Brave New World', 'Avengers: Doomsday'] },
+  'Yelena Belova': { p: 'Red Room training: spycraft, hand-to-hand combat, marksmanship.', b: 'Natasha’s adoptive sister. Hunted Clint for revenge in Hawkeye, then led the Thunderbolts, whom Valentina rebranded as the New Avengers.', a: ['Black Widow', 'Hawkeye', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Sue Storm': { p: 'Turns invisible and projects force fields.', b: 'Mother of Franklin Richards and the team’s anchor. Held Galactus back in First Steps.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Ben Grimm': { p: 'Rock-hide body with immense strength and durability.', b: 'Reed’s pilot and best friend, turned to orange rock by the cosmic rays. Kept his good humour anyway.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'John Walker': { p: 'Super-soldier serum; former special-forces soldier.', b: 'Named Captain America by the government, then stripped of the title after killing a man in public. Now U.S. Agent.', a: ['The Falcon and the Winter Soldier', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Remy LeBeau': { p: 'Charges objects with kinetic energy; cards and a bo staff.', b: 'A variant stranded in the Void. Channing Tatum’s long-cancelled Gambit finally reached the screen in Deadpool & Wolverine.', a: ['Deadpool & Wolverine', 'Avengers: Doomsday'] },
+  'Shang-Chi': { p: 'Master martial artist; wields the Ten Rings.', b: 'Raised by Wenwu to be an assassin. Took the rings after his father’s death; the rings sent out a signal no one has traced.', a: ['Shang-Chi', 'Avengers: Doomsday'] },
+  'Peggy Carter': { p: 'Agent and spymaster; variants include Captain Carter, who took the serum.', b: 'Co-founded S.H.I.E.L.D. and died in 2016. Steve came back to her after Endgame. A variant took the serum in What If…?, and Captain Carter sat on Earth-838’s Illuminati.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Avengers: Endgame', 'What If…? S1–S3', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
+  'Loki': { p: 'Sorcery, shapeshifting, illusions; can now move through time at will.', b: 'The 2012 Loki escaped with the Tesseract during the time heist and was caught by the TVA. At the end of Loki S2 he took the throne at the end of time, and holds every branch together.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Endgame heist branches', 'Loki S1', 'Loki S2', 'Avengers: Doomsday'] },
+  'Scott Summers': { p: 'Optic blasts, held back by ruby-quartz glasses.', b: 'The original trilogy’s Cyclops, killed off screen by Jean in The Last Stand and restored when Days of Future Past rewrote the timeline.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
+  'Johnny Storm': { p: 'Bursts into flame and flies.', b: 'The team’s hothead, who worked out the Silver Surfer’s signal in First Steps.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Bucky Barnes': { p: 'Super-soldier serum and a vibranium arm from Wakanda.', b: 'Brainwashed as the Winter Soldier for seventy years until Shuri cleared the programming. Now a congressman and one of the New Avengers.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Alexei Shostakov': { p: 'Soviet super-soldier serum; strength and a lot of talk.', b: 'Russia’s answer to Captain America, and Yelena’s adoptive father. Rejoined her for the Thunderbolts.', a: ['Black Widow', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Shuri': { p: 'Genius engineer; the heart-shaped herb made her Black Panther.', b: 'Wakanda’s chief scientist. Took the mantle after T’Challa’s death and fought Namor in Wakanda Forever.', a: ['Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
+  'Bob Reynolds': { p: 'Strength, flight, light; his dark half, the Void, swallows people into shadow.', b: 'The only survivor of the O.X.E. Sentry Project. The Thunderbolts pulled him out of the Void instead of fighting it.', a: ['Thunderbolts*', 'Avengers: Doomsday'] },
+  'Hank McCoy': { p: 'Blue fur, strength, agility and a scientist’s mind.', b: 'Kelsey Grammer’s Beast from The Last Stand, last seen in The Marvels’ post-credits scene meeting Monica Rambeau.', a: ['X-Men: The Last Stand', 'The Marvels', 'Avengers: Doomsday'] },
+  'Cassie Lang': { p: 'Her own Pym suit; shrinks and grows like her father.', b: 'Scott’s daughter, five years older after the Blip. Built a Quantum Realm satellite that dragged the family into Quantumania.', a: ['Ant-Man', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania'] },
+  'Joaquin Torres': { p: 'Pilot; flies the Falcon wings.', b: 'Air Force lieutenant who took Sam’s old wings when Sam took the shield.', a: ['The Falcon and the Winter Soldier', 'Captain America: Brave New World', 'Avengers: Doomsday'] },
+  'M’Baku': { p: 'A warrior’s strength and the Jabari tribe behind him.', b: 'Leader of the Jabari. Fought T’Challa for the throne, then fought beside him; staked his own claim at the end of Wakanda Forever.', a: ['Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
+  'Kurt Wagner': { p: 'Teleports in a puff of smoke; prehensile tail.', b: 'Alan Cumming’s Nightcrawler from X2, back after more than twenty years.', a: ['X2: X-Men United', 'Avengers: Doomsday'] },
+  'Ava Starr': { p: 'Phases through matter.', b: 'Quantum-accident survivor and S.H.I.E.L.D. experiment. Stabilised by Bill Foster, later hired by Valentina.', a: ['Ant-Man and the Wasp', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Raven Darkholme': { p: 'Shapeshifter; perfect mimicry.', b: 'Rebecca Romijn’s Mystique, Magneto’s right hand in the original trilogy.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: First Class', 'Avengers: Doomsday'] },
+  'Kate Bishop': { p: 'Archery, gymnastics and trick arrows.', b: 'Hero-worshipped Clint since the Battle of New York, then trained with him. Kamala recruited her for a new team in The Marvels.', a: ['Hawkeye', 'The Marvels'] },
+  'Namor': { p: 'Ageless; flies on winged ankles; strength enough to hold off a Panther.', b: 'King of Talokan, an underwater nation built on vibranium. Went to war with Wakanda, then struck an uneasy peace with Shuri.', a: ['Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
+  'Erik Lehnsherr': { p: 'Controls magnetic fields and every metal in them.', b: 'Ian McKellen’s Magneto, the original trilogy’s friend and foe of Charles Xavier.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
+  'Charles Xavier': { p: 'The world’s most powerful telepath.', b: 'Patrick Stewart has played several Xaviers: the 10005 one who died in Logan, and the Earth-838 Illuminati member Wanda killed. A Xavier is billed for Doomsday.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Logan', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
+  'Tony Stark': { p: 'Genius engineer in a nanotech suit of armour.', b: 'Built the first suit in a cave and founded the Avengers. Snapped the stones in Endgame and died; Morgan and Peter carry the legacy. Robert Downey Jr. now plays Doom.', a: ['Iron Man', 'Iron Man 2', 'The Avengers', 'Iron Man 3', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame'] },
+  'Natasha Romanoff': { p: 'Red Room spy; hand-to-hand combat and Widow’s Bites.', b: 'An assassin who became an Avenger to wipe the red from her ledger. Gave her life on Vormir for the Soul Stone.', a: ['Iron Man 2', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Widow'] },
+  'T’Challa': { p: 'Heart-shaped herb strength; vibranium nanite suit.', b: 'King of Wakanda who opened the country to the world. Died of an illness before Wakanda Forever, honouring Chadwick Boseman.', a: ['Captain America: Civil War', 'Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
+  'Vision': { p: 'Synthezoid: flight, phasing, density control; once powered by the Mind Stone.', b: 'Built from Ultron’s body and killed by Thanos. S.W.O.R.D. rebuilt him as White Vision, who got his memories back in WandaVision and went looking for himself in VisionQuest.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'WandaVision', 'VisionQuest'] },
+  'Wanda Maximoff': { p: 'Chaos magic: reality warping, telekinesis, mind control.', b: 'Became the Scarlet Witch through the Westview hex. Read the Darkhold, hunted America Chavez across the multiverse, then brought Mount Wundagore down on herself.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'WandaVision', 'Doctor Strange in the Multiverse of Madness'] },
+  'Stephen Strange': { p: 'Mystic arts, the Cloak of Levitation, and a third eye since the Darkhold.', b: 'Gave up the Time Stone for the one future in 14,000,605 that won. Caused an incursion in Multiverse of Madness and was recruited by Clea to fix it.', a: ['Doctor Strange', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness'] },
+  'Peter Parker': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Asked Strange to make the world forget he was Spider-Man; the spell wiped Peter from everyone’s memory. Brand New Day picks up with him starting over.', a: ['Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Spider-Man: No Way Home', 'Spider-Man: Brand New Day'] },
+  'Bruce Banner': { p: 'Gamma-powered Hulk; as Smart Hulk, Banner’s mind in Hulk’s body.', b: 'Spent years on Sakaar as Hulk, then merged the two. Snapped everyone back in Endgame, which cost him an arm, and trained his cousin Jen.', a: ['The Incredible Hulk', 'The Avengers', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'She-Hulk'] },
+  'Carol Danvers': { p: 'Photon blasts, flight, survives in space; one of the strongest heroes.', b: 'Air Force pilot given Tesseract energy, then used by the Kree. Reignited Hala’s sun in The Marvels and lost Monica to another universe doing it.', a: ['Captain Marvel', 'Avengers: Endgame', 'The Marvels'] },
+  'Clint Barton': { p: 'Archery and marksmanship; no powers at all.', b: 'Became Ronin when his family blipped. Retired again after training Kate Bishop in Hawkeye.', a: ['Thor', 'The Avengers', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Endgame', 'Hawkeye'] },
+  'Wade Wilson': { p: 'Healing factor, katanas, and he knows he is in a film.', b: 'Merc with a mouth from the Fox universe. The TVA pulled him in; he saved his world with a Wolverine variant in Deadpool & Wolverine.', a: ['X-Men Origins: Wolverine', 'Deadpool', 'Deadpool 2', 'Deadpool & Wolverine'] },
+  'Logan': { p: 'Healing factor, adamantium skeleton and claws.', b: 'The 10005 Logan died in Logan. Deadpool recruited a variant, the worst Wolverine, from a world where he let the X-Men die.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men Origins: Wolverine', 'The Wolverine', 'X-Men: Days of Future Past', 'Logan', 'Deadpool & Wolverine'] },
+  'Kamala Khan': { p: 'Hard-light constructs through her great-grandmother’s bangle; a mutant gene.', b: 'Jersey City’s Avengers superfan who became one of them. Started recruiting the Young Avengers in The Marvels.', a: ['Ms. Marvel', 'The Marvels'] },
+  'Monica Rambeau': { p: 'Sees and absorbs energy across the spectrum; phases through matter.', b: 'Carol’s goddaughter, powered by passing through the Westview hex. Stranded in the X-Men universe at the end of The Marvels.', a: ['Captain Marvel', 'WandaVision', 'The Marvels'] },
+  'Rocket': { p: 'Engineering genius and very large guns.', b: 'A raccoon experimented on by the High Evolutionary. Led the Guardians after Peter Quill went home.', a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Thor: Love and Thunder', 'Guardians of the Galaxy Vol. 3'] },
+  'Nick Fury': { p: 'Spymaster; no powers, many secrets.', b: 'Built the Avengers Initiative, dusted in the Snap and spent years on a Skrull space station. Runs S.A.B.E.R. in orbit.', a: ['Iron Man', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain Marvel', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Secret Invasion', 'The Marvels'] },
+  'Gamora': { p: 'Trained by Thanos; the deadliest woman in the galaxy.', b: 'The original was thrown from the cliff on Vormir. A 2014 variant came forward in Endgame, has no memory of the Guardians, and joined the Ravagers.', a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Guardians of the Galaxy Vol. 3'] },
+  // villains
+  'Victor von Doom': { p: 'Genius inventor in armour; a sorcerer in the comics.', b: 'Ruler of Latveria, first glimpsed in First Steps’ mid-credits scene, with baby Franklin Richards. The antagonist of Doomsday, played by Robert Downey Jr. six years after Tony Stark’s death.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Thanos': { p: 'Titan strength, a double-edged sword, and the Infinity Gauntlet.', b: 'Collected all six stones and snapped away half of all life. Thor killed him five years later; his 2014 variant came forward through time and was dusted by Tony.', a: ['The Avengers', 'Guardians of the Galaxy', 'Avengers: Age of Ultron', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
+  'Kang': { p: 'Time travel and future technology; countless variants.', b: 'He Who Remains kept the Sacred Timeline pruned until Sylvie killed him. Kang the Conqueror lost to Scott Lang in the Quantum Realm. Marvel dropped the actor in Dec 2023 and made Doom the saga’s villain.', a: ['Loki S1', 'Ant-Man and the Wasp: Quantumania', 'Loki S2'] },
+  'Ultron': { p: 'An AI that jumps between bodies and networks; vibranium chassis.', b: 'Built by Tony and Bruce from the Mind Stone to protect the world, he decided the world needed ending. Vision destroyed the last copy in Sokovia.', a: ['Avengers: Age of Ultron', 'What If…? S1–S3'] },
+  'Johann Schmidt': { p: 'Early serum strength; obsessed with the Tesseract.', b: 'HYDRA’s founder, flung to Vormir by the Tesseract in 1945 to guard the Soul Stone. Nobody has said what became of him once the stone was returned.', a: ['Captain America: The First Avenger', 'Avengers: Infinity War', 'Avengers: Endgame'] },
+  'Hela': { p: 'Goddess of Death: summons blades, draws power from Asgard.', b: 'Odin’s firstborn, locked away and erased from history. Took Asgard back, and was stopped only by destroying it.', a: ['Thor: Ragnarok'] },
+  'Erik Stevens': { p: 'Black-ops soldier; took the herb and the Panther suit.', b: 'T’Challa’s cousin, raised in Oakland. Won the throne by ritual combat and lost it in a fight under the mines.', a: ['Black Panther', 'What If…? S1–S3', 'Black Panther: Wakanda Forever'] },
+  'Wenwu': { p: 'The Ten Rings gave him a thousand years of life.', b: 'Head of the Ten Rings and father of Shang-Chi and Xialing. Grief led him to free the Dweller-in-Darkness, which killed him.', a: ['Shang-Chi'] },
+  'Ego': { p: 'A Celestial; a planet with a body.', b: 'Peter Quill’s father, who planted seedlings to remake every world as himself. Killed from the inside.', a: ['Guardians of the Galaxy Vol. 2'] },
+  'Gorr': { p: 'The Necrosword, which kills gods and spawns shadow monsters.', b: 'Lost his daughter while his god laughed, and took up the Necrosword. At Eternity he asked for her back instead.', a: ['Thor: Love and Thunder'] },
+  'Ronan': { p: 'Kree warrior; held the Power Stone for a while.', b: 'Thanos’s ally, then his rival. The Guardians took the stone from him on Xandar.', a: ['Guardians of the Galaxy', 'Captain Marvel'] },
+  'Arthur Harrow': { p: 'Avatar of the goddess Ammit; judges people before they act.', b: 'Former avatar of Khonshu who tried to free Ammit and judge the world in advance.', a: ['Moon Knight'] },
+  'Gravik': { p: 'Skrull shapeshifting plus DNA harvested from Avengers.', b: 'Led a Skrull rebellion against humans, feeling abandoned by Fury and Talos.', a: ['Secret Invasion'] },
+  'Cassandra Nova': { p: 'Telepathy rivalling Xavier’s; reaches into heads, literally.', b: 'Charles Xavier’s twin, ruling the Void at the end of time.', a: ['Deadpool & Wolverine'] },
+  'Agatha Harkness': { p: 'Witchcraft; drains the power of other witches.', b: 'Hid in Westview to steal Wanda’s power. Walked the Witches’ Road with Billy Maximoff, died, and came back as a ghost.', a: ['WandaVision', 'Agatha All Along'] },
+  'Adrian Toomes': { p: 'Winged flight suit built from Chitauri salvage.', b: 'Salvage contractor turned arms dealer. Worked out Peter was Spider-Man and kept it to himself in prison.', a: ['Spider-Man: Homecoming'] },
+  'Quentin Beck': { p: 'Illusions with Stark drone tech.', b: 'Ex-Stark employee who faked the Elementals to become a hero. His last video named Peter Parker as Spider-Man.', a: ['Spider-Man: Far From Home'] },
+  'Helmut Zemo': { p: 'Planning, patience, and a lot of money.', b: 'Split the Avengers to avenge his family in Sokovia. Helped Sam and Bucky, killed the last super-soldiers, and went back to the Raft.', a: ['Captain America: Civil War', 'The Falcon and the Winter Soldier'] },
+  'Thaddeus Ross': { p: 'As Red Hulk, Hulk-level strength and heat.', b: 'General, Secretary of State, then President. Sterns’ pills turned him into Red Hulk; he chose the Raft afterwards. Played by William Hurt until 2022.', a: ['The Incredible Hulk', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Captain America: Brave New World'] },
+  'Samuel Sterns': { p: 'A gamma-boosted brain that sees moves ahead.', b: 'The scientist whose Banner blood sample mutated him. Spent years building Ross’s downfall.', a: ['The Incredible Hulk', 'Captain America: Brave New World'] },
+  'Wilson Fisk': { p: 'Brute strength and a city’s worth of money.', b: 'Crime lord who survived Echo’s bullet, ran for mayor of New York and won.', a: ['Hawkeye', 'Echo', 'Daredevil: Born Again', 'Daredevil: Born Again S2', 'Daredevil: Born Again S3'] },
+  'Valentina Allegra de Fontaine': { p: 'Money, the CIA and a phone full of assets.', b: 'Recruited U.S. Agent and Yelena, then built the Sentry. Ended up sponsoring the New Avengers.', a: ['The Falcon and the Winter Soldier', 'Black Widow', 'Black Panther: Wakanda Forever', 'Thunderbolts*'] },
+  'Dormammu': { p: 'Ruler of the Dark Dimension, outside time.', b: 'Agreed to leave Earth after Strange trapped him in a time loop.', a: ['Doctor Strange'] },
+  'Mephisto': { p: 'Deals for souls; reshapes reality inside his bargains.', b: 'Long rumoured, finally on screen in Ironheart.', a: ['Ironheart'] },
+  'Parker Robbins': { p: 'A hooded cloak that turns him invisible and lets him fly.', b: 'Riri Williams’ crime boss turned rival, powered by a deal with Mephisto.', a: ['Ironheart'] },
+  'Galactus': { p: 'A cosmic being who eats planets.', b: 'Came for Earth-828 and wanted Franklin Richards to inherit his hunger. The Fantastic Four sent him away.', a: ['The Fantastic Four: First Steps'] },
+  'Shalla-Bal': { p: 'Power Cosmic: light speed, a board, energy blasts.', b: 'Gave herself to Galactus to save her own world, then turned on him to save Earth-828.', a: ['The Fantastic Four: First Steps'] },
+  'Nebula': { p: 'Cybernetic body, Thanos’ training.', b: 'Tortured by Thanos, made peace with Gamora, helped undo the Snap. Stayed to rebuild Knowhere.', a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Guardians of the Galaxy Vol. 3'] },
+  'Emil Blonsky': { p: 'Gamma strength as the Abomination.', b: 'Fought Hulk across Harlem in 2008. Paroled in She-Hulk with a wellness retreat and seven soulmates.', a: ['The Incredible Hulk', 'Shang-Chi', 'She-Hulk'] },
+  'Norman Osborn': { p: 'Goblin serum strength, a glider and pumpkin bombs.', b: 'Died on his own glider in 2002. Pulled out of that fight by Strange’s broken spell, he killed Aunt May in No Way Home, then was cured and sent home.', a: ['Spider-Man', 'Spider-Man: No Way Home'] },
+  'Otto Octavius': { p: 'Four AI-driven mechanical arms fused to his spine.', b: 'A fusion scientist whose arms took over his mind after the accident. Pulled from the moment before his death in Spider-Man 2; in No Way Home he got his mind back and switched sides.', a: ['Spider-Man 2', 'Spider-Man: No Way Home'] },
+  'Flint Marko': { p: 'A body of sand: shapeshifts, grows, scatters.', b: 'An escaped convict who fell into a particle test. Also linked to Uncle Ben\u2019s death, which Peter forgave in Spider-Man 3.', a: ['Spider-Man 3', 'Spider-Man: No Way Home'] },
+  'Max Dillon': { p: 'Generates and controls electricity; becomes electricity.', b: 'An overlooked Oscorp electrician turned living current. Pulled from his death in The Amazing Spider-Man 2.', a: ['The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
+  'Curt Connors': { p: 'Lizard strength and regeneration from a cross-species serum.', b: 'An Oscorp scientist who tried to regrow his arm and turned into the Lizard. Already cured in his own film; turned again for No Way Home.', a: ['The Amazing Spider-Man', 'Spider-Man: No Way Home'] },
+  'Peter Parker (Raimi)': { p: 'Spider strength, agility and sense; organic web-shooters.', b: 'Lost Uncle Ben, then fought the Goblin, Doc Ock, Sandman and Venom across three films. Older in No Way Home, with a bad back and good advice.', a: ['Spider-Man', 'Spider-Man 2', 'Spider-Man 3', 'Spider-Man: No Way Home'] },
+  'Peter Parker (Webb)': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Lost Gwen Stacy at the end of The Amazing Spider-Man 2 and stopped pulling punches. In No Way Home he got the save he missed.', a: ['The Amazing Spider-Man', 'The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
+};
+
+const heroBranch = (s) => (s.startsWith('Earth-96283') ? 'earth-96283' : s.startsWith('Earth-120703') ? 'earth-120703' : s.startsWith('Earth-10005') ? 'earth-10005' : s.startsWith('Earth-828') ? 'earth-828' : s.startsWith('Earth-838') ? 'earth-838' : s.startsWith('TVA') ? 'pruned' : 'earth-616');
 const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
 
-let group = new THREE.Group(); scene.add(group);
-const nodes = [];
-const byTitle = {};
-function build() {
-  scene.remove(group);
-  group.traverse((o) => { if (o.element instanceof Element) o.element.remove(); o.geometry?.dispose(); o.material?.dispose(); });
-  group = new THREE.Group(); scene.add(group); nodes.length = 0;
-  // branch lanes
-  for (const [id, b] of Object.entries(BRANCHES)) {
-    const pts = COMMITS.filter((c) => c[0] === id).map((c) => new THREE.Vector3(X(c[1]), b.y, 0));
-    if (pts.length > 1) {
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, id === 'earth-616' ? 0.055 : 0.04, 8),
-        new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4, emissive: b.color, emissiveIntensity: id === 'earth-616' ? 0.35 : 0.18 }));
-      group.add(tube);
-    }
-    label(group, `<span style="color:${b.color};font-weight:600">${esc(b.name)}</span>`, X(1999.2), b.y + 0.45, 0);
-  }
-  // commits
-  COMMITS.forEach((c, i) => {
-    const [branch, year, title, kind, note] = c;
-    const b = BRANCHES[branch];
-    const big = kind === 'merge';
-    const geo = kind === 'future' ? new THREE.OctahedronGeometry(0.34) : new THREE.SphereGeometry(big ? 0.30 : 0.19, 20, 14);
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-      color: kind === 'future' ? '#15171b' : b.color, roughness: 0.35,
-      emissive: b.color, emissiveIntensity: big ? 0.75 : 0.3,
-      wireframe: kind === 'future',
-    }));
-    m.position.set(X(year), b.y, 0);
-    m.userData = { i, branch, year, title, kind, note };
-    group.add(m); nodes.push(m); byTitle[title] = m;
-    if (big || kind === 'future' || title.includes('Doomsday')) {
-      label(group, `<b class="text-foreground">${esc(title)}</b><br><span class="font-mono">${Math.floor(year)} · ${esc(b.short)}</span>`, X(year), b.y + (b.y >= 0 ? 0.85 : -0.85), 0);
-    }
-  });
-  // merge / fork edges
-  for (const [from, to, lbl] of EDGES) {
-    const a = byTitle[from], z = byTitle[to];
-    if (!a || !z) continue;
-    const mid = a.position.clone().add(z.position).multiplyScalar(0.5); mid.z = 1.6;
-    const curve = new THREE.QuadraticBezierCurve3(a.position.clone(), mid, z.position.clone());
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),
-      new THREE.LineDashedMaterial({ color: '#e58fb0', dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: 0.85 }));
-    line.computeLineDistances(); group.add(line);
-    const p = curve.getPoint(0.5);
-    label(group, `<span style="color:#e58fb0">${esc(lbl)}</span>`, p.x, p.y, p.z);
-  }
-  // year axis
-  for (let y = 2000; y <= 2027; y += 4) {
-    label(group, `<span class="font-mono">${y}</span>`, X(y), -8.2, 0);
-    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(y), -7.6, -0.4), new THREE.Vector3(X(y), 7.6, -0.4)]);
-    group.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: B.line, transparent: true, opacity: 0.35 })));
-  }
-  $('#legend').innerHTML = `<div class="mb-1 font-medium text-foreground">Branches</div>` +
-    Object.values(BRANCHES).map((b) => `<div class="flex items-center gap-1.5"><span class="inline-block size-2 rounded-full" style="background:${b.color}"></span>${esc(b.name)}</div>`).join('') +
-    `<div class="mt-1.5 border-t pt-1.5">Big node = merge · dashed pink = crossover<br>Drag to orbit · scroll to zoom · click a commit</div>`;
-  renderPanel();
+// commit objects, chronological; lane neighbours and cross-lane edges resolved once
+const TODAY = 2026 + 348 / 365;   // 15 Dec 2026: commits after this are upcoming
+const commits = COMMITS.map(([branch, year, title, kind, note], i) => ({ i, branch, year, title, kind, note, upcoming: year > TODAY, sha: hash(title), parents: [], children: [] }))
+  .sort((a, b) => a.year - b.year);
+commits.forEach((c, i) => { c.i = i; });
+const byTitle = Object.fromEntries(commits.map((c) => [c.title, c]));
+const laneCommits = Object.fromEntries(LANES.map((l) => [l, commits.filter((c) => c.branch === l)]));
+for (const list of Object.values(laneCommits)) list.forEach((c, k) => { if (k) { c.parents.push(list[k - 1]); list[k - 1].children.push(c); } });
+const edges = EDGES.map(([f, t, label]) => ({ from: byTitle[f], to: byTitle[t], label })).filter((e) => e.from && e.to);
+edges.forEach((e) => { e.to.parents.push(e.from); e.from.children.push(e.to); });
+const HEAD = byTitle['Avengers: Doomsday'], NEXT = byTitle['Avengers: Secret Wars'];
+const MAJOR = new Set(['merge', 'fork']);
+
+// ================= state =================
+const VIEWS = { graph: { name: 'Timeline graph', icon: 'fi-rr-code-branch' }, heroes: { name: 'Heroes', icon: 'fi-rr-users' }, villains: { name: 'Villains', icon: 'fi-rr-skull' } };
+const state = { view: 'graph', selected: null, hover: null, branch: null, query: '', filter: 'all', heroBranch: 'all', heroQuery: '' };
+const matches = (c) => !state.query || `${c.title} ${c.sha} ${c.note} ${BRANCHES[c.branch].short}`.toLowerCase().includes(state.query.toLowerCase());
+
+// ================= graph =================
+const svg = d3.select('#graph');
+const defs = svg.append('defs');
+const fade = defs.append('linearGradient').attr('id', 'gutter-fade');
+fade.append('stop').attr('offset', '0%').attr('stop-color', B.paper).attr('stop-opacity', 0.96);
+fade.append('stop').attr('offset', '78%').attr('stop-color', B.paper).attr('stop-opacity', 0.9);
+fade.append('stop').attr('offset', '100%').attr('stop-color', B.paper).attr('stop-opacity', 0);
+const clip = defs.append('clipPath').attr('id', 'plot-clip').append('rect');
+const gGrid = svg.append('g').attr('class', 'grid').attr('clip-path', 'url(#plot-clip)');
+const gToday = svg.append('g').attr('class', 'today').attr('clip-path', 'url(#plot-clip)');
+gToday.append('rect'); gToday.append('line'); gToday.append('text').attr('class', 'mono').attr('dy', '0.35em');
+const gPlot = svg.append('g').attr('class', reduceMotion ? '' : 'intro').attr('clip-path', 'url(#plot-clip)');
+const gLanes = gPlot.append('g'), gEdges = gPlot.append('g'), gLabels = gPlot.append('g'), gNodes = gPlot.append('g'), gRefs = gPlot.append('g');
+const gRuler = svg.append('g');
+const gGutter = svg.append('g');
+
+const L = { w: 0, h: 0, left: 0, gutter: 118, top: 92, bottom: 44, laneY: {} };
+const DOMAIN = [1999.2, 2029.5];
+const x0 = d3.scaleLinear().domain(DOMAIN);
+let xs = x0.copy(), T = d3.zoomIdentity;
+const zoom = d3.zoom().scaleExtent([1, 16])
+  .filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button)
+  .on('zoom', (e) => { T = e.transform; xs = T.rescaleX(x0); render(); });
+svg.call(zoom).on('dblclick.zoom', null);
+
+function layout() {
+  const r = $('#stage').getBoundingClientRect();
+  L.w = r.width; L.h = r.height;
+  L.left = innerWidth >= 900 ? $('#drawer').offsetWidth + 24 + 24 : 0;
+  L.gutter = innerWidth >= 640 ? 118 : 92;
+  const plotTop = L.top + 24, plotBottom = L.h - L.bottom - 30;
+  const gap = Math.max(48, Math.min(104, (plotBottom - plotTop) / (LANES.length - 1)));
+  const mid = (plotTop + plotBottom) / 2;
+  LANES.forEach((l, k) => { L.laneY[l] = mid + (k - (LANES.length - 1) / 2) * gap; });
+  x0.range([L.left + L.gutter + 24, L.w - (innerWidth >= 640 ? 150 : 60)]);
+  zoom.extent([[L.left, 0], [L.w, L.h]]).translateExtent([[L.left, 0], [L.w, L.h]]);
+  xs = T.rescaleX(x0);
 }
-function commitCard(c) {
+const px = (c) => xs(c.year), py = (c) => L.laneY[c.branch];
+const radius = (c) => (c === HEAD || c === NEXT ? 8 : c.kind === 'merge' ? 6.5 : c.kind === 'fork' ? 5.5 : 4.5);
+// git-style connector: leave horizontally, bend, arrive horizontally
+const connector = (a, b) => {
+  const x1 = px(a), y1 = py(a), x2 = px(b), y2 = py(b), dx = Math.max(24, (x2 - x1) * 0.5);
+  return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+};
+
+function build() {
+  // lanes, one path per branch, from its first to last commit
+  gLanes.selectAll('path.lane').data(LANES.filter((l) => laneCommits[l].length > 1)).join('path')
+    .attr('class', 'lane').attr('pathLength', 1)
+    .attr('stroke', (l) => BRANCHES[l].color).attr('stroke-width', (l) => (l === 'earth-616' ? 3 : 2.2)).attr('stroke-opacity', (l) => (l === 'earth-616' ? 0.9 : 0.7));
+  gLanes.selectAll('path.lane-future').data(LANES.filter((l) => laneCommits[l].some((c) => c.upcoming))).join('path').attr('class', 'lane-future').attr('stroke', (l) => BRANCHES[l].color);
+  gEdges.selectAll('path.edge').data(edges).join('path').attr('class', 'edge').attr('pathLength', 1)
+    .attr('stroke', (e) => BRANCHES[e.from.branch === 'earth-616' ? e.to.branch : e.from.branch].color).attr('stroke-opacity', 0.75)
+    .attr('stroke-dasharray', (e) => (e.to.upcoming ? '5 6' : null));
+  gEdges.selectAll('text.edge-label').data(edges).join('text').attr('class', 'edge-label mono')
+    .attr('fill', (e) => BRANCHES[e.from.branch === 'earth-616' ? e.to.branch : e.from.branch].color).attr('text-anchor', 'middle').text((e) => e.label);
+
+  const node = gNodes.selectAll('g.commit').data(commits, (c) => c.title).join((en) => {
+    const g = en.append('g').attr('class', 'commit').attr('role', 'button');
+    g.append('circle').attr('class', 'hit').attr('r', 13);
+    g.filter((c) => c === HEAD).append('circle').attr('class', 'head-ring').attr('r', 15);
+    g.append('circle').attr('class', 'dot');
+    return g;
+  });
+  node.style('--d', (c) => `${0.25 + (c.i / commits.length) * 0.9}s`);
+  node.select('.dot').attr('r', radius)
+    .attr('fill', (c) => (c.upcoming || c.kind === 'series' ? B.paper : BRANCHES[c.branch].color))
+    .attr('stroke', (c) => (c === HEAD ? B.signal : BRANCHES[c.branch].color))
+    .attr('stroke-width', (c) => (c.upcoming ? (c.kind === 'merge' ? 2.5 : 1.6) : c.kind === 'series' ? 2 : c === HEAD ? 3 : c.kind === 'merge' ? 2.5 : 0))
+    .attr('stroke-dasharray', (c) => (c.upcoming ? (c.kind === 'merge' ? '4 3' : '2 2.5') : null));
+  node.on('pointerenter', (e, c) => { state.hover = c; showTip(e, c); paint(); })
+    .on('pointermove', (e, c) => showTip(e, c))
+    .on('pointerleave', () => { state.hover = null; $('#tip').hidden = true; paint(); })
+    .on('click', (e, c) => { e.stopPropagation(); select(c, { pan: false }); });
+
+  gNodes.selectAll('circle.sel-ring').data([0]).join('circle').attr('class', 'sel-ring').attr('r', 0);
+  gLabels.selectAll('text.title').data(commits, (c) => c.title).join('text')
+    .attr('class', (c) => `title${MAJOR.has(c.kind) ? ' major' : ''}${c.upcoming ? ' upcoming' : ''}`).style('--d', (c) => `${0.4 + (c.i / commits.length) * 0.9}s`).text((c) => c.title);
+
+  // refs: branch tips and HEAD, like git log --decorate
+  const refs = [{ c: HEAD, text: 'HEAD -> main', color: B.signal, above: true }];
+  for (const l of LANES) if (l !== 'earth-616') { const list = laneCommits[l].filter((c) => !c.upcoming); refs.push({ c: list[list.length - 1], text: BRANCHES[l].short, color: BRANCHES[l].color }); }
+  const ref = gRefs.selectAll('g.ref').data(refs).join((en) => { const g = en.append('g').attr('class', 'ref'); g.append('rect').attr('rx', 4); g.append('text').attr('class', 'mono').attr('dy', '0.35em'); return g; });
+  ref.style('--d', '1.5s');
+  ref.select('text').text((r) => r.text).attr('fill', (r) => r.color).attr('x', 7);
+  ref.select('rect').attr('stroke', (r) => r.color).attr('stroke-opacity', 0.6).attr('height', 18).attr('y', -9)
+    .attr('width', (r) => r.text.length * 6.35 + 14);
+
+  // gutter: branch names pinned at the left edge of the free area; click to select a branch
+  gGutter.selectAll('rect.gutter-bg').data([0]).join('rect').attr('class', 'gutter-bg');
+  const gl = gGutter.selectAll('g.gutter-lane').data(LANES).join((en) => {
+    const g = en.append('g').attr('class', 'gutter-lane').attr('role', 'button');
+    g.append('rect').attr('fill', 'transparent').attr('x', -6).attr('y', -18).attr('height', 34);
+    g.append('text').attr('class', 'gl-name mono');
+    g.append('text').attr('class', 'gl-sub').attr('dy', 13);
+    return g;
+  });
+  gl.select('.gl-name').text((l) => BRANCHES[l].short).attr('fill', (l) => BRANCHES[l].color);
+  gl.select('.gl-sub').text((l) => BRANCHES[l].sub);
+  gl.on('click', (e, l) => { e.stopPropagation(); toggleBranch(l); });
+  gRuler.selectAll('rect.ruler-bg').data([0]).join('rect').attr('class', 'ruler-bg');
+
+  svg.on('click', () => { if (state.selected) select(null); });
+  setTimeout(() => gPlot.attr('class', ''), 2600);
+}
+
+function render() {
+  const yTop = L.top + 4, yBot = L.h - L.bottom;
+  clip.attr('x', L.left + L.gutter + 8).attr('y', 0).attr('width', Math.max(0, L.w - L.left - L.gutter - 8)).attr('height', L.h);
+  // year grid and ruler
+  const span = xs.domain()[1] - xs.domain()[0];
+  const step = span > 22 ? 4 : span > 10 ? 2 : 1;
+  const years = d3.range(Math.ceil(xs.domain()[0] / step) * step, xs.domain()[1], step).filter((y) => xs(y) > L.left + L.gutter - 4);
+  gRuler.select('.ruler-bg').attr('x', L.left).attr('y', yBot - 4).attr('width', L.w - L.left).attr('height', L.bottom + 4);
+  gGrid.selectAll('line.yr').data(years, (y) => y).join('line').attr('class', 'yr')
+    .attr('x1', (y) => xs(y)).attr('x2', (y) => xs(y)).attr('y1', yTop + 30).attr('y2', yBot - 6);
+  gRuler.selectAll('text.yr').data(years, (y) => y).join('text').attr('class', 'yr mono').attr('text-anchor', 'middle')
+    .attr('x', (y) => xs(y)).attr('y', yBot + 16).text((y) => y);
+
+  gLanes.selectAll('path.lane').attr('d', (l) => {
+    const list = laneCommits[l].filter((c) => !c.upcoming);
+    return `M${px(list[0])},${L.laneY[l]} H${px(list[list.length - 1])}`;
+  });
+  gLanes.selectAll('path.lane-future').attr('d', (l) => {
+    const list = laneCommits[l], last = list.filter((c) => !c.upcoming).pop() || list.find((c) => c.upcoming);
+    return `M${px(last)},${L.laneY[l]} H${px(list[list.length - 1])}`;
+  });
+  const tx = xs(TODAY);
+  gToday.select('rect').attr('x', tx).attr('y', yTop + 22).attr('width', Math.max(0, L.w - tx)).attr('height', yBot - yTop - 28);
+  gToday.select('line').attr('x1', tx).attr('x2', tx).attr('y1', yTop + 22).attr('y2', yBot - 6);
+  gToday.select('text').attr('x', tx + 6).attr('y', yTop + 32).text('today, 15 Dec 2026 · upcoming →');
+  gEdges.selectAll('path.edge').attr('d', (e) => connector(e.from, e.to));
+  gEdges.selectAll('text.edge-label').attr('x', (e) => (px(e.from) + px(e.to)) / 2).attr('y', (e) => (py(e.from) + py(e.to)) / 2 - 6);
+  gNodes.selectAll('g.commit').attr('transform', (c) => `translate(${px(c)},${py(c)})`)
+    .attr('aria-label', (c) => `${c.title}, ${Math.floor(c.year)}, ${BRANCHES[c.branch].short}`);
+  gRefs.selectAll('g.ref').attr('transform', (r) => (r.above
+    ? `translate(${px(r.c) + 12 - (r.text.length * 6.35 + 14)},${py(r.c) - 30})`
+    : `translate(${px(r.c) + radius(r.c) + 8},${py(r.c)})`));
+  placeTitles();
+
+  const gx = L.left;
+  gGutter.select('.gutter-bg').attr('x', gx).attr('y', 0).attr('width', L.gutter + 28).attr('height', L.h);
+  gGutter.selectAll('g.gutter-lane').select('rect').attr('width', L.gutter);
+  gGutter.selectAll('g.gutter-lane').attr('transform', (l) => `translate(${gx + (innerWidth >= 640 ? 24 : 12)},${L.laneY[l] - 2})`);
+  paint();
+}
+
+// Commit titles appear as space allows: majors first, then the rest in order; each title tries
+// below its dot, then above, and is dropped if it would overlap a title already placed.
+function placeTitles() {
+  const placed = { below: {}, above: {} };
+  const sel = state.selected;
+  const order = [...commits].sort((a, b) => (b === sel) - (a === sel) || (b === HEAD) - (a === HEAD) || (b === NEXT) - (a === NEXT) || MAJOR.has(b.kind) - MAJOR.has(a.kind) || a.year - b.year);
+  const cw = (c) => c.title.length * (MAJOR.has(c.kind) ? 6.4 : 5.7) + 10;
+  placed.above[HEAD.branch] = [[px(HEAD) + 12 - (12 * 6.35 + 14) - 4, px(HEAD) + 16]];
+  // Secret Wars reads from its dot rightwards, so it can sit beside HEAD's ref and title
+  const anchorStart = (c) => c === NEXT;
+  const fits = (lane, side, x1, x2) => !(placed[side][lane] || []).some(([a, b]) => x1 < b && x2 > a);
+  const show = new Map();
+  for (const c of order) {
+    const x = px(c), w = cw(c), x1 = anchorStart(c) ? x - 8 : x - w / 2, x2 = x1 + w;
+    if (x < L.left + L.gutter + 10 || x > L.w + 40) continue;
+    if (x1 < L.left + L.gutter + 4) continue;
+    const sides = c === HEAD ? ['below'] : ['below', 'above'];
+    for (const side of sides) {
+      if (fits(c.branch, side, x1, x2)) { (placed[side][c.branch] ||= []).push([x1, x2]); show.set(c, side); break; }
+    }
+  }
+  gLabels.selectAll('text.title')
+    .attr('display', (c) => (show.has(c) ? null : 'none'))
+    .attr('text-anchor', (c) => (anchorStart(c) ? 'start' : 'middle'))
+    .attr('x', (c) => (anchorStart(c) ? px(c) - 8 : px(c)))
+    .attr('y', (c) => py(c) + (show.get(c) === 'above' ? -radius(c) - 9 : radius(c) + 16))
+    .classed('sel', (c) => c === sel);
+}
+
+// highlight: hover or selection lights a commit and its direct parents/children
+function paint() {
+  const focus = state.hover || state.selected;
+  const near = focus ? new Set([focus, ...focus.parents, ...focus.children]) : null;
+  const dimC = (c) => (state.branch && c.branch !== state.branch) || !matches(c) || (near && !near.has(c) && state.hover);
+  gNodes.selectAll('g.commit').classed('dim', dimC).select('.dot').attr('r', (c) => radius(c) + (c === state.hover ? 2 : 0));
+  gLabels.selectAll('text.title').classed('dim', dimC);
+  gRefs.selectAll('g.ref').classed('dim', (r) => state.branch && r.c.branch !== state.branch);
+  gEdges.selectAll('path.edge')
+    .classed('dim', (e) => (state.branch && e.from.branch !== state.branch && e.to.branch !== state.branch) || (focus && state.hover && e.from !== focus && e.to !== focus))
+    .attr('stroke-width', (e) => (focus && (e.from === focus || e.to === focus) ? 3.5 : 2))
+    .attr('stroke-opacity', (e) => (focus && (e.from === focus || e.to === focus) ? 1 : 0.75));
+  gEdges.selectAll('text.edge-label').classed('on', (e) => focus && (e.from === focus || e.to === focus));
+  gLanes.selectAll('path.lane').attr('stroke-opacity', (l) => (state.branch && l !== state.branch ? 0.15 : l === 'earth-616' ? 0.9 : 0.7));
+  gGutter.selectAll('g.gutter-lane').attr('opacity', (l) => (state.branch && l !== state.branch ? 0.4 : 1));
+  const s = state.selected;
+  gNodes.select('circle.sel-ring').attr('r', s ? radius(s) + 6 : 0).attr('cx', s ? px(s) : 0).attr('cy', s ? py(s) : 0).raise();
+}
+
+function showTip(e, c) {
+  if (e.pointerType && e.pointerType !== 'mouse') return;
+  const b = BRANCHES[c.branch], tip = $('#tip');
+  tip.innerHTML = `<div class="font-mono text-[10.5px] text-muted-foreground"><span style="color:${b.color}">${esc(b.short)}</span> ${c.sha} · ${Math.floor(c.year)}</div><div class="font-semibold">${esc(c.title)}</div>${c.note ? `<div class="mt-0.5 text-muted-foreground">${esc(c.note.length > 110 ? `${c.note.slice(0, 108)}…` : c.note)}</div>` : ''}`;
+  tip.hidden = false;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 16;
+  tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+}
+
+// ---- camera ----
+const dur = (ms) => (reduceMotion ? 0 : ms);
+function frameYears(a, b, ms = 650) {
+  const r0 = x0(a), r1 = x0(b), [R0, R1] = x0.range();
+  const k = Math.max(1, Math.min(16, (R1 - R0) / (r1 - r0)));
+  svg.transition().duration(dur(ms)).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(R0 - k * r0, 0).scale(k));
+}
+function centreOn(c, minK = 0) {
+  const k = Math.max(T.k, minK), [R0, R1] = x0.range(), cx = (R0 + R1) / 2;
+  const x = px(c);
+  if (!minK && x > R0 + (R1 - R0) * 0.12 && x < R1 - (R1 - R0) * 0.12) return;
+  svg.transition().duration(dur(550)).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(cx - k * x0(c.year), 0).scale(k));
+}
+const fitAll = () => frameYears(...DOMAIN);
+
+// ---- selection ----
+function select(c, { pan = true, minK = 0 } = {}) {
+  state.selected = c;
+  if (c && pan) centreOn(c, minK);
+  placeTitles(); paint(); renderPanel(); renderPeek();
+  if (c) document.querySelector(`.log-row[data-i="${c.i}"]`)?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+function step(dir) {
+  const pool = commits.filter((c) => (!state.branch || c.branch === state.branch) && matches(c));
+  if (!pool.length) return;
+  const cur = state.selected ? pool.findIndex((c) => c === state.selected) : -1;
+  const next = cur < 0 ? (dir > 0 ? pool[0] : pool[pool.length - 1]) : pool[Math.max(0, Math.min(pool.length - 1, cur + dir))];
+  select(next);
+}
+function switchLane(dir) {
+  const c = state.selected || HEAD;
+  for (let k = LANES.indexOf(c.branch) + dir; k >= 0 && k < LANES.length; k += dir) {
+    const list = laneCommits[LANES[k]];
+    if (!list.length) continue;
+    select(list.reduce((best, d) => (Math.abs(d.year - c.year) < Math.abs(best.year - c.year) ? d : best)));
+    return;
+  }
+}
+function toggleBranch(l) {
+  state.branch = state.branch === l ? null : l;
+  if (state.selected && state.branch && state.selected.branch !== state.branch) state.selected = null;
+  paint(); renderPanel(); renderPeek();
+  if (state.branch) { const list = laneCommits[l]; frameYears(list[0].year - 1, list[list.length - 1].year + 1); toast(`Checked out ${BRANCHES[l].short}. Click it again to show every branch.`); }
+}
+
+// ================= panel =================
+const chip = (c) => `<button data-goto="${c.i}" class="inline-flex max-w-full items-center gap-1.5 rounded-md border bg-background/40 px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><span class="size-1.5 shrink-0 rounded-full" style="background:${BRANCHES[c.branch].color}"></span><span class="font-mono text-muted-foreground">${c.sha}</span><span class="truncate">${esc(c.title)}</span></button>`;
+function showCard(c) {
   const b = BRANCHES[c.branch];
+  const kind = { film: 'film', series: 'series', merge: 'merge commit', fork: 'branch point' }[c.kind] + (c.upcoming ? ', upcoming' : '');
   return `<div class="rounded-lg border bg-background/40 p-3">
-    <div class="font-mono text-[11px] text-muted-foreground">commit ${hash(c.title)} · ${esc(b.short)} · ${Math.floor(c.year)}</div>
-    <div class="mt-1 text-base font-semibold leading-tight">${esc(c.title)}</div>
-    <div class="mt-1.5 flex flex-wrap gap-1.5">
-      <span class="rounded-full border px-2 py-0.5 text-[11px]" style="color:${b.color};border-color:${b.color}55">${esc(b.name)}</span>
-      <span class="rounded-full border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">${esc(c.kind)}</span>
+    <div class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground"><span class="text-amber">${c.upcoming ? 'planned' : 'commit'} ${c.sha}</span><span class="ml-auto" style="color:${b.color}">${esc(b.short)}</span></div>
+    <div class="mt-1.5 text-base font-semibold leading-tight">${esc(c.title)}</div>
+    <div class="mt-0.5 text-xs text-muted-foreground">${Math.floor(c.year)} · ${kind}${c === HEAD ? ' · <span class="text-primary">HEAD</span>' : ''}</div>
+    ${c.note ? `<p class="mt-2 text-[13px] leading-relaxed text-ink-2">${esc(c.note)}</p>` : ''}
+    ${castList(c)}
+    ${c.parents.length ? `<div class="mt-2.5 text-[11px] text-muted-foreground">${c.parents.length > 1 ? 'Parents' : 'Parent'}</div><div class="mt-1 flex flex-col items-start gap-1">${c.parents.map(chip).join('')}</div>` : '<div class="mt-2.5 text-[11px] text-muted-foreground">Root commit of this branch</div>'}
+    ${c.children.length ? `<div class="mt-2 text-[11px] text-muted-foreground">${c.children.length > 1 ? 'Children' : 'Child'}</div><div class="mt-1 flex flex-col items-start gap-1">${c.children.map(chip).join('')}</div>` : ''}
+    <div class="mt-3 flex gap-1.5">
+      <button data-step="-1" class="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-angle-small-left"></i>Older</button>
+      <button data-step="1" class="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">Newer<i class="fi fi-rr-angle-small-right"></i></button>
     </div>
-    ${c.note ? `<p class="mt-2 text-xs leading-relaxed text-ink-2">${esc(c.note)}</p>` : ''}
   </div>`;
+}
+function logRows() {
+  const list = commits.filter((c) => (!state.branch || c.branch === state.branch) && matches(c)).reverse();
+  if (!list.length) return `<p class="px-2 py-3 text-xs text-muted-foreground">No commits match “${esc(state.query)}”. Try a title, a year’s note or a hash.</p>`;
+  return list.map((c) => `<button class="log-row" data-goto="${c.i}" aria-current="${c === state.selected}"><span class="size-2 rounded-full" style="background:${c.kind === 'series' || c.upcoming ? 'transparent' : BRANCHES[c.branch].color};box-shadow:inset 0 0 0 1.5px ${BRANCHES[c.branch].color}${c.upcoming ? ';outline:1px dashed #8b9099;outline-offset:1px' : ''}"></span><span class="font-mono text-[11px] text-amber/80">${c.sha}</span><span class="truncate ${MAJOR.has(c.kind) ? 'font-semibold' : ''} ${c.upcoming ? 'italic text-muted-foreground' : ''}">${esc(c.title)}</span><span class="font-mono text-[10.5px] ${c.upcoming ? 'text-primary/70' : 'text-muted-foreground'}">${Math.floor(c.year)}</span></button>`).join('');
 }
 function renderPanel() {
-  if (state.view === 'heroes') return renderHeroesPanel();
-  const merges = COMMITS.filter((c) => c[3] === 'merge').length;
+  if (isRoster(state.view)) return renderRosterPanel();
+  const focusSearch = document.activeElement?.id === 'log-search';
   $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">MCU git graph</h1>
-    <p class="mt-1 text-xs text-muted-foreground">The Marvel Cinematic Universe as version control. Earth-616 is <span class="font-mono text-primary">main</span>, films are commits, crossovers are merges, and Avengers: Doomsday is the big converging merge.</p>
+    <p class="mt-1 text-[13px] leading-snug text-muted-foreground">The Marvel Cinematic Universe as version control: Earth-616 is <span class="font-mono text-foreground">main</span>, releases are commits, crossovers are merges. Avengers: Doomsday is HEAD.</p>
     <div class="mt-3 grid grid-cols-2 gap-2">
-      ${kpi('Commits', COMMITS.length, 'films and series')}
-      ${kpi('Branches', Object.keys(BRANCHES).length, 'universes tracked')}
-      ${kpi('Merges', merges, 'crossovers')}
+      ${kpi('Commits', commits.filter((c) => !c.upcoming).length, `+${commits.filter((c) => c.upcoming).length} upcoming`)}
+      ${kpi('Branches', LANES.length, 'universes tracked')}
+      ${kpi('Next merge', 'Secret Wars', '17 Dec 2027')}
       ${kpi('HEAD', 'Doomsday', '18 Dec 2026 (US)')}
     </div>
-    ${section('Selected commit', state.selected ? commitCard(state.selected) : '<p class="text-xs text-muted-foreground">Click a node on the graph. Big glowing nodes are merges; the wireframe octahedron is Secret Wars, still in the future.</p>', 'fi-rr-code-commit')}
-    ${section('How to read it', `<ul class="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-      <li><span class="text-foreground">main</span> is the Sacred Timeline Loki now holds together by hand.</li>
-      <li>Loki S1 is the commit where branching was unpruned; everything after it can merge.</li>
-      <li>Doomsday pulls 828 and 10005 into main. Secret Wars is the next merge, Dec 2027.</li>
-    </ul>`, 'fi-rr-info')}
-    ${section('Sources', '<p class="text-xs text-muted-foreground">Hand-compiled from released Marvel canon and Avengers: Doomsday billing, Dec 2026. Positions are by release year, not in-universe chronology.</p>', 'fi-rr-book')}`;
+    ${section('Selected commit', state.selected ? showCard(state.selected) : `<p class="rounded-lg border border-dashed px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">Click a commit on the graph or in the log, or press <kbd>→</kbd> to start at the first one. <kbd>↑</kbd> <kbd>↓</kbd> switch branch.</p>`, 'fi-rr-code-commit')}
+    ${section('git log', `<input id="log-search" type="search" placeholder="Search titles, notes, hashes" value="${esc(state.query)}" class="h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" />
+      <div id="log" class="scroll-thin -mx-1 mt-2 max-h-[34vh] overflow-auto">${logRows()}</div>`, 'fi-rr-list', state.branch ? `<button data-clear-branch class="rounded px-1 font-mono text-[11px] hover:bg-accent" style="color:${BRANCHES[state.branch].color}">${esc(BRANCHES[state.branch].short)} ×</button>` : `<span class="font-mono text-[11px]">--all</span>`)}
+    ${section('Sources', '<p class="text-xs leading-relaxed text-muted-foreground">Hand-compiled from released Marvel canon and Avengers: Doomsday billing, Dec 2026. Upcoming dates are as announced by Dec 2026, from news listings, and can move. Positions are by release date, not in-universe chronology.</p>', 'fi-rr-book')}`;
+  if (focusSearch) { const i = $('#log-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
-// ---- heroes roster ----
-function heroCard(h) {
-  const [name, alias, actor, branch, team, status, note] = h;
-  const s = STATUS[status];
-  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
-  return `<article class="rounded-xl border bg-card/90 p-3 shadow-sm">
-    <div class="flex items-start gap-2.5">
-      <div class="flex size-10 shrink-0 items-center justify-center rounded-full border bg-muted font-mono text-xs font-semibold text-primary">${esc(initials)}</div>
-      <div class="min-w-0 flex-1">
-        <div class="truncate text-sm font-semibold leading-tight">${esc(alias)}</div>
-        <div class="truncate text-xs text-muted-foreground">${esc(name)} · ${esc(actor)}</div>
-      </div>
-      <span class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${s.cls}">${esc(s.label)}</span>
-    </div>
-    <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-      <span class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-muted-foreground">${esc(branch)}</span>
-      <span class="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">${esc(team)}</span>
-    </div>
-    <p class="mt-2 text-xs leading-relaxed text-ink-2">${esc(note)}</p>
-  </article>`;
-}
-function renderHeroesPanel() {
-  const counts = {};
-  HEROES.forEach((h) => { counts[h[5]] = (counts[h[5]] || 0) + 1; });
-  $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Heroes roster</h1>
-    <p class="mt-1 text-xs text-muted-foreground">Everyone on the board heading into Doomsday, plus the fallen. Status is as of released canon, Dec 2026.</p>
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      ${kpi('On the roster', HEROES.length, 'cards')}
-      ${kpi('Returning', counts.returning || 0, 'billed for Doomsday')}
-      ${kpi('Dead', counts.dead || 0, 'marked, not forgotten')}
-      ${kpi('Variants', counts.variant || 0, 'other-branch selves')}
-    </div>
-    ${section('Filter', `<div class="flex flex-wrap gap-1.5" id="filters">
-      ${['all', ...Object.keys(STATUS)].map((k) => `<button data-filter="${k}" data-state="${state.filter === k ? 'active' : ''}" class="rounded-md border px-2 py-1 text-xs transition-colors hover:bg-accent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">${k === 'all' ? 'All' : STATUS[k].label}</button>`).join('')}
-    </div>
-    <input id="hero-search" type="search" placeholder="Search name, actor, team" value="${esc(state.query)}" class="mt-2 h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring" />`, 'fi-rr-filter')}
-    <p class="mt-3 text-xs text-muted-foreground">Cards are on the stage. On a phone, close this drawer to see them.</p>`;
-  $('#filters').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (b) { state.filter = b.dataset.filter; renderPanel(); renderHeroes(); } });
-  $('#hero-search').addEventListener('input', (e) => { state.query = e.target.value; renderHeroes(); });
-}
-function renderHeroes() {
-  const q = state.query.trim().toLowerCase();
-  const list = HEROES.filter((h) => (state.filter === 'all' || h[5] === state.filter) &&
-    (!q || h.join(' ').toLowerCase().includes(q)));
-  $('#heroes').innerHTML = `<div class="mx-auto max-w-6xl">
-    <div class="mb-3 flex items-baseline gap-2"><h2 class="text-base font-semibold">Heroes roster</h2>
-    <span class="text-xs text-muted-foreground">${list.length} of ${HEROES.length} shown</span></div>
-    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">${list.map(heroCard).join('') || '<p class="text-sm text-muted-foreground">No heroes match that filter.</p>'}</div>
+$('#panel').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-goto]'); if (g) { select(commits[+g.dataset.goto], { minK: 2.2 }); return; }
+  const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }
+  if (e.target.closest('[data-clear-branch]')) { toggleBranch(state.branch); return; }
+  const hg = e.target.closest('[data-hero-branch]'); if (hg) { showBranchOnGraph(hg.dataset.heroBranch); return; }
+  const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; renderPanel(); renderRoster(); }
+  const hb = e.target.closest('[data-hbranch]'); if (hb) { state.heroBranch = hb.dataset.hbranch; renderPanel(); renderRoster(); }
+  const ch = e.target.closest('[data-char]'); if (ch) { openSheet(+ch.dataset.char); }
+});
+$('#panel').addEventListener('input', (e) => {
+  if (e.target.id === 'log-search') { state.query = e.target.value; $('#log').innerHTML = logRows(); paint(); }
+  if (e.target.id === 'hero-search') { state.heroQuery = e.target.value; renderRoster(); renderPanel(); }
+});
+$('#panel').addEventListener('keydown', (e) => {
+  if (e.target.id === 'log-search' && e.key === 'Enter') { const first = commits.filter((c) => (!state.branch || c.branch === state.branch) && matches(c)).pop(); if (first) select(first, { minK: 2.2 }); }
+});
+
+function renderLegend() {
+  // branch names live in the graph's left column (click one to check it out), so the legend only keys the marks
+  $('#legend').innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span class="inline-flex items-center gap-1"><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="${B.ink2}"/></svg>film</span>
+    <span class="inline-flex items-center gap-1"><svg width="12" height="12"><circle cx="6" cy="6" r="3.5" fill="none" stroke="${B.ink2}" stroke-width="2"/></svg>series</span>
+    <span class="inline-flex items-center gap-1"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${B.ink2}" stroke="${B.ink2}" stroke-width="2"/></svg>merge</span>
+    <span class="inline-flex items-center gap-1"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="${B.ink2}" stroke-width="1.5" stroke-dasharray="2 2.5"/></svg>upcoming</span>
+    <span class="hidden min-[900px]:inline">Drag to pan, scroll to zoom, <kbd>←</kbd><kbd>→</kbd> walk the log, <kbd>↑</kbd><kbd>↓</kbd> switch branch</span>
   </div>`;
 }
-// ---- picking ----
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let downAt = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(nodes)[0];
-  if (hit) { state.selected = hit.object.userData; renderPanel(); if (innerWidth < 900) window.pgDrawer.open(); }
+
+function renderPeek() {
+  const p = $('#peek'), c = state.selected;
+  p.hidden = !c || state.view !== 'graph';
+  if (!c) return;
+  const b = BRANCHES[c.branch];
+  p.innerHTML = `<div class="min-w-0 flex-1"><div class="font-mono text-[10.5px] text-muted-foreground"><span style="color:${b.color}">${esc(b.short)}</span> ${c.sha} · ${Math.floor(c.year)}</div><div class="truncate text-sm font-semibold">${esc(c.title)}</div></div>
+    <button data-pstep="-1" class="inline-flex size-9 items-center justify-center rounded-md border hover:bg-accent" aria-label="Older commit"><i class="fi fi-rr-angle-small-left"></i></button>
+    <button data-pstep="1" class="inline-flex size-9 items-center justify-center rounded-md border hover:bg-accent" aria-label="Newer commit"><i class="fi fi-rr-angle-small-right"></i></button>
+    <button data-pdetail class="inline-flex h-9 items-center rounded-md border px-2.5 text-xs hover:bg-accent">Details</button>`;
+}
+$('#peek').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-pstep]'); if (s) step(+s.dataset.pstep);
+  if (e.target.closest('[data-pdetail]')) window.pgDrawer.open();
 });
-renderer.domElement.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(nodes)[0];
-  const tip = $('#tip');
-  if (hit) {
-    const c = hit.object.userData;
-    tip.innerHTML = `<span class="font-mono text-[10px] text-muted-foreground">${hash(c.title)} · ${esc(BRANCHES[c.branch].short)}</span><br><b>${esc(c.title)}</b> <span class="text-muted-foreground">${Math.floor(c.year)}</span>`;
-    tip.hidden = false; tip.style.left = `${e.clientX + 14}px`; tip.style.top = `${e.clientY + 14}px`;
-    renderer.domElement.style.cursor = 'pointer';
-  } else { tip.hidden = true; renderer.domElement.style.cursor = ''; }
+
+// ================= rosters: heroes and villains =================
+const ROSTERS = {
+  heroes:   { name: 'Heroes roster',   noun: 'heroes',   list: HEROES,   lead: 'Everyone on the board heading into Doomsday, plus the fallen.', alive: 'Alive' },
+  villains: { name: 'Villains roster', noun: 'villains', list: VILLAINS, lead: 'The MCU’s antagonists, from the Mad Titan to Doctor Doom.', alive: 'At large' },
+};
+// one record per character, with appearances resolved to commits (oldest first)
+const CHARS = [];
+for (const [kind, r] of Object.entries(ROSTERS)) {
+  r.list.forEach(([name, alias, actor, branch, team, status, note]) => {
+    const info = INFO[name] || { p: '', b: '', a: [] };
+    const apps = info.a.map((t) => byTitle[t]).filter(Boolean).sort((a, b) => a.year - b.year);
+    info.a.filter((t) => !byTitle[t]).forEach((t) => console.warn(`[mcu] ${name}: no commit titled "${t}"`));
+    CHARS.push({ id: CHARS.length, kind, name, alias, actor, branch, lane: heroBranch(branch), team, status, note, powers: info.p, bio: info.b, apps, billed: apps.includes(HEAD) });
+  });
+}
+// commit -> characters who appear in it
+const CAST = new Map(commits.map((c) => [c, []]));
+CHARS.forEach((ch) => ch.apps.forEach((c) => CAST.get(c).push(ch)));
+const rosterOf = (v) => ROSTERS[v] && CHARS.filter((ch) => ch.kind === v);
+const isRoster = (v) => Boolean(ROSTERS[v]);
+
+const charSearch = (ch) => { const q = state.heroQuery.trim().toLowerCase(); return !q || [ch.name, ch.alias, ch.actor, ch.team, ch.branch, ch.powers, ch.note].join(' ').toLowerCase().includes(q); };
+const byStatus = (ch) => state.filter === 'all' || ch.status === state.filter;
+const byBranch = (ch) => state.heroBranch === 'all' || ch.lane === state.heroBranch;
+const pill = 'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:border-primary/50 data-[state=active]:bg-primary/10 data-[state=active]:text-primary';
+const badge = (st) => `<span class="shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${STATUS[st].cls}">${esc(STATUS[st].label)}</span>`;
+
+// appearances as dots on a 2000-2029 strip, coloured by branch; the dashed tick is today
+function strip(ch) {
+  const W = 300, sx = (y) => ((y - DOMAIN[0]) / (DOMAIN[1] - DOMAIN[0])) * W;
+  const ticks = [2000, 2010, 2020].map((y) => `<line x1="${sx(y)}" x2="${sx(y)}" y1="3" y2="15" stroke="#2b2f37"/><text x="${sx(y) + 2}" y="17" fill="#5d626b" font-size="6.5" font-family="Source Code Pro">${y}</text>`).join('');
+  const dots = ch.apps.map((c) => `<circle cx="${sx(c.year)}" cy="8" r="2.6" fill="${c.upcoming ? B.paper : BRANCHES[c.branch].color}" stroke="${BRANCHES[c.branch].color}" stroke-width="${c.upcoming ? 1 : 0}"><title>${esc(c.title)} (${Math.floor(c.year)})</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} 18" class="mt-2 block h-[18px] w-full" aria-hidden="true"><line x1="0" x2="${W}" y1="8" y2="8" stroke="#2b2f37"/>${ticks}<line x1="${sx(TODAY)}" x2="${sx(TODAY)}" y1="1" y2="15" stroke="#1fefd7" stroke-opacity=".5" stroke-dasharray="1.5 1.5"/>${dots}</svg>`;
+}
+const span = (ch) => {
+  const done = ch.apps.filter((c) => !c.upcoming), first = done[0], last = done[done.length - 1];
+  if (!first) return ch.apps.length ? `Debuts in ${esc(ch.apps[0].title)}` : 'No appearances on the graph';
+  return first === last ? `Seen in ${esc(first.title)} (${Math.floor(first.year)})` : `${esc(first.title)} (${Math.floor(first.year)}) to ${esc(last.title)} (${Math.floor(last.year)})`;
+};
+
+function charCard(ch) {
+  const color = BRANCHES[ch.lane].color;
+  return `<article data-char="${ch.id}" tabindex="0" role="button" aria-label="${esc(ch.alias)}: open details" class="group flex cursor-pointer flex-col rounded-xl border bg-card/95 p-3 transition-colors hover:border-input hover:bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" style="box-shadow: inset 3px 0 0 ${color}">
+    <div class="flex items-start gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-[15px] font-semibold leading-tight">${esc(ch.alias)}</div>
+        <div class="truncate text-xs text-muted-foreground">${ch.alias !== ch.name ? `${esc(ch.name)} · ` : ''}${esc(ch.actor)}</div>
+      </div>
+      ${badge(ch.status)}
+    </div>
+    ${ch.powers ? `<p class="mt-2 line-clamp-2 text-[13px] leading-snug text-ink-2">${esc(ch.powers)}</p>` : ''}
+    <p class="mt-1.5 flex-1 text-xs leading-snug text-muted-foreground">${esc(ch.note)}</p>
+    ${strip(ch)}
+    <div class="mt-0.5 truncate text-[11px] text-muted-foreground">${span(ch)}</div>
+    <div class="mt-2 flex items-center gap-1.5 text-[11px]">
+      <span class="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">${esc(ch.team)}</span>
+      ${ch.billed ? '<span class="rounded-md border border-primary/30 px-1.5 py-0.5 text-primary">Doomsday</span>' : ''}
+      <span class="font-mono text-muted-foreground">${ch.apps.length}×</span>
+      <button data-hero-branch="${ch.lane}" class="ml-auto inline-flex min-w-0 items-center gap-1 truncate whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" style="color:${color}" title="Show ${esc(BRANCHES[ch.lane].short)} on the graph"><i class="fi fi-rr-code-branch"></i>${esc(ch.branch)}</button>
+    </div>
+  </article>`;
+}
+
+function renderRosterPanel() {
+  const r = ROSTERS[state.view], all = rosterOf(state.view);
+  const count = (f) => all.filter(f).length;
+  // each facet counts what you would get with the other facet and the search applied
+  const sCount = {}, bCount = {};
+  all.filter((ch) => byBranch(ch) && charSearch(ch)).forEach((ch) => { sCount[ch.status] = (sCount[ch.status] || 0) + 1; sCount.all = (sCount.all || 0) + 1; });
+  all.filter((ch) => byStatus(ch) && charSearch(ch)).forEach((ch) => { bCount[ch.lane] = (bCount[ch.lane] || 0) + 1; bCount.all = (bCount.all || 0) + 1; });
+  const lanes = LANES.filter((l) => all.some((ch) => ch.lane === l));
+  const statuses = Object.keys(STATUS).filter((k) => all.some((ch) => ch.status === k));
+  const focusSearch = document.activeElement?.id === 'hero-search';
+  $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">${esc(r.name)}</h1>
+    <p class="mt-1 text-[13px] leading-snug text-muted-foreground">${esc(r.lead)} Status is as of released canon, Dec 2026. Open a card for the full story and every appearance on the graph.</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      ${kpi('On the roster', all.length, 'cards')}
+      ${kpi('In Doomsday', count((ch) => ch.billed), 'billed cast')}
+      ${kpi(r.alive, count((ch) => ['alive', 'returning', 'god', 'redeemed'].includes(ch.status)), 'as of Dec 2026')}
+      ${kpi('Dead', count((ch) => ch.status === 'dead'), 'marked, not forgotten')}
+    </div>
+    <input id="hero-search" type="search" placeholder="Search name, actor, team, powers" value="${esc(state.heroQuery)}" class="mt-4 h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" />
+    ${section('Status', `<div class="flex flex-wrap gap-1.5">
+      ${['all', ...statuses].map((k) => `<button data-filter="${k}" data-state="${state.filter === k ? 'active' : ''}" class="${pill}">${k === 'all' ? 'All' : STATUS[k].label}<span class="font-mono text-[10.5px] opacity-70">${sCount[k] || 0}</span></button>`).join('')}
+    </div>`, 'fi-rr-heart-rate')}
+    ${section('Timeline branch', `<div class="flex flex-wrap gap-1.5">
+      ${['all', ...lanes].map((l) => `<button data-hbranch="${l}" data-state="${state.heroBranch === l ? 'active' : ''}" class="${pill}">${l === 'all' ? 'All branches' : `<span class="size-2 rounded-full" style="background:${BRANCHES[l].color}"></span><span class="font-mono">${esc(BRANCHES[l].short)}</span>`}<span class="font-mono text-[10.5px] opacity-70">${bCount[l] || 0}</span></button>`).join('')}
+    </div>
+    ${state.heroBranch !== 'all' ? `<p class="mt-2 text-xs leading-relaxed text-muted-foreground">${esc(BRANCHES[state.heroBranch].note)} <button data-hero-branch="${state.heroBranch}" class="text-foreground underline underline-offset-2 hover:text-primary">Show it on the graph</button></p>` : ''}`, 'fi-rr-code-branch')}
+    <button data-drawer-close class="mt-4 hidden h-8 w-full items-center justify-center rounded-md border text-xs hover:bg-accent max-[899px]:inline-flex">Show the cards</button>`;
+  if (focusSearch) { const i = $('#hero-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function renderRoster() {
+  const r = ROSTERS[state.view];
+  if (!r) return;
+  const all = rosterOf(state.view), list = all.filter((ch) => byStatus(ch) && byBranch(ch) && charSearch(ch));
+  const active = state.filter !== 'all' || state.heroBranch !== 'all' || state.heroQuery.trim();
+  const tags = [state.filter !== 'all' && STATUS[state.filter].label, state.heroBranch !== 'all' && BRANCHES[state.heroBranch].short, state.heroQuery.trim() && `“${state.heroQuery.trim()}”`].filter(Boolean);
+  $('#roster').innerHTML = `<div class="max-w-6xl">
+    <div class="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1"><h2 class="text-base font-semibold">${esc(r.name)}</h2>
+    <span class="text-xs text-muted-foreground">${list.length} of ${all.length} shown${tags.length ? `, filtered by ${tags.map(esc).join(' and ')}` : ''}</span>
+    ${active ? '<button data-clear-heroes class="rounded px-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Clear filters</button>' : ''}</div>
+    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">${list.map(charCard).join('') || `<p class="text-sm text-muted-foreground">No ${r.noun} match these filters. Clear one, or pick All.</p>`}</div>
+  </div>`;
+}
+
+// ---- character sheet: full story and every appearance, each a link to its commit ----
+let sheetReturn = null;
+function openSheet(id) {
+  const ch = CHARS[id], color = BRANCHES[ch.lane].color;
+  sheetReturn = document.activeElement;
+  $('#sheet').innerHTML = `<div class="flex items-start gap-2 border-b p-4" style="box-shadow: inset 0 3px 0 ${color}">
+      <div class="min-w-0 flex-1">
+        <div class="text-[11px] text-muted-foreground">${ch.kind === 'heroes' ? 'Hero' : 'Villain'} · ${esc(ch.team)}</div>
+        <h2 id="sheet-title" class="mt-0.5 text-xl font-semibold leading-tight">${esc(ch.alias)}</h2>
+        <div class="text-sm text-muted-foreground">${ch.alias !== ch.name ? `${esc(ch.name)}, played by ` : 'Played by '}${esc(ch.actor)}</div>
+      </div>
+      <button data-sheet-close class="inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <div class="scroll-thin min-h-0 flex-1 overflow-auto p-4">
+      <div class="flex flex-wrap items-center gap-1.5">${badge(ch.status)}${ch.billed ? '<span class="rounded-full border border-primary/30 px-2 py-0.5 text-[10.5px] text-primary">Billed for Doomsday</span>' : ''}
+        <button data-hero-branch="${ch.lane}" class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] hover:bg-accent" style="color:${color};border-color:${color}55"><i class="fi fi-rr-code-branch"></i>${esc(ch.branch)}</button></div>
+      <p class="mt-3 text-[13px] leading-relaxed text-foreground">${esc(ch.note)}</p>
+      ${ch.powers ? section('Powers', `<p class="text-[13px] leading-relaxed text-ink-2">${esc(ch.powers)}</p>`, 'fi-rr-bolt') : ''}
+      ${ch.bio ? section('Story so far', `<p class="text-[13px] leading-relaxed text-ink-2">${esc(ch.bio)}</p>`, 'fi-rr-book-open-cover') : ''}
+      ${section(`Appearances on the graph (${ch.apps.length})`, `${strip(ch)}<div class="-mx-1 mt-1.5">${ch.apps.map((c) => `<button class="log-row" data-goto-commit="${c.i}"><span class="size-2 rounded-full" style="background:${c.kind === 'series' || c.upcoming ? 'transparent' : BRANCHES[c.branch].color};box-shadow:inset 0 0 0 1.5px ${BRANCHES[c.branch].color}"></span><span class="font-mono text-[11px] text-amber/80">${c.sha}</span><span class="truncate ${c.upcoming ? 'italic text-muted-foreground' : ''}">${esc(c.title)}</span><span class="font-mono text-[10.5px] text-muted-foreground">${Math.floor(c.year)}</span></button>`).join('')}</div>
+        <p class="mt-1.5 text-[11px] text-muted-foreground">Main appearances, not every cameo. Pick one to see it on the graph.</p>`, 'fi-rr-film')}
+    </div>`;
+  document.body.dataset.sheet = 'open';
+  $('#sheet').hidden = false; $('#sheet-scrim').hidden = false;
+  $('#sheet [data-sheet-close]').focus();
+}
+function closeSheet(refocus = true) {
+  if ($('#sheet').hidden) return;
+  $('#sheet').hidden = true; $('#sheet-scrim').hidden = true; document.body.dataset.sheet = '';
+  if (refocus) sheetReturn?.focus?.();
+}
+$('#sheet').addEventListener('click', (e) => {
+  if (e.target.closest('[data-sheet-close]')) { closeSheet(); return; }
+  const g = e.target.closest('[data-goto-commit]');
+  if (g) { closeSheet(false); if (state.view !== 'graph') setView('graph'); if (state.branch) toggleBranch(state.branch); select(commits[+g.dataset.gotoCommit], { minK: 2.2 }); return; }
+  const b = e.target.closest('[data-hero-branch]'); if (b) { closeSheet(false); showBranchOnGraph(b.dataset.heroBranch); }
 });
-// ---- tabs / actions ----
+$('#sheet-scrim').addEventListener('click', () => closeSheet());
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
+
+// cast of a commit, for the selected-commit card on the graph
+function castList(c) {
+  const cast = CAST.get(c) || [];
+  if (!cast.length) return '';
+  const group = (kind, label) => {
+    const list = cast.filter((ch) => ch.kind === kind);
+    return list.length ? `<div class="mt-2 text-[11px] text-muted-foreground">${label} (${list.length})</div><div class="mt-1 flex flex-wrap gap-1">${list.map((ch) => `<button data-char="${ch.id}" class="inline-flex items-center gap-1 rounded-md border bg-background/40 px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="${esc(ch.alias)}, played by ${esc(ch.actor)}"><span class="size-1.5 rounded-full" style="background:${BRANCHES[ch.lane].color}"></span>${esc(ch.name)}${ch.status === 'dead' ? '<span class="text-danger/80">†</span>' : ''}</button>`).join('')}</div>` : '';
+  };
+  return group('heroes', 'Heroes') + group('villains', 'Villains');
+}
+
+const showBranchOnGraph = (l) => { setView('graph'); state.branch = null; toggleBranch(l); };
+$('#roster').addEventListener('click', (e) => {
+  if (e.target.closest('[data-clear-heroes]')) { state.filter = 'all'; state.heroBranch = 'all'; state.heroQuery = ''; renderPanel(); renderRoster(); return; }
+  const b = e.target.closest('[data-hero-branch]'); if (b) { showBranchOnGraph(b.dataset.heroBranch); return; }
+  const card = e.target.closest('[data-char]'); if (card) openSheet(+card.dataset.char);
+});
+$('#roster').addEventListener('keydown', (e) => {
+  const card = e.target.closest('article[data-char]');
+  if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSheet(+card.dataset.char); }
+});
+
+// ================= tabs, keys, boot =================
 const renderTabs = () => {
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === state.view}" data-state="${k === state.view ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
 };
 function setView(v) {
   state.view = v; renderTabs();
-  $('#heroes').hidden = v !== 'heroes';
-  $('#legend').hidden = v === 'heroes';
-  renderPanel();
-  if (v === 'heroes') renderHeroes();
+  if (isRoster(v) && v !== setView.lastRoster) { state.filter = 'all'; state.heroBranch = 'all'; state.heroQuery = ''; setView.lastRoster = v; }
+  $('#roster').hidden = !isRoster(v);
+  if (isRoster(v)) $('#roster').scrollTop = 0;
+  $('#legend').hidden = isRoster(v);
+  renderPanel(); renderPeek();
+  if (isRoster(v)) renderRoster();
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setView(b.dataset.tab); });
-$('#action').addEventListener('click', () => {
-  // fly to the Doomsday merge
-  const d = byTitle['Avengers: Doomsday'];
-  if (d) { state.selected = d.userData; setView('graph'); controls.target.copy(d.position); camera.position.set(d.position.x - 6, 5, 13); renderPanel(); toast('HEAD: Avengers: Doomsday, the big merge'); }
+const goHead = () => { if (state.view !== 'graph') setView('graph'); if (state.branch) toggleBranch(state.branch); select(HEAD, { pan: false }); frameYears(2021.4, 2029.3); };
+$('#action').addEventListener('click', goHead);
+$('#fit').addEventListener('click', () => { if (state.view !== 'graph') setView('graph'); fitAll(); });
+
+addEventListener('keydown', (e) => {
+  if (state.view !== 'graph' || e.metaKey || e.ctrlKey || e.altKey || !$('#sheet').hidden) return;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return;
+  const k = e.key, act = {
+    ArrowRight: () => step(1), ArrowLeft: () => step(-1), l: () => step(1), j: () => step(-1),
+    ArrowUp: () => switchLane(-1), ArrowDown: () => switchLane(1),
+    Escape: () => (state.selected ? select(null) : state.branch && toggleBranch(state.branch)),
+    '/': () => { if (innerWidth < 900) window.pgDrawer.open(); $('#log-search')?.focus(); },
+    '0': fitAll, h: goHead,
+    '+': () => svg.transition().duration(dur(250)).call(zoom.scaleBy, 1.6, [(x0.range()[0] + x0.range()[1]) / 2, 0]),
+    '=': () => svg.transition().duration(dur(250)).call(zoom.scaleBy, 1.6, [(x0.range()[0] + x0.range()[1]) / 2, 0]),
+    '-': () => svg.transition().duration(dur(250)).call(zoom.scaleBy, 1 / 1.6, [(x0.range()[0] + x0.range()[1]) / 2, 0]),
+  }[k];
+  if (act) { e.preventDefault(); act(); }
 });
-camera.position.set(2, 7, 30); controls.target.set(2, 0, 0);
-controls.maxPolarAngle = Math.PI * 0.62;
-renderer.setAnimationLoop(() => {
-  const t = performance.now() / 1000;
-  if (!reduceMotion) nodes.forEach((n) => { if (n.userData.kind === 'merge') n.scale.setScalar(1 + 0.12 * Math.sin(t * 2.2 + n.userData.i)); });
-  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
-});
-resize(); renderTabs(); build();
+
+addEventListener('resize', () => { layout(); render(); });
+
+renderTabs(); renderLegend(); layout(); build();
+// open on the MCU years, with the Fox branch a pan away to the left
+const [R0, R1] = x0.range(), k0 = (R1 - R0) / (x0(2029.5) - x0(2007.4));
+T = d3.zoomIdentity.translate(R0 - k0 * x0(2007.4), 0).scale(k0);
+svg.call(zoom.transform, T);
+renderPanel();
+if (location.hash === '#head') { svg.interrupt(); select(HEAD, { pan: false }); const r = x0.range(), k = (r[1] - r[0]) / (x0(2029.3) - x0(2021.4)); svg.call(zoom.transform, d3.zoomIdentity.translate(r[0] - k * x0(2021.4), 0).scale(k)); }   // deep link: /mocks/mcu-git-graph.html#head
 </script>
 </body>
 </html>
