@@ -504,4 +504,19 @@ export const PLAYGROUND_MOCKS = [
       { name: 'OpenUI: docs', href: 'https://www.openui.com' },
     ],
   },
+  {
+    id: 'mcu-git-graph',
+    project: 'Playground',
+    name: 'MCU git graph',
+    date: '2026-12-15',
+    href: '/mocks/mcu-git-graph.html',
+    preview: '/mocks/previews/mcu-git-graph.jpg',
+    description:
+      'The Marvel Cinematic Universe drawn as a git branch graph in Three.js: Earth-616 is main (the Sacred Timeline), Earth-828, Earth-10005, Earth-838 and pruned variant branches run as lanes, films and series are commit nodes by release year, and crossovers are merges, up to Avengers: Doomsday pulling three universes into main and Secret Wars as a wireframe future node. Click a commit for its git-log card. The Heroes roster tab lists hero cards with current status (alive, dead, retired, variant, returning in Doomsday), branch, team and actor, filterable by status. Data hand-compiled from released canon and Doomsday billing.',
+    libraries: ['threejs', 'shadcn', 'tailwind', 'flaticon'],
+    sources: [
+      { name: 'Marvel: Avengers: Doomsday', href: 'https://www.marvel.com/movies/avengers-doomsday' },
+      { name: 'Marvel Cinematic Universe', href: 'https://www.marvel.com/movies' },
+    ],
+  },
 ]
