@@ -504,4 +504,19 @@ export const PLAYGROUND_MOCKS = [
       { name: 'OpenUI: docs', href: 'https://www.openui.com' },
     ],
   },
+  {
+    id: 'mcu-git-graph',
+    project: 'Playground',
+    name: 'MCU git graph',
+    date: '2026-12-15',
+    href: '/mocks/mcu-git-graph.html',
+    preview: '/mocks/previews/mcu-git-graph.jpg',
+    description:
+      'The Marvel Cinematic Universe drawn as git log --graph turned sideways: Earth-616 is main (the Sacred Timeline), Earth-828, Earth-10005, Earth-838, the Raimi and Webb Spider-Man universes (Earth-96283, Earth-120703) and pruned variant branches are lanes, films and series are commits by release date, and crossovers fork and merge back git-style, up to Avengers: Doomsday as HEAD pulling three universes into main; past a today line, the announced slate runs dashed through Avengers: Secret Wars (Dec 2027), X-Men and Black Panther III (2028). Drag to pan, scroll to zoom the time axis (titles appear as space allows), click a commit for its git show card with parents and children, walk the log with the arrow keys, search it, or check out a single branch. The selected commit lists the heroes and villains who appear in it. Heroes and Villains roster tabs hold 83 character cards with status, powers, branch, team, actor and an appearance strip, filterable by status and timeline branch; a card opens a sheet with the story so far and every appearance, each linking to its commit on the graph. Data hand-compiled from released canon and Doomsday billing.',
+    libraries: ['d3', 'shadcn', 'tailwind', 'flaticon'],
+    sources: [
+      { name: 'Marvel: Avengers: Doomsday', href: 'https://www.marvel.com/movies/avengers-doomsday' },
+      { name: 'Marvel Cinematic Universe', href: 'https://www.marvel.com/movies' },
+    ],
+  },
 ]
