@@ -57,7 +57,7 @@ Google's line is a list of things it asks about. Important actions such as sendi
 
 Neither vendor publishes the number that decides whether any of this works: how often the agent asks, and how often people approve without reading. Anthropic's safety article says only that it "spent a lot of time calibrating how often Claude Duet asks for approval." Google says nothing.
 
-I owe a correction here. In the Duet post I repeated a press figure that Duet asks for approval "about a third less often" than the preview. Anthropic's changelog, product page and safety article don't contain that figure. It came from coverage of the announcement, and I can't trace it to Anthropic. Treat it as unconfirmed.
+I owe a correction here. In the Duet post I repeated a press figure that Duet asks for approval "about a third less often" than the preview. Anthropic's changelog, product page and safety article don't contain that figure. It came from coverage of the announcement, and I can't trace it to Anthropic, so I've removed it from that post.
 
 The missing number matters because a 1-tap approval is cheap to give. The fewer times an agent asks, the more each ask gets read. The more times it asks, the faster the yes turns into a reflex, and the approval gate is still there but nobody is reading it. Duet's standing rules cut the number of asks at the user's choice. Gemini's 1-tap design cuts the cost of each one. Those are different bets on the same problem, and without approval rates nobody outside either company can tell which one keeps people reading.
 
