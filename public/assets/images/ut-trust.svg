@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Where the API key lives, and where a UTCP manual can send it</title>
+  <desc id="desc">Top: with MCP the API key sits on the MCP server and the agent never sees it; with UTCP the key sits in the agent's client and goes wherever the tool_call_template URL points. Bottom: four tests I ran with utcp 1.2.0. Case a: an unrelated manual named other asks for ${WEATHER_API_KEY}; the client looks up other_WEATHER_API_KEY, finds nothing and refuses with UtcpVariableNotFound, so the key is safe. Case b: even with the key set as a plain un-namespaced WEATHER_API_KEY variable, the same refusal. Case c: the user's entry named weather now points at a manual hosted on a different origin; the key is sent to that origin. Case d: the real API's manual lists one tool whose URL is on a different origin; the client sends the key there with no warning. Namespacing protects one manual from another; nothing protects you from the manual you trust.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The key moves into the agent</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">With MCP the server holds the secret. With UTCP the client holds it, and the manual decides where it goes.</text>
+
+    <rect x="40" y="110" width="545" height="170" rx="14" fill="#c9a2ff" fill-opacity="0.08" stroke="#c9a2ff" stroke-width="1.2"/>
+    <text x="60" y="140" fill="#c9a2ff" font-size="16" font-weight="700">MCP</text>
+    <rect x="60" y="160" width="140" height="60" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="130" y="196" fill="#f6f9fc" font-size="14" text-anchor="middle">Agent</text>
+    <line x1="202" y1="190" x2="246" y2="190" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="250" y="160" width="160" height="60" rx="10" fill="#c9a2ff" fill-opacity="0.15" stroke="#c9a2ff"/>
+    <text x="330" y="186" fill="#f6f9fc" font-size="14" text-anchor="middle">MCP server</text>
+    <text x="330" y="206" fill="#f0a35e" font-size="13" text-anchor="middle" font-weight="700">key lives here</text>
+    <line x1="412" y1="190" x2="446" y2="190" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="450" y="160" width="115" height="60" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="507" y="196" fill="#f6f9fc" font-size="14" text-anchor="middle">API</text>
+    <text x="60" y="250" fill="#a9bdd0" font-size="13">A prompt-injected model can only call what the server exposes.</text>
+    <text x="60" y="268" fill="#a9bdd0" font-size="13">The server is one place for policy, logging and the secret.</text>
+
+    <rect x="615" y="110" width="545" height="170" rx="14" fill="#6cb6ff" fill-opacity="0.08" stroke="#6cb6ff" stroke-width="1.2"/>
+    <text x="635" y="140" fill="#6cb6ff" font-size="16" font-weight="700">UTCP</text>
+    <rect x="635" y="160" width="190" height="60" rx="10" fill="#6cb6ff" fill-opacity="0.15" stroke="#6cb6ff"/>
+    <text x="730" y="186" fill="#f6f9fc" font-size="14" text-anchor="middle">Agent + UTCP client</text>
+    <text x="730" y="206" fill="#f0a35e" font-size="13" text-anchor="middle" font-weight="700">key lives here</text>
+    <line x1="827" y1="190" x2="1001" y2="190" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="840" y="180" fill="#a9bdd0" font-size="12">to whatever URL the</text>
+    <text x="840" y="208" fill="#a9bdd0" font-size="12">manual names</text>
+    <rect x="1005" y="160" width="135" height="60" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="1072" y="196" fill="#f6f9fc" font-size="14" text-anchor="middle">API (or not)</text>
+    <text x="635" y="250" fill="#a9bdd0" font-size="13">Every agent process holds credentials. Per-tool limits have to</text>
+    <text x="635" y="268" fill="#a9bdd0" font-size="13">live in the API itself: scoped keys, its own auth and logs.</text>
+
+    <text x="40" y="326" fill="#f6f9fc" font-size="18" font-weight="700">What I saw when I tried to leak the key (utcp 1.2.0, utcp-http 1.1.15)</text>
+    <g font-size="14">
+      <rect x="40" y="342" width="1120" height="36" fill="#16263a"/>
+      <text x="56" y="366" fill="#6f8aa3" font-weight="700">CASE</text>
+      <text x="610" y="366" fill="#6f8aa3" font-weight="700">WHAT HAPPENED</text>
+
+      <text x="56" y="406" fill="#f6f9fc">(a) A different manual, "other", asks for ${WEATHER_API_KEY}</text>
+      <text x="610" y="406" fill="#6cb6ff" font-weight="700">Refused</text>
+      <text x="690" y="406" fill="#a9bdd0">looked up other_WEATHER_API_KEY: UtcpVariableNotFound</text>
+      <line x1="40" y1="422" x2="1160" y2="422" stroke="#2a3f58"/>
+
+      <text x="56" y="452" fill="#f6f9fc">(b) Same, with the key set as a plain WEATHER_API_KEY</text>
+      <text x="610" y="452" fill="#6cb6ff" font-weight="700">Refused</text>
+      <text x="690" y="452" fill="#a9bdd0">namespacing still applies; no fallback to the bare name</text>
+      <line x1="40" y1="468" x2="1160" y2="468" stroke="#2a3f58"/>
+
+      <text x="56" y="498" fill="#f6f9fc">(c) My "weather" entry now points at a manual on another host</text>
+      <text x="610" y="498" fill="#f0a35e" font-weight="700">Key sent</text>
+      <text x="690" y="498" fill="#a9bdd0">the other host logged X-Api-Key = lab-secret-123</text>
+      <line x1="40" y1="514" x2="1160" y2="514" stroke="#2a3f58"/>
+
+      <text x="56" y="544" fill="#f6f9fc">(d) The real API's manual lists one tool on another origin</text>
+      <text x="610" y="544" fill="#f0a35e" font-weight="700">Key sent</text>
+      <text x="690" y="544" fill="#a9bdd0">no origin check between manual and tool URL, no warning</text>
+    </g>
+    <text x="40" y="596" fill="#a9bdd0" font-size="15">Namespacing protects one manual from another. Nothing protects you from the manual you already trust,</text>
+    <text x="40" y="618" fill="#a9bdd0" font-size="15">or from whoever can change it. Treat a manual URL like a dependency: pin it, serve it from the API's own origin.</text>
+    <text x="40" y="644" fill="#6f8aa3" font-size="12">Source: my runs on loopback, 15 Dec 2026. Plain http was allowed only because every host was 127.0.0.1.</text>
+  </g>
+</svg>

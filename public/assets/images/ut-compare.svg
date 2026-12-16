@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">MCP and UTCP compared, row by row</title>
+  <desc id="desc">Comparison table. What it is: MCP is a runtime protocol, JSON-RPC between a client and a server; UTCP is a description format, a JSON manual, plus a client library. Something to run: MCP needs a server per integration, yours or hosted; UTCP needs nothing, the API serves a manual or its existing OpenAPI file. Native hosts: MCP works in Claude, ChatGPT, Cursor and VS Code; UTCP works in none of them natively, only through libraries for Python, TypeScript, Go and Rust and adapters for LangChain, Pydantic AI and Strands, or by wrapping UTCP in an MCP server. Per call in my loopback test: MCP 1.44 ms, UTCP 0.42 ms. Tool definitions the model reads for five tools: MCP 1,205 bytes, UTCP 1,042 bytes, about the same. Credentials: MCP keeps them on the server, UTCP in every agent client. User-delegated auth: MCP has an OAuth 2.1 framework with Client ID Metadata Documents; UTCP has api_key, basic and OAuth2 client credentials per call template, with no user-consent flow. Beyond tools: MCP has resources, prompts, elicitation, change subscriptions and a tasks extension; UTCP describes tools only. Protocols reached: MCP reaches whatever the server code calls; UTCP has plugins for http, sse, streamable_http, cli, text, mcp and websocket, with GraphQL and TCP/UDP in progress. Spec status: MCP has dated revisions, the latest 2026-07-28, and is governed by the Agentic AI Foundation; UTCP's RFC is marked Draft and the project is a small open-source organisation.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">MCP and UTCP, row by row</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Orange marks the side with the edge on that row. Grey rows are a draw.</text>
+
+    <rect x="40" y="106" width="1120" height="40" fill="#16263a"/>
+    <text x="56" y="132" fill="#6f8aa3" font-size="14" font-weight="700">QUESTION</text>
+    <text x="300" y="132" fill="#c9a2ff" font-size="14" font-weight="700">MCP</text>
+    <text x="740" y="132" fill="#6cb6ff" font-size="14" font-weight="700">UTCP</text>
+
+    <g font-size="14">
+      <text x="56" y="176" fill="#f6f9fc" font-weight="700">What it is</text>
+      <text x="300" y="176" fill="#a9bdd0">Runtime protocol: JSON-RPC, client to server</text>
+      <text x="740" y="176" fill="#a9bdd0">Description format (a manual) + client library</text>
+      <line x1="40" y1="194" x2="1160" y2="194" stroke="#2a3f58"/>
+
+      <text x="56" y="224" fill="#f6f9fc" font-weight="700">Something to run</text>
+      <text x="300" y="224" fill="#a9bdd0">A server per integration, yours or hosted</text>
+      <text x="740" y="224" fill="#f0a35e" font-weight="700">Nothing: a JSON route, or your OpenAPI file</text>
+      <line x1="40" y1="242" x2="1160" y2="242" stroke="#2a3f58"/>
+
+      <text x="56" y="272" fill="#f6f9fc" font-weight="700">Works in Claude, ChatGPT,</text>
+      <text x="56" y="290" fill="#f6f9fc" font-weight="700">Cursor, VS Code</text>
+      <text x="300" y="272" fill="#f0a35e" font-weight="700">Yes, natively</text>
+      <text x="740" y="272" fill="#a9bdd0">No. Libraries (Python, TS, Go, Rust), framework</text>
+      <text x="740" y="290" fill="#a9bdd0">adapters, or wrapped back up as an MCP server</text>
+      <line x1="40" y1="308" x2="1160" y2="308" stroke="#2a3f58"/>
+
+      <text x="56" y="338" fill="#f6f9fc" font-weight="700">Per call (my loopback test)</text>
+      <text x="300" y="338" fill="#a9bdd0">1.44 ms p50</text>
+      <text x="740" y="338" fill="#f0a35e" font-weight="700">0.42 ms p50 (but ~1 ms rarely matters)</text>
+      <line x1="40" y1="356" x2="1160" y2="356" stroke="#2a3f58"/>
+
+      <rect x="40" y="357" width="1120" height="46" fill="#a9bdd0" fill-opacity="0.05"/>
+      <text x="56" y="386" fill="#f6f9fc" font-weight="700">Tool text the model reads</text>
+      <text x="300" y="386" fill="#a9bdd0">1,205 bytes for 5 tools</text>
+      <text x="740" y="386" fill="#a9bdd0">1,042 bytes for the same 5. A draw.</text>
+      <line x1="40" y1="404" x2="1160" y2="404" stroke="#2a3f58"/>
+
+      <text x="56" y="434" fill="#f6f9fc" font-weight="700">Where the secret lives</text>
+      <text x="300" y="434" fill="#f0a35e" font-weight="700">On the server, one place</text>
+      <text x="740" y="434" fill="#a9bdd0">In every agent client</text>
+      <line x1="40" y1="452" x2="1160" y2="452" stroke="#2a3f58"/>
+
+      <text x="56" y="482" fill="#f6f9fc" font-weight="700">Acting as the user</text>
+      <text x="300" y="482" fill="#f0a35e" font-weight="700">OAuth 2.1 framework, CIMD client IDs</text>
+      <text x="740" y="482" fill="#a9bdd0">api_key, basic, OAuth2 client credentials;</text>
+      <text x="740" y="500" fill="#a9bdd0">no user-consent flow in the spec</text>
+      <line x1="40" y1="518" x2="1160" y2="518" stroke="#2a3f58"/>
+
+      <text x="56" y="548" fill="#f6f9fc" font-weight="700">Beyond tools</text>
+      <text x="300" y="548" fill="#f0a35e" font-weight="700">Resources, prompts, elicitation,</text>
+      <text x="300" y="566" fill="#f0a35e" font-weight="700">change subscriptions, tasks extension</text>
+      <text x="740" y="548" fill="#a9bdd0">Tools only</text>
+      <line x1="40" y1="584" x2="1160" y2="584" stroke="#2a3f58"/>
+
+      <text x="56" y="614" fill="#f6f9fc" font-weight="700">Protocols reached</text>
+      <text x="300" y="614" fill="#a9bdd0">Whatever the server's code calls</text>
+      <text x="740" y="614" fill="#f0a35e" font-weight="700">http, sse, streamable_http, cli, text, mcp,</text>
+      <text x="740" y="632" fill="#f0a35e" font-weight="700">websocket (GraphQL, TCP/UDP in progress)</text>
+      <line x1="40" y1="650" x2="1160" y2="650" stroke="#2a3f58"/>
+
+      <text x="56" y="680" fill="#f6f9fc" font-weight="700">Spec status</text>
+      <text x="300" y="680" fill="#f0a35e" font-weight="700">Dated revisions (2026-07-28), Agentic</text>
+      <text x="300" y="698" fill="#f0a35e" font-weight="700">AI Foundation, every major vendor</text>
+      <text x="740" y="680" fill="#a9bdd0">RFC marked Draft; small open-source org;</text>
+      <text x="740" y="698" fill="#a9bdd0">field names changed between 0.1 and 1.0</text>
+    </g>
+    <text x="40" y="738" fill="#6f8aa3" font-size="12">Sources: MCP 2026-07-28 changelog; UTCP RFC and python-utcp 1.2.0 README; latency and byte counts from my runs, 15 Dec 2026.</text>
+  </g>
+</svg>

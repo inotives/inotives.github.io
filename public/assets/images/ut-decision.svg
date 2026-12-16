@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing between MCP and UTCP</title>
+  <desc id="desc">A decision flow with three questions. First: must the tool work inside a host you don't control, such as Claude, ChatGPT, Cursor or VS Code? If yes, use MCP. If no, second: must the agent never hold the credential, or act as the signed-in user? If yes, use MCP, or put a gateway in front. If no, third: is the tool already an HTTP API or a CLI, with an OpenAPI file or easy to describe? If yes, use UTCP: serve a manual and skip the wrapper server. If no, for example the tool needs state, resources or prompts, write an MCP server. A footer notes both can coexist: a UTCP client can call MCP servers through its mcp plugin, and the utcp-mcp project exposes UTCP manuals as one MCP server.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Which one, for a given tool</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Three questions, asked in this order. Latency is not one of them.</text>
+
+    <rect x="40" y="120" width="320" height="120" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="150" fill="#f6f9fc" font-size="16" font-weight="700">1  Must it work inside a host</text>
+    <text x="58" y="172" fill="#f6f9fc" font-size="16" font-weight="700">    you don't control?</text>
+    <text x="58" y="200" fill="#a9bdd0" font-size="14">Claude, ChatGPT, Cursor, VS Code,</text>
+    <text x="58" y="220" fill="#a9bdd0" font-size="14">a customer's agent</text>
+    <line x1="362" y1="180" x2="436" y2="180" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="378" y="170" fill="#a9bdd0" font-size="13">no</text>
+
+    <rect x="440" y="120" width="320" height="120" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="458" y="150" fill="#f6f9fc" font-size="16" font-weight="700">2  Must the agent never hold</text>
+    <text x="458" y="172" fill="#f6f9fc" font-size="16" font-weight="700">    the key, or act as the user?</text>
+    <text x="458" y="200" fill="#a9bdd0" font-size="14">untrusted prompts, per-user OAuth,</text>
+    <text x="458" y="220" fill="#a9bdd0" font-size="14">central policy and audit</text>
+    <line x1="762" y1="180" x2="836" y2="180" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="778" y="170" fill="#a9bdd0" font-size="13">no</text>
+
+    <rect x="840" y="120" width="320" height="120" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="858" y="150" fill="#f6f9fc" font-size="16" font-weight="700">3  Is it already an HTTP API</text>
+    <text x="858" y="172" fill="#f6f9fc" font-size="16" font-weight="700">    or a CLI?</text>
+    <text x="858" y="200" fill="#a9bdd0" font-size="14">has an OpenAPI file, or is easy</text>
+    <text x="858" y="220" fill="#a9bdd0" font-size="14">to describe in a manual</text>
+
+    <line x1="200" y1="242" x2="200" y2="306" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="212" y="280" fill="#a9bdd0" font-size="13">yes</text>
+    <line x1="600" y1="242" x2="600" y2="306" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="612" y="280" fill="#a9bdd0" font-size="13">yes</text>
+    <line x1="920" y1="242" x2="920" y2="306" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="932" y="280" fill="#a9bdd0" font-size="13">yes</text>
+    <line x1="1080" y1="242" x2="1080" y2="306" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="1092" y="280" fill="#a9bdd0" font-size="13">no</text>
+
+    <rect x="40" y="310" width="320" height="110" rx="12" fill="#c9a2ff" fill-opacity="0.14" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="58" y="342" fill="#c9a2ff" font-size="18" font-weight="700">MCP</text>
+    <text x="58" y="368" fill="#a9bdd0" font-size="14">It's what those hosts speak.</text>
+    <text x="58" y="390" fill="#a9bdd0" font-size="14">UTCP isn't an option there yet.</text>
+
+    <rect x="440" y="310" width="320" height="110" rx="12" fill="#c9a2ff" fill-opacity="0.14" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="458" y="342" fill="#c9a2ff" font-size="18" font-weight="700">MCP, or a gateway</text>
+    <text x="458" y="368" fill="#a9bdd0" font-size="14">Something has to sit between the</text>
+    <text x="458" y="390" fill="#a9bdd0" font-size="14">model and the secret.</text>
+
+    <rect x="840" y="310" width="160" height="110" rx="12" fill="#6cb6ff" fill-opacity="0.14" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="856" y="342" fill="#6cb6ff" font-size="18" font-weight="700">UTCP</text>
+    <text x="856" y="368" fill="#a9bdd0" font-size="14">Serve a manual,</text>
+    <text x="856" y="390" fill="#a9bdd0" font-size="14">skip the wrapper.</text>
+
+    <rect x="1010" y="310" width="150" height="110" rx="12" fill="#c9a2ff" fill-opacity="0.14" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="1026" y="342" fill="#c9a2ff" font-size="18" font-weight="700">MCP server</text>
+    <text x="1026" y="368" fill="#a9bdd0" font-size="14">State, resources,</text>
+    <text x="1026" y="390" fill="#a9bdd0" font-size="14">prompts, logic.</text>
+
+    <rect x="40" y="452" width="1120" height="70" rx="12" fill="#f0a35e" fill-opacity="0.08" stroke="#f0a35e" stroke-width="1"/>
+    <text x="58" y="482" fill="#f0a35e" font-size="15" font-weight="700">They stack.</text>
+    <text x="160" y="482" fill="#a9bdd0" font-size="15">A UTCP client calls MCP servers through its mcp plugin, and the utcp-mcp project</text>
+    <text x="58" y="506" fill="#a9bdd0" font-size="15">exposes any set of UTCP manuals as one MCP server, so a host like Claude can reach plain APIs without a wrapper per API.</text>
+  </g>
+</svg>

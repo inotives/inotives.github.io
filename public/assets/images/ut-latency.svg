@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Per-call latency on loopback: UTCP vs MCP vs plain HTTP</title>
+  <desc id="desc">Bar chart of median (p50) latency per tool call over 500 calls, averaged over three runs on an Apple M5 Mac, everything on 127.0.0.1. Plain aiohttp with a pooled session: 0.16 ms, p95 0.19 ms. UTCP call_tool through utcp-http: 0.42 ms, p95 0.46 ms. Plain httpx with a pooled client: 0.47 ms, p95 0.53 ms. MCP call_tool through a stateless Streamable HTTP MCP server that proxies the same API: 1.44 ms, p95 1.70 ms; that figure includes the server's own 0.47 ms httpx call to the API. MCP costs about 1 ms more per call than UTCP, 3.4 times as much. The lower panel puts that 1 ms next to an illustrative 2,000 ms model turn, where it is 0.05 percent.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">The hop UTCP removes costs about 1 ms</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16">Median latency per tool call, same API, same machine, 500 calls after 50 warm-up, mean of 3 runs.</text>
+
+    <!-- axis: x0=330, 500 px per ms -->
+    <g stroke="#2a3f58">
+      <line x1="330" y1="120" x2="330" y2="380"/>
+      <line x1="580" y1="120" x2="580" y2="380"/>
+      <line x1="830" y1="120" x2="830" y2="380"/>
+      <line x1="1080" y1="120" x2="1080" y2="380"/>
+    </g>
+    <text x="330" y="402" fill="#6f8aa3" font-size="13" text-anchor="middle">0</text>
+    <text x="580" y="402" fill="#6f8aa3" font-size="13" text-anchor="middle">0.5 ms</text>
+    <text x="830" y="402" fill="#6f8aa3" font-size="13" text-anchor="middle">1.0 ms</text>
+    <text x="1080" y="402" fill="#6f8aa3" font-size="13" text-anchor="middle">1.5 ms</text>
+
+    <text x="310" y="152" fill="#f6f9fc" font-size="15" text-anchor="end">Plain aiohttp (pooled)</text>
+    <text x="310" y="170" fill="#6f8aa3" font-size="12" text-anchor="end">the floor</text>
+    <rect x="330" y="136" width="80" height="34" rx="4" fill="#a9bdd0" fill-opacity="0.55"/>
+    <text x="420" y="159" fill="#f6f9fc" font-size="14">0.16 ms <tspan fill="#6f8aa3">p95 0.19</tspan></text>
+
+    <text x="310" y="212" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="end">UTCP call_tool</text>
+    <text x="310" y="230" fill="#6f8aa3" font-size="12" text-anchor="end">utcp 1.2.0 + utcp-http 1.1.15</text>
+    <rect x="330" y="196" width="210" height="34" rx="4" fill="#6cb6ff"/>
+    <text x="550" y="219" fill="#f6f9fc" font-size="14">0.42 ms <tspan fill="#6f8aa3">p95 0.46</tspan></text>
+
+    <text x="310" y="272" fill="#f6f9fc" font-size="15" text-anchor="end">Plain httpx (pooled)</text>
+    <text x="310" y="290" fill="#6f8aa3" font-size="12" text-anchor="end">what the MCP server uses</text>
+    <rect x="330" y="256" width="237" height="34" rx="4" fill="#a9bdd0" fill-opacity="0.55"/>
+    <text x="577" y="279" fill="#f6f9fc" font-size="14">0.47 ms <tspan fill="#6f8aa3">p95 0.53</tspan></text>
+
+    <text x="310" y="332" fill="#c9a2ff" font-size="15" font-weight="700" text-anchor="end">MCP call_tool</text>
+    <text x="310" y="350" fill="#6f8aa3" font-size="12" text-anchor="end">mcp 2.3.0, stateless Streamable HTTP</text>
+    <rect x="330" y="316" width="235" height="34" rx="4" fill="#c9a2ff" fill-opacity="0.45"/>
+    <rect x="565" y="316" width="483" height="34" rx="4" fill="#c9a2ff"/>
+    <text x="1058" y="339" fill="#f6f9fc" font-size="14">1.44 ms</text>
+    <text x="1058" y="357" fill="#6f8aa3" font-size="12">p95 1.70</text>
+    <text x="340" y="338" fill="#142337" font-size="12" font-weight="700">server's call to API</text>
+    <text x="580" y="338" fill="#142337" font-size="12" font-weight="700">client + JSON-RPC + server overhead</text>
+
+    <line x1="40" y1="430" x2="1160" y2="430" stroke="#2a3f58" stroke-dasharray="4 6"/>
+
+    <text x="40" y="470" fill="#f6f9fc" font-size="18" font-weight="700">Now put 1 ms next to the model</text>
+    <text x="40" y="496" fill="#a9bdd0" font-size="14">One agent turn with an illustrative 2,000 ms of model time, drawn to scale.</text>
+    <rect x="40" y="516" width="1100" height="36" rx="4" fill="#2a3f58"/>
+    <text x="56" y="540" fill="#f6f9fc" font-size="14">LLM thinks and writes the tool call: ~2,000 ms (illustrative)</text>
+    <rect x="1140" y="510" width="2" height="48" fill="#f0a35e"/>
+    <text x="1130" y="580" fill="#f0a35e" font-size="14" text-anchor="end">the MCP-vs-UTCP gap: ~1 ms, about 0.05% of the turn</text>
+    <text x="40" y="616" fill="#6f8aa3" font-size="12">Source: my runs, Apple M5, Python 3.12, all on 127.0.0.1, 15 Dec 2026.</text>
+    <text x="40" y="636" fill="#6f8aa3" font-size="12">Loopback measures protocol overhead only. Put the MCP server in another region from its API and the extra hop adds a full network round trip.</text>
+  </g>
+</svg>
