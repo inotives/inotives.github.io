@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">An old server reads a record with a new field and writes it back without it</title>
+  <desc id="desc">Flow during a rolling upgrade. 1: new code writes a record with name, interests and photo_url to the database. 2: old code reads it, knows only name and interests, and skips photo_url. 3: old code writes the record back without photo_url, overwriting the good record. Backward compatible means new code reads old data. Forward compatible means old code reads new data and keeps the fields it does not know.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="440" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">How an old server deletes a new field</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">During a rolling upgrade, both versions run against the same database.</text>
+    <rect x="40" y="150" width="240" height="110" rx="12" fill="#5fbf9a" fill-opacity="0.16" stroke="#5fbf9a" stroke-width="2"/>
+    <text x="160" y="178" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">1  New code writes</text>
+    <text x="160" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">name, interests,</text>
+    <text x="160" y="218" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">photo_url</text>
+    <rect x="330" y="150" width="240" height="110" rx="12" fill="#3a5068" fill-opacity="0.3" stroke="#3a5068" stroke-width="2"/>
+    <text x="450" y="178" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">Database</text>
+    <text x="450" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">name, interests,</text>
+    <text x="450" y="218" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">photo_url</text>
+    <rect x="620" y="150" width="240" height="110" rx="12" fill="#f0a35e" fill-opacity="0.16" stroke="#f0a35e" stroke-width="2"/>
+    <text x="740" y="178" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">2  Old code reads</text>
+    <text x="740" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">knows name and interests,</text>
+    <text x="740" y="218" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">skips photo_url</text>
+    <rect x="910" y="150" width="250" height="110" rx="12" fill="#e07a7a" fill-opacity="0.16" stroke="#e07a7a" stroke-width="2"/>
+    <text x="1035" y="178" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">3  Old code writes back</text>
+    <text x="1035" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">name, interests</text>
+    <text x="1035" y="218" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">photo_url is gone</text>
+    <path d="M 282 205 L 326 205" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 572 205 L 616 205" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 862 205 L 906 205" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 1035 262 L 1035 310 L 450 310 L 450 264" fill="none" stroke="#e07a7a" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="742" y="332" fill="#e07a7a" font-size="14" font-weight="400" text-anchor="middle">overwrites the good record</text>
+    <text x="40" y="384" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="start">Backward compatible: new code reads old data.   Forward compatible: old code reads new data, and keeps the fields it does not know.</text>
+    <text x="40" y="414" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">The book&#x27;s chapter 5 example, redrawn. I reproduced it with two small Python classes.</text>
+  </g>
+</svg>

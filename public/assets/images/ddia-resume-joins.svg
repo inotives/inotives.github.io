@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416" role="img" aria-labelledby="title desc">
+  <title id="title">A résumé as tables against a document: faster to read as a document, easier to update as tables</title>
+  <desc id="desc">Diagram and results for 200,000 made-up profiles in Postgres 17. As tables: users links to positions, education and contact, and to a shared regions table. As a document: one JSON object holds name, region, positions, education and contact. Reading one profile took 439 microseconds and 4 queries with tables, 108 microseconds and 1 query with a document. Renaming a region changed 1 row with tables and 400 documents.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="416" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">One résumé, stored two ways</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">The same 200,000 made-up profiles in Postgres 17, as tables and as JSON documents.</text>
+    <text x="40" y="132" fill="#6cb6ff" font-size="18" font-weight="700" text-anchor="start">Tables</text>
+    <rect x="40" y="150" width="130" height="60" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="105" y="178" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">users</text>
+    <text x="105" y="200" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">name, region id</text>
+    <rect x="240" y="120" width="130" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="305" y="148" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">positions</text>
+    <rect x="240" y="172" width="130" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="305" y="200" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">education</text>
+    <rect x="240" y="224" width="130" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="305" y="252" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">contact</text>
+    <rect x="40" y="250" width="130" height="60" rx="12" fill="#f0a35e" fill-opacity="0.16" stroke="#f0a35e" stroke-width="2"/>
+    <text x="105" y="278" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">regions</text>
+    <text x="105" y="300" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">one row each</text>
+    <path d="M 172 170 L 236 145" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 172 182 L 236 194" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 172 194 L 236 244" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 105 212 L 105 246" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="440" y="132" fill="#c9a2ff" font-size="18" font-weight="700" text-anchor="start">Document</text>
+    <rect x="440" y="150" width="200" height="160" rx="12" fill="#c9a2ff" fill-opacity=".16" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="456" y="178" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start">{ name: &quot;User 42&quot;,</text>
+    <text x="456" y="202" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">  region: &quot;Region 7&quot;,</text>
+    <text x="456" y="226" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">  positions: [ … ],</text>
+    <text x="456" y="250" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">  education: [ … ],</text>
+    <text x="456" y="274" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">  contact: [ … ] }</text>
+    <text x="720" y="132" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="start">Read one profile</text>
+    <rect x="720" y="146" width="250" height="28" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="982" y="166" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start">439 µs, 4 queries</text>
+    <rect x="720" y="180" width="61.5034" height="28" rx="4" fill="#c9a2ff" opacity="0.9"/>
+    <text x="795" y="200" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start">108 µs, 1 query</text>
+    <text x="720" y="250" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="start">Rename a region</text>
+    <rect x="720" y="264" width="6" height="28" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="738" y="284" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start">1 row changed</text>
+    <rect x="720" y="298" width="250" height="28" rx="4" fill="#c9a2ff" opacity="0.9"/>
+    <text x="982" y="318" fill="#f6f9fc" font-size="14" font-weight="400" text-anchor="start">400 documents</text>
+    <text x="40" y="360" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="start">The tree-shaped part suits a document. The shared part, the region, suits a table. Counting joins tells you which one you mostly have.</text>
+    <text x="40" y="390" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">My test of the book&#x27;s résumé example. Medians of 3,000 reads over a local connection, so most of the 439 µs is four round trips.</text>
+  </g>
+</svg>
