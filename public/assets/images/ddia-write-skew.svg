@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 496" role="img" aria-labelledby="title desc">
+  <title id="title">Write skew: both doctors see two on call and both leave</title>
+  <desc id="desc">Timeline. Doctor A and doctor B each count two people on call, decide that is enough to leave, and commit. Both commits are accepted and nobody is on call. In 200 forced rounds on Postgres 17, repeatable read ended with nobody on call 200 times. Serializable broke the rule 0 times, because one doctor was told to retry every time.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="496" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Two doctors, one rule, nobody on call</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">The rule: at least one doctor stays on call. Both feel ill and click &quot;leave&quot; together.</text>
+    <text x="40" y="176" fill="#6cb6ff" font-size="17" font-weight="700" text-anchor="start">Doctor A</text>
+    <rect x="170" y="136" width="240" height="62" rx="4" fill="#6cb6ff" opacity="0.85"/>
+    <text x="290" y="173" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">count on call: 2</text>
+    <path d="M 412 167 L 437 167" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="440" y="136" width="240" height="62" rx="4" fill="#6cb6ff" opacity="0.85"/>
+    <text x="560" y="173" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">2 is enough, so leave</text>
+    <path d="M 682 167 L 707 167" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="710" y="136" width="240" height="62" rx="4" fill="#6cb6ff" opacity="0.85"/>
+    <text x="830" y="173" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">commit: accepted</text>
+    <text x="40" y="266" fill="#c9a2ff" font-size="17" font-weight="700" text-anchor="start">Doctor B</text>
+    <rect x="170" y="226" width="240" height="62" rx="4" fill="#c9a2ff" opacity="0.85"/>
+    <text x="290" y="263" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">count on call: 2</text>
+    <path d="M 412 257 L 437 257" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="440" y="226" width="240" height="62" rx="4" fill="#c9a2ff" opacity="0.85"/>
+    <text x="560" y="263" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">2 is enough, so leave</text>
+    <path d="M 682 257 L 707 257" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="710" y="226" width="240" height="62" rx="4" fill="#c9a2ff" opacity="0.85"/>
+    <text x="830" y="263" fill="#0b1522" font-size="15" font-weight="600" text-anchor="middle">commit: accepted</text>
+    <rect x="980" y="160" width="180" height="104" rx="12" fill="#e07a7a" fill-opacity="0.16" stroke="#e07a7a" stroke-width="2"/>
+    <text x="1070" y="188" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">Result</text>
+    <text x="1070" y="210" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">0 doctors</text>
+    <text x="1070" y="228" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">on call</text>
+    <text x="40" y="346" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="start">200 rounds each on Postgres 17</text>
+    <text x="214" y="385" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="end">repeatable read</text>
+    <rect x="230" y="362" width="380" height="34" rx="4" fill="#e07a7a" opacity="0.9"/>
+    <text x="622" y="385" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">200 rounds ended with nobody on call</text>
+    <text x="214" y="429" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="end">serializable</text>
+    <rect x="230" y="406" width="4" height="34" rx="4" fill="#5fbf9a" opacity="0.9"/>
+    <text x="246" y="429" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">0 broken; one doctor was told to retry every time</text>
+    <text x="40" y="470" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">The book&#x27;s chapter 8 example of write skew. I made both transactions read before either wrote, so this is the worst case, not a typical rate.</text>
+  </g>
+</svg>

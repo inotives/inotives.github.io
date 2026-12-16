@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 438" role="img" aria-labelledby="title desc">
+  <title id="title">A lost reply makes a retry look like a new payment unless it carries an idempotency key</title>
+  <desc id="desc">Sequence and simulation. Your service asks the payment service to charge 20 dollars with key 7f3a. The payment is charged but the reply is lost, so your service times out and retries with the same key. The payment service has seen 7f3a, does nothing and answers ok. In a simulation of 10,000 payments with 1% of requests and 2% of replies lost, retries without a key made 10,215 charges and retries with a key made 10,000.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="438" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Did the payment go through?</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">A remote call can succeed and still look like a failure. Retrying is right, if the server can tell it is a retry.</text>
+    <text x="130" y="130" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Your service</text>
+    <line x1="130" y1="142" x2="130" y2="372" stroke="#2a3f58"/>
+    <text x="480" y="130" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">Payment service</text>
+    <line x1="480" y1="142" x2="480" y2="372" stroke="#2a3f58"/>
+    <path d="M 140 176 L 470 176" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="305" y="167" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="middle">charge $20, key 7f3a</text>
+    <text x="496" y="180" fill="#5fbf9a" font-size="14" font-weight="600" text-anchor="start">charged</text>
+    <path d="M 470 226 L 300 226" fill="none" stroke="#e07a7a" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="345" y="217" fill="#e07a7a" font-size="14" font-weight="400" text-anchor="middle">ok  (lost)</text>
+    <text x="276" y="232" fill="#e07a7a" font-size="20" font-weight="700" text-anchor="middle">✕</text>
+    <text x="60" y="262" fill="#e07a7a" font-size="14" font-weight="600" text-anchor="start">timeout</text>
+    <path d="M 140 296 L 470 296" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="305" y="287" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="middle">charge $20, key 7f3a  (retry)</text>
+    <text x="496" y="292" fill="#5fbf9a" font-size="14" font-weight="600" text-anchor="start">seen 7f3a:</text>
+    <text x="496" y="310" fill="#5fbf9a" font-size="14" font-weight="600" text-anchor="start">do nothing,</text>
+    <text x="496" y="328" fill="#5fbf9a" font-size="14" font-weight="600" text-anchor="start">answer ok</text>
+    <path d="M 470 350 L 140 350" fill="none" stroke="#6cb6ff" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="305" y="341" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="middle">ok</text>
+    <text x="680" y="130" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="start">10,000 payments on a flaky network</text>
+    <text x="680" y="172" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">retry, no key</text>
+    <rect x="680" y="182" width="300" height="36" rx="4" fill="#e07a7a" opacity="0.9"/>
+    <text x="992" y="206" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">10,215 charges</text>
+    <text x="680" y="256" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">retry, with a key</text>
+    <rect x="680" y="266" width="293.686" height="36" rx="4" fill="#5fbf9a" opacity="0.9"/>
+    <text x="992" y="290" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">10,000 charges</text>
+    <text x="680" y="332" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">215 extra charges, from</text>
+    <text x="680" y="352" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">losing 2% of the replies.</text>
+    <text x="40" y="412" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">Simulation: 1% of requests and 2% of replies lost, retry until a reply arrives. The key is called an idempotency key.</text>
+  </g>
+</svg>

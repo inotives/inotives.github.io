@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 544" role="img" aria-labelledby="title desc">
+  <title id="title">B-tree and LSM-tree structure, with insert and read results</title>
+  <desc id="desc">Diagram and results. A B-tree walks down from a root page to a leaf page and edits it in place. An LSM-tree adds writes to a sorted in-memory table, flushes sorted files and merges them in the background; reads check memory, then files from new to old, with Bloom filters skipping most files. With 10 million random keys, random inserts per second: B-tree (LMDB) 184 thousand, LSM (RocksDB) 1,109 thousand. Reading one key: 1.32 against 2.78 microseconds. Asking for a missing key: 1.08 against 0.49 microseconds. Size on disk: 1,882 against 1,272 MB.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="544" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700" text-anchor="start">Two ways to keep data sorted</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="16" font-weight="400" text-anchor="start">A B-tree edits pages where they are. An LSM-tree only ever writes new files and tidies up later.</text>
+    <text x="40" y="134" fill="#6cb6ff" font-size="18" font-weight="700" text-anchor="start">B-tree</text>
+    <rect x="190" y="146" width="150" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="265" y="174" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">a-h | i-q | r-z</text>
+    <rect x="40" y="240" width="140" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="110" y="268" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">a-c | d-h</text>
+    <path d="M 265 192 L 110 236" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="200" y="240" width="140" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="270" y="268" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">i-m | n-q</text>
+    <path d="M 265 192 L 270 236" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="360" y="240" width="140" height="44" rx="12" fill="#6cb6ff" fill-opacity="0.16" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="430" y="268" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">r-t | u-z</text>
+    <path d="M 265 192 L 430 236" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="40" y="320" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Write: walk down, change that page.</text>
+    <text x="40" y="340" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Read: walk down, one page per level.</text>
+    <text x="600" y="134" fill="#f0a35e" font-size="18" font-weight="700" text-anchor="start">LSM-tree</text>
+    <rect x="600" y="146" width="170" height="56" rx="12" fill="#f0a35e" fill-opacity="0.16" stroke="#f0a35e" stroke-width="2"/>
+    <text x="685" y="174" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">In memory</text>
+    <text x="685" y="196" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="middle">sorted, newest</text>
+    <rect x="820" y="146" width="100" height="44" rx="12" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="870" y="174" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">file 3</text>
+    <rect x="930" y="146" width="100" height="44" rx="12" fill="#c9a2ff" fill-opacity="0.16" stroke="#c9a2ff" stroke-width="2"/>
+    <text x="980" y="174" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">file 2</text>
+    <rect x="820" y="240" width="320" height="44" rx="12" fill="#3a5068" fill-opacity="0.4" stroke="#3a5068" stroke-width="2"/>
+    <text x="980" y="268" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">merged file 1, older and larger</text>
+    <path d="M 772 170 L 816 170" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M 925 192 L 960 236" fill="none" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="1046" y="172" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">flushed</text>
+    <text x="600" y="320" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Write: add to memory, flush a sorted file when full, merge in the background.</text>
+    <text x="600" y="340" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">Read: check memory, then files from new to old. Bloom filters skip most files.</text>
+    <text x="40" y="392" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">Random inserts</text>
+    <text x="40" y="411" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start">rows a second, more is better</text>
+    <rect x="40" y="422" width="24.8873" height="26" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="72.8873" y="440" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">184k</text>
+    <rect x="40" y="456" width="150" height="26" rx="4" fill="#f0a35e" opacity="0.9"/>
+    <text x="198" y="474" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">1109k</text>
+    <text x="328" y="392" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">Read one key</text>
+    <text x="328" y="411" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start">microseconds, less is better</text>
+    <rect x="328" y="422" width="71.223" height="26" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="407.223" y="440" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">1.32 µs</text>
+    <rect x="328" y="456" width="150" height="26" rx="4" fill="#f0a35e" opacity="0.9"/>
+    <text x="486" y="474" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">2.78 µs</text>
+    <text x="616" y="392" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">Ask for a key that isn&#x27;t there</text>
+    <text x="616" y="411" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start">microseconds, less is better</text>
+    <rect x="616" y="422" width="150" height="26" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="774" y="440" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">1.08 µs</text>
+    <rect x="616" y="456" width="68.0556" height="26" rx="4" fill="#f0a35e" opacity="0.9"/>
+    <text x="692.056" y="474" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">0.49 µs</text>
+    <text x="904" y="392" fill="#f6f9fc" font-size="15" font-weight="600" text-anchor="start">Size on disk</text>
+    <text x="904" y="411" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start">MB, less is better</text>
+    <rect x="904" y="422" width="150" height="26" rx="4" fill="#6cb6ff" opacity="0.9"/>
+    <text x="1062" y="440" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">1882 MB</text>
+    <rect x="904" y="456" width="101.382" height="26" rx="4" fill="#f0a35e" opacity="0.9"/>
+    <text x="1013.38" y="474" fill="#f6f9fc" font-size="13" font-weight="600" text-anchor="start">1272 MB</text>
+    <text x="40" y="518" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">10 million random keys with 100-byte values. B-tree: LMDB, which copies a page rather than overwriting it. LSM: RocksDB, no compression. No disk sync per commit; data fit in memory.</text>
+  </g>
+</svg>
