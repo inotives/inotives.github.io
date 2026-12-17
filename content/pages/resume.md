@@ -146,8 +146,11 @@ Singapore | May 2009 - May 2010
 
 ## Projects
 
-- **[Agent Rig](https://github.com/inotives/agent-rig)** — Filesystem-first agent workspaces. A CLI that scaffolds a `.agent-rig/` workspace into any project so a planner, worker and reviewer loop runs on existing Claude, Codex or OpenCode subscriptions, with workflow state in SQLite or Markdown. Published on npm. TypeScript, Node.js, SQLite.
 - **[Trinary Agents](https://github.com/inotives/trinary-agents)** — Project-manager, worker and reviewer workflow packaged as agent skills. Turns feature ideas into dependency-aware tasks that workers build, reviewers verify and a human approves, with durable Markdown handoffs and a live dashboard. Agent skills, Python, Markdown.
+- **Knowledge Grid** (private) — Shared knowledge graph that a team and its AI agents read and write over MCP. Six kinds of linked pages, hybrid vector and full-text search, version checks on concurrent writes, and a web UI with in-app agents. TypeScript, Fastify, Postgres, pgvector, Docker.
+- **[heron-dwh](https://github.com/inotives/heron-dwh)** — Financial data warehouse for a single machine and a single Postgres. Runs each ingestion job in a short-lived container, then builds four dbt tiers, with run status and logs kept in the database. Python, FastAPI, Postgres, dbt, Docker.
+- **Simple Agent Datalake** (private) — Lakehouse for crypto, equity and macro data: immutable raw files, layered dbt models in DuckLake, a read-only MCP server for agents, and a web UI for lineage, pipeline runs and dashboards. Python, DuckDB, dbt, React.
+- **Agent Guild** (private) — Always-on multi-agent harness. Role-based agents claim tasks from a Postgres pool and run them through composable workflows with approval gates, sandboxed Claude runs and long-term memory. TypeScript, Node.js, Fastify, Postgres, React.
 - **[InoAI](https://github.com/inotives/inoai)** — Local Discord bridge to a signed-in coding-agent CLI (Codex, Claude Code or OpenCode). Keeps conversations, shared memory and owner-only scheduled tasks in local SQLite, with a local UI to manage them. TypeScript, Node.js, SQLite.
 - **Sparkling** (private) — Gamified learning app for kids: a voxel robot companion, four school subjects, and a parent portal for accounts, content and rewards. TypeScript, three.js, Hono, Postgres, Docker.
 - **AgentOS** (private) — Personal agentic OS and second brain organised into Apps, Routines, Memory and Skills, in plain Markdown with a local dashboard. Claude Code, Markdown, Node.js.

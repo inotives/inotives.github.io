@@ -79,15 +79,18 @@ Before focusing on crypto data systems, I worked as a software engineer and web 
 
 ## Projects I'm building
 
-I build tools that solve problems I have actually encountered in production. Most of them are open source.
+I build tools that solve problems I have actually encountered in production. Some are open source and some are private.
 
-- **[Agent Rig](https://github.com/inotives/agent-rig)** — Filesystem-first agent workspaces. A TypeScript CLI that scaffolds a `.agent-rig/` workspace into any project, so a planner, worker and reviewer loop runs on the AI subscriptions you already have, with workflow state in SQLite or Markdown.
-- **[Trinary Agents](https://github.com/inotives/trinary-agents)** — A project-manager, worker and reviewer workflow packaged as agent skills. Feature ideas become dependency-aware tasks that workers build, reviewers verify and you approve, with durable Markdown handoffs. It grew out of Agent Rig.
+- **[Trinary Agents](https://github.com/inotives/trinary-agents)** — A project-manager, worker and reviewer workflow packaged as agent skills. Feature ideas become dependency-aware tasks that workers build, reviewers verify and you approve, with durable Markdown handoffs. It replaces Agent Rig, my earlier CLI for the same loop.
+- **Knowledge Grid** (private) — A shared knowledge graph that a team and its AI agents read and write over MCP. Notes, research, concepts, entities, skills and workflows are linked pages in Postgres, with hybrid search and a web UI.
+- **[heron-dwh](https://github.com/inotives/heron-dwh)** — A small financial data warehouse that runs on one machine and one Postgres. Yahoo Finance and CoinGecko loads run in short-lived containers and trigger dbt builds.
+- **Simple Agent Datalake** (private) — A small lakehouse on DuckDB, DuckLake and dbt that gives AI agents read-only access to curated crypto, equity and macro data over MCP.
+- **Agent Guild** (private) — Always-on AI agents with roles and long-term memory that claim tasks from a shared Postgres pool and run them through workflows, with a web control plane for the task board and approvals.
 - **[InoAI](https://github.com/inotives/inoai)** — A local Discord bridge to your own signed-in coding-agent CLI (Codex, Claude Code or OpenCode), keeping conversations, shared memory and scheduled tasks in local SQLite.
 - **Sparkling** (private) — A gamified learning app for kids, where a tiny voxel robot helps them learn Math, Science, English and Chinese.
 - **AgentOS** (private) — My personal agentic OS and second brain, organised into Apps, Routines, Memory and Skills in plain Markdown.
 
-Earlier open-source work, such as OpenVAIA, strata-memory and barebone-agents, is listed on the [Projects](/projects) page, along with the study guides and training material I've written.
+Earlier open-source work, such as Agent Rig, OpenVAIA, strata-memory and barebone-agents, is listed on the [Projects](/projects) page, along with the study guides and training material I've written.
 
 ## AI workflow design
 
