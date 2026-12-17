@@ -34,6 +34,11 @@ export const SERIES_META = {
     description:
       'Notes on crypto markets, Bitcoin and blockchain security: monthly market reads from the raw data, the post-quantum and cryptography stories as they hit wallets and prices, crypto data and compliance work, and blockchain-anchored identity for AI agents.',
   },
+  'game-dev-with-ai': {
+    title: 'Game dev with AI',
+    description:
+      'Notes on building small games with AI agents: which engines an agent can drive, the process from one-page idea to playable build, where art and sound come from, and what still needs a person holding the controller.',
+  },
 }
 
 export const SERIES_SLUGS = Object.keys(SERIES_META)
