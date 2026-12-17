@@ -558,11 +558,63 @@ button.tag:disabled {
   cursor: not-allowed;
 }
 
-.heatmap-years {
+/* Note totals per year, tinted by share of the busiest year */
+.year-blocks {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 6px;
+}
+
+.year-block {
+  display: inline-flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 6px 12px 5px;
+  background: color-mix(in oklab, var(--signal) calc(var(--share) * 22%), var(--raise));
+  color: var(--ink);
+  font-family: var(--font-head);
+  line-height: 1.2;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.year-block b {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.year-block small {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+
+button.year-block {
+  cursor: pointer;
+}
+
+button.year-block:hover {
+  border-color: var(--ink-2);
+}
+
+.year-block.is-active,
+button.year-block.is-active:hover {
+  border-color: var(--signal);
+}
+
+.year-blocks.is-small {
+  margin-bottom: 10px;
+}
+
+.is-small .year-block {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 8px;
+}
+
+.is-small .year-block b {
+  font-size: 1rem;
 }
 
 .heatmap-scroll {
@@ -971,7 +1023,7 @@ button.heat-cell[aria-pressed="true"] {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 24px;
+  gap: 10px 24px;
   margin-bottom: 20px;
 }
 
