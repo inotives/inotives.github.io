@@ -48,7 +48,7 @@ function ActiveProject({ project, pushed }) {
             <span className="project-live">Building now</span>
             <span>{project.private ? 'Private repo' : 'Public repo'}</span>
             {pushed && <span>Updated {formatShort(pushed)}</span>}
-            {project.buildsOn && <span>Builds on {project.buildsOn}</span>}
+            {project.replaces && <span>Replaces {project.replaces}</span>}
           </p>
         </header>
         <p className="project-tagline">{project.tagline}</p>
