@@ -3,7 +3,9 @@
 //   expert: 240 reads of 8.5 MB (40 layers x 6 experts), issued 6 at a time,
 //           because a layer's router has to run before its reads are known
 // SSD reads use F_NOCACHE on a file this program writes first.
-// Build: cc -O2 -o tiers tiers.c -lpthread    Run: ./tiers <test-file> <GiB>
+// Build: cc -O2 -o tiers tiers.c -lpthread
+// Run:   ./tiers <test-file> <GiB> [small reads] [experts per layer] [expert bytes]
+//        The defaults are DeepSeek V4.1 Flash's; Qwen4-35B-A3B is 16 8 1730000.
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdint.h>
@@ -33,22 +35,22 @@ static void run(int threads){ pthread_t t[MAXT]; next_job=0;
   for(int i=0;i<threads;i++) pthread_join(t[i],0); }
 static int cmp(const void*a,const void*b){ double x=*(double*)a,y=*(double*)b; return x<y?-1:x>y; }
 
-int main(int c,char**v){ if(c<3) return 1; size_t gib=atoi(v[2]); filelen=gib<<30;
+int main(int c,char**v){ if(c<3) return 1; int SM=c>3?atoi(v[3]):48, PER=c>4?atoi(v[4]):6; size_t EB=c>5?atol(v[5]):8500*1000; if(SM>MAXT||PER>MAXT) return 1; size_t gib=atoi(v[2]); filelen=gib<<30;
   struct stat st; size_t B=64<<20; char *b; posix_memalign((void**)&b,16384,B);
   if(stat(v[1],&st)||(size_t)st.st_size!=filelen){ int w=open(v[1],O_CREAT|O_TRUNC|O_WRONLY,0600); fcntl(w,F_NOCACHE,1);
     for(size_t o=0;o<filelen;o+=B){ for(size_t i=0;i<B/8;i++) ((uint64_t*)b)[i]=rnd(); if(write(w,b,B)!=(ssize_t)B){perror("write");return 1;} } fsync(w); close(w); }
   fd=open(v[1],O_RDONLY); fcntl(fd,F_NOCACHE,1); fcntl(fd,F_RDAHEAD,0);
   ramlen=(size_t)4<<30; posix_memalign((void**)&ram,16384,ramlen); for(size_t i=0;i<ramlen/8;i++) ((uint64_t*)ram)[i]=rnd();
-  size_t EXP=(size_t)8500*1000/16384*16384; char *bufs; posix_memalign((void**)&bufs,16384,48*(EXP+16384)); memset(bufs,1,48*(EXP+16384));
+  size_t EXP=EB/16384*16384; char *bufs; posix_memalign((void**)&bufs,16384,48*(EXP+16384)); memset(bufs,1,48*(EXP+16384));
   printf("tier,what,read_bytes,reads,threads,median_ms,p95_ms,tokens_sampled\n");
   size_t sizes[]={4096,16384};
   for(int r=0;r<2;r++) for(int k=0;k<2;k++){ double t[400]; int N=400;
-    for(int n=0;n<N;n++){ njobs=48; size_t lim=r?ramlen:filelen;
-      for(int i=0;i<48;i++) jobs[i]=(Job){(off_t)(rnd()%(lim/sizes[k])*sizes[k]),sizes[k],bufs+i*16384,r};
-      double a=now(); run(r?1:48); t[n]=now()-a; }
-    qsort(t,N,sizeof(double),cmp); printf("%s,engram,%zu,48,%d,%.3f,%.3f,%d\n",r?"ram":"ssd",sizes[k],r?1:48,t[N/2],t[N*95/100],N); fflush(stdout); }
+    for(int n=0;n<N;n++){ njobs=SM; size_t lim=r?ramlen:filelen;
+      for(int i=0;i<SM;i++) jobs[i]=(Job){(off_t)(rnd()%(lim/sizes[k])*sizes[k]),sizes[k],bufs+i*16384,r};
+      double a=now(); run(r?1:SM); t[n]=now()-a; }
+    qsort(t,N,sizeof(double),cmp); printf("%s,engram,%zu,%d,%d,%.3f,%.3f,%d\n",r?"ram":"ssd",sizes[k],SM,r?1:SM,t[N/2],t[N*95/100],N); fflush(stdout); }
   for(int r=0;r<2;r++){ double t[15]; int N=15;
-    for(int n=0;n<N;n++){ double a=now(); for(int l=0;l<40;l++){ njobs=6; size_t lim=(r?ramlen:filelen)-EXP;
-        for(int i=0;i<6;i++) jobs[i]=(Job){(off_t)(rnd()%(lim/16384)*16384),EXP,bufs+i*EXP,r}; run(6); } t[n]=now()-a; }
-    qsort(t,N,sizeof(double),cmp); printf("%s,expert,%zu,240,6,%.1f,%.1f,%d\n",r?"ram":"ssd",EXP,t[N/2],t[N*95/100],N); fflush(stdout); }
+    for(int n=0;n<N;n++){ double a=now(); for(int l=0;l<40;l++){ njobs=PER; size_t lim=(r?ramlen:filelen)-EXP;
+        for(int i=0;i<PER;i++) jobs[i]=(Job){(off_t)(rnd()%(lim/16384)*16384),EXP,bufs+i*EXP,r}; run(PER); } t[n]=now()-a; }
+    qsort(t,N,sizeof(double),cmp); printf("%s,expert,%zu,%d,%d,%.1f,%.1f,%d\n",r?"ram":"ssd",EXP,40*PER,PER,t[N/2],t[N*95/100],N); fflush(stdout); }
   return 0; }

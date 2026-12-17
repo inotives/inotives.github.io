@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 530" role="img" aria-labelledby="title desc">
+<title id="title">Small cards, big boxes</title>
+<desc id="desc">Bar chart comparing bytes of table rows used with bytes of 16 KB pages loaded. One new token: 1.2 KB of rows, up to 256 KB of pages. One median post of 3,555 tokens: 3.2 MB of rows, 708 MB of pages. This whole blog, 283 posts and 1.1 million tokens: 570 MB of rows, 11.5 GB of pages, which is every page in the table.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker><marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="530" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40.0" y="56.0" fill="#f6f9fc" font-size="28" font-weight="700">Small cards, big boxes</text>
+<text x="40.0" y="86.0" fill="#a9bdd0" font-size="15">Each 72-byte row sits in a 16 KB page, and the hash scatters rows evenly, so neighbours are almost never useful.</text>
+<rect x="40.0" y="108.0" width="16.0" height="16.0" rx="3" fill="#6cb6ff" fill-opacity="1"/>
+<text x="62.0" y="121.0" fill="#a9bdd0" font-size="14">rows the model uses</text>
+<rect x="230.0" y="108.0" width="16.0" height="16.0" rx="3" fill="#f0a35e" fill-opacity="1"/>
+<text x="252.0" y="121.0" fill="#a9bdd0" font-size="14">16 KB pages the OS has to load to get them</text>
+<text x="40.0" y="176.0" fill="#f6f9fc" font-size="17" font-weight="700">One new token</text>
+<text x="40.0" y="200.0" fill="#a9bdd0" font-size="14">16 rows</text>
+<rect x="330.0" y="150.0" width="3.1" height="32.0" rx="4" fill="#6cb6ff" fill-opacity="0.85"/>
+<text x="343.1" y="172.0" fill="#f6f9fc" font-size="15" font-weight="700">1.2 KB</text>
+<rect x="330.0" y="190.0" width="700.0" height="32.0" rx="4" fill="#f0a35e" fill-opacity="0.8"/>
+<text x="1040.0" y="212.0" fill="#f6f9fc" font-size="15" font-weight="700">256 KB</text>
+<text x="40.0" y="286.0" fill="#f6f9fc" font-size="17" font-weight="700">One median post</text>
+<text x="40.0" y="310.0" fill="#a9bdd0" font-size="14">3,555 tokens</text>
+<rect x="330.0" y="260.0" width="3.2" height="32.0" rx="4" fill="#6cb6ff" fill-opacity="0.85"/>
+<text x="343.2" y="282.0" fill="#f6f9fc" font-size="15" font-weight="700">3.2 MB</text>
+<rect x="330.0" y="300.0" width="700.0" height="32.0" rx="4" fill="#f0a35e" fill-opacity="0.8"/>
+<text x="1040.0" y="322.0" fill="#f6f9fc" font-size="15" font-weight="700">708 MB</text>
+<text x="40.0" y="396.0" fill="#f6f9fc" font-size="17" font-weight="700">This whole blog</text>
+<text x="40.0" y="420.0" fill="#a9bdd0" font-size="14">283 posts, 1.1M tokens</text>
+<rect x="330.0" y="370.0" width="25.7" height="32.0" rx="4" fill="#6cb6ff" fill-opacity="0.85"/>
+<text x="365.7" y="392.0" fill="#f6f9fc" font-size="15" font-weight="700">570 MB</text>
+<rect x="330.0" y="410.0" width="518.5" height="32.0" rx="4" fill="#f0a35e" fill-opacity="0.8"/>
+<text x="858.5" y="432.0" fill="#f6f9fc" font-size="15" font-weight="700">11.5 GB: every page in the table</text>
+<text x="40.0" y="490.0" fill="#a9bdd0" font-size="13">My simulation: Qwen4’s real hash and tokenizer over content/posts, 4-bit table (72 bytes a row), macOS page size. Each group has its own scale.</text><text x="40.0" y="510.0" fill="#a9bdd0" font-size="13">It counts pages touched, not pages kept: the OS drops old ones when memory runs short. Linux and Windows use 4 KB pages, a quarter of the waste.</text>
+</g>
+</svg>
