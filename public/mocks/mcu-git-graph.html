@@ -13,8 +13,9 @@
   merges. Drag to pan, scroll or pinch to zoom the time axis, arrow keys to walk the log.
   The Heroes and Villains roster tabs list character cards (status, branch, powers, appearances);
   a card opens a sheet with the story so far and links to each appearance on the graph.
-  Data hand-compiled in this file from released Marvel canon and Avengers: Doomsday billing
-  (premiered 14 Dec 2026, US release 18 Dec 2026); no live fetch, nothing stored.
+  Data hand-compiled in this file from released Marvel canon, including the ending of Avengers:
+  Doomsday (premiered 14 Dec 2026, US release 18 Dec 2026) as published by 17 Dec 2026. Fates that
+  sources dispute or leave out are marked unknown. No live fetch, nothing stored.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -214,12 +215,12 @@ const section = (title, body, icon = '', extra = '') => `<div class="mt-4"><div 
 // crossovers are merges. Lanes are listed top to bottom. Main is ink: the signal colour
 // is kept for what is selected and for HEAD.
 const BRANCHES = {
-  'earth-838':   { name: 'Earth-838',   short: 'earth-838',   sub: 'illuminati',     color: B.pink,  note: 'The Illuminati’s Earth, visited in Multiverse of Madness. Incursion-scarred.' },
-  'earth-828':   { name: 'Earth-828',   short: 'earth-828',   sub: 'fantastic four', color: B.sky,   note: 'Retro-future Earth of the Fantastic Four: First Steps, and of Victor von Doom’s Latveria.' },
-  'earth-616':   { name: 'Earth-616',   short: 'main',        sub: 'sacred timeline', color: B.ink,  note: 'The Sacred Timeline. Every MCU film since Iron Man (2008) commits here.' },
+  'earth-838':   { name: 'Earth-838',   short: 'earth-838',   sub: 'illuminati',     color: B.pink,  note: 'The Illuminati’s Earth, visited in Multiverse of Madness. Incursion-scarred. Not among the last three universes in Doomsday.' },
+  'earth-828':   { name: 'Earth-828',   short: 'earth-828',   sub: 'fantastic four', color: B.sky,   note: 'Retro-future Earth of the Fantastic Four: First Steps, and of Victor von Doom’s Latveria. Collided with 616 in the final incursion of Doomsday.' },
+  'earth-616':   { name: 'Earth-616',   short: 'main',        sub: 'sacred timeline', color: B.ink,  note: 'The Sacred Timeline. Every MCU film since Iron Man (2008) commits here. Destroyed with 828 at the end of Doomsday; Battleworld is built from what was left.' },
   'earth-96283': { name: 'Earth-96283', short: 'earth-96283', sub: 'raimi spider-man', color: '#ef8a7a', note: 'Sam Raimi\u2019s Spider-Man trilogy with Tobey Maguire, 2002 to 2007. Merged into the MCU by No Way Home.' },
   'earth-120703': { name: 'Earth-120703', short: 'earth-120703', sub: 'webb spider-man', color: '#a99cf0', note: 'Marc Webb\u2019s Amazing Spider-Man films with Andrew Garfield, 2012 and 2014. Merged into the MCU by No Way Home.' },
-  'earth-10005': { name: 'Earth-10005', short: 'earth-10005', sub: 'fox x-men',      color: B.amber, note: 'The Fox X-Men universe, folded into the MCU by Deadpool & Wolverine.' },
+  'earth-10005': { name: 'Earth-10005', short: 'earth-10005', sub: 'fox x-men',      color: B.amber, note: 'The Fox X-Men universe, folded into the MCU by Deadpool & Wolverine. Doom destroys it in Doomsday with its own cannon.' },
   'pruned':      { name: 'pruned/*',    short: 'pruned/*',    sub: 'variants, animated',   color: B.fog,   note: 'Nexus branches the TVA pruned, the Endgame heist spurs, What If…? timelines and the animated universes.' },
 };
 const LANES = Object.keys(BRANCHES);
@@ -302,12 +303,12 @@ const COMMITS = [
   ['earth-616',2026.37,'The Punisher: One Last Kill','series','Special, May 2026 (sources differ on the day).'],
   ['earth-616',2026.58,'Spider-Man: Brand New Day','film','Peter Parker, forgotten by everyone, starts over. Released 31 Jul 2026.'],
   ['earth-616',2026.78,'VisionQuest','series','White Vision goes looking for who he was. Ran 13 Oct to 10 Nov 2026.'],
-  ['earth-616',2026.95,'Avengers: Doomsday','merge','THE BIG MERGE. 14 months after Thunderbolts*. Avengers, Wakandans and New Avengers (616) + Fantastic Four (828) + X-Men (10005) converge against Doctor Doom. Premiered 14 Dec 2026, Intuit Dome; US release 18 Dec 2026.'],
+  ['earth-616',2026.95,'Avengers: Doomsday','merge','THE BIG MERGE, and Doom wins it. Three universes are left: 616, 828 and 10005. Doom offers cannons to keep them apart, then turns them on 10005 and destroys it. Loki is already dead: Doom tore out his heart to start the collapse. Scott Lang, Thor and four X-Men are lost. As 616 and 828 collide, Doom sacrifices James Rogers and builds Battleworld from the wreckage, giving his captives new lives and memories. Last shot: a Stark variant crash-lands there. Premiered 14 Dec 2026; US release 18 Dec 2026.'],
   // upcoming: anything after TODAY is drawn dashed. Dates as announced by Dec 2026; they can move.
   ['pruned',2027.03,'Your Friendly Neighborhood Spider-Man S2','series','Animated, in its own universe. Due 13 Jan 2027.'],
   ['earth-616',2027.2,'Daredevil: Born Again S3','series','The final season, expected March 2027.'],
   ['pruned',2027.8,'Marvel Zombies: The Winter Soldier','series','Animated special, expected around Halloween 2027.'],
-  ['earth-616',2027.96,'Avengers: Secret Wars','merge','The next big merge, due 17 Dec 2027, and the end of Phase Six and the Multiverse Saga. Every branch is expected to converge; Battleworld is the comics setup, the plot is unannounced.'],
+  ['earth-616',2027.96,'Avengers: Secret Wars','merge','Due 17 Dec 2027, and the end of Phase Six and the Multiverse Saga. Picks up on Battleworld, with God Emperor Doom on the throne, Steve Rogers in the fighting pits and a Tony Stark variant just landed. The plot is unannounced.'],
   ['earth-616',2028.34,'X-Men (2028)','film','The MCU\u2019s own X-Men, after Secret Wars. Due 5 May 2028; Jake Schreier directing.'],
   ['earth-616',2028.95,'Black Panther III','film','Ryan Coogler returns. Due 15 Dec 2028.'],
 ];
@@ -320,77 +321,77 @@ const EDGES = [
   ['The Marvels', 'Deadpool & Wolverine', 'Monica crosses over'],
   ['Spider-Man 3', 'Spider-Man: No Way Home', 'Tobey crosses over'],
   ['The Amazing Spider-Man 2', 'Spider-Man: No Way Home', 'Andrew crosses over'],
-  ['Deadpool & Wolverine', 'Avengers: Doomsday', 'X-Men cross over'],
-  ['The Fantastic Four: First Steps', 'Avengers: Doomsday', '828 converges'],
-  ['The Fantastic Four: First Steps', 'Avengers: Secret Wars', 'Battleworld'],
-  ['Earth-838 Illuminati', 'Avengers: Secret Wars', 'incursions end'],
+  ['Deadpool & Wolverine', 'Avengers: Doomsday', '10005 destroyed'],
+  ['The Fantastic Four: First Steps', 'Avengers: Doomsday', 'final incursion'],
 ];
 // [name, alias, actor, branch, team, status, note]
 const HEROES = [
-  ['Steve Rogers','Captain America','Chris Evans','Earth-616','Avengers','returning','Retired to the past in Endgame; billed for Doomsday.'],
-  ['Thor Odinson','Thor','Chris Hemsworth','Earth-616','Avengers','alive','God of Thunder, raising Love.'],
-  ['Reed Richards','Mr Fantastic','Pedro Pascal','Earth-828','Fantastic Four','alive','Smartest man on 828.'],
-  ['Scott Lang','Ant-Man','Paul Rudd','Earth-616','Avengers','alive','Quantum Realm frequent flyer.'],
-  ['Sam Wilson','Captain America','Anthony Mackie','Earth-616','Avengers','alive','Holds the shield on main.'],
-  ['Yelena Belova','Black Widow','Florence Pugh','Earth-616','New Avengers','alive','Natasha\u2019s sister, Thunderbolts* lead.'],
-  ['Sue Storm','Invisible Woman','Vanessa Kirby','Earth-828','Fantastic Four','alive','Mother of Franklin Richards.'],
-  ['Ben Grimm','The Thing','Ebon Moss-Bachrach','Earth-828','Fantastic Four','alive','It\u2019s clobberin\u2019 time, eventually.'],
-  ['John Walker','U.S. Agent','Wyatt Russell','Earth-616','New Avengers','alive','Former Captain America, briefly.'],
-  ['Remy LeBeau','Gambit','Channing Tatum','Earth-10005','X-Men','alive','Finally got his movie, inside Deadpool & Wolverine.'],
-  ['Shang-Chi','Shang-Chi','Simu Liu','Earth-616','Avengers','alive','Wields the Ten Rings.'],
-  ['Peggy Carter','Agent Carter','Hayley Atwell','Earth-616','SSR','returning','Died of old age on 616; a variant captained on 838. Billed for Doomsday.'],
-  ['Loki','God of Stories','Tom Hiddleston','TVA / all branches','TVA','god','Holds every timeline together from the end of time.'],
-  ['Scott Summers','Cyclops','James Marsden','Earth-10005','X-Men','returning','Fox-era Cyclops crosses over for Doomsday.'],
-  ['Johnny Storm','Human Torch','Joseph Quinn','Earth-828','Fantastic Four','alive','Flame on.'],
-  ['Bucky Barnes','Winter Soldier','Sebastian Stan','Earth-616','New Avengers','alive','Congressman Barnes, somehow.'],
-  ['Alexei Shostakov','Red Guardian','David Harbour','Earth-616','New Avengers','alive','Russia\u2019s super-soldier, Yelena\u2019s dad.'],
-  ['Shuri','Black Panther','Letitia Wright','Earth-616','Wakanda','alive','Queen\u2019s sister, Panther, scientist.'],
-  ['Bob Reynolds','Sentry / Void','Lewis Pullman','Earth-616','New Avengers','alive','A god and his shadow in one body.'],
-  ['Hank McCoy','Beast','Kelsey Grammer','Earth-10005','X-Men','returning','Seen in The Marvels\u2019 post-credits universe.'],
-  ['Cassie Lang','Stature','Kathryn Newton','Earth-616','Young Avengers','alive','Scott\u2019s daughter, suit of her own.'],
-  ['Joaquin Torres','Falcon','Danny Ramirez','Earth-616','Avengers','alive','Sam\u2019s wingman.'],
-  ['M\u2019Baku','M\u2019Baku','Winston Duke','Earth-616','Wakanda','alive','King of Wakanda.'],
-  ['Peter Parker (Raimi)','Spider-Man','Tobey Maguire','Earth-96283','Friendly neighbourhood','alive','Went home after No Way Home, back still sore.'],
+  ['Steve Rogers','Captain America','Chris Evans','Earth-616','Avengers','battleworld','Keeps his memories on Battleworld, where Doom makes him fight in the pits.'],
+  ['Thor Odinson','Thor','Chris Hemsworth','Earth-616','Avengers','dead','Had Doom beaten, saw Tony’s face under the mask, hesitated. Doom killed him.'],
+  ['Reed Richards','Mr Fantastic','Pedro Pascal','Earth-828','Fantastic Four','battleworld','Asked Doom for help. Now stands by his throne with new memories.'],
+  ['Scott Lang','Ant-Man','Paul Rudd','Earth-616','Avengers','dead','Shrank inside Doom’s cannon on 828 to destroy it, and died in the blast.'],
+  ['Sam Wilson','Captain America','Anthony Mackie','Earth-616','Avengers','unknown','Led the attack on Doom’s fortress. Where he ended up is not shown.'],
+  ['Yelena Belova','Black Widow','Florence Pugh','Earth-616','New Avengers','unknown','Attacked by a Latverian witch while helping Bob. Her fate is left open.'],
+  ['Sue Storm','Invisible Woman','Vanessa Kirby','Earth-828','Fantastic Four','battleworld','Nearly killed Doom, was frozen by his witches, and wakes up loyal to him.'],
+  ['Ben Grimm','The Thing','Ebon Moss-Bachrach','Earth-828','Fantastic Four','battleworld','Joined the attack on Latveria; now one of Doom’s Fantastic Four.'],
+  ['John Walker','U.S. Agent','Wyatt Russell','Earth-616','New Avengers','unknown','In Doomsday with the New Avengers. His fate is not shown.'],
+  ['Remy LeBeau','Gambit','Channing Tatum','Earth-10005','X-Men','unknown','Got off Earth-10005 before it was destroyed. Fate after that is left open.'],
+  ['Shang-Chi','Shang-Chi','Simu Liu','Earth-616','Avengers','unknown','Used the Ten Rings to hold 616 and 828 apart, until the witches broke through.'],
+  ['Peggy Carter','Agent Carter','Hayley Atwell','Earth-616','SSR','captured','Was living on 828 with Steve and their son James. Doom abducted them both.'],
+  ['Loki','God of Stories','Tom Hiddleston','TVA / all branches','TVA','dead','Doom tore out his heart at the end of time, which started the collapse.'],
+  ['Scott Summers','Cyclops','James Marsden','Earth-10005','X-Men','dead','Stayed behind to hold off the Sentinels as Earth-10005 was destroyed.'],
+  ['Johnny Storm','Human Torch','Joseph Quinn','Earth-828','Fantastic Four','battleworld','Worked the 828 cannon with Scott Lang; now one of Doom’s Fantastic Four.'],
+  ['Bucky Barnes','Winter Soldier','Sebastian Stan','Earth-616','New Avengers','captured','Taken in the attack on Latveria and frozen in Doom’s collection.'],
+  ['Alexei Shostakov','Red Guardian','David Harbour','Earth-616','New Avengers','unknown','Helped set up the cannon on 828. His fate is not shown.'],
+  ['Shuri','Black Panther','Letitia Wright','Earth-616','Wakanda','captured','Taken in the attack on Latveria and frozen in Doom’s collection.'],
+  ['Bob Reynolds','Sentry / Void','Lewis Pullman','Earth-616','New Avengers','unknown','Held the last two worlds apart until a witch shut him down through Xavier.'],
+  ['Hank McCoy','Beast','Kelsey Grammer','Earth-10005','X-Men','dead','Doom snapped his neck at the Earth-10005 cannon.'],
+  ['Cassie Lang','Stature','Kathryn Newton','Earth-616','Young Avengers','unknown','Took her father’s last call. Her own fate is not shown.'],
+  ['Joaquin Torres','Falcon','Danny Ramirez','Earth-616','Avengers','unknown','Flew with Sam in the attack on Latveria. His fate is not shown.'],
+  ['M\u2019Baku','M\u2019Baku','Winston Duke','Earth-616','Wakanda','unknown','King of Wakanda, part of the cannon teams. His fate is not shown.'],
+  ['Peter Parker (Raimi)','Spider-Man','Tobey Maguire','Earth-96283','Friendly neighbourhood','unknown','A Tobey Maguire Spider-Man dies in Doomsday’s opening, but details point to a variant.'],
   ['Peter Parker (Webb)','Spider-Man','Andrew Garfield','Earth-120703','Friendly neighbourhood','alive','Caught MJ in No Way Home: the save he missed with Gwen.'],
-  ['Kurt Wagner','Nightcrawler','Alan Cumming','Earth-10005','X-Men','returning','Bamf. Back for Doomsday.'],
-  ['Ava Starr','Ghost','Hannah John-Kamen','Earth-616','New Avengers','alive','Phasing, stabilised.'],
-  ['Raven Darkholme','Mystique','Rebecca Romijn','Earth-10005','X-Men','returning','Original-trilogy Mystique returns.'],
-  ['Kate Bishop','Hawkeye','Hailee Steinfeld','Earth-616','Young Avengers','alive','World\u2019s greatest archer (self-declared).'],
-  ['Namor','K\u2019uk\u2019ulkan','Tenoch Huerta','Earth-616','Talokan','alive','King of Talokan, uneasy ally.'],
-  ['Erik Lehnsherr','Magneto','Ian McKellen','Earth-10005','X-Men','returning','The master of magnetism, one more time.'],
-  ['Charles Xavier','Professor X','Patrick Stewart','Earth-10005','X-Men','returning','Died on 838; the 10005 Xavier is billed for Doomsday.'],
-  ['Tony Stark','Iron Man','Robert Downey Jr.','Earth-616','Avengers','dead','Died snapping Thanos\u2019 army away, Endgame.'],
+  ['Kurt Wagner','Nightcrawler','Alan Cumming','Earth-10005','X-Men','dead','Stabbed fighting the Sentinels; died on the X-Jet getting the others out.'],
+  ['Ava Starr','Ghost','Hannah John-Kamen','Earth-616','New Avengers','unknown','In Doomsday with the New Avengers. Her fate is not shown.'],
+  ['Raven Darkholme','Mystique','Rebecca Romijn','Earth-10005','X-Men','dead','Presumed dead: Nightcrawler could not find her in the rubble before 10005 fell.'],
+  ['Kate Bishop','Hawkeye','Hailee Steinfeld','Earth-616','Young Avengers','unknown','On the board in Doomsday. Her fate is not shown.'],
+  ['Namor','K\u2019uk\u2019ulkan','Tenoch Huerta','Earth-616','Talokan','unknown','Destroyed the 616 cannon with Sue, then helped hold the worlds apart.'],
+  ['Erik Lehnsherr','Magneto','Ian McKellen','Earth-10005','X-Men','unknown','Set off the bomb that ended another Earth, then helped hold the last two apart.'],
+  ['Charles Xavier','Professor X','Patrick Stewart','Earth-10005','X-Men','unknown','Attacked by a witch while linked to Bob’s mind. Sources disagree on whether he dies.'],
+  ['Tony Stark','Iron Man','Robert Downey Jr.','Earth-616','Avengers','dead','Died snapping Thanos’ army away. A variant lands on Battleworld at the end of Doomsday.'],
   ['Natasha Romanoff','Black Widow','Scarlett Johansson','Earth-616','Avengers','dead','Sacrificed herself for the Soul Stone.'],
   ['T\u2019Challa','Black Panther','Chadwick Boseman','Earth-616','Wakanda','dead','Died of illness; Wakanda mourns, Shuri succeeds.'],
   ['Vision','Vision','Paul Bettany','Earth-616','Avengers','variant','Original killed by Thanos; White Vision carries his memories.'],
-  ['Wanda Maximoff','Scarlet Witch','Elizabeth Olsen','Earth-616','Avengers','dead','Presumed dead collapsing Mount Wundagore. No body, so: presumed.'],
-  ['Stephen Strange','Doctor Strange','Benedict Cumberbatch','Earth-616','Mystic Arts','alive','Sorcerer, not Sorcerer Supreme. Knows about incursions.'],
-  ['Peter Parker','Spider-Man','Tom Holland','Earth-616','Avengers','alive','The world forgot him. He remembers everything.'],
-  ['Bruce Banner','Hulk','Mark Ruffalo','Earth-616','Avengers','alive','Smart Hulk, arm healing.'],
-  ['Carol Danvers','Captain Marvel','Brie Larson','Earth-616','Avengers','alive','Cosmic Avenger, Hala\u2019s sun reignited.'],
+  ['Wanda Maximoff','Scarlet Witch','Elizabeth Olsen','Earth-616','Avengers','captured','Not dead under Wundagore after all, or not any more: Doom has her frozen.'],
+  ['Stephen Strange','Doctor Strange','Benedict Cumberbatch','Earth-616','Mystic Arts','captured','Frozen in Doom’s collection, next to Wong.'],
+  ['Peter Parker','Spider-Man','Tom Holland','Earth-616','Avengers','captured','Frozen in Doom’s collection. On screen for about half a second.'],
+  ['Bruce Banner','Hulk','Mark Ruffalo','Earth-616','Avengers','captured','Frozen in Doom’s collection.'],
+  ['Carol Danvers','Captain Marvel','Brie Larson','Earth-616','Avengers','captured','Frozen in Doom’s collection.'],
   ['Clint Barton','Hawkeye','Jeremy Renner','Earth-616','Avengers','retired','Retired to the farm. Again. It never lasts.'],
-  ['Wade Wilson','Deadpool','Ryan Reynolds','Earth-10005','X-Force','alive','Merged into the MCU, fourth wall intact.'],
-  ['Logan','Wolverine','Hugh Jackman','Earth-10005','X-Men','variant','The 10005 Logan died in Logan; a variant crossed over.'],
-  ['Kamala Khan','Ms. Marvel','Iman Vellani','Earth-616','Young Avengers','alive','Recruiting the next team.'],
-  ['Monica Rambeau','Photon','Teyonah Parris','Earth-10005','Avengers','alive','Stranded in the X-Men universe after The Marvels.'],
+  ['Wade Wilson','Deadpool','Ryan Reynolds','Earth-10005','X-Force','captured','Sent to bomb another Earth, seemed to die there, and was taken by Doom.'],
+  ['Logan','Wolverine','Hugh Jackman','Earth-10005','X-Men','captured','Seemed to die on the same bombing run as Wade, and was taken by Doom.'],
+  ['Kamala Khan','Ms. Marvel','Iman Vellani','Earth-616','Young Avengers','unknown','On the board in Doomsday. Her fate is not shown.'],
+  ['Monica Rambeau','Photon','Teyonah Parris','Earth-10005','Avengers','captured','Stranded in the X-Men universe after The Marvels, then frozen by Doom.'],
   ['Rocket','Rocket','Bradley Cooper','Earth-616','Guardians','alive','Leads the new Guardians.'],
   ['Nick Fury','Nick Fury','Samuel L. Jackson','Earth-616','SABER','alive','In orbit, watching.'],
   ['Gamora','Gamora','Zoe Salda\u00f1a','Earth-616 (2014)','Ravagers','variant','2014 Gamora stayed; the original died on Vormir.'],
+  ['James Rogers','James Rogers','Wesley Holloway','Earth-828','Rogers family','dead','Son of Steve and Peggy. Sacrificed by Doom to complete the Battleworld ritual.'],
+  ['Mobius M. Mobius','Mobius','Owen Wilson','TVA / all branches','TVA','dead','Lost with the TVA when Doom destroyed it.'],
 ];
 const STATUS = {
   alive:     { label: 'Alive',          cls: 'border-border bg-muted text-foreground' },
   dead:      { label: 'Dead',           cls: 'bg-danger/15 text-danger border-danger/30' },
   retired:   { label: 'Retired',        cls: 'border-border bg-transparent text-muted-foreground' },
   variant:   { label: 'Variant',        cls: 'bg-amber/15 text-amber border-amber/30' },
-  returning: { label: 'Returning in Doomsday', cls: 'bg-pink/15 text-pink border-pink/30' },
-  god:       { label: 'God of Stories', cls: 'bg-sky/15 text-sky border-sky/30' },
+  captured:  { label: 'Captured by Doom', cls: 'bg-pink/15 text-pink border-pink/30' },
+  battleworld: { label: 'On Battleworld', cls: 'bg-primary/10 text-primary border-primary/30' },
   imprisoned: { label: 'Imprisoned',    cls: 'bg-sky/10 text-sky border-sky/30' },
   redeemed:  { label: 'Redeemed',       cls: 'border-border bg-muted text-ink-2' },
   unknown:   { label: 'Fate unknown',   cls: 'border-dashed border-input bg-transparent text-muted-foreground' },
 };
 // [name, alias, actor, branch, affiliation, status, note]
 const VILLAINS = [
-  ['Victor von Doom','Doctor Doom','Robert Downey Jr.','Earth-828','Latveria','returning','The Doomsday antagonist. RDJ returns, not as Tony.'],
+  ['Victor von Doom','Doctor Doom','Robert Downey Jr.','Earth-828','Latveria','battleworld','God Emperor of Battleworld. Has Tony Stark’s face; Feige says he is no variant, but not every outlet agrees.'],
   ['Thanos','The Mad Titan','Josh Brolin','Earth-616','Black Order','dead','Beheaded by Thor in 2018; his 2014 variant was dusted by Tony’s snap.'],
   ['Kang','He Who Remains','Jonathan Majors','TVA / all branches','Council of Kangs','dead','He Who Remains was killed by Sylvie; Kang the Conqueror was lost in the Quantum Realm.'],
   ['Ultron','Ultron','James Spader','Earth-616','None','dead','Last body destroyed by Vision in Sokovia.'],
@@ -430,57 +431,59 @@ const VILLAINS = [
 // The appearance list is the main ones, not every cameo. Shared by both rosters.
 const INFO = {
   // heroes
-  'Steve Rogers': { p: 'Super-soldier serum: peak strength, speed and healing. Vibranium shield; once lifted Mjolnir.', b: 'Frozen in 1945 and thawed in 2011, he led the Avengers until the Sokovia Accords split them. After returning the stones he stayed in the past with Peggy, and passed the shield to Sam as an old man.', a: ['Captain America: The First Avenger', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Avengers: Doomsday'] },
-  'Thor Odinson': { p: 'God of Thunder: lightning, flight, Stormbreaker, a lifespan of millennia.', b: 'Lost Asgard, both parents, his brother (twice) and Jane over the saga. Last seen raising Love, the daughter Gorr wished back, in New Asgard.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Thor: Love and Thunder', 'Avengers: Doomsday'] },
-  'Reed Richards': { p: 'Stretches his body to any shape; the smartest man on his Earth.', b: 'Leader of the Fantastic Four on Earth-828, where a 1960s cosmic-ray flight gave the team their powers. Faced Galactus to protect Earth and his newborn son, Franklin. An Earth-838 Reed sat on the Illuminati.', a: ['Earth-838 Illuminati', 'The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
-  'Scott Lang': { p: 'Shrinks and grows with Pym particles; talks to ants.', b: 'An ex-con turned Ant-Man. Stranded in the Quantum Realm during the Blip, his return gave the Avengers the idea for the time heist. Fought Kang in Quantumania.', a: ['Ant-Man', 'Captain America: Civil War', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania', 'Avengers: Doomsday'] },
-  'Sam Wilson': { p: 'No serum: a vibranium wingsuit, combat training and the shield.', b: 'Steve’s wingman since The Winter Soldier. Took the shield in The Falcon and the Winter Soldier, faced Red Hulk in Brave New World, and is rebuilding the Avengers.', a: ['Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Captain America: Brave New World', 'Avengers: Doomsday'] },
-  'Yelena Belova': { p: 'Red Room training: spycraft, hand-to-hand combat, marksmanship.', b: 'Natasha’s adoptive sister. Hunted Clint for revenge in Hawkeye, then led the Thunderbolts, whom Valentina rebranded as the New Avengers.', a: ['Black Widow', 'Hawkeye', 'Thunderbolts*', 'Avengers: Doomsday'] },
-  'Sue Storm': { p: 'Turns invisible and projects force fields.', b: 'Mother of Franklin Richards and the team’s anchor. Held Galactus back in First Steps.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Steve Rogers': { p: 'Super-soldier serum: peak strength, speed and healing. Vibranium shield; once lifted Mjolnir.', b: 'Frozen in 1945 and thawed in 2011, he led the Avengers until the Sokovia Accords split them. After returning the stones he stayed in the past with Peggy, and passed the shield to Sam as an old man. Loki moved him and Peggy to Earth-828 to hide them from the TVA, and they had a son, James. Their arrival caused the accident that killed Doom’s wife and child. Doom took James in return, and left Steve alive to remember it.', a: ['Captain America: The First Avenger', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Avengers: Doomsday'] },
+  'Thor Odinson': { p: 'God of Thunder: lightning, flight, Stormbreaker, a lifespan of millennia.', b: 'Lost Asgard, both parents, his brother (twice) and Jane over the saga. Last seen raising Love, the daughter Gorr wished back, in New Asgard. In Doomsday he found Loki dead at the end of time, prayed to Odin for more power and tore off Doom’s mask.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Thor: Love and Thunder', 'Avengers: Doomsday'] },
+  'Reed Richards': { p: 'Stretches his body to any shape; the smartest man on his Earth.', b: 'Leader of the Fantastic Four on Earth-828, where a 1960s cosmic-ray flight gave the team their powers. Faced Galactus to protect Earth and his newborn son, Franklin. An Earth-838 Reed sat on the Illuminati. In Doomsday he brought his old friend Victor into the plan to stop the incursions, which gave Doom the cannons.', a: ['Earth-838 Illuminati', 'The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Scott Lang': { p: 'Shrinks and grows with Pym particles; talks to ants.', b: 'An ex-con turned Ant-Man. Stranded in the Quantum Realm during the Blip, his return gave the Avengers the idea for the time heist. Fought Kang in Quantumania. In Doomsday he called Cassie to say goodbye before going into the cannon.', a: ['Ant-Man', 'Captain America: Civil War', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania', 'Avengers: Doomsday'] },
+  'Sam Wilson': { p: 'No serum: a vibranium wingsuit, combat training and the shield.', b: 'Steve’s wingman since The Winter Soldier. Took the shield in The Falcon and the Winter Soldier, faced Red Hulk in Brave New World, and is rebuilding the Avengers. His new team is the one Reed and Steve recruit in Doomsday.', a: ['Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Captain America: Brave New World', 'Avengers: Doomsday'] },
+  'Yelena Belova': { p: 'Red Room training: spycraft, hand-to-hand combat, marksmanship.', b: 'Natasha’s adoptive sister. Hunted Clint for revenge in Hawkeye, then led the Thunderbolts, whom Valentina rebranded as the New Avengers. In Doomsday she and Gambit talk Bob into joining the fight.', a: ['Black Widow', 'Hawkeye', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Sue Storm': { p: 'Turns invisible and projects force fields.', b: 'Mother of Franklin Richards and the team’s anchor. Held Galactus back in First Steps. In Doomsday she destroyed the 616 cannon with Namor and found the heroes Doom had frozen.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
   'Ben Grimm': { p: 'Rock-hide body with immense strength and durability.', b: 'Reed’s pilot and best friend, turned to orange rock by the cosmic rays. Kept his good humour anyway.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
   'John Walker': { p: 'Super-soldier serum; former special-forces soldier.', b: 'Named Captain America by the government, then stripped of the title after killing a man in public. Now U.S. Agent.', a: ['The Falcon and the Winter Soldier', 'Thunderbolts*', 'Avengers: Doomsday'] },
-  'Remy LeBeau': { p: 'Charges objects with kinetic energy; cards and a bo staff.', b: 'A variant stranded in the Void. Channing Tatum’s long-cancelled Gambit finally reached the screen in Deadpool & Wolverine.', a: ['Deadpool & Wolverine', 'Avengers: Doomsday'] },
-  'Shang-Chi': { p: 'Master martial artist; wields the Ten Rings.', b: 'Raised by Wenwu to be an assassin. Took the rings after his father’s death; the rings sent out a signal no one has traced.', a: ['Shang-Chi', 'Avengers: Doomsday'] },
-  'Peggy Carter': { p: 'Agent and spymaster; variants include Captain Carter, who took the serum.', b: 'Co-founded S.H.I.E.L.D. and died in 2016. Steve came back to her after Endgame. A variant took the serum in What If…?, and Captain Carter sat on Earth-838’s Illuminati.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Avengers: Endgame', 'What If…? S1–S3', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
-  'Loki': { p: 'Sorcery, shapeshifting, illusions; can now move through time at will.', b: 'The 2012 Loki escaped with the Tesseract during the time heist and was caught by the TVA. At the end of Loki S2 he took the throne at the end of time, and holds every branch together.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Endgame heist branches', 'Loki S1', 'Loki S2', 'Avengers: Doomsday'] },
-  'Scott Summers': { p: 'Optic blasts, held back by ruby-quartz glasses.', b: 'The original trilogy’s Cyclops, killed off screen by Jean in The Last Stand and restored when Days of Future Past rewrote the timeline.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
+  'Remy LeBeau': { p: 'Charges objects with kinetic energy; cards and a bo staff.', b: 'A variant stranded in the Void. Channing Tatum’s long-cancelled Gambit finally reached the screen in Deadpool & Wolverine. In Doomsday he is with the X-Men on 10005 and escapes before it falls.', a: ['Deadpool & Wolverine', 'Avengers: Doomsday'] },
+  'Shang-Chi': { p: 'Master martial artist; wields the Ten Rings.', b: 'Raised by Wenwu to be an assassin. Took the rings after his father’s death; the rings sent out a signal no one has traced. In Doomsday Magneto powers the rings while they hold two Earths apart.', a: ['Shang-Chi', 'Avengers: Doomsday'] },
+  'Peggy Carter': { p: 'Agent and spymaster; variants include Captain Carter, who took the serum.', b: 'Co-founded S.H.I.E.L.D. and died in 2016. Steve came back to her after Endgame. A variant took the serum in What If…?, and Captain Carter sat on Earth-838’s Illuminati. In Doomsday she is living on Earth-828 with Steve.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Avengers: Endgame', 'What If…? S1–S3', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
+  'Loki': { p: 'Sorcery, shapeshifting, illusions; can now move through time at will.', b: 'The 2012 Loki escaped with the Tesseract during the time heist and was caught by the TVA. At the end of Loki S2 he took the throne at the end of time, and holds every branch together. In Doomsday Thor finds him fused with the tree, dead.', a: ['Thor', 'The Avengers', 'Thor: The Dark World', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Endgame heist branches', 'Loki S1', 'Loki S2', 'Avengers: Doomsday'] },
+  'Scott Summers': { p: 'Optic blasts, held back by ruby-quartz glasses.', b: 'The original trilogy’s Cyclops, killed off screen by Jean in The Last Stand and restored when Days of Future Past rewrote the timeline. Leads the X-Men in Doomsday, and sent Logan and Wade to bomb the Earth about to hit theirs.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
   'Johnny Storm': { p: 'Bursts into flame and flies.', b: 'The team’s hothead, who worked out the Silver Surfer’s signal in First Steps.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
-  'Bucky Barnes': { p: 'Super-soldier serum and a vibranium arm from Wakanda.', b: 'Brainwashed as the Winter Soldier for seventy years until Shuri cleared the programming. Now a congressman and one of the New Avengers.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Thunderbolts*', 'Avengers: Doomsday'] },
+  'Bucky Barnes': { p: 'Super-soldier serum and a vibranium arm from Wakanda.', b: 'Brainwashed as the Winter Soldier for seventy years until Shuri cleared the programming. Now a congressman and one of the New Avengers. Leads the New Avengers in practice by the time of Doomsday.', a: ['Captain America: The First Avenger', 'Captain America: The Winter Soldier', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Falcon and the Winter Soldier', 'Thunderbolts*', 'Avengers: Doomsday'] },
   'Alexei Shostakov': { p: 'Soviet super-soldier serum; strength and a lot of talk.', b: 'Russia’s answer to Captain America, and Yelena’s adoptive father. Rejoined her for the Thunderbolts.', a: ['Black Widow', 'Thunderbolts*', 'Avengers: Doomsday'] },
   'Shuri': { p: 'Genius engineer; the heart-shaped herb made her Black Panther.', b: 'Wakanda’s chief scientist. Took the mantle after T’Challa’s death and fought Namor in Wakanda Forever.', a: ['Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
-  'Bob Reynolds': { p: 'Strength, flight, light; his dark half, the Void, swallows people into shadow.', b: 'The only survivor of the O.X.E. Sentry Project. The Thunderbolts pulled him out of the Void instead of fighting it.', a: ['Thunderbolts*', 'Avengers: Doomsday'] },
-  'Hank McCoy': { p: 'Blue fur, strength, agility and a scientist’s mind.', b: 'Kelsey Grammer’s Beast from The Last Stand, last seen in The Marvels’ post-credits scene meeting Monica Rambeau.', a: ['X-Men: The Last Stand', 'The Marvels', 'Avengers: Doomsday'] },
-  'Cassie Lang': { p: 'Her own Pym suit; shrinks and grows like her father.', b: 'Scott’s daughter, five years older after the Blip. Built a Quantum Realm satellite that dragged the family into Quantumania.', a: ['Ant-Man', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania'] },
+  'Bob Reynolds': { p: 'Strength, flight, light; his dark half, the Void, swallows people into shadow.', b: 'The only survivor of the O.X.E. Sentry Project. The Thunderbolts pulled him out of the Void instead of fighting it. In Doomsday Xavier helps him use the Sentry’s power without letting the Void out.', a: ['Thunderbolts*', 'Avengers: Doomsday'] },
+  'Hank McCoy': { p: 'Blue fur, strength, agility and a scientist’s mind.', b: 'Kelsey Grammer’s Beast from The Last Stand, last seen in The Marvels’ post-credits scene meeting Monica Rambeau. In Doomsday he works on the 10005 cannon with Reed.', a: ['X-Men: The Last Stand', 'The Marvels', 'Avengers: Doomsday'] },
+  'Cassie Lang': { p: 'Her own Pym suit; shrinks and grows like her father.', b: 'Scott’s daughter, five years older after the Blip. Built a Quantum Realm satellite that dragged the family into Quantumania.', a: ['Ant-Man', 'Ant-Man and the Wasp', 'Avengers: Endgame', 'Ant-Man and the Wasp: Quantumania', 'Avengers: Doomsday'] },
   'Joaquin Torres': { p: 'Pilot; flies the Falcon wings.', b: 'Air Force lieutenant who took Sam’s old wings when Sam took the shield.', a: ['The Falcon and the Winter Soldier', 'Captain America: Brave New World', 'Avengers: Doomsday'] },
   'M’Baku': { p: 'A warrior’s strength and the Jabari tribe behind him.', b: 'Leader of the Jabari. Fought T’Challa for the throne, then fought beside him; staked his own claim at the end of Wakanda Forever.', a: ['Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
   'Kurt Wagner': { p: 'Teleports in a puff of smoke; prehensile tail.', b: 'Alan Cumming’s Nightcrawler from X2, back after more than twenty years.', a: ['X2: X-Men United', 'Avengers: Doomsday'] },
   'Ava Starr': { p: 'Phases through matter.', b: 'Quantum-accident survivor and S.H.I.E.L.D. experiment. Stabilised by Bill Foster, later hired by Valentina.', a: ['Ant-Man and the Wasp', 'Thunderbolts*', 'Avengers: Doomsday'] },
   'Raven Darkholme': { p: 'Shapeshifter; perfect mimicry.', b: 'Rebecca Romijn’s Mystique, Magneto’s right hand in the original trilogy.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: First Class', 'Avengers: Doomsday'] },
-  'Kate Bishop': { p: 'Archery, gymnastics and trick arrows.', b: 'Hero-worshipped Clint since the Battle of New York, then trained with him. Kamala recruited her for a new team in The Marvels.', a: ['Hawkeye', 'The Marvels'] },
+  'Kate Bishop': { p: 'Archery, gymnastics and trick arrows.', b: 'Hero-worshipped Clint since the Battle of New York, then trained with him. Kamala recruited her for a new team in The Marvels.', a: ['Hawkeye', 'The Marvels', 'Avengers: Doomsday'] },
   'Namor': { p: 'Ageless; flies on winged ankles; strength enough to hold off a Panther.', b: 'King of Talokan, an underwater nation built on vibranium. Went to war with Wakanda, then struck an uneasy peace with Shuri.', a: ['Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
-  'Erik Lehnsherr': { p: 'Controls magnetic fields and every metal in them.', b: 'Ian McKellen’s Magneto, the original trilogy’s friend and foe of Charles Xavier.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
-  'Charles Xavier': { p: 'The world’s most powerful telepath.', b: 'Patrick Stewart has played several Xaviers: the 10005 one who died in Logan, and the Earth-838 Illuminati member Wanda killed. A Xavier is billed for Doomsday.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Logan', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
-  'Tony Stark': { p: 'Genius engineer in a nanotech suit of armour.', b: 'Built the first suit in a cave and founded the Avengers. Snapped the stones in Endgame and died; Morgan and Peter carry the legacy. Robert Downey Jr. now plays Doom.', a: ['Iron Man', 'Iron Man 2', 'The Avengers', 'Iron Man 3', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame'] },
+  'Erik Lehnsherr': { p: 'Controls magnetic fields and every metal in them.', b: 'Ian McKellen’s Magneto, the original trilogy’s friend and foe of Charles Xavier. In Doomsday he fights alongside the X-Men.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
+  'Charles Xavier': { p: 'The world’s most powerful telepath.', b: 'Patrick Stewart has played several Xaviers: the 10005 one who died in Logan, and the Earth-838 Illuminati member Wanda killed. In Doomsday he helps Bob Reynolds control the Sentry. It was Stewart’s last role; he died in October 2026.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Logan', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
+  'Tony Stark': { p: 'Genius engineer in a nanotech suit of armour.', b: 'Built the first suit in a cave and founded the Avengers. Snapped the stones in Endgame and died; Morgan and Peter carry the legacy. Robert Downey Jr. now plays Doom. The variant in Doomsday’s last scene survived an incursion in a Stark Solutions ship.', a: ['Iron Man', 'Iron Man 2', 'The Avengers', 'Iron Man 3', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Avengers: Doomsday'] },
   'Natasha Romanoff': { p: 'Red Room spy; hand-to-hand combat and Widow’s Bites.', b: 'An assassin who became an Avenger to wipe the red from her ledger. Gave her life on Vormir for the Soul Stone.', a: ['Iron Man 2', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Widow'] },
   'T’Challa': { p: 'Heart-shaped herb strength; vibranium nanite suit.', b: 'King of Wakanda who opened the country to the world. Died of an illness before Wakanda Forever, honouring Chadwick Boseman.', a: ['Captain America: Civil War', 'Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
   'Vision': { p: 'Synthezoid: flight, phasing, density control; once powered by the Mind Stone.', b: 'Built from Ultron’s body and killed by Thanos. S.W.O.R.D. rebuilt him as White Vision, who got his memories back in WandaVision and went looking for himself in VisionQuest.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'WandaVision', 'VisionQuest'] },
-  'Wanda Maximoff': { p: 'Chaos magic: reality warping, telekinesis, mind control.', b: 'Became the Scarlet Witch through the Westview hex. Read the Darkhold, hunted America Chavez across the multiverse, then brought Mount Wundagore down on herself.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'WandaVision', 'Doctor Strange in the Multiverse of Madness'] },
-  'Stephen Strange': { p: 'Mystic arts, the Cloak of Levitation, and a third eye since the Darkhold.', b: 'Gave up the Time Stone for the one future in 14,000,605 that won. Caused an incursion in Multiverse of Madness and was recruited by Clea to fix it.', a: ['Doctor Strange', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness'] },
-  'Peter Parker': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Asked Strange to make the world forget he was Spider-Man; the spell wiped Peter from everyone’s memory. Brand New Day picks up with him starting over.', a: ['Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Spider-Man: No Way Home', 'Spider-Man: Brand New Day'] },
-  'Bruce Banner': { p: 'Gamma-powered Hulk; as Smart Hulk, Banner’s mind in Hulk’s body.', b: 'Spent years on Sakaar as Hulk, then merged the two. Snapped everyone back in Endgame, which cost him an arm, and trained his cousin Jen.', a: ['The Incredible Hulk', 'The Avengers', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'She-Hulk'] },
-  'Carol Danvers': { p: 'Photon blasts, flight, survives in space; one of the strongest heroes.', b: 'Air Force pilot given Tesseract energy, then used by the Kree. Reignited Hala’s sun in The Marvels and lost Monica to another universe doing it.', a: ['Captain Marvel', 'Avengers: Endgame', 'The Marvels'] },
+  'Wanda Maximoff': { p: 'Chaos magic: reality warping, telekinesis, mind control.', b: 'Became the Scarlet Witch through the Westview hex. Read the Darkhold, hunted America Chavez across the multiverse, then brought Mount Wundagore down on herself. Doomsday shows her among Doom’s captives without saying how she survived.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'WandaVision', 'Doctor Strange in the Multiverse of Madness', 'Avengers: Doomsday'] },
+  'Stephen Strange': { p: 'Mystic arts, the Cloak of Levitation, and a third eye since the Darkhold.', b: 'Gave up the Time Stone for the one future in 14,000,605 that won. Caused an incursion in Multiverse of Madness and was recruited by Clea to fix it.', a: ['Doctor Strange', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness', 'Avengers: Doomsday'] },
+  'Peter Parker': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Asked Strange to make the world forget he was Spider-Man; the spell wiped Peter from everyone’s memory. Brand New Day picks up with him starting over.', a: ['Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Spider-Man: No Way Home', 'Spider-Man: Brand New Day', 'Avengers: Doomsday'] },
+  'Bruce Banner': { p: 'Gamma-powered Hulk; as Smart Hulk, Banner’s mind in Hulk’s body.', b: 'Spent years on Sakaar as Hulk, then merged the two. Snapped everyone back in Endgame, which cost him an arm, and trained his cousin Jen.', a: ['The Incredible Hulk', 'The Avengers', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'She-Hulk', 'Avengers: Doomsday'] },
+  'Carol Danvers': { p: 'Photon blasts, flight, survives in space; one of the strongest heroes.', b: 'Air Force pilot given Tesseract energy, then used by the Kree. Reignited Hala’s sun in The Marvels and lost Monica to another universe doing it.', a: ['Captain Marvel', 'Avengers: Endgame', 'The Marvels', 'Avengers: Doomsday'] },
   'Clint Barton': { p: 'Archery and marksmanship; no powers at all.', b: 'Became Ronin when his family blipped. Retired again after training Kate Bishop in Hawkeye.', a: ['Thor', 'The Avengers', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Endgame', 'Hawkeye'] },
-  'Wade Wilson': { p: 'Healing factor, katanas, and he knows he is in a film.', b: 'Merc with a mouth from the Fox universe. The TVA pulled him in; he saved his world with a Wolverine variant in Deadpool & Wolverine.', a: ['X-Men Origins: Wolverine', 'Deadpool', 'Deadpool 2', 'Deadpool & Wolverine'] },
-  'Logan': { p: 'Healing factor, adamantium skeleton and claws.', b: 'The 10005 Logan died in Logan. Deadpool recruited a variant, the worst Wolverine, from a world where he let the X-Men die.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men Origins: Wolverine', 'The Wolverine', 'X-Men: Days of Future Past', 'Logan', 'Deadpool & Wolverine'] },
-  'Kamala Khan': { p: 'Hard-light constructs through her great-grandmother’s bangle; a mutant gene.', b: 'Jersey City’s Avengers superfan who became one of them. Started recruiting the Young Avengers in The Marvels.', a: ['Ms. Marvel', 'The Marvels'] },
-  'Monica Rambeau': { p: 'Sees and absorbs energy across the spectrum; phases through matter.', b: 'Carol’s goddaughter, powered by passing through the Westview hex. Stranded in the X-Men universe at the end of The Marvels.', a: ['Captain Marvel', 'WandaVision', 'The Marvels'] },
+  'Wade Wilson': { p: 'Healing factor, katanas, and he knows he is in a film.', b: 'Merc with a mouth from the Fox universe. The TVA pulled him in; he saved his world with a Wolverine variant in Deadpool & Wolverine. In Doomsday he is with the X-Men.', a: ['X-Men Origins: Wolverine', 'Deadpool', 'Deadpool 2', 'Deadpool & Wolverine', 'Avengers: Doomsday'] },
+  'Logan': { p: 'Healing factor, adamantium skeleton and claws.', b: 'The 10005 Logan died in Logan. Deadpool recruited a variant, the worst Wolverine, from a world where he let the X-Men die. In Doomsday he is with the X-Men.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men Origins: Wolverine', 'The Wolverine', 'X-Men: Days of Future Past', 'Logan', 'Deadpool & Wolverine', 'Avengers: Doomsday'] },
+  'Kamala Khan': { p: 'Hard-light constructs through her great-grandmother’s bangle; a mutant gene.', b: 'Jersey City’s Avengers superfan who became one of them. Started recruiting the Young Avengers in The Marvels.', a: ['Ms. Marvel', 'The Marvels', 'Avengers: Doomsday'] },
+  'Monica Rambeau': { p: 'Sees and absorbs energy across the spectrum; phases through matter.', b: 'Carol’s goddaughter, powered by passing through the Westview hex. Stranded in the X-Men universe at the end of The Marvels.', a: ['Captain Marvel', 'WandaVision', 'The Marvels', 'Avengers: Doomsday'] },
   'Rocket': { p: 'Engineering genius and very large guns.', b: 'A raccoon experimented on by the High Evolutionary. Led the Guardians after Peter Quill went home.', a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Thor: Love and Thunder', 'Guardians of the Galaxy Vol. 3'] },
   'Nick Fury': { p: 'Spymaster; no powers, many secrets.', b: 'Built the Avengers Initiative, dusted in the Snap and spent years on a Skrull space station. Runs S.A.B.E.R. in orbit.', a: ['Iron Man', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain Marvel', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Secret Invasion', 'The Marvels'] },
   'Gamora': { p: 'Trained by Thanos; the deadliest woman in the galaxy.', b: 'The original was thrown from the cliff on Vormir. A 2014 variant came forward in Endgame, has no memory of the Guardians, and joined the Ravagers.', a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Guardians of the Galaxy Vol. 3'] },
+  'James Rogers': { p: 'None shown.', b: 'Born on Earth-828, where Steve and Peggy were hiding from the TVA. Doom abducted him with his mother and used his life, with Loki’s heart, to finish the ritual.', a: ['Avengers: Doomsday'] },
+  'Mobius M. Mobius': { p: 'TVA analyst; no powers, a lot of case files.', b: 'Recruited Loki to hunt Sylvie, then helped him save the TVA. Doom destroyed the TVA before the main events of Doomsday.', a: ['Loki S1', 'Loki S2', 'Avengers: Doomsday'] },
   // villains
-  'Victor von Doom': { p: 'Genius inventor in armour; a sorcerer in the comics.', b: 'Ruler of Latveria, first glimpsed in First Steps’ mid-credits scene, with baby Franklin Richards. The antagonist of Doomsday, played by Robert Downey Jr. six years after Tony Stark’s death.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
+  'Victor von Doom': { p: 'Genius inventor in armour; a sorcerer in the comics.', b: 'Ruler of Latveria, first glimpsed in First Steps’ mid-credits scene, with baby Franklin Richards. Lost his wife and son to an accident caused by Steve and Peggy’s arrival on 828. He killed Loki to collapse the multiverse, destroyed the TVA, and built Battleworld from the last two universes.', a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday'] },
   'Thanos': { p: 'Titan strength, a double-edged sword, and the Infinity Gauntlet.', b: 'Collected all six stones and snapped away half of all life. Thor killed him five years later; his 2014 variant came forward through time and was dusted by Tony.', a: ['The Avengers', 'Guardians of the Galaxy', 'Avengers: Age of Ultron', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
-  'Kang': { p: 'Time travel and future technology; countless variants.', b: 'He Who Remains kept the Sacred Timeline pruned until Sylvie killed him. Kang the Conqueror lost to Scott Lang in the Quantum Realm. Marvel dropped the actor in Dec 2023 and made Doom the saga’s villain.', a: ['Loki S1', 'Ant-Man and the Wasp: Quantumania', 'Loki S2'] },
+  'Kang': { p: 'Time travel and future technology; countless variants.', b: 'He Who Remains kept the Sacred Timeline pruned until Sylvie killed him. Kang the Conqueror lost to Scott Lang in the Quantum Realm. Marvel dropped the actor in Dec 2023 and made Doom the saga’s villain. A shattered Kang mask turns up in Doom’s castle in Doomsday.', a: ['Loki S1', 'Ant-Man and the Wasp: Quantumania', 'Loki S2'] },
   'Ultron': { p: 'An AI that jumps between bodies and networks; vibranium chassis.', b: 'Built by Tony and Bruce from the Mind Stone to protect the world, he decided the world needed ending. Vision destroyed the last copy in Sokovia.', a: ['Avengers: Age of Ultron', 'What If…? S1–S3'] },
   'Johann Schmidt': { p: 'Early serum strength; obsessed with the Tesseract.', b: 'HYDRA’s founder, flung to Vormir by the Tesseract in 1945 to guard the Soul Stone. Nobody has said what became of him once the stone was returned.', a: ['Captain America: The First Avenger', 'Avengers: Infinity War', 'Avengers: Endgame'] },
   'Hela': { p: 'Goddess of Death: summons blades, draws power from Asgard.', b: 'Odin’s firstborn, locked away and erased from history. Took Asgard back, and was stopped only by destroying it.', a: ['Thor: Ragnarok'] },
@@ -512,7 +515,7 @@ const INFO = {
   'Flint Marko': { p: 'A body of sand: shapeshifts, grows, scatters.', b: 'An escaped convict who fell into a particle test. Also linked to Uncle Ben\u2019s death, which Peter forgave in Spider-Man 3.', a: ['Spider-Man 3', 'Spider-Man: No Way Home'] },
   'Max Dillon': { p: 'Generates and controls electricity; becomes electricity.', b: 'An overlooked Oscorp electrician turned living current. Pulled from his death in The Amazing Spider-Man 2.', a: ['The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
   'Curt Connors': { p: 'Lizard strength and regeneration from a cross-species serum.', b: 'An Oscorp scientist who tried to regrow his arm and turned into the Lizard. Already cured in his own film; turned again for No Way Home.', a: ['The Amazing Spider-Man', 'Spider-Man: No Way Home'] },
-  'Peter Parker (Raimi)': { p: 'Spider strength, agility and sense; organic web-shooters.', b: 'Lost Uncle Ben, then fought the Goblin, Doc Ock, Sandman and Venom across three films. Older in No Way Home, with a bad back and good advice.', a: ['Spider-Man', 'Spider-Man 2', 'Spider-Man 3', 'Spider-Man: No Way Home'] },
+  'Peter Parker (Raimi)': { p: 'Spider strength, agility and sense; organic web-shooters.', b: 'Lost Uncle Ben, then fought the Goblin, Doc Ock, Sandman and Venom across three films. Older in No Way Home, with a bad back and good advice. The Maguire Spider-Man in Doomsday reads the Weekly Bugle, not the Daily, and has a scar this one did not. Magneto kills him and destroys his Earth.', a: ['Spider-Man', 'Spider-Man 2', 'Spider-Man 3', 'Spider-Man: No Way Home', 'Avengers: Doomsday'] },
   'Peter Parker (Webb)': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Lost Gwen Stacy at the end of The Amazing Spider-Man 2 and stopped pulling punches. In No Way Home he got the save he missed.', a: ['The Amazing Spider-Man', 'The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
 };
 
@@ -520,7 +523,7 @@ const heroBranch = (s) => (s.startsWith('Earth-96283') ? 'earth-96283' : s.start
 const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
 
 // commit objects, chronological; lane neighbours and cross-lane edges resolved once
-const TODAY = 2026 + 348 / 365;   // 15 Dec 2026: commits after this are upcoming
+const TODAY = 2026 + 350 / 365;   // 17 Dec 2026: commits after this are upcoming
 const commits = COMMITS.map(([branch, year, title, kind, note], i) => ({ i, branch, year, title, kind, note, upcoming: year > TODAY, sha: hash(title), parents: [], children: [] }))
   .sort((a, b) => a.year - b.year);
 commits.forEach((c, i) => { c.i = i; });
@@ -668,7 +671,7 @@ function render() {
   const tx = xs(TODAY);
   gToday.select('rect').attr('x', tx).attr('y', yTop + 22).attr('width', Math.max(0, L.w - tx)).attr('height', yBot - yTop - 28);
   gToday.select('line').attr('x1', tx).attr('x2', tx).attr('y1', yTop + 22).attr('y2', yBot - 6);
-  gToday.select('text').attr('x', tx + 6).attr('y', yTop + 32).text('today, 15 Dec 2026 · upcoming →');
+  gToday.select('text').attr('x', tx + 6).attr('y', yTop + 32).text('today, 17 Dec 2026 · upcoming →');
   gEdges.selectAll('path.edge').attr('d', (e) => connector(e.from, e.to));
   gEdges.selectAll('text.edge-label').attr('x', (e) => (px(e.from) + px(e.to)) / 2).attr('y', (e) => (py(e.from) + py(e.to)) / 2 - 6);
   gNodes.selectAll('g.commit').attr('transform', (c) => `translate(${px(c)},${py(c)})`)
@@ -816,6 +819,7 @@ function renderPanel() {
   const focusSearch = document.activeElement?.id === 'log-search';
   $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">MCU git graph</h1>
     <p class="mt-1 text-[13px] leading-snug text-muted-foreground">The Marvel Cinematic Universe as version control: Earth-616 is <span class="font-mono text-foreground">main</span>, releases are commits, crossovers are merges. Avengers: Doomsday is HEAD.</p>
+    <p class="mt-2 rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-xs text-danger">Spoilers: includes the ending and deaths of Avengers: Doomsday.</p>
     <div class="mt-3 grid grid-cols-2 gap-2">
       ${kpi('Commits', commits.filter((c) => !c.upcoming).length, `+${commits.filter((c) => c.upcoming).length} upcoming`)}
       ${kpi('Branches', LANES.length, 'universes tracked')}
@@ -825,7 +829,7 @@ function renderPanel() {
     ${section('Selected commit', state.selected ? showCard(state.selected) : `<p class="rounded-lg border border-dashed px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">Click a commit on the graph or in the log, or press <kbd>→</kbd> to start at the first one. <kbd>↑</kbd> <kbd>↓</kbd> switch branch.</p>`, 'fi-rr-code-commit')}
     ${section('git log', `<input id="log-search" type="search" placeholder="Search titles, notes, hashes" value="${esc(state.query)}" class="h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" />
       <div id="log" class="scroll-thin -mx-1 mt-2 max-h-[34vh] overflow-auto">${logRows()}</div>`, 'fi-rr-list', state.branch ? `<button data-clear-branch class="rounded px-1 font-mono text-[11px] hover:bg-accent" style="color:${BRANCHES[state.branch].color}">${esc(BRANCHES[state.branch].short)} ×</button>` : `<span class="font-mono text-[11px]">--all</span>`)}
-    ${section('Sources', '<p class="text-xs leading-relaxed text-muted-foreground">Hand-compiled from released Marvel canon and Avengers: Doomsday billing, Dec 2026. Upcoming dates are as announced by Dec 2026, from news listings, and can move. Positions are by release date, not in-universe chronology.</p>', 'fi-rr-book')}`;
+    ${section('Sources', '<p class="text-xs leading-relaxed text-muted-foreground">Hand-compiled from released Marvel canon. Doomsday’s plot and fates are from <a class="underline underline-offset-2 hover:text-primary" href="https://en.wikipedia.org/wiki/Avengers:_Doomsday" target="_blank" rel="noopener">Wikipedia</a>, <a class="underline underline-offset-2 hover:text-primary" href="https://www.gamesradar.com/entertainment/marvel-movies/avengers-doomsday-ending-explained/" target="_blank" rel="noopener">GamesRadar</a>, <a class="underline underline-offset-2 hover:text-primary" href="https://gamerant.com/avengers-doomsday-all-deaths/" target="_blank" rel="noopener">GameRant</a>, <a class="underline underline-offset-2 hover:text-primary" href="https://www.ladbible.com/entertainment/film/avengers-doomsday-cameos-deaths-full-list-803780-20261216" target="_blank" rel="noopener">LADbible</a> and <a class="underline underline-offset-2 hover:text-primary" href="https://thesacredtimeline.com/guides/avengers-doomsday-plot-summary" target="_blank" rel="noopener">The Sacred Timeline</a>, read 17 Dec 2026; “fate unknown” means they disagree or do not say. Upcoming dates are as announced by Dec 2026, from news listings, and can move. Positions are by release date, not in-universe chronology.</p>', 'fi-rr-book')}`;
   if (focusSearch) { const i = $('#log-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 $('#panel').addEventListener('click', (e) => {
@@ -873,8 +877,8 @@ $('#peek').addEventListener('click', (e) => {
 
 // ================= rosters: heroes and villains =================
 const ROSTERS = {
-  heroes:   { name: 'Heroes roster',   noun: 'heroes',   list: HEROES,   lead: 'Everyone on the board heading into Doomsday, plus the fallen.', alive: 'Alive' },
-  villains: { name: 'Villains roster', noun: 'villains', list: VILLAINS, lead: 'The MCU’s antagonists, from the Mad Titan to Doctor Doom.', alive: 'At large' },
+  heroes:   { name: 'Heroes roster',   noun: 'heroes',   list: HEROES,   lead: 'Where everyone stands after Doomsday, plus the fallen. Full spoilers.', alive: 'Alive' },
+  villains: { name: 'Villains roster', noun: 'villains', list: VILLAINS, lead: 'The MCU’s antagonists, from the Mad Titan to Doctor Doom. Doomsday spoilers.', alive: 'At large' },
 };
 // one record per character, with appearances resolved to commits (oldest first)
 const CHARS = [];
@@ -945,11 +949,11 @@ function renderRosterPanel() {
   const statuses = Object.keys(STATUS).filter((k) => all.some((ch) => ch.status === k));
   const focusSearch = document.activeElement?.id === 'hero-search';
   $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">${esc(r.name)}</h1>
-    <p class="mt-1 text-[13px] leading-snug text-muted-foreground">${esc(r.lead)} Status is as of released canon, Dec 2026. Open a card for the full story and every appearance on the graph.</p>
+    <p class="mt-1 text-[13px] leading-snug text-muted-foreground">${esc(r.lead)} Anyone not in Doomsday keeps their last known status, although no universe survives it. Open a card for the full story and every appearance on the graph.</p>
     <div class="mt-3 grid grid-cols-2 gap-2">
       ${kpi('On the roster', all.length, 'cards')}
-      ${kpi('In Doomsday', count((ch) => ch.billed), 'billed cast')}
-      ${kpi(r.alive, count((ch) => ['alive', 'returning', 'god', 'redeemed'].includes(ch.status)), 'as of Dec 2026')}
+      ${kpi('In Doomsday', count((ch) => ch.billed), 'on screen')}
+      ${kpi(r.alive, count((ch) => ['alive', 'battleworld', 'redeemed'].includes(ch.status)), 'incl. on Battleworld')}
       ${kpi('Dead', count((ch) => ch.status === 'dead'), 'marked, not forgotten')}
     </div>
     <input id="hero-search" type="search" placeholder="Search name, actor, team, powers" value="${esc(state.heroQuery)}" class="mt-4 h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" />
@@ -991,7 +995,7 @@ function openSheet(id) {
       <button data-sheet-close class="inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
     <div class="scroll-thin min-h-0 flex-1 overflow-auto p-4">
-      <div class="flex flex-wrap items-center gap-1.5">${badge(ch.status)}${ch.billed ? '<span class="rounded-full border border-primary/30 px-2 py-0.5 text-[10.5px] text-primary">Billed for Doomsday</span>' : ''}
+      <div class="flex flex-wrap items-center gap-1.5">${badge(ch.status)}${ch.billed ? '<span class="rounded-full border border-primary/30 px-2 py-0.5 text-[10.5px] text-primary">In Doomsday</span>' : ''}
         <button data-hero-branch="${ch.lane}" class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] hover:bg-accent" style="color:${color};border-color:${color}55"><i class="fi fi-rr-code-branch"></i>${esc(ch.branch)}</button></div>
       <p class="mt-3 text-[13px] leading-relaxed text-foreground">${esc(ch.note)}</p>
       ${ch.powers ? section('Powers', `<p class="text-[13px] leading-relaxed text-ink-2">${esc(ch.powers)}</p>`, 'fi-rr-bolt') : ''}
