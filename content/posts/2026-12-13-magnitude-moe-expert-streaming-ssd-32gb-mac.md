@@ -4,7 +4,7 @@ date: 2026-12-13
 series: llm-model-labs
 series_order: 0
 tags: [local-llm, magnitude, moe, expert-streaming, ssd, apple-silicon, mac-mini, inference, benchmarks, speculative-decoding]
-summary: "Magnitude is an Apache 2.0 inference engine that keeps a mixture-of-experts model's most-used experts in memory and reads the rest from the SSD as tokens need them. It trended on GitHub on 11 and 12 December. Every LLM model labs entry so far picked models that fit a 32 GB Mac mini M6; this one asks what happens when the model doesn't. The bandwidth arithmetic says streaming lives or dies on the hit rate: an M6's SSD is 30 to 50 times slower than its memory, so a streamed 66 GB model needs about 90% of expert reads served from memory to keep pace with a smaller model that fits. Magnitude's own table for a 32 GB Mac mini shows a 180B MoE at 24 tok/s and a 552B one at 4. I lay out the test I'll run on the M6 to check those numbers."
+summary: "Magnitude is an Apache 2.0 inference engine that keeps a mixture-of-experts model's most-used experts in memory and reads the rest from the SSD as tokens need them. It trended on GitHub on 11 and 12 December. Every LLM model labs entry so far picked models that fit a 32 GB Mac mini M6; this one asks what happens when the model doesn't. The bandwidth arithmetic says streaming lives or dies on the hit rate: an M6's SSD is 30 to 50 times slower than its memory, so a streamed model like Qwen 3.8 Flash Next needs well over 80% of expert reads served from memory to keep pace with a smaller model that fits. Magnitude's own table for a 32 GB Mac mini shows a 180B MoE at 24 tok/s and a 552B one at 4. I lay out the test I'll run on the M6 to check those numbers."
 ---
 
 Every entry in **LLM model labs** so far has started with the same filter: does it fit in 32 GB? [Qwen4-35B-A3B](/notes/2026-12-04-qwen4-35b-a3b-features-benchmarks-local-setup) barely did. [Gemma 4 31B](/notes/2026-12-05-gemma-4-26b-a4b-31b-features-benchmarks-mac-mini-m6) fit but crawled. DeepSeek V4.1 Flash didn't make the list at all, because its smallest GGUF is over 230 GB.
@@ -14,6 +14,8 @@ Every entry in **LLM model labs** so far has started with the same filter: does 
 The question for this series is narrow. On a 32 GB Mac mini M6, how many tokens per second do you get when most of the experts live on the SSD, and at what point is a smaller model that fits in memory the better deal?
 
 I haven't run it on the M6 yet. This post covers the mechanism, the arithmetic, Magnitude's own published numbers, and the test I'll run. The figures below are labelled by where they came from.
+
+**Correction, 17 December:** three of the models here ship with an n-gram lookup table that can stay on the SSD at almost no cost, and I first counted it as weights that compete for memory. Without the table, Qwen 4 35B-A3B is 22 GB, not 44. Qwen 3.8 Flash Next is 38 GB, not 66. DeepSeek V4.1 Flash is 138 GB, not 249. I've corrected the size ratios and the conclusions drawn from them. The diagram in section 1 and the arithmetic and chart in section 2 still use the old figure for Qwen 3.8, and a note in section 2 says what changes. The [Engram post](/notes/2026-12-17-deepseek-engram-magnitude-memory-tiers) explains these tables.
 
 ## A note on sources
 
@@ -54,6 +56,8 @@ On a Mac, decode speed is mostly bytes read per token divided by bandwidth. The 
 
 The SSD is roughly 27 to 53 times slower than memory. Those are sequential figures. An expert at Q2 is a few hundred KB to a few MB per layer, so real reads will land somewhat below them.
 
+**Note, 17 December:** the figures below treat all 66 GB as model weights, but 28.8 GB of it is an n-gram table. The rest is 37.6 GB, with about 0.7 GB of experts read per token, not 1.2 GB, and about 40% of the experts fit in memory, not a quarter. So the chart is too pessimistic. By the same method, matching 33 tok/s takes a hit rate of roughly 81–87% on the 6 GB/s SSD and 90–93% on the 256 GB model's.
+
 Now Qwen 3.8 Flash Next at Magnitude's Q2_0 quant, 66 GB on disk. 66 GB for 180B parameters is about 2.9 bits per weight. Assuming, as with the other MoEs in this series, that experts hold about 95% of the weights (my assumption; Nemotron's experts hold 93%):
 
 - **Always read from memory:** about 2.2 GB per token (the 6B active parameters at ~2.9 bits). That alone caps decode at about 77 tok/s on the M6.
@@ -76,22 +80,22 @@ Magnitude benchmarks on three Mac minis, and one of them is a 32 GB M2 Pro. It's
 
 The full rows for the 32 GB machine:
 
-| Model | Total / active | On disk | vs 32 GB | Prefill | Decode | Capability |
+| Model | Total / active | On disk | Without n-gram table, vs 32 GB | Prefill | Decode | Capability |
 |---|---|---|---|---|---|---|
 | Inkling 2 Mini | 26.4B / 5.4B (looped) | 19 GB, NVFP4 | fits | 289 tok/s | 32 tok/s | 33% |
-| Qwen 4 35B-A3B | 35B / 3B | 44 GB, NVFP4 | 1.4× | 484 tok/s | 49 tok/s | 48% |
-| Qwen 3.8 Flash Next | 180B / 6B | 66 GB, Q2_0 | 2.1× | 222 tok/s | 24 tok/s | 53% |
-| DeepSeek V4.1 Flash | 552B / 16B | 249 GB, IQ2_XXS | 7.8× | 57 tok/s | 4 tok/s | 67% |
+| Qwen 4 35B-A3B | 35B / 3B | 44 GB, NVFP4 | 0.7× (22 GB) | 484 tok/s | 49 tok/s | 48% |
+| Qwen 3.8 Flash Next | 180B / 6B | 66 GB, Q2_0 | 1.2× (38 GB) | 222 tok/s | 24 tok/s | 53% |
+| DeepSeek V4.1 Flash | 552B / 16B | 249 GB, IQ2_XXS | 4.3× (138 GB) | 57 tok/s | 4 tok/s | 67% |
 
 *Source: magnitude.dev/benchmarks and /models. 4K-token BigCodeBench prompt, one stream, prompt cache off, each model's default drafter on, median of passes. "Capability" is Magnitude's own score, built on Epoch AI's Capabilities Index with the frontier model at 100%; it estimates scores for unrated models.*
 
 What I read from it:
 
-**Streaming a model 1.4 to 2 times the size of memory works.** Qwen 4 35B-A3B at 44 GB runs at 49 tok/s on a 32 GB machine, faster than Inkling 2 Mini, which fits. (Its 3B active parameters help, and so does its drafter.) Qwen 3.8 Flash Next at twice the memory size still does 24 tok/s, which is usable for chat and slow for agents.
+**Streaming a model a little bigger than memory works.** Qwen 4 35B-A3B at 44 GB runs at 49 tok/s on a 32 GB machine, faster than Inkling 2 Mini. Half of that file is its n-gram table, so the rest nearly fits and little has to be streamed. Qwen 3.8 Flash Next, at 1.2 times the memory without its table, still does 24 tok/s, which is usable for chat and slow for agents.
 
-**At 8 times the memory size it falls off the curve.** DeepSeek V4.1 Flash at 4 tok/s, with a 4K prompt taking over a minute to read at 57 tok/s, is a batch job. Even the 48 GB M5 Pro only reaches 13.
+**At more than 4 times the memory size it falls off the curve.** DeepSeek V4.1 Flash at 4 tok/s, with a 4K prompt taking over a minute to read at 57 tok/s, is a batch job. Even the 48 GB M5 Pro only reaches 13.
 
-**The hit rates must be high.** Run my formula on the M2 Pro (200 GB/s, an SSD of roughly 5 GB/s) and 24 tok/s for Qwen 3.8 Flash Next needs about 87% of expert reads served from memory if the drafter adds nothing. If the drafter doubles throughput, it still needs about 70%. Uniform routing would give about a quarter. Either the routing is very skewed on a coding prompt, or the read-ahead hides most of the misses, or both. That's the number I most want to measure myself.
+**The hit rates must be high.** Run my formula on the M2 Pro (200 GB/s, an SSD of roughly 5 GB/s) and 24 tok/s for Qwen 3.8 Flash Next needs about 75–80% of expert reads served from memory if the drafter adds nothing. Uniform routing would give about 40%. Either the routing is very skewed on a coding prompt, or the read-ahead hides most of the misses, or both. That's the number I most want to measure myself.
 
 **Prefill suffers too.** Streaming isn't only a decode cost. Qwen 3.8 Flash Next reads a prompt at 222 tok/s on the 32 GB machine, so a 32K-token agent context takes about two and a half minutes before the first token. The source mentions a "conveyor" that reads a prompt's cold experts once per layer for a whole chunk of prompt, which is the right idea, but a long prompt still routes to most of the pool.
 
@@ -107,15 +111,14 @@ The goal is two numbers per model: decode tok/s with the experts streamed, and t
 
 **Models**, chosen to cross the fit line in steps:
 
-| Model | Why it's in the test | Size vs 32 GB |
+| Model | Why it's in the test | Without n-gram table, vs 32 GB |
 |---|---|---|
 | Inkling 2 Mini, NVFP4 | The control: fits, measured at 33 tok/s in the lab | 0.6× |
-| Qwen4-35B-A3B, ~23 GB 4-bit | The same model fitting, to compare with the next row | 0.7× |
-| Qwen 4 35B-A3B, NVFP4 44 GB | The same model streamed | 1.4× |
-| Qwen 3.8 Flash Next, Q2_0 | The real test: a much bigger model streamed | 2.1× |
-| DeepSeek V4.1 Flash, IQ2_XXS | The far end, if 249 GB fits on the disk alongside the rest | 7.8× |
+| Qwen4-35B-A3B, NVFP4 44 GB | Nearly fits once its table stays on the SSD | 0.7× |
+| Qwen 3.8 Flash Next, Q2_0 | The real test: a bigger model streamed | 1.2× |
+| DeepSeek V4.1 Flash, IQ2_XXS | The far end, if 249 GB fits on the disk alongside the rest | 4.3× |
 
-The Qwen4-35B pair is the cleanest comparison in the set: same weights, one copy fitting and one streamed, so the difference is the price of streaming and nothing else.
+For the price of streaming alone, I'll run Qwen4-35B-A3B twice, once at default settings and once with Magnitude's memory limit lowered so that part of the same file has to stream.
 
 **Engines.** Magnitude at defaults, and llama.cpp opening the same GGUFs with memory-mapping on. llama.cpp is the "dumb streaming" baseline: macOS's page cache instead of an expert-aware one. If Magnitude can't clearly beat it on the oversized models, the ranking and read-ahead aren't earning their keep.
 
@@ -134,13 +137,13 @@ The Qwen4-35B pair is the cleanest comparison in the set: same weights, one copy
 
 Until I've run the test, the rule I'd work from is this.
 
-**Stream when the model is less than about twice your memory, the drive is 512 GB or larger, and you need the quality jump.** Qwen 3.8 Flash Next on a 32 GB Mac is the clearest case: a much more capable model than anything that fits, at speeds that are still interactive, on Magnitude's numbers.
+**Stream when the model is only a little bigger than your memory, not counting any n-gram table, the drive is 512 GB or larger, and you need the quality jump.** Qwen 3.8 Flash Next on a 32 GB Mac, at 1.2 times, is the clearest case: a much more capable model than anything that fits, at speeds that are still interactive, on Magnitude's numbers.
 
 **Shrink when you're on a 256 GB Mac mini.** Its SSD is half as fast, and every point on the hit-rate curve is worse. The disk is also too small for DeepSeek V4.1 Flash at all, and holding a 66 GB model on it is a real cost.
 
 **Shrink when the work is agentic.** Agents send long prompts, and prefill is where streaming hurts most: minutes, not seconds, at 32K tokens. A fitting model like Qwen4-35B-A3B or Inkling 2 Mini reads prompts several times faster.
 
-**Don't stream something eight times your memory.** At 4 tok/s DeepSeek V4.1 Flash runs, which is impressive, but it isn't a tool you'd sit and wait on.
+**Don't stream something more than four times your memory.** At 4 tok/s DeepSeek V4.1 Flash runs, which is impressive, but it isn't a tool you'd sit and wait on.
 
 If the M6 numbers come close to Magnitude's M2 Pro table, the 32 GB filter in this series becomes a filter on *expert pool size relative to memory*, not total size, and future labs will get a "streamed" row. If the hit rates turn out to be a coding-prompt effect that collapses on a topic switch, the filter stays where it is.
 
