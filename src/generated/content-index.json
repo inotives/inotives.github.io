@@ -1,6 +1,53 @@
 {
   "posts": [
     {
+      "slug": "2026-12-17-deepseek-engram-magnitude-memory-tiers",
+      "filename": "2026-12-17-deepseek-engram-magnitude-memory-tiers.md",
+      "category": "post",
+      "title": "Desk, bookshelf, library: how DeepSeek's Engram and Magnitude run a 249 GB model on a small GPU",
+      "date": "2026-12-17",
+      "tags": [
+        "local-llm",
+        "deepseek",
+        "engram",
+        "conditional-memory",
+        "moe",
+        "magnitude",
+        "expert-streaming",
+        "ssd",
+        "inference"
+      ],
+      "series": "llm-model-labs",
+      "series_order": 0,
+      "summary": "DeepSeek V4.1 Flash is 249 GB at 2-bit, and people are running it on 16 GB graphics cards. Two things make that possible. Engram, DeepSeek's conditional memory, moves 44% of the file into a lookup table that a token barely touches: 7 KB per token, which my Mac's SSD delivers in about half a millisecond. Engines like Magnitude stream the other half, the MoE experts, and that part is still expensive: 2 GB per token, or 307 ms if it all comes from the SSD. I explain both with a desk, a bookshelf and a library, time the reads on my own machine, and work out what each kind of home computer can expect.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-17-qwen4-ngram-embedding-vs-deepseek-engram",
+      "filename": "2026-12-17-qwen4-ngram-embedding-vs-deepseek-engram.md",
+      "category": "post",
+      "title": "Qwen4's n-gram embedding, card by card, and how it differs from DeepSeek's Engram",
+      "date": "2026-12-17",
+      "tags": [
+        "local-llm",
+        "qwen",
+        "qwen4",
+        "n-gram-embedding",
+        "engram",
+        "deepseek",
+        "conditional-memory",
+        "moe",
+        "llama-cpp",
+        "inference"
+      ],
+      "series": "llm-model-labs",
+      "series_order": 1,
+      "summary": "Qwen4-35B-A3B carries a 20.5B-parameter lookup table that works like DeepSeek's Engram: hash the last few tokens, fetch a few small rows, let a gate decide how much to use. I rebuilt its hash, checked it against the released checkpoint and ran it over this blog. A token needs 1.2 KB of rows, but my 1.1 million tokens of posts touched every page of the 11.5 GB table. On an RTX 3090 the table on NVMe costs 2% when writing and 22% when reading a prompt. Then the comparison: DeepSeek found a gain from swapping experts for table, Qwen tried the same swap and found none, and added the table on top instead.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
       "slug": "2026-12-16-claude-docs-vs-artifacts-for-design-docs",
       "filename": "2026-12-16-claude-docs-vs-artifacts-for-design-docs.md",
       "category": "post",
