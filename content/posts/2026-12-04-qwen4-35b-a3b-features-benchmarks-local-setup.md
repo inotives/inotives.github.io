@@ -13,6 +13,8 @@ The short version: Qwen4-35B-A3B is the same size as Qwen3.6-35B-A3B from April,
 
 I haven't run it myself yet. It came out today, and my machines are busy. Everything below comes from the model card, the launch posts and early reports, and I mark my own estimates as estimates. If you want the background first, [Dense vs MoE models](/notes/2026-09-17-dense-vs-moe-local-llms-macos) and [how to read a model listing](/notes/2026-08-08-how-to-choose-local-llm) cover the vocabulary.
 
+**Correction, 17 December:** this post first said the n-gram table has 10 million rows, the figure on the model card. That's the size of each of its 16 hash tables. The whole table has 160 million rows. The [n-gram embedding post](/notes/2026-12-17-qwen4-ngram-embedding-vs-deepseek-engram) explains how it works.
+
 ## A note on sources
 
 The architecture comes from the [Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), Hugging Face's [launch post](https://huggingface.co/blog/qwen4) and [vLLM's day-0 post](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b). The model card's benchmark table is an image, so the numbers below come from the copies in [Unsloth's guide](https://unsloth.ai/docs/models/qwen4) and [AgentsPulse](https://agentspulse.github.io/tutorials/qwen-4-35b-a3b-benchmarks/). The two match. Speed numbers come from Unsloth's measurements and from the [Hacker News thread](https://news.ycombinator.com/item?id=50755448), which is user reports, so I treat it as anecdote. Qwen4-Max figures come from Alibaba's launch as summarised by [Geotoolbox](https://geotoolbox.ai/blog/qwen-4) and [Yotta Labs](https://www.yottalabs.ai/post/qwen-4-release-date-what-is-known-how-to-prepare-2026), plus Artificial Analysis and Vals AI.
@@ -35,7 +37,7 @@ Qwen3.8-Flash-Next is worth knowing about. Alibaba released it in late August as
 
 ## 2. What's inside, and what each part does
 
-![Diagram of the model. Token embedding, vocabulary 248,320, dimension 2,048, feeds four residual streams that gates mix before every block. Layer 2 adds an n-gram embedding: 20.5B parameters, 10 million hashed bigram and trigram rows, 16 lookups per token, which can live in RAM or on SSD. Then 10 repeated blocks make 40 layers: three Gated DeltaNet linear-attention layers with fixed-size memory, then one Qwen Sparse Attention layer that reads up to 2,048 selected tokens. Each is followed by a mixture-of-experts layer using 8 of 256 experts plus one shared expert. The output head predicts the next token and a one-layer MTP head drafts extra tokens. Compared with Qwen3.6-35B-A3B, the sparse attention, the n-gram table and the four residual streams are new; layers, hidden size, heads and the MoE are the same.](/assets/images/qwen4-layer-stack.svg)
+![Diagram of the model. Token embedding, vocabulary 248,320, dimension 2,048, feeds four residual streams that gates mix before every block. Layer 2 adds an n-gram embedding: 20.5B parameters, 160 million hashed bigram and trigram rows, 16 lookups per token, which can live in RAM or on SSD. Then 10 repeated blocks make 40 layers: three Gated DeltaNet linear-attention layers with fixed-size memory, then one Qwen Sparse Attention layer that reads up to 2,048 selected tokens. Each is followed by a mixture-of-experts layer using 8 of 256 experts plus one shared expert. The output head predicts the next token and a one-layer MTP head drafts extra tokens. Compared with Qwen3.6-35B-A3B, the sparse attention, the n-gram table and the four residual streams are new; layers, hidden size, heads and the MoE are the same.](/assets/images/qwen4-layer-stack.svg)
 
 Put the two model cards side by side and most of the skeleton is unchanged from Qwen3.6-35B-A3B:
 
@@ -44,7 +46,7 @@ Put the two model cards side by side and most of the skeleton is unchanged from 
 | Layers, hidden size | 40, 2,048 | 40, 2,048 |
 | Block pattern | 3 × Gated DeltaNet + 1 × Gated Attention | 3 × Gated DeltaNet + 1 × **Qwen Sparse Attention** |
 | Experts | 256, 8 routed + 1 shared | 256, 8 routed + 1 shared |
-| N-gram table | none | **20.5B params, 10M rows, at layer 2** |
+| N-gram table | none | **20.5B params, 160M rows, at layer 2** |
 | Residual stream | 1 | **4, with learned gates** |
 | Context | 262,144 native, ~1M with YaRN | **1,048,576 native** |
 | KV cache format it was trained for | not stated (standard BF16) | **NVFP4** (3.6× smaller) |
@@ -62,9 +64,9 @@ Generation speed on home hardware is mostly limited by how many bytes of weights
 
 ### 2.2 The n-gram table: memory that doesn't have to be on the GPU
 
-![Illustration. For the token sequence def get _ user _ by _ id, the current token id is combined with the token before it into a bigram and with the two before it into a trigram. Each is hashed 8 ways, giving 16 row ids into a 10-million-row table with 20.5B parameters, about 11.5 to 41 GB on disk depending on precision. The 16 rows are combined into one vector with a short convolution over nearby tokens and gated into each residual stream. Common short patterns are remembered by a table lookup instead of being recomputed, and because each token reads only 16 small rows, the table can sit in RAM or be memory-mapped from SSD.](/assets/images/qwen4-ngram-lookup.svg)
+![Illustration. For the token sequence def get _ user _ by _ id, the current token id is combined with the token before it into a bigram and with the two before it into a trigram. Each is hashed 8 ways, giving 16 row ids into a 160-million-row table with 20.5B parameters, about 11.5 to 41 GB on disk depending on precision. The 16 rows are combined into one vector with a short convolution over nearby tokens and gated into each residual stream. Common short patterns are remembered by a table lookup instead of being recomputed, and because each token reads only 16 small rows, the table can sit in RAM or be memory-mapped from SSD.](/assets/images/qwen4-ngram-lookup.svg)
 
-This is the most interesting part of Qwen 4. Hugging Face calls it the Per-Layer N-gram Embedding (PLE); Unsloth calls it the "engram". At layer 2, the model takes the current token together with the one or two tokens before it, hashes each pair and triple eight ways, and fetches 16 rows from a 10-million-row table. It merges those rows into one vector and gates it into the residual streams.
+This is the most interesting part of Qwen 4. Hugging Face calls it the Per-Layer N-gram Embedding (PLE); Unsloth calls it the "engram". At layer 2, the model takes the current token together with the one or two tokens before it, hashes each pair and triple eight ways, and fetches 16 rows from a 160-million-row table. It merges those rows into one vector and gates it into the residual streams.
 
 In plain terms, it's a big phrasebook. Short, common patterns, like `_by_id`, a function name or a stock phrase, get looked up instead of being rebuilt by the layers each time. That frees the backbone's capacity for actual reasoning. Alibaba says the new design as a whole (n-gram table, sparse attention and gated residuals together) cut Qwen4-Max's base-model bits-per-byte by 5% to 13% in its own tests; it hasn't published the table's share of that.
 
