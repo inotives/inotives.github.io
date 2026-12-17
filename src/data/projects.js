@@ -3,26 +3,11 @@
 
 export const ACTIVE_PROJECTS = [
   {
-    id: 'agent-rig',
-    name: 'Agent Rig',
-    repo: 'inotives/agent-rig',
-    emblem: 'loop',
-    tagline: 'Filesystem-first agent workspaces for Claude, Codex, OpenCode and custom tools.',
-    description:
-      'A TypeScript CLI that scaffolds a .agent-rig/ workspace into any project, where agent profiles, shared context, workflow records and handoff logs live as local files. You run the planner, worker and reviewer loop with the AI subscriptions you already have, so nothing moves into a hosted system.',
-    steps: [
-      'agent-rig init scaffolds the workspace into your project',
-      'Planner, worker and reviewer run in your own Claude, Codex or OpenCode',
-      'Workflow state stays in SQLite or Markdown, version-controlled with the code',
-    ],
-    stack: ['TypeScript', 'Node.js', 'SQLite', 'Markdown', 'npm'],
-  },
-  {
     id: 'trinary-agents',
     name: 'Trinary Agents',
     repo: 'inotives/trinary-agents',
     emblem: 'dag',
-    buildsOn: 'Agent Rig',
+    replaces: 'Agent Rig',
     tagline: 'Feature ideas become dependency-aware tasks that workers build, reviewers verify and you approve.',
     description:
       'An agent-harness-agnostic project-manager, worker and reviewer workflow packaged as skills. Plans, tasks and handoffs are ordinary Markdown files, so they stay readable across Codex, Claude, Pi, OpenCode and other agents, with a live dashboard over the work.',
@@ -32,6 +17,66 @@ export const ACTIVE_PROJECTS = [
       'Reviewers verify independently, with durable Markdown handoffs',
     ],
     stack: ['Agent skills', 'Python', 'Markdown', 'Dashboard'],
+  },
+  {
+    id: 'knowledge-grid',
+    name: 'Knowledge Grid',
+    private: true,
+    emblem: 'grid',
+    tagline: 'A shared knowledge graph that a team and its AI agents read and write over MCP.',
+    description:
+      'Notes, research, concepts, entities, skills and workflows live as linked pages in Postgres. Agents such as Claude and Cursor search and write them through MCP, while people browse, edit and chat with the in-app agents in a web UI. Version checks stop agents from silently overwriting each other.',
+    steps: [
+      'Agents connect over MCP with their own tokens',
+      'Hybrid search ranks pages by meaning and by words',
+      'People browse the graph, edit pages and check the history',
+    ],
+    stack: ['TypeScript', 'MCP', 'Postgres', 'pgvector', 'Fastify', 'Docker'],
+  },
+  {
+    id: 'heron-dwh',
+    name: 'heron-dwh',
+    repo: 'inotives/heron-dwh',
+    emblem: 'warehouse',
+    tagline: 'A small financial data warehouse that runs on one machine and one Postgres.',
+    description:
+      'For small workloads that need a reliable pipeline without Airflow, Dagster or Prefect. Yahoo Finance and CoinGecko data lands in Postgres and dbt models it in four tiers, with every run and its logs recorded in the same database. Next up are MCP tools for agents and a D3 web UI.',
+    steps: [
+      'Each ingestion job runs in its own short-lived container',
+      'A successful load queues a dbt build, and overlapping loads share one',
+      'dbt turns raw data into staging, intermediate and mart tables',
+    ],
+    stack: ['Python', 'Postgres', 'dbt', 'FastAPI', 'Docker'],
+  },
+  {
+    id: 'simple-agent-datalake',
+    name: 'Simple Agent Datalake',
+    private: true,
+    emblem: 'lake',
+    tagline: 'A small lakehouse that lets AI agents query curated market data safely.',
+    description:
+      'Crypto, equity and macro data from CoinGecko, Yahoo Finance and FRED is kept as raw files, then built by dbt and DuckDB into DuckLake tables, with no Spark or JVM. Agents get read-only access to the curated layer over MCP, and people get a web UI for lineage, pipeline runs, queries and dashboards.',
+    steps: [
+      'Extractors land source data as raw files that never change',
+      'dbt and DuckDB build deduplicated staging, intermediary and mart tables',
+      'Agents query only the marts, through guarded read-only SQL',
+    ],
+    stack: ['Python', 'DuckDB', 'DuckLake', 'dbt', 'MCP', 'React'],
+  },
+  {
+    id: 'agent-guild',
+    name: 'Agent Guild',
+    private: true,
+    emblem: 'guild',
+    tagline: 'Always-on AI agents that claim tasks from a shared pool and work through them.',
+    description:
+      'Each agent has a role, its own tools and a long-term memory, and a worker that waits for tasks matching that role. Runs go through headless Claude, the Anthropic API or a local Ollama model, sandboxed by default when Claude runs them. A web control plane shows the task board, live runs and approvals.',
+    steps: [
+      'You post a task with a role, a priority and completion criteria',
+      'An idle agent with that role claims it and runs its workflow',
+      'The task closes when every criterion is met, and the agent keeps what it learned',
+    ],
+    stack: ['TypeScript', 'Node.js', 'Postgres', 'Fastify', 'React', 'MCP'],
   },
   {
     id: 'inoai',
@@ -133,6 +178,14 @@ export const TEACHING_PROJECTS = [
 ]
 
 export const EARLIER_PROJECTS = [
+  {
+    id: 'agent-rig',
+    name: 'Agent Rig',
+    url: 'https://github.com/inotives/agent-rig',
+    tags: ['TypeScript', 'AI agents', 'CLI', 'SQLite'],
+    description:
+      'Deprecated, replaced by Trinary Agents. A TypeScript CLI that scaffolds a .agent-rig/ workspace into any project and runs a planner, worker and reviewer loop with the AI subscriptions you already have.',
+  },
   {
     id: 'strata-memory',
     name: 'Strata Memory',

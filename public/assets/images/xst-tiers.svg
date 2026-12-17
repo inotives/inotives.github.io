@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 588" role="img" aria-labelledby="title desc">
   <title id="title">Expert streaming: one token through one MoE layer</title>
-  <desc id="desc">Diagram of Magnitude-style expert streaming for Qwen 3.8 Flash Next, 180B total, 6B active, 512 experts with 10 per token, at Q2, 66 GB, on a 32 GB Mac. A token passes through a router that picks 10 of 512 experts. Unified memory, read at about 170 GB/s on an M6 with about 22 GB usable by the GPU, holds the shared layers and attention (about 3 GB, always resident), the hot experts (about 15 GB, about a quarter of the expert pool, ranked by expected use), and the KV cache, macOS and apps. The internal SSD, about 3.2 GB/s on the 256 GB model and about 6 GB/s on 512 GB and up, holds about 48 GB of cold experts, read on a miss with direct uncached reads. A hit is served from memory; a miss makes the token wait for the SSD read. Draft tokens and a lookahead router name the next experts so they can be read ahead. On a PC there are three tiers: VRAM, system RAM, SSD. Tier sizes are estimates.</desc>
+  <desc id="desc">Diagram of Magnitude-style expert streaming for Qwen 3.8 Flash Next, 180B total, 6B active, 512 experts with 10 per token, at Q2, 66 GB on disk, of which 28.8 GB is an n-gram table, on a 32 GB Mac. A token passes through a router that picks 10 of 512 experts. Unified memory, read at about 170 GB/s on an M6 with about 22 GB usable by the GPU, holds the shared layers and attention (about 3.6 GB, always resident), the hot experts (about 15 GB, about 44% of the expert pool, ranked by expected use), and the KV cache, macOS and apps. The internal SSD, about 3.2 GB/s on the 256 GB model and about 6 GB/s on 512 GB and up, holds about 19 GB of cold experts, read on a miss with direct uncached reads, and the 28.8 GB n-gram table, from which each token reads a few rows. A hit is served from memory; a miss makes the token wait for the SSD read. Draft tokens and a lookahead router name the next experts so they can be read ahead. On a PC there are three tiers: VRAM, system RAM, SSD. File sizes are from the GGUF; the split between memory and SSD is an estimate.</desc>
   <defs>
     <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
@@ -11,7 +11,7 @@
   <rect width="1200" height="588" rx="24" fill="url(#bg)"/>
   <g font-family="system-ui,sans-serif">
     <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Expert streaming: one token through one MoE layer</text>
-    <text x="40" y="86" fill="#a9bdd0" font-size="15">Qwen 3.8 Flash Next (180B total, 6B active, 512 experts, 10 per token) at Q2, 66 GB, on a 32 GB Mac. Sizes are my estimates.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Qwen 3.8 Flash Next (180B total, 6B active) at Q2 on a 32 GB Mac. 66 GB on disk: 37.6 GB of weights + a 28.8 GB n-gram table.</text>
     <g transform="translate(0,40)">
     <rect x="40" y="150" width="200" height="70" rx="12" fill="#1b2d44" stroke="#2a3f58"/>
     <text x="140" y="180" fill="#f6f9fc" font-size="17" font-weight="700" text-anchor="middle">token</text>
@@ -28,12 +28,12 @@
     <text x="410" y="236" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">shared</text>
     <text x="410" y="256" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">layers +</text>
     <text x="410" y="276" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">attention</text>
-    <text x="410" y="304" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="middle">~3 GB</text>
+    <text x="410" y="304" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="middle">~3.6 GB</text>
     <text x="410" y="326" fill="#a9bdd0" font-size="13" text-anchor="middle">always here</text>
     <rect x="494" y="204" width="200" height="150" rx="10" fill="#6cb6ff" fill-opacity="0.38"/>
     <text x="594" y="236" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">hot experts</text>
     <text x="594" y="264" fill="#6cb6ff" font-size="15" font-weight="700" text-anchor="middle">~15 GB</text>
-    <text x="594" y="290" fill="#a9bdd0" font-size="13" text-anchor="middle">about a quarter</text>
+    <text x="594" y="290" fill="#a9bdd0" font-size="13" text-anchor="middle">about 44%</text>
     <text x="594" y="310" fill="#a9bdd0" font-size="13" text-anchor="middle">of the expert pool,</text>
     <text x="594" y="330" fill="#a9bdd0" font-size="13" text-anchor="middle">ranked by expected use</text>
     <rect x="708" y="204" width="96" height="150" rx="10" fill="#c9a2ff" fill-opacity="0.25"/>
@@ -44,19 +44,24 @@
     <text x="900" y="160" fill="#f6f9fc" font-size="18" font-weight="700">Internal SSD</text>
     <text x="900" y="184" fill="#a9bdd0" font-size="14">~3.2 GB/s (256 GB model)</text>
     <text x="900" y="204" fill="#a9bdd0" font-size="14">~6 GB/s (512 GB and up)</text>
-    <rect x="900" y="222" width="240" height="132" rx="10" fill="#f0a35e" fill-opacity="0.28"/>
-    <text x="1020" y="262" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">cold experts</text>
-    <text x="1020" y="290" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">~48 GB</text>
-    <text x="1020" y="316" fill="#a9bdd0" font-size="13" text-anchor="middle">read on a miss,</text>
-    <text x="1020" y="336" fill="#a9bdd0" font-size="13" text-anchor="middle">direct, uncached</text>
+    <rect x="894" y="222" width="122" height="132" rx="10" fill="#f0a35e" fill-opacity="0.28"/>
+    <text x="955" y="252" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">cold experts</text>
+    <text x="955" y="280" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">~19 GB</text>
+    <text x="955" y="308" fill="#a9bdd0" font-size="13" text-anchor="middle">read on a miss,</text>
+    <text x="955" y="328" fill="#a9bdd0" font-size="13" text-anchor="middle">direct, uncached</text>
+    <rect x="1024" y="222" width="122" height="132" rx="10" fill="#f0a35e" fill-opacity="0.12"/>
+    <text x="1085" y="252" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">n-gram table</text>
+    <text x="1085" y="280" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">28.8 GB</text>
+    <text x="1085" y="308" fill="#a9bdd0" font-size="13" text-anchor="middle">stays here; a few</text>
+    <text x="1085" y="328" fill="#a9bdd0" font-size="13" text-anchor="middle">rows per token</text>
     <path d="M 242 300 C 290 300 300 300 336 300" stroke="#6cb6ff" stroke-width="2.5" fill="none" marker-end="url(#arrB)"/>
-    <path d="M 160 362 C 200 470 800 470 1010 384" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arrO)"/>
+    <path d="M 160 362 C 200 470 800 470 955 384" stroke="#f0a35e" stroke-width="2.5" fill="none" marker-end="url(#arrO)"/>
     <text x="250" y="288" fill="#6cb6ff" font-size="14" font-weight="700">hit</text>
     <text x="560" y="432" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">miss: the token waits for the SSD read</text>
     <path d="M 1000 128 C 960 90 760 96 700 200" stroke="#c9a2ff" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#arrP)"/>
     <text x="830" y="104" fill="#c9a2ff" font-size="14" font-weight="700" text-anchor="middle">read ahead: draft tokens and a lookahead router name the next experts</text>
     </g>
     <text x="40" y="540" fill="#a9bdd0" font-size="14">On a PC with a graphics card there are three tiers: VRAM, then system RAM, then SSD. On a Mac, GPU and RAM are one pool, so there are two.</text>
-    <text x="40" y="564" fill="#a9bdd0" font-size="13">Architecture: Magnitude README and source (experts/reuse.rs, experts/interest.rs). Model shape: magnitude.dev/models. Tier sizes: my estimates.</text>
+    <text x="40" y="564" fill="#a9bdd0" font-size="13">Architecture: Magnitude README and source (experts/reuse.rs, experts/interest.rs). File sizes: GGUF header. Memory/SSD split: my estimate.</text>
   </g>
 </svg>

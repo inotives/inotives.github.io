@@ -29,45 +29,53 @@ function baseScene(THREE, cameraZ = 6.2) {
 const mat = (THREE, color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.15, ...extra })
 
-// Agent Rig: planner, worker and reviewer pass a work packet around a loop
-// inside the .agent-rig/ workspace box
-function buildLoop(THREE) {
-  const { scene, camera } = baseScene(THREE)
+// Knowledge Grid: six pillars of linked pages; a search spreads out from the
+// centre and lights each pillar, then its pages, as it reaches them
+function buildGrid(THREE) {
+  const { scene, camera } = baseScene(THREE, 6.4)
   const group = new THREE.Group()
-  group.scale.setScalar(0.85)
   scene.add(group)
-  group.add(
-    new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4, 2.2, 3.4)),
-      new THREE.LineBasicMaterial({ color: FOG, transparent: true, opacity: 0.5 })
-    )
-  )
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.025, 8, 80), mat(THREE, SLATE))
-  ring.rotation.x = Math.PI / 2
-  group.add(ring)
-  const roles = [AMBER, SIGNAL, BONE].map((color, i) => {
-    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), mat(THREE, color))
-    const a = (i / 3) * Math.PI * 2
-    node.position.set(Math.cos(a) * 1.15, 0, Math.sin(a) * 1.15)
-    group.add(node)
-    return node
+  const lineMaterial = new THREE.LineBasicMaterial({ color: FOG, transparent: true, opacity: 0.6 })
+  const link = (a, b) =>
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lineMaterial))
+  const nodes = []
+  const addNode = (position, radius, color) => {
+    const material = mat(THREE, SLATE)
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), material)
+    mesh.position.copy(position)
+    group.add(mesh)
+    nodes.push({ mesh, material, color: new THREE.Color(color), distance: position.length() })
+  }
+  const centre = new THREE.Vector3()
+  addNode(centre, 0.24, BONE)
+  const pillars = Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2
+    return new THREE.Vector3(Math.cos(a) * 0.95, i % 2 ? 0.3 : -0.3, Math.sin(a) * 0.95)
   })
-  const packet = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), mat(THREE, SIGNAL, { emissive: SIGNAL, emissiveIntensity: 0.6 }))
-  group.add(packet)
-  let phase = 0
+  pillars.forEach((pillar, i) => {
+    addNode(pillar, 0.17, SIGNAL)
+    link(centre, pillar)
+    link(pillar, pillars[(i + 1) % 6])
+    ;[-0.24, 0.24].forEach((offset) => {
+      const a = (i / 6) * Math.PI * 2 + offset
+      const page = new THREE.Vector3(Math.cos(a) * 1.6, pillar.y * 2 + offset, Math.sin(a) * 1.6)
+      addNode(page, 0.09, AMBER)
+      link(pillar, page)
+    })
+  })
+  const slate = new THREE.Color(SLATE)
+  let wave = 0
   return {
     scene,
     camera,
     update(t, dt, active) {
-      phase += dt * (active ? 1.6 : 0.5)
-      const a = phase % (Math.PI * 2)
-      packet.position.set(Math.cos(a) * 1.15, 0.05, Math.sin(a) * 1.15)
-      roles.forEach((node, i) => {
-        const near = Math.cos(a - (i / 3) * Math.PI * 2)
-        node.scale.setScalar(1 + Math.max(0, near) ** 8 * 0.5)
-        node.rotation.y = t * 0.8 + i
+      wave = (wave + dt * (active ? 1.8 : 0.7)) % 3.2
+      nodes.forEach(({ mesh, material, color, distance }) => {
+        const near = Math.max(0, 1 - Math.abs(distance - wave) / 0.6)
+        material.color.copy(slate).lerp(color, 0.45 + near * 0.55)
+        mesh.scale.setScalar(1 + near * 0.35)
       })
-      group.rotation.y = t * 0.15
+      group.rotation.y = t * 0.2
     },
   }
 }
@@ -126,6 +134,152 @@ function buildDag(THREE) {
         cube.rotation.set(t * 0.4 + i, t * 0.3, 0)
       })
       group.rotation.y = Math.sin(t * 0.4) * 0.35
+    },
+  }
+}
+
+// heron-dwh: rows move through the four dbt tiers, raw to mart; each tier is a
+// database drum that lights up as a row passes through it
+function buildWarehouse(THREE) {
+  const { scene, camera } = baseScene(THREE, 6.4)
+  const group = new THREE.Group()
+  scene.add(group)
+  const slate = new THREE.Color(SLATE)
+  const tiers = [FOG, 0x16b8a6, SIGNAL, AMBER].map((color, i) => {
+    const material = mat(THREE, color)
+    const drum = new THREE.Group()
+    for (let disc = 0; disc < 3; disc++) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 32), material)
+      mesh.position.y = (disc - 1) * 0.3
+      drum.add(mesh)
+    }
+    drum.position.set(-1.35 + i * 0.9, -0.45 + i * 0.3, 0)
+    group.add(drum)
+    return { drum, material, color: new THREE.Color(color) }
+  })
+  const rows = Array.from({ length: 3 }, () => {
+    const row = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.12), mat(THREE, BONE, { emissive: BONE, emissiveIntensity: 0.4 }))
+    group.add(row)
+    return row
+  })
+  let flow = 0
+  return {
+    scene,
+    camera,
+    update(t, dt, active) {
+      flow += dt * (active ? 1.6 : 0.5)
+      const stops = rows.map((row, i) => {
+        // runs from just before the first tier to the last one
+        const at = ((flow + i * 1.5) % 4.5) - 1
+        const hop = Math.abs(Math.sin(at * Math.PI)) * 0.3
+        row.position.set(-1.35 + at * 0.9, 0.2 + at * 0.3 + hop, 0)
+        row.visible = at > -0.5 && at < 3
+        return at
+      })
+      tiers.forEach(({ drum, material, color }, i) => {
+        const near = Math.max(0, ...stops.map((at) => 1 - Math.abs(at - i) / 0.5))
+        material.color.copy(slate).lerp(color, 0.5 + near * 0.5)
+        drum.scale.setScalar(1 + near * 0.1)
+      })
+      group.rotation.y = Math.sin(t * 0.35) * 0.35
+    },
+  }
+}
+
+// Simple Agent Datalake: source data drops into a lake of small tiles and
+// ripples outwards, while an agent circles above, reading but never touching it
+function buildLake(THREE) {
+  const { scene, camera } = baseScene(THREE, 6.4)
+  camera.position.set(0, 3, 5.6)
+  camera.lookAt(0, 0.1, 0)
+  const group = new THREE.Group()
+  group.position.y = -0.3
+  scene.add(group)
+  const tiles = []
+  for (let x = -7; x <= 7; x++)
+    for (let z = -7; z <= 7; z++) if (Math.hypot(x, z) <= 7.3) tiles.push([x * 0.22, z * 0.22])
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.19, 0.3, 0.19), mat(THREE, 0xffffff), tiles.length)
+  group.add(mesh)
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), mat(THREE, BONE, { emissive: BONE, emissiveIntensity: 0.4 }))
+  group.add(drop)
+  const agent = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), mat(THREE, AMBER, { emissive: AMBER, emissiveIntensity: 0.4 }))
+  group.add(agent)
+  const deep = new THREE.Color(SLATE).lerp(new THREE.Color(SIGNAL), 0.3)
+  const crest = new THREE.Color(SIGNAL)
+  const colour = new THREE.Color()
+  const dummy = new THREE.Object3D()
+  let clock = 1.2
+  return {
+    scene,
+    camera,
+    update(t, dt, active) {
+      // each cycle: the drop falls for one beat, then its ripple crosses the lake
+      clock = (clock + dt * (active ? 1.8 : 0.7)) % 3.4
+      drop.visible = clock < 1
+      drop.position.y = 1.7 - clock ** 2 * 1.5
+      const front = (clock - 1) * 0.9
+      tiles.forEach(([x, z], i) => {
+        const near = clock < 1 ? 0 : Math.max(0, 1 - Math.abs(Math.hypot(x, z) - front) / 0.4)
+        dummy.position.set(x, near * 0.25 + Math.sin(t * 1.2 + x * 2 + z) * 0.03, z)
+        dummy.updateMatrix()
+        mesh.setMatrixAt(i, dummy.matrix)
+        mesh.setColorAt(i, colour.copy(deep).lerp(crest, near))
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      agent.position.set(Math.cos(t * 0.6) * 1.05, 0.85, Math.sin(t * 0.6) * 1.05)
+      agent.rotation.y = t
+      group.rotation.y = Math.sin(t * 0.25) * 0.3
+    },
+  }
+}
+
+// Agent Guild: agents sit around a shared task pool and take turns claiming a
+// task, which flies out to its agent (cyan) and comes back done (amber)
+function buildGuild(THREE) {
+  const { scene, camera } = baseScene(THREE, 6.4)
+  camera.position.set(0, 3, 5.6)
+  camera.lookAt(0, 0, 0)
+  const group = new THREE.Group()
+  scene.add(group)
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.08, 40), mat(THREE, SLATE))
+  pool.position.y = -0.2
+  group.add(pool)
+  const seats = Array.from({ length: 5 }, (_, i) => {
+    const a = (i / 5) * Math.PI * 2
+    const agent = new THREE.Group()
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.4, 20), mat(THREE, BONE))
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), mat(THREE, SIGNAL))
+    head.position.y = 0.36
+    agent.add(body, head)
+    agent.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5)
+    group.add(agent)
+    const material = mat(THREE, FOG)
+    const task = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), material)
+    group.add(task)
+    return { a, agent, task, material }
+  })
+  const waiting = new THREE.Color(FOG)
+  const claimed = new THREE.Color(SIGNAL)
+  const done = new THREE.Color(AMBER)
+  let clock = 0
+  return {
+    scene,
+    camera,
+    update(t, dt, active) {
+      clock += dt * (active ? 1.8 : 0.7)
+      seats.forEach(({ a, agent, task, material }, i) => {
+        // 0-1 fly out, 1-2.5 being worked on, 2.5-3.5 fly back, then wait in the pool
+        const phase = (clock + i * 1.1) % 5.5
+        const out = phase < 1 ? phase : phase < 2.5 ? 1 : Math.max(0, 3.5 - phase)
+        const working = phase >= 1 && phase < 2.5
+        const radius = 0.42 + out * 0.68
+        task.position.set(Math.cos(a) * radius, Math.sin(out * Math.PI) * 0.5, Math.sin(a) * radius)
+        task.rotation.y = working ? t * 4 : a
+        material.color.copy(phase < 2.5 ? claimed : phase < 4.5 ? done : waiting)
+        agent.position.y = working ? Math.abs(Math.sin(t * 5)) * 0.1 : 0
+      })
+      group.rotation.y = t * 0.15
     },
   }
 }
@@ -419,7 +573,7 @@ function buildBuild(THREE) {
   }
 }
 
-const BUILDERS = { loop: buildLoop, dag: buildDag, bridge: buildBridge, robot: buildRobot, layers: buildLayers, site: buildSite, cloud: buildCloud, path: buildPath, build: buildBuild }
+const BUILDERS = { dag: buildDag, grid: buildGrid, warehouse: buildWarehouse, lake: buildLake, guild: buildGuild, bridge: buildBridge, robot: buildRobot, layers: buildLayers, site: buildSite, cloud: buildCloud, path: buildPath, build: buildBuild }
 
 export default function ProjectEmblems() {
   const canvasRef = useRef(null)

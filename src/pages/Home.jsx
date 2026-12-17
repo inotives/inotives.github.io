@@ -49,7 +49,7 @@ export default function Home() {
         {firstDate && (
           <p className="hero-stat">
             <strong>{posts.length}</strong>
-            notes since {formatShort(firstDate)}
+            notes since {formatShort(firstDate)} {firstDate.slice(0, 4)}
           </p>
         )}
       </section>

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getPostsBySeries } from '../utils/content'
-import { formatShort, parseDate } from '../utils/dates'
+import { countByYear, formatShort, parseDate, toIsoDate } from '../utils/dates'
 import { SERIES_META } from '../utils/series'
 import PostCard from '../components/PostCard'
 import SeriesModel from '../components/SeriesModel'
 import SeriesShelf from '../components/SeriesShelf'
+import YearBlocks from '../components/YearBlocks'
 
 // Day numbers straight from YYYY-MM-DD, so no timezone can shift a note's day
 function dayNumber(date) {
@@ -25,9 +26,12 @@ function formatDay(value) {
   })
 }
 
-// A publishing heatmap per series: one column per week, one cell per day, on a
-// timeline shared by every card so series can be compared side by side
-function SeriesHeatmap({ posts, axisStart, axisEnd }) {
+// A publishing heatmap per series for one year: one column per week, one cell
+// per day, on a timeline shared by every card so series can be compared side
+// by side. The year blocks above it keep the totals of the years not on show.
+function SeriesHeatmap({ posts, years, year, axisStart, axisEnd }) {
+  const yearCounts = countByYear(posts)
+  const today = dayNumber(toIsoDate(new Date()))
   const counts = new Map()
   posts.forEach((p) => counts.set(p.date, (counts.get(p.date) || 0) + 1))
   const latest = posts[posts.length - 1].date
@@ -39,7 +43,7 @@ function SeriesHeatmap({ posts, axisStart, axisEnd }) {
   const months = []
   for (let n = firstMonday; n < firstMonday + weeks * 7; n++) {
     const iso = isoFromDay(n)
-    if (iso.endsWith('-01')) {
+    if (iso.endsWith('-01') && iso.startsWith(String(year))) {
       months.push({ col: Math.floor((n - firstMonday) / 7) + 1, iso })
     }
     if (n < axisStart || n > axisEnd) {
@@ -47,6 +51,10 @@ function SeriesHeatmap({ posts, axisStart, axisEnd }) {
       continue
     }
     const count = counts.get(iso) || 0
+    if (n > today && !count) {
+      cells.push(<span key={iso} className="heat-cell is-future" />)
+      continue
+    }
     cells.push(
       <span
         key={iso}
@@ -57,10 +65,12 @@ function SeriesHeatmap({ posts, axisStart, axisEnd }) {
     )
   }
   const days = new Set(posts.map((p) => p.date)).size
-  const label = `${posts.length} ${posts.length === 1 ? 'note' : 'notes'} on ${days} ${days === 1 ? 'day' : 'days'}, between ${formatDay(posts[0].date)} and ${formatDay(latest)}`
+  const perYear = years.map((y) => `${yearCounts[y] || 0} in ${y}`).join(', ')
+  const label = `${posts.length} ${posts.length === 1 ? 'note' : 'notes'} on ${days} ${days === 1 ? 'day' : 'days'}, between ${formatDay(posts[0].date)} and ${formatDay(latest)}: ${perYear}. Showing ${year}.`
 
   return (
     <div className="series-heat" style={{ '--weeks': weeks }} role="img" aria-label={label}>
+      <YearBlocks years={years} counts={yearCounts} selected={year} />
       <div className="series-heat-cells" aria-hidden="true">
         {cells}
       </div>
@@ -95,12 +105,14 @@ function SeriesIndex() {
     []
   )
 
-  const allDates = series.flatMap((s) => s.posts.map((p) => p.date)).sort()
-  const axisStartDate = allDates[0]
-  const axisEndDate = allDates[allDates.length - 1]
-  const axisStart = dayNumber(axisStartDate)
-  const axisEnd = dayNumber(axisEndDate)
-  const total = allDates.length
+  const yearCounts = useMemo(() => countByYear(series.flatMap((s) => s.posts)), [series])
+  const years = Object.keys(yearCounts).map(Number)
+  const [year, setYear] = useState(years[years.length - 1])
+  const firstDate = series.map((s) => s.posts[0].date).sort()[0]
+  const total = series.reduce((sum, s) => sum + s.posts.length, 0)
+  // January to December, except the first year, which starts with its first note
+  const axisStart = Math.max(dayNumber(`${year}-01-01`), dayNumber(firstDate))
+  const axisEnd = dayNumber(`${year}-12-31`)
 
   return (
     <div className="page-stack">
@@ -117,8 +129,9 @@ function SeriesIndex() {
             All series
           </h2>
           <p className="series-cards-axis">
-            Most notes first. Each card maps notes per day, one column per week, on the same timeline: {formatDay(axisStartDate)} to {formatDay(axisEndDate)}.
+            Most notes first. Each card maps its notes per day in {year}, one column per week, with a total for every year.
           </p>
+          <YearBlocks years={years} counts={yearCounts} selected={year} onSelect={setYear} label="Show year on every card" />
         </div>
         <ul className="series-cards">
           {series.map(({ key, label, meta, posts }) => {
@@ -135,7 +148,7 @@ function SeriesIndex() {
                   </span>
                 </div>
                 <p className="record-copy series-card-copy">{meta.description}</p>
-                <SeriesHeatmap posts={posts} axisStart={axisStart} axisEnd={axisEnd} />
+                <SeriesHeatmap posts={posts} years={years} year={year} axisStart={axisStart} axisEnd={axisEnd} />
                 <dl className="series-card-notes">
                   <div>
                     <dt>Latest, {formatDay(latest.date)}</dt>

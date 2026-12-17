@@ -38,3 +38,14 @@ export function isRecent(value, hours = 72) {
   const age = Date.now() - new Date(`${value}T00:00:00`).getTime()
   return age >= 0 && age < hours * 3600000
 }
+
+// Notes per calendar year: { 2026: 319 }
+export function countByYear(posts) {
+  const counts = {}
+  posts.forEach((p) => {
+    if (!p.date) return
+    const year = Number(p.date.slice(0, 4))
+    counts[year] = (counts[year] || 0) + 1
+  })
+  return counts
+}

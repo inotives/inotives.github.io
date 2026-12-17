@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatLong, formatShort, parseDate, toIsoDate } from '../utils/dates'
+import { countByYear, formatLong, formatShort, parseDate, toIsoDate } from '../utils/dates'
 import Heatmap3D from './Heatmap3D'
+import YearBlocks from './YearBlocks'
 
 const WEEKDAY_LABELS = ['', 'Tue', '', 'Thu', '', 'Sat', '']
 
@@ -29,17 +30,10 @@ export default function PublishingHeatmap({ posts }) {
     return map
   }, [posts])
 
-  // Years that have notes, newest first; each shows as a full Jan–Dec calendar
-  const years = useMemo(
-    () => [...new Set(Object.keys(byDay).map((d) => Number(d.slice(0, 4))))].sort((a, b) => b - a),
-    [byDay]
-  )
-  const yearCounts = useMemo(() => {
-    const counts = {}
-    posts.forEach((p) => p.date && (counts[p.date.slice(0, 4)] = (counts[p.date.slice(0, 4)] || 0) + 1))
-    return counts
-  }, [posts])
-  const [year, setYear] = useState(years[0])
+  // Years that have notes, oldest first; each shows as a full Jan–Dec calendar
+  const yearCounts = useMemo(() => countByYear(posts), [posts])
+  const years = Object.keys(yearCounts).map(Number)
+  const [year, setYear] = useState(years[years.length - 1])
   const [selectedDay, setSelectedDay] = useState(posts[0]?.date)
   // The viewer picks 2D or 3D (remembered per browser); 3D falls back to the
   // flat grid when WebGL or the three.js CDN is unavailable
@@ -121,20 +115,7 @@ export default function PublishingHeatmap({ posts }) {
             )
           })}
         </div>
-        <div className="heatmap-years" role="group" aria-label="Show year">
-          {years.map((y) => (
-            <button
-              key={y}
-              type="button"
-              className={`tag ${y === year ? 'tag-active' : ''}`}
-              aria-pressed={y === year}
-              onClick={() => chooseYear(y)}
-            >
-              {y}
-              <small>{yearCounts[y]} notes</small>
-            </button>
-          ))}
-        </div>
+        <YearBlocks years={years} counts={yearCounts} selected={year} onSelect={chooseYear} label="Show year" />
       </div>
       {!flat ? (
         <Heatmap3D
