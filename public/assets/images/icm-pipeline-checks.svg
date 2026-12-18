@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">An ICM pipeline with a check after every stage, and where people edit</title>
+  <desc id="desc">Top: a three-stage ICM pipeline, research, script and production. The same model runs every stage; each stage reads its own contract, references and the previous output, writes to its output folder, and stops at a check, done by a person, a script or a small model. A check that is not a person writes check.md with pass or fail as its first line, and a fail stops the run. Bottom: how often people edited each stage's output, self-reported by 33 practitioners in the ICM paper: about 92 percent at the research output, about 30 percent at the script output and about 78 percent at the production output, a U shape. 30 of 33 described this pattern. Early edits set direction; late edits fix drift from earlier decisions.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+  </defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Every step ends at a check</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Same model each stage; the folder decides what it reads. Nothing moves on until the check passes.</text>
+
+    <!-- stages -->
+    <g>
+      <rect x="40" y="120" width="230" height="100" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="155" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">01 research</text>
+      <text x="155" y="180" fill="#a9bdd0" font-size="13" text-anchor="middle">brief → research.md</text>
+      <text x="155" y="202" fill="#a9bdd0" font-size="13" text-anchor="middle">L0–L2 + L3 + L4</text>
+
+      <rect x="440" y="120" width="230" height="100" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="555" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">02 script</text>
+      <text x="555" y="180" fill="#a9bdd0" font-size="13" text-anchor="middle">research.md → script.md</text>
+      <text x="555" y="202" fill="#a9bdd0" font-size="13" text-anchor="middle">+ voice.md (L3)</text>
+
+      <rect x="840" y="120" width="230" height="100" rx="12" fill="#1b2d44" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="955" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="middle">03 production</text>
+      <text x="955" y="180" fill="#a9bdd0" font-size="13" text-anchor="middle">script.md → video code</text>
+      <text x="955" y="202" fill="#a9bdd0" font-size="13" text-anchor="middle">+ design system (L3)</text>
+    </g>
+    <g>
+      <rect x="296" y="140" width="118" height="60" rx="30" fill="#f0a35e" fill-opacity="0.22" stroke="#f0a35e"/>
+      <text x="355" y="166" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">check</text>
+      <text x="355" y="186" fill="#a9bdd0" font-size="12" text-anchor="middle">person edits</text>
+      <rect x="696" y="140" width="118" height="60" rx="30" fill="#f0a35e" fill-opacity="0.22" stroke="#f0a35e"/>
+      <text x="755" y="166" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">check</text>
+      <text x="755" y="186" fill="#a9bdd0" font-size="12" text-anchor="middle">script or model</text>
+      <rect x="1090" y="140" width="76" height="60" rx="30" fill="#f0a35e" fill-opacity="0.22" stroke="#f0a35e"/>
+      <text x="1128" y="175" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="middle">check</text>
+      <line x1="272" y1="170" x2="292" y2="170" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="416" y1="170" x2="436" y2="170" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="672" y1="170" x2="692" y2="170" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="816" y1="170" x2="836" y2="170" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    </g>
+    <text x="600" y="252" fill="#a9bdd0" font-size="14" text-anchor="middle">A non-human check writes <tspan font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">check.md</tspan>: first line <tspan font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">pass</tspan> or <tspan font-family="ui-monospace,Menlo,monospace" fill="#f6f9fc">fail: &lt;why&gt;</tspan>. A fail stops the run there.</text>
+
+    <!-- U-curve chart -->
+    <line x1="40" y1="280" x2="1160" y2="280" stroke="#2a3f58"/>
+    <text x="40" y="314" fill="#f6f9fc" font-size="18" font-weight="700">Where people edited the output (self-reported, 33 practitioners)</text>
+    <!-- baseline y=540, 100% = 190px -->
+    <g stroke="#2a3f58">
+      <line x1="120" y1="350" x2="1160" y2="350" stroke-dasharray="4 6"/>
+      <line x1="120" y1="445" x2="1160" y2="445" stroke-dasharray="4 6"/>
+      <line x1="120" y1="540" x2="1160" y2="540"/>
+    </g>
+    <g fill="#a9bdd0" font-size="13" text-anchor="end">
+      <text x="110" y="354">100%</text><text x="110" y="449">50%</text><text x="110" y="544">0%</text>
+    </g>
+    <rect x="235" y="365" width="140" height="175" rx="6" fill="#f0a35e"/>
+    <text x="305" y="356" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">~92%</text>
+    <rect x="485" y="483" width="140" height="57" rx="6" fill="#6cb6ff"/>
+    <text x="555" y="474" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">~30%</text>
+    <rect x="885" y="392" width="140" height="148" rx="6" fill="#f0a35e"/>
+    <text x="955" y="383" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">~78%</text>
+    <text x="305" y="410" fill="#0b1522" font-size="13" font-weight="700" text-anchor="middle">set direction</text>
+    <text x="555" y="512" fill="#0b1522" font-size="13" font-weight="700" text-anchor="middle">trusted middle</text>
+    <text x="955" y="436" fill="#0b1522" font-size="13" font-weight="700" text-anchor="middle">fix drift</text>
+    <text x="40" y="576" fill="#a9bdd0" font-size="12">Source: Figure 5 of arXiv:2603.16021. 30 of 33 practitioners described this U shape. Values are approximate, from conversations, not instrumented logs.</text>
+  </g>
+</svg>

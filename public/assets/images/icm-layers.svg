@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">ICM's five context layers</title>
+  <desc id="desc">The five-layer context hierarchy from the ICM paper and the icm-architect skill. Layer 0, AGENTS.md, answers where am I, 300 to 800 tokens. Layer 1, the root CONTEXT.md, answers where do I go, 200 to 500 tokens. Layer 2, the stage CONTEXT.md, answers what do I do, 200 to 500 tokens, and is the control point because its Inputs list names exactly which files load. Layers 0 to 2 are the catalog: routing, small and stable. Layer 3, references and _shared, answers what rules apply, 500 to 2,000 tokens, the factory, the same every run, which the model should treat as constraints. Layer 4, output folders and run artifacts, answers what am I working with, size varies, the product, new every run, which the model should treat as input. One step loads under about 8,000 tokens in total.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Five layers, loaded top-down, one step at a time</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Each layer answers one question. A step reads L0–L2, then only the L3 and L4 files its contract names.</text>
+
+    <g font-size="15">
+      <text x="300" y="128" fill="#a9bdd0" text-anchor="middle">layer and file</text>
+      <text x="660" y="128" fill="#a9bdd0">question</text>
+      <text x="870" y="128" fill="#a9bdd0">size</text>
+      <text x="1000" y="128" fill="#a9bdd0">role</text>
+    </g>
+
+    <rect x="200" y="142" width="200" height="56" rx="10" fill="#6cb6ff" fill-opacity="0.30"/>
+    <text x="300" y="168" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">L0 · AGENTS.md</text>
+    <text x="300" y="188" fill="#a9bdd0" font-size="13" text-anchor="middle">identity + routing table</text>
+    <text x="660" y="176" fill="#f6f9fc" font-size="16">Where am I?</text>
+    <text x="870" y="176" fill="#f6f9fc" font-size="15">300–800 tok</text>
+
+    <rect x="170" y="206" width="260" height="56" rx="10" fill="#6cb6ff" fill-opacity="0.30"/>
+    <text x="300" y="232" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">L1 · root CONTEXT.md</text>
+    <text x="300" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">the pipeline on one screen</text>
+    <text x="660" y="240" fill="#f6f9fc" font-size="16">Where do I go?</text>
+    <text x="870" y="240" fill="#f6f9fc" font-size="15">200–500 tok</text>
+
+    <rect x="140" y="270" width="320" height="56" rx="10" fill="#6cb6ff" fill-opacity="0.55" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="300" y="296" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">L2 · stage CONTEXT.md</text>
+    <text x="300" y="316" fill="#f6f9fc" font-size="13" text-anchor="middle">Inputs · Process · Outputs · Check</text>
+    <text x="660" y="304" fill="#f6f9fc" font-size="16">What do I do?</text>
+    <text x="870" y="304" fill="#f6f9fc" font-size="15">200–500 tok</text>
+    <text x="480" y="304" fill="#6cb6ff" font-size="14" font-weight="700">← control point</text>
+
+    <rect x="100" y="334" width="400" height="56" rx="10" fill="#c9a2ff" fill-opacity="0.32"/>
+    <text x="300" y="360" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">L3 · references/, _shared/</text>
+    <text x="300" y="380" fill="#a9bdd0" font-size="13" text-anchor="middle">voice.md, schema.md, design-system.md</text>
+    <text x="660" y="368" fill="#f6f9fc" font-size="16">What rules apply?</text>
+    <text x="870" y="368" fill="#f6f9fc" font-size="15">500–2,000 tok</text>
+
+    <rect x="60" y="398" width="480" height="56" rx="10" fill="#f0a35e" fill-opacity="0.32"/>
+    <text x="300" y="424" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">L4 · output/, run artifacts</text>
+    <text x="300" y="444" fill="#a9bdd0" font-size="13" text-anchor="middle">research.md, draft.md (the previous stage's output)</text>
+    <text x="660" y="432" fill="#f6f9fc" font-size="16">What am I working with?</text>
+    <text x="870" y="432" fill="#f6f9fc" font-size="15">varies</text>
+
+    <!-- role brackets -->
+    <path d="M 990 148 L 1000 148 L 1000 322 L 990 322" stroke="#6cb6ff" stroke-width="2" fill="none"/>
+    <text x="1012" y="226" fill="#6cb6ff" font-size="16" font-weight="700">catalog</text>
+    <text x="1012" y="248" fill="#a9bdd0" font-size="13">routes, holds</text>
+    <text x="1012" y="266" fill="#a9bdd0" font-size="13">no content</text>
+    <path d="M 990 340 L 1000 340 L 1000 386 L 990 386" stroke="#c9a2ff" stroke-width="2" fill="none"/>
+    <text x="1012" y="360" fill="#c9a2ff" font-size="16" font-weight="700">factory</text>
+    <text x="1012" y="380" fill="#a9bdd0" font-size="13">same every run: obey</text>
+    <path d="M 990 404 L 1000 404 L 1000 450 L 990 450" stroke="#f0a35e" stroke-width="2" fill="none"/>
+    <text x="1012" y="424" fill="#f0a35e" font-size="16" font-weight="700">product</text>
+    <text x="1012" y="444" fill="#a9bdd0" font-size="13">new every run: transform</text>
+
+    <line x1="40" y1="480" x2="1160" y2="480" stroke="#2a3f58"/>
+    <text x="40" y="508" fill="#f6f9fc" font-size="16">One step's whole load (entry file + contract + references + inputs) stays under about <tspan fill="#6cb6ff" font-weight="700">8,000 tokens</tspan>.</text>
+    <text x="40" y="540" fill="#a9bdd0" font-size="12">Sizes from icm-architect references/core.md and Figure 1 of arXiv:2603.16021 (the paper names L0 CLAUDE.md; the skill uses AGENTS.md with a one-line CLAUDE.md pointer).</text>
+  </g>
+</svg>
