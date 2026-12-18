@@ -2,6 +2,7 @@
 title: "Stop Chasing Models, Start Building Harnesses"
 date: 2026-06-19
 tags: [ai-engineering, agentic-ai, harness-engineering, llm-models, agent-agnostic, developer-tools, ai-workflow, loop-engineering]
+series: building-ai-systems
 summary: "New LLMs drop every month — faster, stronger, more capable. But the 2-3% benchmark gains don't matter for professional AI engineers. What matters is the 20% that comes from your harness: your stack, your skills, your workflows. That's agent-agnostic, it's yours, and it compounds."
 ---
 

@@ -2,6 +2,7 @@
 title: "The CPU Renaissance: Why Agent Harnesses Move the Bottleneck Off the GPU"
 date: 2026-06-01
 tags: [ai-agents, agent-harness, cpu-bottleneck, orchestration, mcp, heterogeneous-compute, ai-infrastructure]
+series: building-ai-systems
 summary: "Agentic AI is not just GPU inference anymore. Tool calls, MCP servers, web search, schedulers, context management, and workflow orchestration can consume most of the wall-clock time. The practical bottleneck is shifting from the model to the harness."
 ---
 

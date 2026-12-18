@@ -2,6 +2,7 @@
 title: "Building agent-knowledge: A Persistent Memory System for AI Agents"
 date: 2026-05-12
 tags: [agent-knowledge, karpathy-wiki, ai-agents, persistent-memory, claude-code, codex, opencode, obsidian, github, markdown, knowledge-management]
+series: building-ai-systems
 summary: "How I built agent-knowledge — a CLI + session hooks system inspired by Andrej Karpathy's LLM Wiki pattern. Agent-agnostic, works across Claude Code, Codex, and OpenCode, stores everything as plain markdown compatible with Obsidian, and uses GitHub private repos for sync instead of Obsidian Sync subscription."
 ---
 

@@ -2,6 +2,7 @@
 title: "Loop Engineering Without Controls Is Just Tokenmaxxing"
 date: 2026-07-01
 tags: [loop-engineering, ai-coding-agents, token-cost, human-in-the-loop]
+series: building-ai-systems
 summary: "Loop engineering sounds like sophistication but without verifiable exit conditions and hard budget caps, it's tokenmaxxing with better marketing. Here's what separates the two and when human judgment beats another iteration."
 ---
 

@@ -2,6 +2,8 @@
 title: "ICM and icm-architect: when the folder is the agent framework"
 date: 2026-12-18
 tags: [icm, context-engineering, ai-agents, agent-skills, agents-md, agent-memory, workflow]
+series: ai-engineer-with-claude
+series_order: 1
 summary: "icm-architect is an agent skill with about 13,400 GitHub stars that turns a process into an ICM workspace: numbered folders for stages, a CONTEXT.md contract per folder, plain files as state, and a check after every step. I read the ICM paper, the skill and the authors' follow-up benchmark. Each stage loads about 5,000 tokens where one big prompt loads about 42,000. A folder memory answered LongMemEval questions for 95% less than long context, but scored 0.744 against 0.872 on 39 questions, a gap too small a sample to settle. Where it fits next to LangGraph, Agent Skills, AGENTS.md, Spec Kit and Karpathy's LLM wiki, and what my own repo's AGENTS.md looks like by its rules."
 ---
 

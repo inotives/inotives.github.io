@@ -2,6 +2,7 @@
 title: "Git Worktrees: The Missing Piece for Multi-Agent Development"
 date: 2026-06-21
 tags: [git-worktrees, multi-agent, agentic-workflow, git-conveyor, parallel-execution, developer-tools, code-isolation]
+series: building-ai-systems
 summary: "Git worktrees solve the fundamental problem of parallel agent execution: multiple agents working on the same repo without conflicts. Each agent gets its own worktree with its own HEAD, index, and working directory, while sharing the same .git object database. This is the missing infrastructure layer for our agentic stack."
 ---
 

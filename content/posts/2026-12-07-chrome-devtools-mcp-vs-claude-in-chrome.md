@@ -2,6 +2,7 @@
 title: "Chrome DevTools MCP vs Claude in Chrome: two ways to give an agent a browser"
 date: 2026-12-07
 tags: [mcp, browser-automation, chrome, devtools, claude-code, claude-in-chrome, ai-agents, web-performance, security]
+series: ai-engineer-with-claude
 summary: "Google's Chrome DevTools MCP and Anthropic's Claude in Chrome both let an AI agent drive Chrome, and they overlap on clicking, typing, screenshots and console logs. They're built for different jobs. DevTools MCP is an open-source developer instrument for any MCP client, with 63 tools including performance traces, Lighthouse, real-user field data and heap snapshots, and it runs in a separate Chrome profile by default. Claude in Chrome is an assistant that works inside the browser you already use, with your sign-ins, guarded by per-site approval and prompt-injection classifiers, on paid Claude plans. This note compares architecture, capabilities, safety and context cost, and says which to use when."
 ---
 

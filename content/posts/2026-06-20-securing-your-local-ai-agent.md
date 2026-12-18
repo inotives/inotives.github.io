@@ -2,6 +2,7 @@
 title: "Securing Your Local AI Agent: Why VPN Isn't Enough Anymore"
 date: 2026-06-20
 tags: [ai-agents, security, remote-access, tailscale, mcp-security, sandboxing, prompt-injection, local-llm, devsecops, codex, openai]
+series: building-ai-systems
 summary: "Everyone's running agents from personal machines now. Models can be talked past their safety rules, and prompt injection needs no jailbreak at all. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option."
 ---
 

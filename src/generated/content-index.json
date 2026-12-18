@@ -60,8 +60,8 @@
         "agent-memory",
         "workflow"
       ],
-      "series": null,
-      "series_order": null,
+      "series": "ai-engineer-with-claude",
+      "series_order": 1,
       "summary": "icm-architect is an agent skill with about 13,400 GitHub stars that turns a process into an ICM workspace: numbered folders for stages, a CONTEXT.md contract per folder, plain files as state, and a check after every step. I read the ICM paper, the skill and the authors' follow-up benchmark. Each stage loads about 5,000 tokens where one big prompt loads about 42,000. A folder memory answered LongMemEval questions for 95% less than long context, but scored 0.744 against 0.872 on 39 questions, a gap too small a sample to settle. Where it fits next to LangGraph, Agent Skills, AGENTS.md, Spec Kit and Karpathy's LLM wiki, and what my own repo's AGENTS.md looks like by its rules.",
       "featured_image": null,
       "draft": false
@@ -568,7 +568,7 @@
         "paper-trading",
         "github-trending"
       ],
-      "series": null,
+      "series": "ai-engineer-with-claude",
       "series_order": null,
       "summary": "RitOnchain/awesome-claude-trading topped GitHub's daily star-velocity chart this week: 44 strategy pages, 13 Python backtests and a Claude prompt on every page. I ran its coded strategies against buy-and-hold SPY, had Claude write five of the missing backtests, run the repo's own /critique command on every script, tutor me through four pages and paper trade SPY for 112 sessions. Only one strategy beat SPY on return, the shared backtest engine trades a day earlier than it says, Claude's own code was stricter than the repo's, and when asked to trade, Claude held the index every single day.",
       "featured_image": null,
@@ -833,7 +833,7 @@
         "web-performance",
         "security"
       ],
-      "series": null,
+      "series": "ai-engineer-with-claude",
       "series_order": null,
       "summary": "Google's Chrome DevTools MCP and Anthropic's Claude in Chrome both let an AI agent drive Chrome, and they overlap on clicking, typing, screenshots and console logs. They're built for different jobs. DevTools MCP is an open-source developer instrument for any MCP client, with 63 tools including performance traces, Lighthouse, real-user field data and heap snapshots, and it runs in a separate Chrome profile by default. Claude in Chrome is an assistant that works inside the browser you already use, with your sign-ins, guarded by per-site approval and prompt-injection classifiers, on paid Claude plans. This note compares architecture, capabilities, safety and context cost, and says which to use when.",
       "featured_image": null,
@@ -955,7 +955,7 @@
         "threejs",
         "playground"
       ],
-      "series": null,
+      "series": "game-dev-with-ai",
       "series_order": null,
       "summary": "Forma is a new pure-Rust modelling engine that replaces headless Blender for AI agents: a short pipe language, watertight booleans, a CPU renderer, GLB/STL/3MF export, an MCP server and a ~1 MB WebAssembly build. I loaded that WASM build from npm into a playground page and built the solar system and the Milky Way out of 12 Forma scripts. All 44 parts came out watertight, the 12 scripts evaluate in about 410 ms in total, a failed script rolls back cleanly, and the error and warning text is short enough for an agent to act on. The project is three days old and its Blender benchmarks are its own, so treat those as claims.",
       "featured_image": null,
@@ -1059,7 +1059,7 @@
         "skills",
         "benchmarks"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Microsoft Research's FreeHand gives a frontier model a 202-word prompt, one bash tool, a context file it can edit, and a meter for tokens, cost and time. Its paper says that beats Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness on score and cost in all 11 settings it ran. Pi, which already calls itself minimal, comes second. This note covers what FreeHand leaves out, how it compares with Pi and OpenCode, and what happened when I ran all three, plus Pi stripped down to bash only, on the same small job: the code came out nearly identical, and the cost differences came mostly from how much each harness sends before the task.",
       "featured_image": null,
@@ -1393,7 +1393,7 @@
         "grafana",
         "cost-attribution"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Part four of the OpenTelemetry series. With telemetry flowing, I asked it two questions: where does the money go, and do expensive runs give better answers? I replayed 1,000 crypto-desk runs through one gateway Collector into both Tempo and a self-hosted Langfuse, tagged every model call with why it happened, and put a deterministic answer check on every run. A quarter of the spend was retries and re-checks. Expensive runs were worse, not better, but mostly because hard questions cost more. Within a question type the gap nearly vanished. Tail sampling made both answers wrong: it put waste at 44% instead of 26%, and it threw away 28 of 35 wrong answers that had no error span. One extra sampling policy on the score fixed that.",
       "featured_image": null,
@@ -1415,7 +1415,7 @@
         "otel-collector",
         "grafana"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Part three of the OpenTelemetry series. I put a gateway Collector in front of the agent stack from the last note and replayed 1,000 agent runs through it to test the three things the explainer said to add before production: redaction, tail sampling and alerting. Redaction worked first time. Tail sampling quietly dropped every slow and expensive run until decision_wait was longer than the longest run. And metrics computed after sampling were badly wrong: Tempo reported a 33% tool error rate when the truth was 13.4%, and with a longer wait it threw almost all spans away. The fix is a fixed order inside the Collector: redact, count, then sample.",
       "featured_image": null,
@@ -1458,7 +1458,7 @@
         "grafana",
         "claude-api"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "A hands-on follow-up to the OpenTelemetry explainer. I built a small crypto agent on the Claude API, sent its telemetry to a local Grafana stack, and ran it until something broke. The Anthropic Python SDK now emits its own spans, so adding a third-party instrumentor doubled every model call. About twenty lines of manual spans turned scattered spans into one trace per run. The traces then showed things the final answer hides: a rate-limited tool made the failed run the most expensive one, the agent ignored a 'one at a time' instruction, and the same failure cost different amounts on different runs. Every number in this note comes from real spans.",
       "featured_image": null,
@@ -1478,7 +1478,7 @@
         "tracing",
         "engineering-practice"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "OpenTelemetry (OTel) is the vendor-neutral standard for producing and moving telemetry: traces, metrics, logs and, since this year, profiles. It is not a dashboard or a database. Its core pieces are the API, the SDK, instrumentation libraries, the OTLP protocol, the Collector and semantic conventions. It matters in AI because an agent run is a distributed system that makes decisions, and the GenAI semantic conventions give every framework and model provider one shared way to record model calls, tool calls, tokens and errors. So you instrument once and can see cost, latency, loops and failures in whatever backend you choose.",
       "featured_image": null,
@@ -1520,7 +1520,7 @@
         "medallion-architecture",
         "dbt"
       ],
-      "series": null,
+      "series": "data-engineering",
       "series_order": null,
       "summary": "Data teams like to reuse ingestion code through shared contracts and generator base classes. At the ingestion layer I'd rather not. Sources change their types, API versions and schemas whenever they like, and a shared contract turns one vendor's change into a release for every pipeline that uses it. This note argues for letting each pipeline own its own typing, sharing only the plumbing, and keeping contracts for the modeling layers where you control the schema.",
       "featured_image": null,
@@ -4533,7 +4533,7 @@
         "skills",
         "mcp"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "OpenAI's six Codex role-specific plugins package domain skills, MCP servers, and app connectors into installable bundles. They look a lot like agent personas with pre-configured tools. The difference matters for how we design our own agent systems.",
       "featured_image": null,
@@ -4589,7 +4589,7 @@
         "token-cost",
         "human-in-the-loop"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Loop engineering sounds like sophistication but without verifiable exit conditions and hard budget caps, it's tokenmaxxing with better marketing. Here's what separates the two and when human judgment beats another iteration.",
       "featured_image": null,
@@ -4625,7 +4625,7 @@
         "data-modeling",
         "financial-services"
       ],
-      "series": null,
+      "series": "data-engineering",
       "series_order": null,
       "summary": "Enterprise AI fails not because the models are bad, but because the data is scattered. In financial services, customer data lives in CRM, KYC systems, exchange feeds, and blockchain analytics tools that do not talk to each other. Consolidating this data is the first real step before AI can do anything useful.",
       "featured_image": null,
@@ -4704,7 +4704,7 @@
         "token-optimization",
         "ai-engineering"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Every installed skill, MCP server, and tool definition adds tokens to your system prompt at session start. After months of agent usage, this overhead consumes 10-30% of context before any real work begins. Real-world measurements show three MCP servers burning 72% of a 200K context window. Solutions exist but require architectural changes.",
       "featured_image": null,
@@ -4723,7 +4723,7 @@
         "react",
         "human-in-the-loop"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Agent loops look efficient until you see the token bill. The O(N²) cost curve, the ambiguity tax, and the gap between what loops promise and what they deliver in practice.",
       "featured_image": null,
@@ -4740,7 +4740,7 @@
         "architecture",
         "llm-agents"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Skills are atomic capabilities. Workflows orchestrate them. But the boundary gets murky when a skill internally sequences steps, or a workflow is simple enough to look like one skill.",
       "featured_image": null,
@@ -4869,7 +4869,7 @@
         "rag",
         "agent-memory"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Google released OKF v0.1 — a markdown-based standard for agent-readable knowledge. It formalizes the LLM-wiki pattern Karpathy described. We've been building the same idea with strata-memory, but with SQLite indexing for when markdown files grow past 1000.",
       "featured_image": null,
@@ -4981,7 +4981,7 @@
         "developer-tools",
         "code-isolation"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Git worktrees solve the fundamental problem of parallel agent execution: multiple agents working on the same repo without conflicts. Each agent gets its own worktree with its own HEAD, index, and working directory, while sharing the same .git object database. This is the missing infrastructure layer for our agentic stack.",
       "featured_image": null,
@@ -5029,7 +5029,7 @@
         "codex",
         "openai"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Everyone's running agents from personal machines now. Models can be talked past their safety rules, and prompt injection needs no jailbreak at all. Your local setup is exposed. Tailscale VPN is the starting point, not the finish line — here's the full defense-in-depth stack, including Codex's cloud sandbox as the most secure option.",
       "featured_image": null,
@@ -5097,7 +5097,7 @@
         "ai-workflow",
         "loop-engineering"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "New LLMs drop every month — faster, stronger, more capable. But the 2-3% benchmark gains don't matter for professional AI engineers. What matters is the 20% that comes from your harness: your stack, your skills, your workflows. That's agent-agnostic, it's yours, and it compounds.",
       "featured_image": null,
@@ -5282,7 +5282,7 @@
         "automation",
         "multi-agent"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Addy Osmani named it in June 2026: loop engineering is building the system that prompts your agent on a schedule, not typing each prompt yourself. I've been building exactly this with git-conveyor — a multi-agent pipeline that uses GitHub Issues and Projects kanban as the looping backbone. Here's the pattern, the building blocks, and what I learned.",
       "featured_image": null,
@@ -5428,7 +5428,7 @@
         "skill-packs",
         "agent-skills"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Individual skills handle single workflows. Skill chaining connects them into pipelines — where one skill's output becomes another's input, with explicit interface contracts, prerequisite enforcement, and state management rules between each step.",
       "featured_image": null,
@@ -5491,7 +5491,7 @@
         "heterogeneous-compute",
         "ai-infrastructure"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Agentic AI is not just GPU inference anymore. Tool calls, MCP servers, web search, schedulers, context management, and workflow orchestration can consume most of the wall-clock time. The practical bottleneck is shifting from the model to the harness.",
       "featured_image": null,
@@ -5535,7 +5535,7 @@
         "open-source",
         "cost-optimization"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "The one-model-for-everything era is ending. Inference costs, vendor platforms, and open protocols are converging on a provider mesh architecture — where generalist models orchestrate domain-specialist agents from Salesforce, Snowflake, Datadog, and beyond.",
       "featured_image": null,
@@ -5642,7 +5642,7 @@
         "production",
         "workflows"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "How CI/CD pipelines evolve when AI agents are generating PRs, what the standard enterprise patterns look like, and how to scale from a few agent PRs per day to 100+.",
       "featured_image": null,
@@ -5684,7 +5684,7 @@
         "monitoring",
         "data-engineering"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Why Grafana is the observability layer for production agents. How to set up Grafana MCP, create dashboards with Codex, and common data-agentic workflow patterns for monitoring, cost tracking, and incident response.",
       "featured_image": null,
@@ -5707,7 +5707,7 @@
         "infrastructure",
         "data-engineering"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "Why a single Postgres instance with the right extensions replaces Redis, RabbitMQ, Pinecone, and Celery in agentic workflows. How pgvector, pgmq, pg_cron, and other extensions cover state, memory, queue, scheduling, and search.",
       "featured_image": null,
@@ -5868,7 +5868,7 @@
         "markdown",
         "knowledge-management"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "How I built agent-knowledge — a CLI + session hooks system inspired by Andrej Karpathy's LLM Wiki pattern. Agent-agnostic, works across Claude Code, Codex, and OpenCode, stores everything as plain markdown compatible with Obsidian, and uses GitHub private repos for sync instead of Obsidian Sync subscription.",
       "featured_image": null,
@@ -5976,7 +5976,7 @@
         "workflow",
         "developer-tools"
       ],
-      "series": null,
+      "series": "building-ai-systems",
       "series_order": null,
       "summary": "A survey of the agent-harness landscape: what defines a harness, why the abstraction matters, and the top open-source harnesses worth knowing.",
       "featured_image": null,

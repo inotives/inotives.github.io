@@ -2,6 +2,7 @@
 title: "Context Bloat: How Skills, Tools, and MCP Servers Eat Your Agent's Working Memory"
 date: 2026-06-27
 tags: [context-bloat, mcp, skills, agent-efficiency, token-optimization, ai-engineering]
+series: building-ai-systems
 summary: "Every installed skill, MCP server, and tool definition adds tokens to your system prompt at session start. After months of agent usage, this overhead consumes 10-30% of context before any real work begins. Real-world measurements show three MCP servers burning 72% of a 200K context window. Solutions exist but require architectural changes."
 ---
 

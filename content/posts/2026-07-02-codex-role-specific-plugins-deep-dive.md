@@ -2,6 +2,7 @@
 title: "Codex Role-Specific Plugins: Pre-Built Agent Personas?"
 date: 2026-07-02
 tags: [codex, openai, plugins, agent-design, skills, mcp]
+series: building-ai-systems
 summary: "OpenAI's six Codex role-specific plugins package domain skills, MCP servers, and app connectors into installable bundles. They look a lot like agent personas with pre-configured tools. The difference matters for how we design our own agent systems."
 ---
 
