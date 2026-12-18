@@ -1,6 +1,79 @@
 {
   "posts": [
     {
+      "slug": "2026-12-18-anthropic-prs-doubled-review-vs-mine",
+      "filename": "2026-12-18-anthropic-prs-doubled-review-vs-mine.md",
+      "category": "post",
+      "title": "Anthropic's PRs doubled every 45 days. I measured my own 541 against their review flow",
+      "date": "2026-12-18",
+      "tags": [
+        "claude-code",
+        "code-review",
+        "pull-requests",
+        "claude-approvals",
+        "ai-agents",
+        "ai-engineering",
+        "developer-workflow",
+        "metrics"
+      ],
+      "series": "ai-engineer-with-claude",
+      "series_order": null,
+      "summary": "Anthropic says pull requests for Claude Code and the Claude apps doubled roughly every 45 days from June to November, while reverts fell from 4.9 to 1.6 per 1,000 merged changes and 96% of changes went in with one human or fewer. I read how their flow works, then pulled every PR and MR I've opened since 1 October (541 across personal GitHub and work GitLab) and the Claude Code transcripts behind them. I'm already at 'one human or fewer', but by default rather than by policy: median 4.7 minutes from open to merge, no second approval on any change, PRs with a median of 669 lines, and no outcome signal that would tell me if it's working. What I'm taking from their workflow, and what doesn't transfer to a team of one.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-18-claude-conjectures-verification-bottleneck",
+      "filename": "2026-12-18-claude-conjectures-verification-bottleneck.md",
+      "category": "post",
+      "title": "Claude Conjectures: hypotheses are cheap now, checking them is the job",
+      "date": "2026-12-18",
+      "tags": [
+        "ai-agents",
+        "anthropic",
+        "claude",
+        "ai-for-science",
+        "verification",
+        "data-engineering",
+        "crypto",
+        "backtesting",
+        "multi-agent"
+      ],
+      "series": null,
+      "series_order": null,
+      "summary": "On 17 December Anthropic published Claude Conjectures: several hundred candidate discoveries in biology, mined from public genomes and protein structures by teams of thousands of Claude agents, plus up to $100 million in grants for labs to test them. The paper behind it shows the funnel: about 2.3 million leads, 270 curated conjectures, four tested in a lab. Generating ideas has become the cheap part, and the money is a verification budget. What the catalogue is, what the four tests found, where the bottleneck moves next, and how the same funnel applies to my own work in engineering, data and crypto, where agents already produce more candidate bugs, anomalies and trading signals than anyone can check.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-18-ternary-bonsai-25-27b-mac-mini-m6",
+      "filename": "2026-12-18-ternary-bonsai-25-27b-mac-mini-m6.md",
+      "category": "post",
+      "title": "LLM model labs: Ternary Bonsai 2.5 27B, a 6 GB Qwen3.8-27B, checked and run on a Mac",
+      "date": "2026-12-18",
+      "tags": [
+        "local-llm",
+        "bonsai",
+        "prism-ml",
+        "ternary",
+        "qwen",
+        "open-weights",
+        "gguf",
+        "llama-cpp",
+        "ollama",
+        "apple-silicon",
+        "mac-mini",
+        "benchmarks",
+        "inference",
+        "ai-security"
+      ],
+      "series": "llm-model-labs",
+      "series_order": 6,
+      "summary": "Ternary Bonsai 2.5 27B is Prism ML's compression of Alibaba's dense Qwen3.8-27B: every weight is −1, 0 or +1 with one 16-bit scale per 128, which squeezes 27B parameters into 5.9–7.7 GB. Prism says it keeps FP16-level tool calling and 90% of FP16 agentic coding. Measured against Qwen's own published scores rather than Prism's rerun, the gap is wider: 82% on Terminal-Bench and 64% on DeepSWE. Before downloading I checked the files for the kinds of tampering found on Hugging Face this month, and they're clean; the one real risk is the custom llama.cpp build its smallest files need. Then I ran it. It fits a 32 GB Mac mini M6 with room for a long context, but it's a dense model, so every token reads the whole file: 9–13 tok/s through Ollama on my 24 GB M5, against a ceiling near 21.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
       "slug": "2026-12-17-deepseek-engram-magnitude-memory-tiers",
       "filename": "2026-12-17-deepseek-engram-magnitude-memory-tiers.md",
       "category": "post",
