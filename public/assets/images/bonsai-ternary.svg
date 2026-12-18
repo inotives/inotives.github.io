@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+<title id="title">Ternary g128 in a rotated basis</title><desc id="desc">How a Ternary Bonsai weight matrix is stored. Step 1: start from Qwen3.8-27B's 16-bit weights, 53.8 GB. Step 2: rotate each matrix blockwise with an orthogonal Hadamard transform, which spreads outliers across the block; the runtime applies the same rotation to activations. Step 3: in each group of 128 weights, store every weight as -1, 0 or +1 plus one shared 16-bit scale. Accounting: a trit carries log2 3, about 1.585 bits; the scale adds 16 over 128, 0.125 bits; 1.71 bits per weight before packing, 1.76 as shipped. Three packings of the same model: PTQ1_0 dense trits, 5.99 GB, Prism's llama.cpp fork; PQ2_0 each trit in a 2-bit slot, 7.25 GB, Prism's fork; Q2_0 llama.cpp's standard 2-bit type, 7.67 GB, stock llama.cpp b11556 or newer and Ollama.</desc>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9bdd0"/></marker></defs>
+<rect width="1200" height="690" rx="24" fill="url(#bg)"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">Ternary g128 in a rotated basis</text>
+<text x="40" y="86" fill="#a9bdd0" font-size="16">Every weight becomes −1, 0 or +1, with one 16-bit scale per 128 weights. The rotation makes that survivable.</text>
+<rect x="40" y="120" width="340" height="150" rx="12" fill="#16273c" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="58" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start">1. Start from 16-bit</text>
+<text x="58" y="180" fill="#6cb6ff" font-size="14" font-weight="600" text-anchor="start">Qwen3.8-27B, 27.4B parameters</text>
+<text x="58" y="212" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">53.8 GB in FP16</text>
+<text x="58" y="236" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">outliers in a few channels</text>
+<line x1="384" y1="195" x2="414" y2="195" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="420" y="120" width="340" height="150" rx="12" fill="#16273c" stroke="#c9a2ff" stroke-width="1.5"/>
+<text x="438" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start">2. Rotate blockwise</text>
+<text x="438" y="180" fill="#c9a2ff" font-size="14" font-weight="600" text-anchor="start">orthogonal Hadamard transform</text>
+<text x="438" y="212" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">spreads outliers over the block</text>
+<text x="438" y="236" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">activations get the same rotation</text>
+<line x1="764" y1="195" x2="794" y2="195" stroke="#a9bdd0" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="800" y="120" width="340" height="150" rx="12" fill="#16273c" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="818" y="154" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start">3. Round to trits</text>
+<text x="818" y="180" fill="#f0a35e" font-size="14" font-weight="600" text-anchor="start">g128: 128 weights share a scale</text>
+<text x="818" y="212" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">each weight is −1, 0 or +1</text>
+<text x="818" y="236" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">one FP16 scale per group</text>
+<text x="40" y="316" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start">Bits per weight</text>
+<text x="60" y="350" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">ternary value</text>
+<text x="360" y="350" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="end">log₂3 ≈ 1.585</text>
+<text x="60" y="384" fill="#a9bdd0" font-size="15" font-weight="400" text-anchor="start">+ FP16 scale per 128</text>
+<text x="360" y="384" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="end">16 ÷ 128 = 0.125</text>
+<text x="60" y="418" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="start">= before packing</text>
+<text x="360" y="418" fill="#f6f9fc" font-size="15" font-weight="400" text-anchor="end">≈ 1.71</text>
+<text x="60" y="452" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">as shipped (PTQ1_0)</text>
+<text x="360" y="452" fill="#f0a35e" font-size="15" font-weight="700" text-anchor="end">1.76</text>
+<line x1="60" y1="394" x2="360" y2="394" stroke="#2a3f58"/>
+<text x="800" y="316" fill="#a9bdd0" font-size="14" font-weight="400" text-anchor="start">One group of 128 weights (illustrative)</text>
+<rect x="800" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="822" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="844" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="866" y="330" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="888" y="330" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="910" y="330" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="932" y="330" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="954" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="976" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="998" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1020" y="330" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1042" y="330" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1064" y="330" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1086" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1108" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1130" y="330" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="822" y="352" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="844" y="352" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="866" y="352" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="888" y="352" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="910" y="352" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="932" y="352" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="954" y="352" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="976" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="998" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1020" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1042" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1064" y="352" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1086" y="352" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1108" y="352" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1130" y="352" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="800" y="374" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="822" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="844" y="374" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="866" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="888" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="910" y="374" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="932" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="954" y="374" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="976" y="374" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="998" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1020" y="374" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1042" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1064" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1086" y="374" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1108" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1130" y="374" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="822" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="844" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="866" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="888" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="910" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="932" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="954" y="396" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="976" y="396" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="998" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1020" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1042" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1064" y="396" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1086" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1108" y="396" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1130" y="396" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="418" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="822" y="418" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="844" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="866" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="888" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="910" y="418" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="932" y="418" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="954" y="418" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="976" y="418" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="998" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1020" y="418" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1042" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1064" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1086" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1108" y="418" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1130" y="418" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="822" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="844" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="866" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="888" y="440" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="910" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="932" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="954" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="976" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="998" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1020" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1042" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1064" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1086" y="440" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1108" y="440" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1130" y="440" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="800" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="822" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="844" y="462" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="866" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="888" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="910" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="932" y="462" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="954" y="462" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="976" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="998" y="462" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1020" y="462" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1042" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1064" y="462" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="1086" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1108" y="462" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="1130" y="462" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="822" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="844" y="484" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="866" y="484" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="888" y="484" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="910" y="484" width="18" height="18" rx="3" fill="#6cb6ff"/>
+<rect x="932" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="954" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="976" y="484" width="18" height="18" rx="3" fill="#f0a35e"/>
+<rect x="998" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1020" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1042" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1064" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1086" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1108" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="1130" y="484" width="18" height="18" rx="3" fill="#2a3f58"/>
+<rect x="800" y="508" width="14" height="14" rx="3" fill="#6cb6ff"/><text x="820" y="520" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">−1</text>
+<rect x="864" y="508" width="14" height="14" rx="3" fill="#2a3f58"/><text x="884" y="520" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">0</text>
+<rect x="928" y="508" width="14" height="14" rx="3" fill="#f0a35e"/><text x="948" y="520" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">+1</text>
+<text x="996" y="520" fill="#a9bdd0" font-size="13" font-weight="400" text-anchor="start">× one FP16 scale</text>
+<text x="40" y="560" fill="#f6f9fc" font-size="18" font-weight="700" text-anchor="start">Three packings, one model</text>
+<rect x="40" y="574" width="360" height="62" rx="12" fill="#16273c" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="54" y="598" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">PTQ1_0  ·  5.99 GB</text>
+<text x="54" y="622" fill="#f0a35e" font-size="13" font-weight="600" text-anchor="start">dense trits; Prism fork only</text>
+<rect x="420" y="574" width="360" height="62" rx="12" fill="#16273c" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="434" y="598" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">PQ2_0  ·  7.25 GB</text>
+<text x="434" y="622" fill="#f0a35e" font-size="13" font-weight="600" text-anchor="start">trit in a 2-bit slot; Prism fork only</text>
+<rect x="800" y="574" width="360" height="62" rx="12" fill="#16273c" stroke="#7ee0a1" stroke-width="1.5"/>
+<text x="814" y="598" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="start">Q2_0  ·  7.67 GB</text>
+<text x="814" y="622" fill="#7ee0a1" font-size="13" font-weight="600" text-anchor="start">standard 2-bit type; stock llama.cpp, Ollama</text>
+<text x="40" y="676" fill="#a9bdd0" font-size="12" font-weight="400" text-anchor="start">Sources: Prism ML model card and Bonsai 2 27B whitepaper. File sizes from the Hugging Face repo (base files, without the MTP head).</text>
+</g>
+</svg>
