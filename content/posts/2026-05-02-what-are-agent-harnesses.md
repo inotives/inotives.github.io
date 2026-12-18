@@ -2,6 +2,7 @@
 title: "What Are Agent Harnesses?"
 date: 2026-05-02
 tags: [agent-harness, ai-agents, multi-agent, skills, workflow, developer-tools]
+series: building-ai-systems
 summary: "A survey of the agent-harness landscape: what defines a harness, why the abstraction matters, and the top open-source harnesses worth knowing."
 ---
 

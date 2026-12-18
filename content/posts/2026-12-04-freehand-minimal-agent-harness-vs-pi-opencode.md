@@ -2,6 +2,7 @@
 title: "FreeHand: Microsoft's one-tool agent harness, tested against Pi and OpenCode"
 date: 2026-12-04
 tags: [ai-agents, agent-harness, freehand, pi, opencode, microsoft, claude, coding-agents, skills, benchmarks]
+series: building-ai-systems
 summary: "Microsoft Research's FreeHand gives a frontier model a 202-word prompt, one bash tool, a context file it can edit, and a meter for tokens, cost and time. Its paper says that beats Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness on score and cost in all 11 settings it ran. Pi, which already calls itself minimal, comes second. This note covers what FreeHand leaves out, how it compares with Pi and OpenCode, and what happened when I ran all three, plus Pi stripped down to bash only, on the same small job: the code came out nearly identical, and the cost differences came mostly from how much each harness sends before the task."
 ---
 

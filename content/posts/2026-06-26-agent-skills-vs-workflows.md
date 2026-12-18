@@ -2,6 +2,7 @@
 title: "Agent Skills vs Agent Workflows: Where's the Line?"
 date: 2026-06-26
 tags: [agent-design, architecture, llm-agents]
+series: building-ai-systems
 summary: "Skills are atomic capabilities. Workflows orchestrate them. But the boundary gets murky when a skill internally sequences steps, or a workflow is simple enough to look like one skill."
 ---
 

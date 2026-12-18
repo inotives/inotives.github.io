@@ -2,6 +2,7 @@
 title: "Skill Chaining: Building Connected AI Workflows That Pass Data Between Skills"
 date: 2026-06-04
 tags: [claude-skills, skill-chaining, trading, stock-analysis, pre-market, workflow-automation, skill-packs, agent-skills]
+series: building-ai-systems
 summary: "Individual skills handle single workflows. Skill chaining connects them into pipelines — where one skill's output becomes another's input, with explicit interface contracts, prerequisite enforcement, and state management rules between each step."
 ---
 

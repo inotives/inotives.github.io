@@ -2,6 +2,7 @@
 title: "The Effectiveness of Loop Engineering: When Autonomy Burns More Than It Builds"
 date: 2026-06-27
 tags: [agent-loop, loop-engineering, token-cost, react, human-in-the-loop]
+series: building-ai-systems
 summary: "Agent loops look efficient until you see the token bill. The O(N²) cost curve, the ambiguity tax, and the gap between what loops promise and what they deliver in practice."
 ---
 

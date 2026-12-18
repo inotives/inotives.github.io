@@ -2,6 +2,7 @@
 title: "Google's OKF: The Knowledge Format We've Been Building Toward"
 date: 2026-06-23
 tags: [okf, google, knowledge-management, ai-agents, llm-wiki, strata-memory, markdown, rag, agent-memory]
+series: building-ai-systems
 summary: "Google released OKF v0.1 — a markdown-based standard for agent-readable knowledge. It formalizes the LLM-wiki pattern Karpathy described. We've been building the same idea with strata-memory, but with SQLite indexing for when markdown files grow past 1000."
 ---
 

@@ -2,6 +2,7 @@
 title: "Loop Engineering: Stop Prompting Agents, Start Building Systems That Prompt Them"
 date: 2026-06-12
 tags: [loop-engineering, agentic-ai, coding-agents, harness-engineering, github-projects, automation, multi-agent]
+series: building-ai-systems
 summary: "Addy Osmani named it in June 2026: loop engineering is building the system that prompts your agent on a schedule, not typing each prompt yourself. I've been building exactly this with git-conveyor — a multi-agent pipeline that uses GitHub Issues and Projects kanban as the looping backbone. Here's the pattern, the building blocks, and what I learned."
 ---
 

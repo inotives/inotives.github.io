@@ -2,6 +2,7 @@
 title: "Before You Deploy AI, Consolidate Your Data"
 date: 2026-06-30
 tags: [enterprise-ai, data-consolidation, data-modeling, financial-services]
+series: data-engineering
 summary: "Enterprise AI fails not because the models are bad, but because the data is scattered. In financial services, customer data lives in CRM, KYC systems, exchange feeds, and blockchain analytics tools that do not talk to each other. Consolidating this data is the first real step before AI can do anything useful."
 ---
 

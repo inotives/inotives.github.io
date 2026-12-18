@@ -2,6 +2,7 @@
 title: "CI/CD in Agentic AI Workflows — How Pipelines Change When AI Agents Write Code"
 date: 2026-05-24
 tags: [ci-cd, github-actions, agentic-ai, devops, code-agents, mcp, production, workflows]
+series: building-ai-systems
 summary: "How CI/CD pipelines evolve when AI agents are generating PRs, what the standard enterprise patterns look like, and how to scale from a few agent PRs per day to 100+."
 ---
 

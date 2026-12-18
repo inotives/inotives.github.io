@@ -2,6 +2,7 @@
 title: "The Provider Mesh: Why AI Agents Are Becoming a Network of Specialists"
 date: 2026-06-01
 tags: [ai-agents, architecture, inference-costs, mcp, a2a, agent-mesh, enterprise-ai, ollama, open-source, cost-optimization]
+series: building-ai-systems
 summary: "The one-model-for-everything era is ending. Inference costs, vendor platforms, and open protocols are converging on a provider mesh architecture — where generalist models orchestrate domain-specialist agents from Salesforce, Snowflake, Datadog, and beyond."
 ---
 
