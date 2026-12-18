@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">The same three-step workflow, as framework code and as an ICM folder</title>
+  <desc id="desc">Two ways to run a research, script and production workflow. Left, a framework: an orchestrator written in code holds three agent classes, passes messages between them and keeps state in memory, so seeing the state needs logging and changing the order means editing code and redeploying. Right, an ICM workspace: a folder with AGENTS.md at the root, a stages folder holding 01_research, 02_script and 03_production, each with a CONTEXT.md contract and an output folder, plus _shared for reference material. One agent reads the files; each stage's output folder is the next stage's input, with a check between stages. Changing the order means renaming folders, a prompt is a markdown file, and the state is the files on disk. Comparison rows are from Table 1 of the ICM paper, arXiv 2603.16021.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6cb6ff"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="30" font-weight="700">One workflow, two control surfaces</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Research → script → production, run by a framework in code (left) and by an ICM folder that one agent reads (right).</text>
+
+    <!-- left: framework -->
+    <rect x="40" y="112" width="540" height="340" rx="16" fill="none" stroke="#f0a35e" stroke-width="2"/>
+    <text x="60" y="144" fill="#f0a35e" font-size="18" font-weight="700">Framework (LangGraph, CrewAI, AutoGen)</text>
+    <rect x="70" y="166" width="480" height="62" rx="10" fill="#f0a35e" fill-opacity="0.18"/>
+    <text x="310" y="192" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">orchestrator.py</text>
+    <text x="310" y="214" fill="#a9bdd0" font-size="14" text-anchor="middle">graph, routing, retries, message passing</text>
+    <rect x="70" y="270" width="140" height="64" rx="10" fill="#1b2d44" stroke="#2a3f58"/>
+    <text x="140" y="298" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">ResearchAgent</text>
+    <text x="140" y="320" fill="#a9bdd0" font-size="13" text-anchor="middle">class + prompt</text>
+    <rect x="240" y="270" width="140" height="64" rx="10" fill="#1b2d44" stroke="#2a3f58"/>
+    <text x="310" y="298" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">ScriptAgent</text>
+    <text x="310" y="320" fill="#a9bdd0" font-size="13" text-anchor="middle">class + prompt</text>
+    <rect x="410" y="270" width="140" height="64" rx="10" fill="#1b2d44" stroke="#2a3f58"/>
+    <text x="480" y="298" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">ProductionAgent</text>
+    <text x="480" y="320" fill="#a9bdd0" font-size="13" text-anchor="middle">class + prompt</text>
+    <line x1="140" y1="230" x2="140" y2="266" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="310" y1="230" x2="310" y2="266" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="480" y1="230" x2="480" y2="266" stroke="#a9bdd0" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="70" y="366" width="480" height="62" rx="10" fill="none" stroke="#2a3f58" stroke-dasharray="6 5"/>
+    <text x="310" y="392" fill="#a9bdd0" font-size="14" text-anchor="middle">state: message arrays in memory</text>
+    <text x="310" y="414" fill="#a9bdd0" font-size="14" text-anchor="middle">to see it, add logging or a tracing dashboard</text>
+
+    <!-- right: ICM -->
+    <rect x="620" y="112" width="540" height="340" rx="16" fill="none" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="640" y="144" fill="#6cb6ff" font-size="18" font-weight="700">ICM workspace (one agent reads the files)</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="15">
+      <text x="650" y="180" fill="#f6f9fc">workspace/</text>
+      <text x="670" y="206" fill="#f6f9fc">AGENTS.md</text><text x="900" y="206" fill="#a9bdd0" font-family="system-ui,sans-serif" font-size="13">routing only</text>
+      <text x="670" y="232" fill="#f6f9fc">stages/</text>
+      <text x="690" y="258" fill="#6cb6ff">01_research/</text><text x="830" y="258" fill="#a9bdd0">CONTEXT.md output/</text>
+      <text x="690" y="300" fill="#6cb6ff">02_script/</text><text x="830" y="300" fill="#a9bdd0">CONTEXT.md output/</text>
+      <text x="690" y="342" fill="#6cb6ff">03_production/</text><text x="830" y="342" fill="#a9bdd0">CONTEXT.md output/</text>
+      <text x="670" y="384" fill="#c9a2ff">_shared/</text><text x="770" y="384" fill="#a9bdd0">voice.md  design.md</text>
+      <text x="670" y="410" fill="#a9bdd0">_tools/  _templates/</text>
+    </g>
+    <path d="M 1010 262 C 1060 266 1060 286 1010 292" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arrB)"/>
+    <path d="M 1010 304 C 1060 308 1060 328 1010 334" stroke="#6cb6ff" stroke-width="2" fill="none" marker-end="url(#arrB)"/>
+    <text x="1064" y="282" fill="#6cb6ff" font-size="13" font-weight="700">check</text>
+    <text x="1064" y="324" fill="#6cb6ff" font-size="13" font-weight="700">check</text>
+    <text x="900" y="438" fill="#a9bdd0" font-size="13" text-anchor="middle">output/ of one stage = input of the next</text>
+
+    <!-- comparison rows -->
+    <g font-size="15">
+      <text x="40" y="496" fill="#f6f9fc" font-weight="700">To …</text>
+      <text x="330" y="496" fill="#f0a35e" font-weight="700">framework</text>
+      <text x="760" y="496" fill="#6cb6ff" font-weight="700">ICM</text>
+      <line x1="40" y1="506" x2="1160" y2="506" stroke="#2a3f58"/>
+      <text x="40" y="532" fill="#a9bdd0">change stage order</text>
+      <text x="330" y="532" fill="#f6f9fc">edit orchestration code, redeploy</text>
+      <text x="760" y="532" fill="#f6f9fc">rename folders</text>
+      <text x="40" y="560" fill="#a9bdd0">change a prompt</text>
+      <text x="330" y="560" fill="#f6f9fc">edit agent config in code</text>
+      <text x="760" y="560" fill="#f6f9fc">edit a markdown file</text>
+      <text x="40" y="588" fill="#a9bdd0">see intermediate state</text>
+      <text x="330" y="588" fill="#f6f9fc">add logging, build a dashboard</text>
+      <text x="760" y="588" fill="#f6f9fc">open the folder</text>
+    </g>
+    <text x="40" y="620" fill="#a9bdd0" font-size="12">Rows from Table 1 of Van Clief &amp; McDermott, "Interpretable Context Methodology", arXiv:2603.16021. The same table lists retries, branching and concurrency as framework wins.</text>
+  </g>
+</svg>
