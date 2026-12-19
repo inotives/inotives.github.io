@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Why Rust suits coding agents: the compiler is a free reviewer in the loop</title>
+  <desc id="desc">Top: an agent loop. The agent writes code, cargo check runs types, ownership and lifetimes, clippy runs lints, cargo test runs tests, and the change is done. Each failure returns an error with the file, line and often a suggested fix, which goes straight back to the agent. Bottom: when one mistake, using memory after it was freed, is found in three languages. In C or C++ it compiles and may pass tests, and surfaces later in fuzzing or production. In Python or TypeScript the memory error cannot happen, but type and None errors surface at run time when the line executes. In Rust it is a compile error, seconds after the agent writes it. Timing labels are illustrative.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a35e"/></marker></defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">For an agent, a strict compiler is a reviewer that never sleeps</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Every error comes back with a file, a line and often the fix. The agent reads it and tries again.</text>
+
+    <rect x="40" y="120" width="190" height="70" rx="12" fill="#16263a" stroke="#c9a2ff"/>
+    <text x="135" y="152" fill="#c9a2ff" font-size="17" font-weight="700" text-anchor="middle">Agent writes</text>
+    <text x="135" y="174" fill="#a9bdd0" font-size="13" text-anchor="middle">a change</text>
+    <rect x="300" y="120" width="230" height="70" rx="12" fill="#16263a" stroke="#6cb6ff"/>
+    <text x="415" y="152" fill="#6cb6ff" font-size="17" font-weight="700" text-anchor="middle">cargo check</text>
+    <text x="415" y="174" fill="#a9bdd0" font-size="13" text-anchor="middle">types, ownership, lifetimes</text>
+    <rect x="600" y="120" width="170" height="70" rx="12" fill="#16263a" stroke="#6cb6ff"/>
+    <text x="685" y="152" fill="#6cb6ff" font-size="17" font-weight="700" text-anchor="middle">clippy</text>
+    <text x="685" y="174" fill="#a9bdd0" font-size="13" text-anchor="middle">lints on idioms</text>
+    <rect x="840" y="120" width="170" height="70" rx="12" fill="#16263a" stroke="#6cb6ff"/>
+    <text x="925" y="152" fill="#6cb6ff" font-size="17" font-weight="700" text-anchor="middle">cargo test</text>
+    <text x="925" y="174" fill="#a9bdd0" font-size="13" text-anchor="middle">behaviour</text>
+    <rect x="1070" y="120" width="90" height="70" rx="12" fill="#1c3a2c" stroke="#4caf7d"/>
+    <text x="1115" y="161" fill="#4caf7d" font-size="17" font-weight="700" text-anchor="middle">Done</text>
+    <g stroke="#a9bdd0" stroke-width="1.5">
+      <line x1="232" y1="155" x2="296" y2="155" marker-end="url(#arr)"/>
+      <line x1="532" y1="155" x2="596" y2="155" marker-end="url(#arr)"/>
+      <line x1="772" y1="155" x2="836" y2="155" marker-end="url(#arr)"/>
+      <line x1="1012" y1="155" x2="1066" y2="155" marker-end="url(#arr)"/>
+    </g>
+    <path d="M 415 192 L 415 230 L 135 230 L 135 194" fill="none" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#arro)"/>
+    <path d="M 685 192 L 685 230 L 415 230" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
+    <path d="M 925 192 L 925 230 L 685 230" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="160" y="254" fill="#f0a35e" font-size="13">error[E0505]: cannot move out of `buf` because it is borrowed  →  src/io.rs:42  →  help: consider cloning</text>
+
+    <line x1="40" y1="290" x2="1160" y2="290" stroke="#2a3f58"/>
+    <text x="40" y="326" fill="#f6f9fc" font-size="17" font-weight="700">The same mistake, using memory after it was freed: when does anyone find out?</text>
+
+    <line x1="260" y1="540" x2="1150" y2="540" stroke="#a9bdd0" marker-end="url(#arr)"/>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="330" y="562">seconds</text>
+      <text x="540" y="562">minutes (tests)</text>
+      <text x="780" y="562">days (fuzzing, review)</text>
+      <text x="1040" y="562">months (production)</text>
+    </g>
+
+    <text x="40" y="380" fill="#f6f9fc" font-size="15" font-weight="600">C / C++</text>
+    <text x="40" y="398" fill="#a9bdd0" font-size="12">compiles, may pass tests</text>
+    <rect x="260" y="368" width="760" height="22" rx="4" fill="#f0a35e" opacity="0.25"/>
+    <circle cx="1040" cy="379" r="10" fill="#f0a35e"/>
+    <text x="1060" y="384" fill="#f6f9fc" font-size="13">a CVE</text>
+
+    <text x="40" y="440" fill="#f6f9fc" font-size="15" font-weight="600">Python / TS</text>
+    <text x="40" y="458" fill="#a9bdd0" font-size="12">no use-after-free; type and</text>
+    <text x="40" y="474" fill="#a9bdd0" font-size="12">None errors when the line runs</text>
+    <rect x="260" y="428" width="270" height="22" rx="4" fill="#c9a2ff" opacity="0.25"/>
+    <circle cx="540" cy="439" r="10" fill="#c9a2ff"/>
+    <text x="560" y="444" fill="#f6f9fc" font-size="13">if a test reaches that line</text>
+
+    <text x="40" y="510" fill="#f6f9fc" font-size="15" font-weight="600">Rust</text>
+    <text x="40" y="528" fill="#a9bdd0" font-size="12">compile error</text>
+    <circle cx="330" cy="505" r="10" fill="#6cb6ff"/>
+    <text x="350" y="510" fill="#f6f9fc" font-size="13">before the code ever runs</text>
+
+    <text x="40" y="604" fill="#a9bdd0" font-size="13">Timings are illustrative. The error line is a real rustc error code with a made-up path.</text>
+  </g>
+</svg>
