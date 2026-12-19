@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How Horizon runs Minecraft 26.3 without shipping Mojang's code</title>
+  <desc id="desc">Flow diagram. The Horizon repository ships Rust code, Java exporter classes and a launcher, but no Mojang code or assets; a CI check keeps game files out. On your machine, the launcher takes your own Minecraft 26.3 jar, or downloads the pinned version from Mojang's servers, and runs Horizon's exporter classes and Mojang's data generator on Java 25, about five JVMs, 45 to 180 seconds on Linux, about 1 GB of RAM at peak. That produces block, item, collision and world generation tables plus assets and about 380 MB of sounds, kept on your machine. The Horizon client and server then run in Rust with a wgpu renderer and no JVM at run time. Sign-in uses the founder's Azure app approved through Mojang's App ID review.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">Horizon never ships Minecraft. It builds it from your copy.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">What happens the first time you press Play.</text>
+
+    <rect x="40" y="130" width="250" height="170" rx="12" fill="#16263a" stroke="#6cb6ff"/>
+    <text x="60" y="162" fill="#6cb6ff" font-size="17" font-weight="700">GitHub repo</text>
+    <text x="60" y="190" fill="#a9bdd0" font-size="13">Rust game code (95 crates)</text>
+    <text x="60" y="210" fill="#a9bdd0" font-size="13">Java "exporter" classes</text>
+    <text x="60" y="230" fill="#a9bdd0" font-size="13">launcher (GPUI)</text>
+    <text x="60" y="262" fill="#f0a35e" font-size="13" font-weight="700">no Mojang code or assets</text>
+    <text x="60" y="282" fill="#6f8aa3" font-size="12">CI check blocks game files</text>
+
+    <rect x="40" y="330" width="250" height="110" rx="12" fill="#16263a" stroke="#c9a2ff"/>
+    <text x="60" y="362" fill="#c9a2ff" font-size="17" font-weight="700">Your Minecraft 26.3</text>
+    <text x="60" y="390" fill="#a9bdd0" font-size="13">the jar you own, or the pinned</text>
+    <text x="60" y="410" fill="#a9bdd0" font-size="13">version from Mojang's servers</text>
+
+    <path d="M 292 215 L 350 215 L 350 280 L 386 280" fill="none" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)"/>
+    <path d="M 292 385 L 350 385 L 350 320 L 386 320" fill="none" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="390" y="200" width="300" height="200" rx="12" fill="#16263a" stroke="#f0a35e"/>
+    <text x="410" y="232" fill="#f0a35e" font-size="17" font-weight="700">Prepare (on your machine)</text>
+    <text x="410" y="262" fill="#a9bdd0" font-size="13">Horizon's exporters + Mojang's data</text>
+    <text x="410" y="282" fill="#a9bdd0" font-size="13">generator on Java 25: ~5 JVMs</text>
+    <text x="410" y="314" fill="#f6f9fc" font-size="13">45–180 s on Linux</text>
+    <text x="410" y="334" fill="#f6f9fc" font-size="13">~1 GB RAM peak</text>
+    <text x="410" y="364" fill="#6f8aa3" font-size="12">Java is needed here, once,</text>
+    <text x="410" y="382" fill="#6f8aa3" font-size="12">not while you play</text>
+
+    <line x1="692" y1="300" x2="746" y2="300" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="750" y="200" width="190" height="200" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="770" y="232" fill="#f6f9fc" font-size="17" font-weight="700">Game data</text>
+    <text x="770" y="262" fill="#a9bdd0" font-size="13">block, item, collision</text>
+    <text x="770" y="282" fill="#a9bdd0" font-size="13">and worldgen tables</text>
+    <text x="770" y="312" fill="#a9bdd0" font-size="13">textures, models</text>
+    <text x="770" y="332" fill="#a9bdd0" font-size="13">sounds (~380 MB)</text>
+    <text x="770" y="370" fill="#6f8aa3" font-size="12">stays local; may it be</text>
+    <text x="770" y="388" fill="#6f8aa3" font-size="12">shared? still unsettled</text>
+
+    <line x1="942" y1="300" x2="996" y2="300" stroke="#a9bdd0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="1000" y="200" width="160" height="200" rx="12" fill="#13314d" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="1020" y="232" fill="#6cb6ff" font-size="17" font-weight="700">Horizon</text>
+    <text x="1020" y="262" fill="#f6f9fc" font-size="13">client + server</text>
+    <text x="1020" y="282" fill="#f6f9fc" font-size="13">in Rust</text>
+    <text x="1020" y="312" fill="#a9bdd0" font-size="13">wgpu renderer</text>
+    <text x="1020" y="332" fill="#a9bdd0" font-size="13">no JVM at run time</text>
+
+    <rect x="390" y="440" width="770" height="70" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="410" y="470" fill="#f6f9fc" font-size="14" font-weight="600">Sign-in: Microsoft device code through the founder's own Azure app</text>
+    <text x="410" y="492" fill="#a9bdd0" font-size="13">Approved in Mojang's App ID review, the normal path for third-party launchers. Not an endorsement.</text>
+
+    <text x="40" y="560" fill="#a9bdd0" font-size="13">Source: Horizon README, docs/prepare-without-java.md, GOVERNANCE.md and the launcher docs, read 2026-12-19.</text>
+  </g>
+</svg>

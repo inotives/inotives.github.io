@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Where Rust sits: no garbage collector, and memory safety checked by the compiler</title>
+  <desc id="desc">Illustrative positioning map. Horizontal axis: runtime cost, from heavy (interpreter or JIT plus garbage collector) on the left to none (native code, no garbage collector) on the right. Vertical axis: who keeps memory safe, from the programmer at the bottom to the compiler or runtime at the top. Python and JavaScript or TypeScript sit top left: safe, heavy runtime. Java, C# and Go sit top middle: safe, garbage collected. C and C++ sit bottom right: no runtime cost, the programmer is responsible. Zig sits bottom right, slightly higher: no runtime cost, safety checks in debug builds, the programmer still frees memory. Rust sits alone in the top right: no garbage collector, and the compiler checks ownership and borrowing. Positions are a judgement, not measurements.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">Rust's edge is a corner nobody else occupied</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Illustrative positioning, not measurements. Every other mainstream language trades one axis for the other.</text>
+
+    <rect x="160" y="120" width="960" height="430" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <line x1="640" y1="130" x2="640" y2="540" stroke="#2a3f58" stroke-dasharray="4 5"/>
+    <line x1="170" y1="335" x2="1110" y2="335" stroke="#2a3f58" stroke-dasharray="4 5"/>
+
+    <line x1="180" y1="575" x2="1100" y2="575" stroke="#a9bdd0" marker-end="url(#arr)"/>
+    <text x="180" y="600" fill="#a9bdd0" font-size="13">Heavy runtime: interpreter or JIT + garbage collector</text>
+    <text x="1100" y="600" fill="#a9bdd0" font-size="13" text-anchor="end">No runtime cost: native code, no GC</text>
+    <line x1="130" y1="530" x2="130" y2="140" stroke="#a9bdd0" marker-end="url(#arr)"/>
+    <text x="110" y="335" fill="#a9bdd0" font-size="13" text-anchor="middle" transform="rotate(-90 110 335)">Who keeps memory safe: programmer → compiler/runtime</text>
+
+    <circle cx="270" cy="190" r="9" fill="#c9a2ff"/>
+    <text x="288" y="195" fill="#f6f9fc" font-size="16" font-weight="600">Python</text>
+    <circle cx="330" cy="240" r="9" fill="#c9a2ff"/>
+    <text x="348" y="245" fill="#f6f9fc" font-size="16" font-weight="600">JavaScript / TypeScript</text>
+
+    <circle cx="520" cy="200" r="9" fill="#a9bdd0"/>
+    <text x="538" y="205" fill="#f6f9fc" font-size="16" font-weight="600">Java, C#</text>
+    <circle cx="610" cy="265" r="9" fill="#a9bdd0"/>
+    <text x="628" y="270" fill="#f6f9fc" font-size="16" font-weight="600">Go</text>
+
+    <circle cx="1020" cy="490" r="9" fill="#f0a35e"/>
+    <text x="1002" y="495" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="end">C, C++</text>
+    <circle cx="990" cy="420" r="9" fill="#f0a35e"/>
+    <text x="972" y="425" fill="#f6f9fc" font-size="16" font-weight="600" text-anchor="end">Zig</text>
+    <text x="972" y="444" fill="#a9bdd0" font-size="12" text-anchor="end">checks in debug builds; you still free memory</text>
+
+    <circle cx="1030" cy="175" r="14" fill="#6cb6ff"/>
+    <text x="1008" y="181" fill="#6cb6ff" font-size="22" font-weight="700" text-anchor="end">Rust</text>
+    <text x="1008" y="204" fill="#a9bdd0" font-size="12" text-anchor="end">ownership + borrow checker at compile time</text>
+
+    <text x="180" y="527" fill="#6f8aa3" font-size="12">Safe, but you pay for it at run time</text>
+    <text x="1100" y="527" fill="#6f8aa3" font-size="12" text-anchor="end">Fast, but every free() is your problem</text>
+    <text x="180" y="150" fill="#6f8aa3" font-size="12">Safe and easy, slow and memory-hungry</text>
+
+    <text x="40" y="636" fill="#a9bdd0" font-size="13">Positions are my judgement. "Safe" here means memory safety only; none of these stop logic bugs.</text>
+  </g>
+</svg>

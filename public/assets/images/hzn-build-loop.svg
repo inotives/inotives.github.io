@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How Horizon is built: agents write, harnesses compare against the real game</title>
+  <desc id="desc">Flow diagram of Horizon's build process. Agent sessions, run by maintainers or by contributors' own AI tools, open pull requests ending with an Agent marker line. The verify check runs on every pull request: formatting, lints as errors, tests, and a check that no Minecraft files are committed. The parity check runs the affected differential harnesses on a machine with a copy of Minecraft; there are 691 harnesses as of November 2026, each feeding the same inputs to Horizon and real Minecraft 26.3 and comparing output. A port ledger gives every 26.3 method a verdict. Then merge. Project docs say not every line is read by a person. Numbers as of 2026-12-19: repository created 2026-10-03; about 54,000 commits; 13,109 merged pull requests, of which up to 11,910, about 90%, carry the agent marker; 537 contributors; 95 crates; 15,253 stars.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a9bdd0"/></marker></defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">The real game is the reviewer</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">"Not every line is read by a person." What checks a Horizon change instead.</text>
+
+    <rect x="40" y="120" width="220" height="130" rx="12" fill="#16263a" stroke="#c9a2ff"/>
+    <text x="60" y="152" fill="#c9a2ff" font-size="17" font-weight="700">Agent session</text>
+    <text x="60" y="178" fill="#a9bdd0" font-size="13">maintainers' runs or</text>
+    <text x="60" y="196" fill="#a9bdd0" font-size="13">contributors' own tools</text>
+    <text x="60" y="226" fill="#6f8aa3" font-size="12">PR ends "🤖 Agent: …"</text>
+
+    <rect x="310" y="120" width="250" height="130" rx="12" fill="#16263a" stroke="#6cb6ff"/>
+    <text x="330" y="152" fill="#6cb6ff" font-size="17" font-weight="700">verify (every PR)</text>
+    <text x="330" y="178" fill="#a9bdd0" font-size="13">format, lints as errors,</text>
+    <text x="330" y="196" fill="#a9bdd0" font-size="13">tests, and "no Minecraft</text>
+    <text x="330" y="214" fill="#a9bdd0" font-size="13">files committed"</text>
+
+    <rect x="610" y="120" width="330" height="130" rx="12" fill="#13314d" stroke="#f0a35e" stroke-width="1.5"/>
+    <text x="630" y="152" fill="#f0a35e" font-size="17" font-weight="700">parity: differential harnesses</text>
+    <text x="630" y="178" fill="#f6f9fc" font-size="13">same inputs → Horizon and real 26.3</text>
+    <text x="630" y="196" fill="#f6f9fc" font-size="13">→ compare the outputs</text>
+    <text x="630" y="226" fill="#a9bdd0" font-size="13">691 harnesses (Nov 2026)</text>
+
+    <rect x="990" y="120" width="170" height="130" rx="12" fill="#1c3a2c" stroke="#4caf7d"/>
+    <text x="1075" y="180" fill="#4caf7d" font-size="17" font-weight="700" text-anchor="middle">Merge</text>
+    <text x="1075" y="204" fill="#a9bdd0" font-size="12" text-anchor="middle">to main</text>
+
+    <g stroke="#a9bdd0" stroke-width="1.5">
+      <line x1="262" y1="185" x2="306" y2="185" marker-end="url(#arr)"/>
+      <line x1="562" y1="185" x2="606" y2="185" marker-end="url(#arr)"/>
+      <line x1="942" y1="185" x2="986" y2="185" marker-end="url(#arr)"/>
+    </g>
+    <text x="610" y="276" fill="#a9bdd0" font-size="13">Plus a port ledger that gives every 26.3 method a verdict. The project's own caveat:</text>
+    <text x="610" y="296" fill="#f6f9fc" font-size="13">"Passing them all does not prove that nothing else differs."</text>
+
+    <line x1="40" y1="326" x2="1160" y2="326" stroke="#2a3f58"/>
+    <text x="40" y="362" fill="#f6f9fc" font-size="17" font-weight="700">Eleven weeks of that loop</text>
+
+    <g>
+      <text x="40" y="420" fill="#f6f9fc" font-size="34" font-weight="700">~54,000</text>
+      <text x="40" y="444" fill="#a9bdd0" font-size="13">commits since 3 Oct 2026</text>
+      <text x="290" y="420" fill="#f6f9fc" font-size="34" font-weight="700">13,109</text>
+      <text x="290" y="444" fill="#a9bdd0" font-size="13">merged pull requests</text>
+      <text x="520" y="420" fill="#f0a35e" font-size="34" font-weight="700">≤ 90%</text>
+      <text x="520" y="444" fill="#a9bdd0" font-size="13">carry the agent marker (11,910)</text>
+      <text x="790" y="420" fill="#f6f9fc" font-size="34" font-weight="700">537</text>
+      <text x="790" y="444" fill="#a9bdd0" font-size="13">contributors</text>
+      <text x="980" y="420" fill="#f6f9fc" font-size="34" font-weight="700">15,253</text>
+      <text x="980" y="444" fill="#a9bdd0" font-size="13">GitHub stars</text>
+    </g>
+    <rect x="40" y="474" width="1120" height="70" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="60" y="504" fill="#f6f9fc" font-size="14">Two committers made 27,017 of the commits: arismoko (14,799) and the founder, ludovic111 (12,218).</text>
+    <text x="60" y="526" fill="#a9bdd0" font-size="13">The next three have about 2,600 each. Most of the 537 contributors are a handful of PRs, many from their own agents.</text>
+
+    <text x="40" y="584" fill="#a9bdd0" font-size="13">Sources: docs/how-horizon-is-built.md and GitHub API, read 2026-12-19. The marker count comes from GitHub search, which is fuzzy: treat 90% as an upper bound.</text>
+  </g>
+</svg>

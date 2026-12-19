@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">What it would take to run All the Mods 10 on Horizon</title>
+  <desc id="desc">Stacked bar of the 495 jars in the All the Mods 10 modpack, sorted by what a port to Horizon needs, from Horizon's modpacks design doc. None needed, 125: libraries, performance mods and pack tooling that Horizon replaces. Data tier, 68: structure packs, decoration blocks and ore sets that need registries and carried-over data and assets but no code. Logic tier, 72: behaviour callbacks, events and config. Machines tier, 101: block entities, menus, capabilities, mod networking. Deep tier, 91: entities and AI, custom renderers, dimensions, new vanilla hooks. Client tier, 38: client interfaces. 302 of the 495 need Java code ported to Rust; the plan is one AI agent per mod, checked against the Java mod in a NeoForge or Fabric oracle. Today the launcher ports content mods with data and assets only. Fabric, NeoForge and Forge jars don't run; a Java bridge was decided on 9 November but no code exists yet. Horizon's own mod format, .hmod, comes in three kinds: content mods with data only, native Rust mods compiled on your machine and not sandboxed, and WebAssembly mods sandboxed with time and memory limits.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">302 of ATM10's 495 mods need their Java code ported</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">All the Mods 10, sorted by what Horizon would need to run each jar. From the project's modpack design doc.</text>
+
+    <rect x="40" y="130" width="282" height="70" fill="#4caf7d"/>
+    <rect x="322" y="130" width="154" height="70" fill="#6cb6ff"/>
+    <rect x="476" y="130" width="163" height="70" fill="#f6c453"/>
+    <rect x="639" y="130" width="228" height="70" fill="#f0a35e"/>
+    <rect x="867" y="130" width="206" height="70" fill="#e0785a"/>
+    <rect x="1073" y="130" width="87" height="70" fill="#c9a2ff"/>
+    <g font-size="20" font-weight="700" fill="#0b1522" text-anchor="middle">
+      <text x="181" y="172">125</text><text x="399" y="172">68</text><text x="557" y="172">72</text><text x="753" y="172">101</text><text x="970" y="172">91</text><text x="1116" y="172">38</text>
+    </g>
+    <g font-size="13" fill="#f6f9fc">
+      <text x="40" y="224" font-weight="700">none needed</text>
+      <text x="40" y="242" fill="#a9bdd0">libraries, perf mods, tooling</text>
+      <text x="322" y="224" font-weight="700">data</text>
+      <text x="322" y="242" fill="#a9bdd0">no code</text>
+      <text x="476" y="224" font-weight="700">logic</text>
+      <text x="476" y="242" fill="#a9bdd0">callbacks, events</text>
+      <text x="639" y="224" font-weight="700">machines</text>
+      <text x="639" y="242" fill="#a9bdd0">block entities, menus</text>
+      <text x="867" y="224" font-weight="700">deep</text>
+      <text x="867" y="242" fill="#a9bdd0">entities, renderers</text>
+      <text x="1073" y="224" font-weight="700">client</text>
+      <text x="1073" y="242" fill="#a9bdd0">UI, HUD</text>
+    </g>
+    <path d="M 476 262 L 476 272 L 1160 272 L 1160 262" fill="none" stroke="#f0a35e"/>
+    <text x="818" y="294" fill="#f0a35e" font-size="14" font-weight="700" text-anchor="middle">302 need code ported: the plan is one AI agent per mod</text>
+
+    <line x1="40" y1="324" x2="1160" y2="324" stroke="#2a3f58"/>
+    <text x="40" y="358" fill="#f6f9fc" font-size="17" font-weight="700">What runs today</text>
+
+    <rect x="40" y="374" width="350" height="140" rx="12" fill="#3a2a16" stroke="#f0a35e"/>
+    <text x="60" y="404" fill="#f0a35e" font-size="15" font-weight="700">Fabric / NeoForge / Forge jars</text>
+    <text x="60" y="430" fill="#f6f9fc" font-size="14">Don't run. No JVM at run time.</text>
+    <text x="60" y="456" fill="#a9bdd0" font-size="13">A Java bridge was decided on 9 Nov</text>
+    <text x="60" y="476" fill="#a9bdd0" font-size="13">(optional, off by default). No code</text>
+    <text x="60" y="496" fill="#a9bdd0" font-size="13">for it exists on main yet.</text>
+
+    <rect x="410" y="374" width="750" height="140" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="430" y="404" fill="#f6f9fc" font-size="15" font-weight="700">Horizon's own .hmod format</text>
+    <text x="430" y="432" fill="#4caf7d" font-size="14" font-weight="700">Content</text>
+    <text x="550" y="432" fill="#a9bdd0" font-size="13">data and assets only. The launcher can port these from Java mods today.</text>
+    <text x="430" y="460" fill="#f0a35e" font-size="14" font-weight="700">Native</text>
+    <text x="550" y="460" fill="#a9bdd0" font-size="13">Rust, compiled on your machine. Full speed, not sandboxed, trust prompt.</text>
+    <text x="430" y="488" fill="#6cb6ff" font-size="14" font-weight="700">WebAssembly</text>
+    <text x="550" y="488" fill="#a9bdd0" font-size="13">same Rust API as mod.wasm, sandboxed with time and memory limits.</text>
+
+    <text x="40" y="556" fill="#a9bdd0" font-size="13">Sources: Horizon docs/modpacks.md (ATM10 inventory), issue #13914 (Java bridge decision) and the modding book, read 2026-12-19.</text>
+    <text x="40" y="576" fill="#6f8aa3" font-size="12">Official mods so far: FPS counter, keystrokes, zoom, minimap, recipes panel, coordinates HUD.</text>
+  </g>
+</svg>
