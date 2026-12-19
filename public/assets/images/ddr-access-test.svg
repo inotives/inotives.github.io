@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">What DuckDB 2.0.1 allowed in my access-control test</title>
+  <desc id="desc">Results grid from a test I ran with DuckDB 2.0.1 in Python, across four connection modes: default read-write, hardened read-write with enable_external_access false and lock_configuration true, read_only, and a Quack client holding the server token. CREATE USER, CREATE ROLE, GRANT and CREATE POLICY are syntax errors in every mode. Reading /etc/hosts with read_csv: allowed by default, blocked when hardened, not tested in read_only or Quack. Attaching another database file: allowed by default, blocked when hardened. Changing a security setting back: allowed by default, blocked once locked. Deleting rows from a table: allowed by default, allowed when hardened, blocked in read_only, allowed for the Quack client. A second process opening the file while a writer has it open: blocked, even in read_only mode. The only permission DuckDB has is read-only or read-write on the whole database.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">I tried to lock down DuckDB 2.0.1. Here's what got through.</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Python client, one local database file. Green means the statement ran; orange means DuckDB refused it.</text>
+
+    <g fill="#6f8aa3" font-size="13" font-weight="700" text-anchor="middle">
+      <text x="560" y="130">Default</text>
+      <text x="740" y="122">Hardened</text>
+      <text x="740" y="138" font-weight="400" font-size="11">no external access, locked config</text>
+      <text x="910" y="130">read_only</text>
+      <text x="1070" y="122">Quack client</text>
+      <text x="1070" y="138" font-weight="400" font-size="11">with the server token</text>
+    </g>
+
+    <g font-size="15" fill="#f6f9fc">
+      <text x="56" y="184">CREATE USER / ROLE, GRANT, CREATE POLICY</text>
+      <text x="56" y="238">read_csv('/etc/hosts')</text>
+      <text x="56" y="292">ATTACH another database file</text>
+      <text x="56" y="346">Turn a security setting back on</text>
+      <text x="56" y="400">DELETE FROM customers</text>
+      <text x="56" y="454">Second process opens the file</text>
+    </g>
+    <g fill="#6f8aa3" font-size="12">
+      <text x="56" y="202">no such statements: parser error</text>
+      <text x="56" y="472">while one writer holds it, even read_only</text>
+    </g>
+    <g stroke="#2a3f58">
+      <line x1="40" y1="212" x2="1160" y2="212"/><line x1="40" y1="266" x2="1160" y2="266"/><line x1="40" y1="320" x2="1160" y2="320"/><line x1="40" y1="374" x2="1160" y2="374"/><line x1="40" y1="428" x2="1160" y2="428"/><line x1="40" y1="484" x2="1160" y2="484"/>
+    </g>
+
+    <g font-size="13" font-weight="700" text-anchor="middle">
+      <rect x="490" y="164" width="660" height="30" rx="6" fill="#4a2f1c"/>
+      <text x="820" y="184" fill="#f0a35e">syntax error everywhere: DuckDB has no users, roles or grants</text>
+
+      <rect x="500" y="220" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="560" y="240" fill="#4caf7d">runs</text>
+      <rect x="680" y="220" width="120" height="30" rx="6" fill="#4a2f1c"/><text x="740" y="240" fill="#f0a35e">blocked</text>
+      <text x="910" y="240" fill="#6f8aa3" font-weight="400">not tested</text>
+      <text x="1070" y="240" fill="#6f8aa3" font-weight="400">not tested</text>
+
+      <rect x="500" y="274" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="560" y="294" fill="#4caf7d">runs</text>
+      <rect x="680" y="274" width="120" height="30" rx="6" fill="#4a2f1c"/><text x="740" y="294" fill="#f0a35e">blocked</text>
+      <text x="910" y="294" fill="#6f8aa3" font-weight="400">not tested</text>
+      <text x="1070" y="294" fill="#6f8aa3" font-weight="400">not tested</text>
+
+      <rect x="500" y="328" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="560" y="348" fill="#4caf7d">runs</text>
+      <rect x="680" y="328" width="120" height="30" rx="6" fill="#4a2f1c"/><text x="740" y="348" fill="#f0a35e">blocked</text>
+      <text x="910" y="348" fill="#6f8aa3" font-weight="400">not tested</text>
+      <text x="1070" y="348" fill="#6f8aa3" font-weight="400">not tested</text>
+
+      <rect x="500" y="382" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="560" y="402" fill="#4caf7d">runs</text>
+      <rect x="680" y="382" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="740" y="402" fill="#4caf7d">runs</text>
+      <rect x="850" y="382" width="120" height="30" rx="6" fill="#4a2f1c"/><text x="910" y="402" fill="#f0a35e">blocked</text>
+      <rect x="1010" y="382" width="120" height="30" rx="6" fill="#1c3a2c"/><text x="1070" y="402" fill="#4caf7d">runs</text>
+
+      <rect x="490" y="436" width="660" height="30" rx="6" fill="#4a2f1c"/>
+      <text x="820" y="456" fill="#f0a35e">"Could not set lock on file": one process owns a database file</text>
+    </g>
+
+    <rect x="40" y="506" width="1120" height="66" rx="12" fill="#13314d" stroke="#6cb6ff"/>
+    <text x="60" y="534" fill="#f6f9fc" font-size="16" font-weight="700">The only permission DuckDB has: read-only or read-write, on the whole database.</text>
+    <text x="60" y="558" fill="#a9bdd0" font-size="14">Hardening stops the session reaching outside the file. It doesn't limit what the session does inside it.</text>
+
+    <text x="40" y="610" fill="#a9bdd0" font-size="13">My test, DuckDB 2.0.1 Python package on macOS, December 2026. Quack's default authorization hook accepts every query from a valid token.</text>
+  </g>
+</svg>

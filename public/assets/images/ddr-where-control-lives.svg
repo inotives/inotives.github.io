@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Where access control lives when the engine has none</title>
+  <desc id="desc">Diagram of five places teams put access control around DuckDB, from closest to the engine to furthest. One: the file. One database file per tenant or per user, protected by operating-system or object-storage permissions; BoxHero gives each tenant a file of about 5 MB in Cloudflare R2. Two: the process. One DuckDB process per job or tenant, started with external access disabled and configuration locked, on ephemeral compute; Okta runs thousands of short-lived instances on AWS Lambda, Atlan one isolated instance per tenant. Three: the catalog. DuckLake permissions come from the catalog database's grants plus storage path policies; Iceberg REST catalogs authenticate with OAuth2 and can vend credentials. Four: the service in front. MotherDuck adds roles, shares, secure views with row and column filters, and read-scaling tokens on read replicas; Quack offers pluggable authentication and authorization hooks, open by default. Five: the platform. Athena on DuckDB keeps AWS identity and permissions around the engine. The engine stays a library; the boundary moves outward.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">No RBAC in the engine, so the boundary moves outward</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Five places teams put access control around DuckDB, from closest to the engine to furthest.</text>
+
+    <rect x="40" y="116" width="1120" height="90" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="116" width="6" height="90" rx="3" fill="#f0a35e"/>
+    <text x="64" y="150" fill="#f0a35e" font-size="18" font-weight="700">1. The file</text>
+    <text x="64" y="174" fill="#a9bdd0" font-size="13">OS or bucket permissions</text>
+    <text x="330" y="150" fill="#f6f9fc" font-size="15">One database file per tenant or user. Whoever can read the file can read everything in it.</text>
+    <text x="330" y="176" fill="#a9bdd0" font-size="13">BoxHero: ~5 MB DuckDB file per tenant in R2, queried by an LLM agent in the browser.</text>
+
+    <rect x="40" y="216" width="1120" height="90" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="216" width="6" height="90" rx="3" fill="#c9a2ff"/>
+    <text x="64" y="250" fill="#c9a2ff" font-size="18" font-weight="700">2. The process</text>
+    <text x="64" y="274" fill="#a9bdd0" font-size="13">sandbox settings, short life</text>
+    <text x="330" y="250" fill="#f6f9fc" font-size="15">One locked-down process per job or tenant, thrown away after. No shared server to break into.</text>
+    <text x="330" y="276" fill="#a9bdd0" font-size="13">Okta: thousands of DuckDB instances on Lambda. Atlan: one isolated instance per tenant.</text>
+
+    <rect x="40" y="316" width="1120" height="90" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="316" width="6" height="90" rx="3" fill="#6cb6ff"/>
+    <text x="64" y="350" fill="#6cb6ff" font-size="18" font-weight="700">3. The catalog</text>
+    <text x="64" y="374" fill="#a9bdd0" font-size="13">grants + storage policies</text>
+    <text x="330" y="350" fill="#f6f9fc" font-size="15">DuckLake: Postgres grants on the catalog plus S3 path policies. Iceberg REST: OAuth2, vended credentials.</text>
+    <text x="330" y="376" fill="#a9bdd0" font-size="13">DuckLake's docs: access control "is not per se a feature of DuckLake", and writers must be trusted.</text>
+
+    <rect x="40" y="416" width="1120" height="90" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="416" width="6" height="90" rx="3" fill="#4caf7d"/>
+    <text x="64" y="450" fill="#4caf7d" font-size="18" font-weight="700">4. The service</text>
+    <text x="64" y="474" fill="#a9bdd0" font-size="13">a server in front</text>
+    <text x="330" y="450" fill="#f6f9fc" font-size="15">MotherDuck: roles, shares, secure views with row and column filters, read-only replicas for agents.</text>
+    <text x="330" y="476" fill="#a9bdd0" font-size="13">Quack: a token plus pluggable auth hooks; the default authorization says yes to everything.</text>
+
+    <rect x="40" y="516" width="1120" height="90" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <rect x="40" y="516" width="6" height="90" rx="3" fill="#f6c453"/>
+    <text x="64" y="550" fill="#f6c453" font-size="18" font-weight="700">5. The platform</text>
+    <text x="64" y="574" fill="#a9bdd0" font-size="13">cloud identity</text>
+    <text x="330" y="550" fill="#f6f9fc" font-size="15">Athena on DuckDB (preview): AWS identity and permissions wrap the engine.</text>
+    <text x="330" y="576" fill="#a9bdd0" font-size="13">The engine you can't secure becomes the engine inside a service you already secure.</text>
+
+    <text x="40" y="636" fill="#a9bdd0" font-size="13">Sources: BoxHero engineering blog (May 2026); Okta Data Council 2024 talk; Atlan on duckdb.org (Dec 2026); DuckLake, MotherDuck, Quack and Athena docs.</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Most warehouse queries fit on one machine</title>
+  <desc id="desc">Log-scale bar chart of memory used per query across the Amazon Redshift fleet, from the VLDB 2024 paper Why TPC Is Not Enough. Median 0.6 GB; 90th percentile 3.6 GB; 99th percentile 21.4 GB; 99.9th percentile 250.6 GB. Reference lines: a 2012 MacBook Pro with 16 GB of RAM, which DuckDB used to run TPC-H at scale factor 1000 in 2025, and one AWS i8g.48xlarge instance with 1.5 TB of RAM, which ran TPC-H at scale factor 100,000. Footnotes from the same paper: median query runtime 100 ms; 98% of tables have under a billion rows. From MotherDuck's analysis of the Redset data: 0.03% of queries scan more than 10 TB.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">The median warehouse query needs 0.6 GB of memory</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Memory per query across the Amazon Redshift fleet, log scale. Even the 99.9th percentile fits on one big machine.</text>
+
+    <g stroke="#2a3f58" stroke-dasharray="3 4">
+      <line x1="330" y1="120" x2="330" y2="390" stroke-dasharray="0"/>
+      <line x1="480" y1="120" x2="480" y2="390"/>
+      <line x1="630" y1="120" x2="630" y2="390"/>
+      <line x1="780" y1="120" x2="780" y2="390"/>
+      <line x1="930" y1="120" x2="930" y2="390"/>
+      <line x1="1080" y1="120" x2="1080" y2="390"/>
+    </g>
+    <g fill="#6f8aa3" font-size="12" text-anchor="middle">
+      <text x="330" y="410">0.1 GB</text><text x="480" y="410">1 GB</text><text x="630" y="410">10 GB</text><text x="780" y="410">100 GB</text><text x="930" y="410">1 TB</text><text x="1080" y="410">10 TB</text>
+    </g>
+
+    <g font-size="15" fill="#f6f9fc" text-anchor="end">
+      <text x="310" y="161">Median query</text>
+      <text x="310" y="221">90th percentile</text>
+      <text x="310" y="281">99th percentile</text>
+      <text x="310" y="341">99.9th percentile</text>
+    </g>
+    <rect x="330" y="142" width="117" height="28" rx="4" fill="#f0a35e"/>
+    <rect x="330" y="202" width="233" height="28" rx="4" fill="#f0a35e"/>
+    <rect x="330" y="262" width="350" height="28" rx="4" fill="#f0a35e"/>
+    <rect x="330" y="322" width="510" height="28" rx="4" fill="#f0a35e"/>
+    <g fill="#f6f9fc" font-size="14" font-weight="700">
+      <text x="457" y="161">0.6 GB</text>
+      <text x="573" y="221">3.6 GB</text>
+      <text x="690" y="281">21.4 GB</text>
+      <text x="850" y="341">250.6 GB</text>
+    </g>
+
+    <line x1="661" y1="124" x2="661" y2="384" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="667" y="136" fill="#6cb6ff" font-size="12">16 GB: 2012 MacBook Pro</text>
+    <line x1="958" y1="124" x2="958" y2="384" stroke="#6cb6ff" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="964" y="136" fill="#6cb6ff" font-size="12">1.5 TB: one i8g.48xlarge</text>
+
+    <rect x="40" y="440" width="1120" height="84" rx="12" fill="#16263a" stroke="#2a4361"/>
+    <text x="64" y="476" fill="#f6f9fc" font-size="22" font-weight="700">100 ms</text>
+    <text x="64" y="500" fill="#a9bdd0" font-size="13">median query runtime</text>
+    <text x="400" y="476" fill="#f6f9fc" font-size="22" font-weight="700">98%</text>
+    <text x="400" y="500" fill="#a9bdd0" font-size="13">of tables have under 1 billion rows</text>
+    <text x="760" y="476" fill="#f6f9fc" font-size="22" font-weight="700">0.03%</text>
+    <text x="760" y="500" fill="#a9bdd0" font-size="13">of queries scan more than 10 TB (MotherDuck)</text>
+
+    <text x="40" y="558" fill="#a9bdd0" font-size="13">Sources: van Renen et al., "Why TPC Is Not Enough: An Analysis of the Amazon Redshift Fleet", PVLDB 17(11), 2024, Table 6; MotherDuck,</text>
+    <text x="40" y="578" fill="#a9bdd0" font-size="13">"Redshift Files: The Hunt for Big Data" (Redset); DuckDB, "The Lost Decade of Small Data?" (2025) and 1.4 LTS benchmark post (2025).</text>
+  </g>
+</svg>

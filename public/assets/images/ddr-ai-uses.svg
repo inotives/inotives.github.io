@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Five ways DuckDB shows up in AI work, and how mature each is</title>
+  <desc id="desc">Table of five AI uses of DuckDB with a maturity label. Agent's analytics tool: MotherDuck's MCP server, read-only by default; DuckDB's official Claude Code skills, September 2026; the dux desktop app with a local Qwen model, December 2026; Athena on DuckDB lists agentic querying. Common. Per-tenant agent sandbox: BoxHero gives each tenant a 5 MB DuckDB file in R2 and lets an LLM agent query it in the browser for about one cent per request. Growing. Dataset exploration: hf:// paths read Hugging Face datasets directly; the Hub's SQL Console runs DuckDB-WASM in the browser. Common. Eval and trace analysis: UK AISI's Inspect loads eval logs into DuckDB; MotherDuck's guide queries OpenTelemetry GenAI spans with SQL. Growing. Vector and text search: vss extension with HNSW is experimental, in-memory unless you enable experimental persistence, not recommended for production; full-text search uses BM25 and doesn't update automatically. Prototype only. Labels are my judgement.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">DuckDB in AI work: the agent's SQL engine, not the vector store</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Five uses I found with public evidence. Maturity labels are my judgement.</text>
+    <g fill="#6f8aa3" font-size="13" font-weight="700">
+      <text x="58" y="126">Use</text><text x="330" y="126">Evidence</text><text x="1000" y="126">Maturity</text>
+    </g>
+
+    <rect x="40" y="138" width="1120" height="88" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="172" fill="#f6f9fc" font-size="16" font-weight="700">Agent's analytics tool</text>
+    <text x="58" y="194" fill="#a9bdd0" font-size="12">agent writes SQL, DuckDB runs it</text>
+    <text x="330" y="168" fill="#a9bdd0" font-size="13">MotherDuck MCP server (read-only by default); DuckDB's official Claude Code</text>
+    <text x="330" y="188" fill="#a9bdd0" font-size="13">skills (Sep 2026); dux app with a local Qwen model (Dec 2026); Athena on DuckDB</text>
+    <text x="330" y="208" fill="#a9bdd0" font-size="13">lists "agentic querying". Hex uses it as a cache so agent queries don't hit the warehouse.</text>
+    <rect x="1000" y="164" width="130" height="30" rx="15" fill="#1c3a2c"/><text x="1065" y="184" fill="#4caf7d" font-size="13" font-weight="700" text-anchor="middle">common</text>
+
+    <rect x="40" y="234" width="1120" height="88" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="268" fill="#f6f9fc" font-size="16" font-weight="700">Per-tenant agent sandbox</text>
+    <text x="58" y="290" fill="#a9bdd0" font-size="12">one file per customer</text>
+    <text x="330" y="264" fill="#a9bdd0" font-size="13">BoxHero: a ~5 MB DuckDB file per tenant in Cloudflare R2, queried in the browser by an</text>
+    <text x="330" y="284" fill="#a9bdd0" font-size="13">LLM agent with run_sql, inspect_sql and ask_user tools, about $0.01 per request.</text>
+    <text x="330" y="304" fill="#f6f9fc" font-size="13">"tenant isolation a property of the file, not the runtime"</text>
+    <rect x="1000" y="260" width="130" height="30" rx="15" fill="#3a3216"/><text x="1065" y="280" fill="#f6c453" font-size="13" font-weight="700" text-anchor="middle">growing</text>
+
+    <rect x="40" y="330" width="1120" height="88" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="364" fill="#f6f9fc" font-size="16" font-weight="700">Dataset exploration</text>
+    <text x="58" y="386" fill="#a9bdd0" font-size="12">before training or eval</text>
+    <text x="330" y="360" fill="#a9bdd0" font-size="13">hf:// paths read Hugging Face datasets straight from SQL. The Hub's SQL Console runs</text>
+    <text x="330" y="380" fill="#a9bdd0" font-size="13">DuckDB-WASM in the browser, including a train/test leakage check. The Dataset</text>
+    <text x="330" y="400" fill="#a9bdd0" font-size="13">Viewer's search uses DuckDB's full-text index.</text>
+    <rect x="1000" y="356" width="130" height="30" rx="15" fill="#1c3a2c"/><text x="1065" y="376" fill="#4caf7d" font-size="13" font-weight="700" text-anchor="middle">common</text>
+
+    <rect x="40" y="426" width="1120" height="88" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="460" fill="#f6f9fc" font-size="16" font-weight="700">Eval and trace analysis</text>
+    <text x="58" y="482" fill="#a9bdd0" font-size="12">what did the agent do?</text>
+    <text x="330" y="456" fill="#a9bdd0" font-size="13">UK AISI's Inspect loads eval logs into DuckDB. MotherDuck's agent observability guide</text>
+    <text x="330" y="476" fill="#a9bdd0" font-size="13">queries OpenTelemetry GenAI spans joined with business data in SQL.</text>
+    <rect x="1000" y="452" width="130" height="30" rx="15" fill="#3a3216"/><text x="1065" y="472" fill="#f6c453" font-size="13" font-weight="700" text-anchor="middle">growing</text>
+
+    <rect x="40" y="522" width="1120" height="88" rx="10" fill="#16263a" stroke="#2a4361"/>
+    <text x="58" y="556" fill="#f6f9fc" font-size="16" font-weight="700">Vector and text search</text>
+    <text x="58" y="578" fill="#a9bdd0" font-size="12">RAG retrieval</text>
+    <text x="330" y="552" fill="#a9bdd0" font-size="13">vss (HNSW) is "an experimental extension": in-memory unless you enable experimental</text>
+    <text x="330" y="572" fill="#a9bdd0" font-size="13">persistence, which the docs say not to use in production. FTS indexes don't update by</text>
+    <text x="330" y="592" fill="#a9bdd0" font-size="13">default. Reading Lance files from DuckDB is the more serious route.</text>
+    <rect x="1000" y="548" width="130" height="30" rx="15" fill="#4a2f1c"/><text x="1065" y="568" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">prototype</text>
+
+    <text x="40" y="640" fill="#a9bdd0" font-size="13">Sources: MotherDuck MCP docs; duckdb.org (skills, dux, vss, FTS, Lance); BoxHero blog; Hugging Face docs; Inspect docs; AWS Athena docs; The New Stack (Hex).</text>
+  </g>
+</svg>
