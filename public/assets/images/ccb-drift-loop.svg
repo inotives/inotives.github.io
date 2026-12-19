@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">How claude-code-best-practice keeps its docs current</title>
+  <desc id="desc">One drift-check run, left to right. One: a scheduled cloud routine fires each morning, one per document, about an hour apart. Two: two research agents run in parallel, a dedicated read-only agent and the built-in claude-code-guide agent, each reading the official docs page, the CLI reference and the Claude Code CHANGELOG, and each giving every finding a confidence from 0 to 1. Three: the run executes every rule in an append-only verification checklist (32 rules for the settings doc, 18 for subagents), each rule with the date it was added and the past miss that created it. Four: it reads the last 25 changelog entries and tags each finding NEW, RECURRING with the date first seen, or RESOLVED. Five: small fixes are applied automatically, structural changes are held for a human, and the run commits the doc update and a dated changelog entry. A loop arrow from step five back to step three: a miss that no rule caught becomes a new checklist rule. Rules can be added but never removed or weakened.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="none" stroke="#90adc2" stroke-width="1.7"/></marker>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="45" y="56" fill="#f6f9fc" font-size="28" font-weight="700">One drift-check run</text>
+    <text x="45" y="85" fill="#a9bdd0" font-size="16">Each tracked doc has its own command and research agent. The checklist is the part that learns.</text>
+
+    <rect x="40" y="120" width="190" height="300" rx="12" fill="#a9bdd0" fill-opacity="0.06" stroke="#a9bdd0" stroke-width="1.5"/>
+    <text x="135" y="150" fill="#6f8aa3" font-size="13" text-anchor="middle">1 · trigger</text>
+    <text x="135" y="190" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">cloud routine</text>
+    <text x="135" y="228" fill="#a9bdd0" font-size="13" text-anchor="middle">every morning,</text>
+    <text x="135" y="246" fill="#a9bdd0" font-size="13" text-anchor="middle">one per doc,</text>
+    <text x="135" y="264" fill="#a9bdd0" font-size="13" text-anchor="middle">about an hour apart</text>
+    <text x="135" y="306" fill="#a9bdd0" font-size="13" text-anchor="middle">not CI: the repo's</text>
+    <text x="135" y="324" fill="#a9bdd0" font-size="13" text-anchor="middle">.github/ has only</text>
+    <text x="135" y="342" fill="#a9bdd0" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">FUNDING.yml</text>
+
+    <line x1="232" y1="270" x2="256" y2="270" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+
+    <rect x="260" y="120" width="210" height="300" rx="12" fill="#6cb6ff" fill-opacity="0.08" stroke="#6cb6ff" stroke-width="1.5"/>
+    <text x="365" y="150" fill="#6f8aa3" font-size="13" text-anchor="middle">2 · research, in parallel</text>
+    <rect x="278" y="168" width="174" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.12"/>
+    <text x="365" y="188" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle">dedicated agent</text>
+    <text x="365" y="206" fill="#a9bdd0" font-size="12" text-anchor="middle">read-only, one per doc</text>
+    <rect x="278" y="226" width="174" height="48" rx="8" fill="#6cb6ff" fill-opacity="0.12"/>
+    <text x="365" y="246" fill="#f6f9fc" font-size="14" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">claude-code-guide</text>
+    <text x="365" y="264" fill="#a9bdd0" font-size="12" text-anchor="middle">second opinion</text>
+    <text x="365" y="304" fill="#a9bdd0" font-size="13" text-anchor="middle">both read: official docs,</text>
+    <text x="365" y="322" fill="#a9bdd0" font-size="13" text-anchor="middle">CLI reference, CHANGELOG</text>
+    <text x="365" y="358" fill="#a9bdd0" font-size="13" text-anchor="middle">confidence 0–1 per finding;</text>
+    <text x="365" y="376" fill="#a9bdd0" font-size="13" text-anchor="middle">disagreements surfaced</text>
+
+    <line x1="472" y1="270" x2="496" y2="270" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+
+    <rect x="500" y="120" width="210" height="300" rx="12" fill="#f0a35e" fill-opacity="0.10" stroke="#f0a35e" stroke-width="2"/>
+    <text x="605" y="150" fill="#6f8aa3" font-size="13" text-anchor="middle">3 · run every checklist rule</text>
+    <text x="605" y="190" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">append-only checklist</text>
+    <text x="605" y="228" fill="#a9bdd0" font-size="13" text-anchor="middle">settings doc: 32 rules</text>
+    <text x="605" y="246" fill="#a9bdd0" font-size="13" text-anchor="middle">subagents doc: 18 rules</text>
+    <text x="605" y="284" fill="#a9bdd0" font-size="13" text-anchor="middle">each rule: depth, source,</text>
+    <text x="605" y="302" fill="#a9bdd0" font-size="13" text-anchor="middle">date added, and the</text>
+    <text x="605" y="320" fill="#f0a35e" font-size="13" text-anchor="middle">past miss that created it</text>
+    <text x="605" y="358" fill="#a9bdd0" font-size="13" text-anchor="middle">rules can be added,</text>
+    <text x="605" y="376" fill="#a9bdd0" font-size="13" text-anchor="middle">never removed or weakened</text>
+
+    <line x1="712" y1="270" x2="736" y2="270" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+
+    <rect x="740" y="120" width="190" height="300" rx="12" fill="#c9a2ff" fill-opacity="0.08" stroke="#c9a2ff" stroke-width="1.5"/>
+    <text x="835" y="150" fill="#6f8aa3" font-size="13" text-anchor="middle">4 · compare with history</text>
+    <text x="835" y="190" fill="#f6f9fc" font-size="16" font-weight="700" text-anchor="middle">last 25 runs</text>
+    <text x="835" y="232" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">NEW</text>
+    <text x="835" y="254" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">RECURRING + date</text>
+    <text x="835" y="276" fill="#f6f9fc" font-size="13" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">RESOLVED</text>
+    <text x="835" y="318" fill="#a9bdd0" font-size="13" text-anchor="middle">a run that starts with</text>
+    <text x="835" y="336" fill="#a9bdd0" font-size="13" text-anchor="middle">no memory still knows</text>
+    <text x="835" y="354" fill="#a9bdd0" font-size="13" text-anchor="middle">what it saw last week</text>
+
+    <line x1="932" y1="270" x2="956" y2="270" stroke="#90adc2" stroke-width="1.7" marker-end="url(#a)"/>
+
+    <rect x="960" y="120" width="200" height="300" rx="12" fill="#a9bdd0" fill-opacity="0.06" stroke="#a9bdd0" stroke-width="1.5"/>
+    <text x="1060" y="150" fill="#6f8aa3" font-size="13" text-anchor="middle">5 · act and record</text>
+    <text x="1060" y="190" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">small fixes: applied</text>
+    <text x="1060" y="214" fill="#f6f9fc" font-size="15" font-weight="700" text-anchor="middle">structural: ON HOLD</text>
+    <text x="1060" y="254" fill="#a9bdd0" font-size="13" text-anchor="middle">commit 1: the doc and</text>
+    <text x="1060" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">its "Last Updated" badge</text>
+    <text x="1060" y="300" fill="#a9bdd0" font-size="13" text-anchor="middle">commit 2: a dated</text>
+    <text x="1060" y="318" fill="#a9bdd0" font-size="13" text-anchor="middle">changelog entry</text>
+    <text x="1060" y="356" fill="#a9bdd0" font-size="13" text-anchor="middle">links checked every run</text>
+
+    <path d="M1060 422 V490 H605 V430" fill="none" stroke="#f0a35e" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+    <text x="832" y="514" fill="#f0a35e" font-size="14" text-anchor="middle">a miss no rule caught becomes a new rule</text>
+
+    <text x="45" y="568" fill="#6f8aa3" font-size="13">Source: .claude/commands/workflows/best-practice/workflow-claude-settings.md and changelog/ in shanraisshan/claude-code-best-practice.</text>
+    <text x="45" y="590" fill="#6f8aa3" font-size="13">Routine schedule inferred from commit times; the routine prompts themselves live on claude.ai, not in the repo.</text>
+  </g>
+</svg>
