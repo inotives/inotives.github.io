@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Where Rattle's proof starts and stops, from source code to the processor</title>
+  <desc id="desc">A pipeline of six stages. Rattle source code is lowered to MIR by the front end, which is trusted, not proved. On MIR, each function's contracts become proof obligations that the AnTT checker proves. The verified O3 backend is proved to preserve MIR's meaning down to the x86-64 executable's bytes. Those bytes are reasoned about against a formal model of x86 and Linux 6.18, which is tested against real systems but not proved to match them. The real processor and kernel are assumed to have no bugs. Also trusted: AnTT's kernel, elaborator and cache, the standard library's contracts, Bazel and its caches, and the rattle executable itself, which links AnTT and musl.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8aa3"/></marker>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">Rattle's proof covers the middle of the pipeline</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Contracts are proved on MIR, then carried down to the executable's bytes. Both ends of the chain are trusted or tested.</text>
+
+    <!-- legend -->
+    <rect x="40" y="114" width="16" height="16" rx="3" fill="#6cb6ff"/>
+    <text x="64" y="127" fill="#a9bdd0" font-size="14">proved by the checker</text>
+    <rect x="240" y="114" width="16" height="16" rx="3" fill="#f0a35e"/>
+    <text x="264" y="127" fill="#a9bdd0" font-size="14">trusted, not proved</text>
+    <rect x="430" y="114" width="16" height="16" rx="3" fill="#c9a2ff"/>
+    <text x="454" y="127" fill="#a9bdd0" font-size="14">tested or assumed</text>
+
+    <!-- stage boxes: 6 x 170 wide, gap 26 -->
+    <g font-size="15">
+      <rect x="40" y="170" width="160" height="150" rx="12" fill="#1b2d44" stroke="#2a3f58"/>
+      <text x="120" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">Rattle source</text>
+      <text x="120" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">Rust-like code</text>
+      <text x="120" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">+ requires / ensures</text>
+      <text x="120" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">written in AnTT</text>
+
+      <rect x="232" y="170" width="160" height="150" rx="12" fill="#2b2418" stroke="#f0a35e" stroke-width="2"/>
+      <text x="312" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">Front end</text>
+      <text x="312" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">lowers source to MIR</text>
+      <text x="312" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">surface language has</text>
+      <text x="312" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">no formal semantics</text>
+      <text x="312" y="302" fill="#f0a35e" font-size="13" font-weight="700" text-anchor="middle">TRUSTED</text>
+
+      <rect x="424" y="170" width="160" height="150" rx="12" fill="#152a40" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="504" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">MIR</text>
+      <text x="504" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">contracts become</text>
+      <text x="504" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">proof obligations,</text>
+      <text x="504" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">checked by AnTT</text>
+      <text x="504" y="302" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">PROVED</text>
+
+      <rect x="616" y="170" width="160" height="150" rx="12" fill="#152a40" stroke="#6cb6ff" stroke-width="2"/>
+      <text x="696" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">O3 backend</text>
+      <text x="696" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">proved to keep</text>
+      <text x="696" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">MIR's meaning</text>
+      <text x="696" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">(no foreign code)</text>
+      <text x="696" y="302" fill="#6cb6ff" font-size="13" font-weight="700" text-anchor="middle">PROVED</text>
+
+      <rect x="808" y="170" width="160" height="150" rx="12" fill="#1f1a33" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="888" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">x86 + Linux model</text>
+      <text x="888" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">executable bytes run</text>
+      <text x="888" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">on a formal model;</text>
+      <text x="888" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">match is tested</text>
+      <text x="888" y="302" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">TESTED</text>
+
+      <rect x="1000" y="170" width="160" height="150" rx="12" fill="#1f1a33" stroke="#c9a2ff" stroke-width="2"/>
+      <text x="1080" y="205" fill="#f6f9fc" font-weight="700" text-anchor="middle">Real machine</text>
+      <text x="1080" y="232" fill="#a9bdd0" font-size="13" text-anchor="middle">x86-64-v3 CPU,</text>
+      <text x="1080" y="252" fill="#a9bdd0" font-size="13" text-anchor="middle">Linux 6.18,</text>
+      <text x="1080" y="272" fill="#a9bdd0" font-size="13" text-anchor="middle">no debugger attached</text>
+      <text x="1080" y="302" fill="#c9a2ff" font-size="13" font-weight="700" text-anchor="middle">ASSUMED</text>
+    </g>
+    <g stroke="#6f8aa3" stroke-width="2" marker-end="url(#ar)">
+      <line x1="202" y1="245" x2="229" y2="245"/>
+      <line x1="394" y1="245" x2="421" y2="245"/>
+      <line x1="586" y1="245" x2="613" y2="245"/>
+      <line x1="778" y1="245" x2="805" y2="245"/>
+      <line x1="970" y1="245" x2="997" y2="245"/>
+    </g>
+
+    <!-- bracket over proved span -->
+    <path d="M424 350 V362 H776 V350" fill="none" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="600" y="386" fill="#6cb6ff" font-size="14" font-weight="600" text-anchor="middle">the part a verdict actually proves</text>
+
+    <!-- trusted tooling row -->
+    <rect x="40" y="414" width="1120" height="88" rx="12" fill="#2b2418" stroke="#f0a35e" stroke-opacity="0.6"/>
+    <text x="60" y="444" fill="#f0a35e" font-size="15" font-weight="700">Also trusted, under every stage</text>
+    <text x="60" y="470" fill="#a9bdd0" font-size="14">AnTT's kernel, elaborator and cache (new, written by AI agents in Dec 2026, not read line by line) · standard library contracts</text>
+    <text x="60" y="490" fill="#a9bdd0" font-size="14">Bazel, its rules and caches · the rattle executable, which links AnTT and musl and is not itself verified · contracts you write</text>
+
+    <text x="40" y="534" fill="#6f8aa3" font-size="12">Source: anthropics/rattle README and rattle/docs/THREAT_MODEL.md, initial release 17 December 2026.</text>
+  </g>
+</svg>
