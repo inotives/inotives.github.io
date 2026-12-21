@@ -13,7 +13,9 @@
   (Endgame, No Way Home, Multiverse of Madness, Deadpool & Wolverine, Avengers: Doomsday) are
   merges. Drag to pan, scroll or pinch to zoom the time axis, arrow keys to walk the log.
   The Heroes and Villains roster tabs list character cards (status, branch, powers, appearances);
-  a card opens a sheet with the story so far and links to each appearance on the graph.
+  a card opens a sheet with the story so far and links to each appearance on the graph. The Teams
+  tab groups them into teams and organisations, each with its background, appearances and where
+  it stands after Doomsday.
   Data hand-compiled in this file from released Marvel canon, including the ending of Avengers:
   Doomsday (premiered 14 Dec 2026, US release 18 Dec 2026) as published by 17 Dec 2026. Fates that
   sources dispute or leave out are marked unknown. No live fetch, nothing stored.
@@ -368,6 +370,7 @@ const HEROES = [
   ['T\u2019Challa','Black Panther','Chadwick Boseman','Earth-616','Wakanda','dead','Died of illness; Wakanda mourns, Shuri succeeds.'],
   ['Vision','Vision','Paul Bettany','Earth-616','Avengers','variant','Original killed by Thanos; White Vision carries his memories.'],
   ['Wanda Maximoff','Scarlet Witch','Elizabeth Olsen','Earth-616','Avengers','captured','Not dead under Wundagore after all, or not any more: Doom has her frozen.'],
+  ['Wong','Sorcerer Supreme','Benedict Wong','Earth-616','Mystic Arts','captured','Frozen in Doom\u2019s collection, next to Strange.'],
   ['Stephen Strange','Doctor Strange','Benedict Cumberbatch','Earth-616','Mystic Arts','captured','Frozen in Doom’s collection, next to Wong.'],
   ['Peter Parker','Spider-Man','Tom Holland','Earth-616','Avengers','captured','Frozen in Doom’s collection. On screen for about half a second.'],
   ['Bruce Banner','Hulk','Mark Ruffalo','Earth-616','Avengers','captured','Frozen in Doom’s collection.'],
@@ -472,6 +475,7 @@ const INFO = {
   'T’Challa': { p: 'Heart-shaped herb strength; vibranium nanite suit.', b: 'King of Wakanda who opened the country to the world. Died of an illness before Wakanda Forever, honouring Chadwick Boseman.', a: ['Captain America: Civil War', 'Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
   'Vision': { p: 'Synthezoid: flight, phasing, density control; once powered by the Mind Stone.', b: 'Built from Ultron’s body and killed by Thanos. S.W.O.R.D. rebuilt him as White Vision, who got his memories back in WandaVision and went looking for himself in VisionQuest.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'WandaVision', 'VisionQuest'] },
   'Wanda Maximoff': { p: 'Chaos magic: reality warping, telekinesis, mind control.', b: 'Became the Scarlet Witch through the Westview hex. Read the Darkhold, hunted America Chavez across the multiverse, then brought Mount Wundagore down on herself. Doomsday shows her among Doom’s captives without saying how she survived.', a: ['Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'WandaVision', 'Doctor Strange in the Multiverse of Madness', 'Avengers: Doomsday'] },
+  'Wong': { p: 'Mystic arts: sling rings, shields, binding spells.', b: 'Librarian of Kamar-Taj, then Sorcerer Supreme because Strange was dusted when the title came up. Pulled Abomination out of an underground fight club and kept an eye on She-Hulk.', a: ['Doctor Strange', 'Avengers: Infinity War', 'Avengers: Endgame', 'Shang-Chi', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness', 'She-Hulk', 'Avengers: Doomsday'] },
   'Stephen Strange': { p: 'Mystic arts, the Cloak of Levitation, and a third eye since the Darkhold.', b: 'Gave up the Time Stone for the one future in 14,000,605 that won. Caused an incursion in Multiverse of Madness and was recruited by Clea to fix it.', a: ['Doctor Strange', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness', 'Avengers: Doomsday'] },
   'Peter Parker': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Asked Strange to make the world forget he was Spider-Man; the spell wiped Peter from everyone’s memory. Brand New Day picks up with him starting over.', a: ['Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: Far From Home', 'Spider-Man: No Way Home', 'Spider-Man: Brand New Day', 'Avengers: Doomsday'] },
   'Bruce Banner': { p: 'Gamma-powered Hulk; as Smart Hulk, Banner’s mind in Hulk’s body.', b: 'Spent years on Sakaar as Hulk, then merged the two. Snapped everyone back in Endgame, which cost him an arm, and trained his cousin Jen.', a: ['The Incredible Hulk', 'The Avengers', 'Avengers: Age of Ultron', 'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'She-Hulk', 'Avengers: Doomsday'] },
@@ -525,6 +529,68 @@ const INFO = {
   'Peter Parker (Webb)': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Lost Gwen Stacy at the end of The Amazing Spider-Man 2 and stopped pulling punches. In No Way Home he got the save he missed.', a: ['The Amazing Spider-Man', 'The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
 };
 
+// Teams, groups and organisations. Members are character names from HEROES and VILLAINS; one
+// character can sit in more than one team (Doom's Fantastic Four is in both). Appearances are
+// commit titles. 'after' is where the team stands once Doomsday ends.
+const TEAMS = [
+  { id: 'avengers', name: 'Avengers', lane: 'earth-616', fate: 'Broken by Doom', base: 'Stark Tower, then the Avengers Compound, New York',
+    bg: 'Nick Fury\u2019s Avengers Initiative put six heroes together to stop Loki\u2019s Chitauri invasion of New York in 2012. Tony and Bruce built Ultron, and Sokovia fell. The Sokovia Accords split the team in Civil War, so Thanos found it divided and snapped away half of all life. Five years later the time heist undid the Snap, at the cost of Tony and Natasha. Steve retired and handed the shield to Sam, who spent Brave New World deciding to put the team back together.',
+    after: 'Doomsday breaks the team. Thor had Doom beaten, saw Tony\u2019s face under the mask, hesitated, and died for it. Scott Lang died destroying the 828 cannon from inside. Strange, Banner, Carol Danvers, Wanda and Peter Parker end up frozen in Doom\u2019s collection. Steve keeps his memories on Battleworld and fights in Doom\u2019s pits. Sam, Joaquin Torres and Shang-Chi are not seen after the collapse.',
+    members: ['Steve Rogers', 'Tony Stark', 'Thor Odinson', 'Bruce Banner', 'Natasha Romanoff', 'Clint Barton', 'Wanda Maximoff', 'Vision', 'Sam Wilson', 'Scott Lang', 'Peter Parker', 'Carol Danvers', 'Shang-Chi', 'Joaquin Torres', 'Monica Rambeau'],
+    a: ['The Avengers', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Captain America: Brave New World', 'Avengers: Doomsday', 'Avengers: Secret Wars'] },
+  { id: 'new-avengers', name: 'New Avengers', aka: 'Thunderbolts*', lane: 'earth-616', fate: 'Scattered',
+    base: 'Watchtower (the old Avengers Tower), New York',
+    bg: 'Valentina Allegra de Fontaine sent her deniable assets (Yelena, John Walker, Ghost and Taskmaster) to an O.X.E. vault to kill each other. Taskmaster died; the rest teamed up with Bucky and Alexei instead, and pulled Bob Reynolds out of the Void rather than fight him. Val held a press conference and announced them as the New Avengers, asterisk included.',
+    after: 'The New Avengers are on the cannon teams in Doomsday. Alexei helped set up the cannon on 828. Bob held the last two worlds apart until a Latverian witch shut him down through Xavier, and a witch also attacked Yelena while she was helping him. Bucky was taken in the attack on Latveria and frozen in Doom\u2019s collection. The film does not show where Yelena, Walker, Ghost, Alexei or Bob end up.',
+    members: ['Yelena Belova', 'Bucky Barnes', 'John Walker', 'Alexei Shostakov', 'Ava Starr', 'Bob Reynolds', 'Valentina Allegra de Fontaine'],
+    a: ['Thunderbolts*', 'Avengers: Doomsday'] },
+  { id: 'young-avengers', name: 'Young Avengers', aka: 'never formally assembled', lane: 'earth-616', fate: 'Fates unknown',
+    bg: 'The next generation, met one by one: Kate Bishop learned the bow from Clint in Hawkeye, Kamala Khan got her bangle in Ms. Marvel, and Cassie Lang built a Quantum Realm beacon in Quantumania. At the end of The Marvels, Kamala turns up at Kate\u2019s door to start recruiting.',
+    after: 'Kate, Kamala and Cassie are on the board in Doomsday, but the film does not follow them through the collapse. Cassie takes her father\u2019s last call before Scott dies in the cannon. All three are marked fate unknown.',
+    members: ['Kate Bishop', 'Kamala Khan', 'Cassie Lang'],
+    a: ['Hawkeye', 'Ms. Marvel', 'Ant-Man and the Wasp: Quantumania', 'The Marvels', 'Avengers: Doomsday'] },
+  { id: 'x-men', name: 'X-Men', lane: 'earth-10005', fate: 'Universe destroyed', base: 'Xavier\u2019s School for Gifted Youngsters, Westchester',
+    bg: 'Charles Xavier\u2019s mutants on Fox\u2019s Earth-10005, from X-Men (2000) to Dark Phoenix (2019). Days of Future Past rewrote the branch\u2019s own history and brought back characters The Last Stand had killed. Deadpool & Wolverine pulled 10005 into the MCU, saving it from being pruned. Doomsday brings back the original trilogy cast.',
+    after: 'Doom gave Earth-10005 a cannon to keep the incursions away, then turned it on 10005 and destroyed it. Cyclops stayed behind to hold off the Sentinels. Beast died at the cannon when Doom snapped his neck. Nightcrawler was stabbed and died on the X-Jet, and Mystique was lost in the rubble. Magneto and Gambit got out. A witch attacked Xavier while he was linked to Bob\u2019s mind, and sources disagree on whether he died. Logan was taken by Doom. The MCU\u2019s own X-Men are due in 2028.',
+    members: ['Charles Xavier', 'Erik Lehnsherr', 'Scott Summers', 'Hank McCoy', 'Kurt Wagner', 'Raven Darkholme', 'Remy LeBeau', 'Logan'],
+    a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: First Class', 'X-Men: Days of Future Past', 'X-Men: Apocalypse', 'Dark Phoenix', 'Deadpool & Wolverine', 'Avengers: Doomsday', 'X-Men (2028)'] },
+  { id: 'fantastic-four', name: 'Fantastic Four', lane: 'earth-828', fate: 'Serving Doom', base: 'The Baxter Building, New York (Earth-828)',
+    bg: 'A 1960s space flight on Earth-828 exposed Reed, Sue, Johnny and Ben to cosmic rays. They became the planet\u2019s celebrity heroes. In First Steps, Galactus came for Earth and for Sue and Reed\u2019s newborn son Franklin. The team, and the Silver Surfer turning on her master, sent him away. In the mid-credits scene, Doom is shown with Franklin.',
+    after: 'Reed asked Doom for help against the incursions, and the team joined the attack on Latveria. Sue nearly killed Doom before his witches froze her. On Battleworld all four have new memories: they are Doom\u2019s Fantastic Four now, with Reed standing by his throne.',
+    members: ['Reed Richards', 'Sue Storm', 'Johnny Storm', 'Ben Grimm'],
+    a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday', 'Avengers: Secret Wars'] },
+  { id: 'doom', name: 'Doom\u2019s court', aka: 'Latveria, then Battleworld', lane: 'earth-828', fate: 'Rules Battleworld', base: 'Castle Doom, Latveria; now Battleworld\u2019s throne',
+    bg: 'Victor von Doom rules Latveria on Earth-828, with Latverian witches who freeze his enemies and get into minds. He has Tony Stark\u2019s face. Kevin Feige says he is no Stark variant, but not every outlet agrees. He is first glimpsed in First Steps\u2019 mid-credits scene, holding baby Franklin Richards.',
+    after: 'Doom wins Doomsday. He killed Loki at the end of time to start the collapse, offered the last universes his cannons, and used one to destroy Earth-10005. As 616 and 828 collide, he sacrifices James Rogers and builds Battleworld from the wreckage. He rules it as God Emperor, with the Fantastic Four rewritten as his own, the frozen heroes kept in his collection and Steve Rogers in his fighting pits.',
+    members: ['Victor von Doom', 'Reed Richards', 'Sue Storm', 'Johnny Storm', 'Ben Grimm'],
+    a: ['The Fantastic Four: First Steps', 'Avengers: Doomsday', 'Avengers: Secret Wars'] },
+  { id: 'kamar-taj', name: 'Kamar-Taj', aka: 'Masters of the Mystic Arts', lane: 'earth-616', fate: 'Frozen by Doom', base: 'Kamar-Taj, Nepal; sanctums in New York, London and Hong Kong',
+    bg: 'The Ancient One\u2019s order of sorcerers, guarding Earth from mystical threats. She trained Stephen Strange, died fighting Kaecilius, and left the New York Sanctum to him. Strange gave up the Time Stone in Infinity War, and Wong became Sorcerer Supreme while Strange was dusted. Strange\u2019s spell in No Way Home cracked the multiverse open. In Multiverse of Madness he caused an incursion, and Clea recruited him to fix it.',
+    after: 'Doom has both of them. Strange and Wong are frozen side by side in his collection, so neither magic user is free when the worlds collide. The order\u2019s other masters are not seen.',
+    members: ['Stephen Strange', 'Wong'],
+    a: ['Doctor Strange', 'Avengers: Infinity War', 'Avengers: Endgame', 'Spider-Man: No Way Home', 'Doctor Strange in the Multiverse of Madness', 'She-Hulk', 'Avengers: Doomsday'] },
+  { id: 'wakanda', name: 'Wakanda', aka: 'the Black Panthers', lane: 'earth-616', fate: 'Leaderless', base: 'Birnin Zana, Wakanda',
+    bg: 'The vibranium nation that hid behind a hologram until T\u2019Challa opened it to the world in Black Panther. Its army held the line against Thanos\u2019 forces in Infinity War\u2019s final battle. After Chadwick Boseman\u2019s death the MCU let T\u2019Challa die of illness: Shuri took the heart-shaped herb and became Black Panther, fighting Namor\u2019s Talokan in Wakanda Forever. M\u2019Baku leads the country.',
+    after: 'M\u2019Baku joined the cannon teams; his fate is not shown. Shuri was taken in the attack on Latveria and frozen in Doom\u2019s collection. Wakanda went down with Earth-616, but Black Panther III is still on the slate for December 2028.',
+    members: ['T\u2019Challa', 'Shuri', 'M\u2019Baku'],
+    a: ['Captain America: Civil War', 'Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Panther: Wakanda Forever', 'Avengers: Doomsday', 'Black Panther III'] },
+  { id: 'spider-men', name: 'Spider-Men', aka: 'three Peters, three branches', lane: 'earth-616', fate: 'One frozen, one uncertain',
+    bg: 'Strange\u2019s broken spell in No Way Home pulled Tobey Maguire\u2019s Peter from Earth-96283 and Andrew Garfield\u2019s from Earth-120703 to stand with Tom Holland\u2019s. They cured the villains together. Andrew\u2019s Peter caught MJ, the save he missed with Gwen. To seal the multiverse again, the world forgot Holland\u2019s Peter, who starts over alone in Brand New Day.',
+    after: 'Holland\u2019s Peter is frozen in Doom\u2019s collection, on screen for about half a second. A Tobey Maguire Spider-Man dies in Doomsday\u2019s opening, but details point to a variant rather than the Raimi Peter. Garfield\u2019s Peter does not appear.',
+    members: ['Peter Parker', 'Peter Parker (Raimi)', 'Peter Parker (Webb)'],
+    a: ['Spider-Man', 'Spider-Man 2', 'Spider-Man 3', 'The Amazing Spider-Man', 'The Amazing Spider-Man 2', 'Spider-Man: Homecoming', 'Spider-Man: No Way Home', 'Spider-Man: Brand New Day'] },
+  { id: 'guardians', name: 'Guardians of the Galaxy', lane: 'earth-616', fate: 'Not in Doomsday', base: 'Knowhere',
+    bg: 'Thieves and killers who saved Xandar from Ronan in 2014, then from Peter Quill\u2019s father Ego. They lost Gamora to Thanos on Vormir and fought in the final battle of Endgame. A 2014 Gamora stayed behind with the Ravagers. Vol. 3 ended the original line-up: Quill went home to Earth, Nebula stayed to rebuild Knowhere, and Rocket now leads a new team.',
+    after: 'The Guardians sit out Doomsday. Their universe collapsed into Battleworld with everything else on 616, so where Rocket\u2019s team and Nebula end up is unknown.',
+    members: ['Rocket', 'Nebula', 'Gamora'],
+    a: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'Guardians of the Galaxy Vol. 3'] },
+  { id: 'tva', name: 'Time Variance Authority', aka: 'TVA', lane: 'pruned', fate: 'Destroyed', base: 'The end of time',
+    bg: 'The bureaucracy that pruned every branch from the Sacred Timeline on He Who Remains\u2019 orders. Mobius recruited a Loki variant to hunt Sylvie, who killed He Who Remains and let the multiverse branch. In Loki S2, Loki took the throne at the end of time and held every branch together himself. Deadpool & Wolverine showed the TVA still running, with Mr. Paradox planning to erase Earth-10005.',
+    after: 'Doom destroyed the TVA before Doomsday\u2019s main events, and Mobius was lost with it. He tore out Loki\u2019s heart at the end of time, and the branches Loki held began to collapse.',
+    members: ['Loki', 'Mobius M. Mobius'],
+    a: ['Loki S1', 'Loki S2', 'Deadpool & Wolverine', 'Avengers: Doomsday'] },
+];
+
 const heroBranch = (s) => (s.startsWith('Earth-96283') ? 'earth-96283' : s.startsWith('Earth-120703') ? 'earth-120703' : s.startsWith('Earth-10005') ? 'earth-10005' : s.startsWith('Earth-828') ? 'earth-828' : s.startsWith('Earth-838') ? 'earth-838' : s.startsWith('TVA') ? 'pruned' : s.startsWith('Earth-1438') ? 'earth-1438' : 'earth-616');
 const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
 
@@ -542,7 +608,7 @@ const HEAD = byTitle['Avengers: Doomsday'], NEXT = byTitle['Avengers: Secret War
 const MAJOR = new Set(['merge', 'fork']);
 
 // ================= state =================
-const VIEWS = { graph: { name: 'Timeline graph', icon: 'fi-rr-code-branch' }, heroes: { name: 'Heroes', icon: 'fi-rr-users' }, villains: { name: 'Villains', icon: 'fi-rr-skull' } };
+const VIEWS = { graph: { name: 'Timeline graph', icon: 'fi-rr-code-branch' }, heroes: { name: 'Heroes', icon: 'fi-rr-users' }, villains: { name: 'Villains', icon: 'fi-rr-skull' }, teams: { name: 'Teams', icon: 'fi-rr-shield' } };
 const state = { view: 'graph', selected: null, hover: null, branch: null, query: '', filter: 'all', heroBranch: 'all', heroQuery: '' };
 const matches = (c) => !state.query || `${c.title} ${c.sha} ${c.note} ${BRANCHES[c.branch].short}`.toLowerCase().includes(state.query.toLowerCase());
 
@@ -821,6 +887,7 @@ function logRows() {
   return list.map((c) => `<button class="log-row" data-goto="${c.i}" aria-current="${c === state.selected}"><span class="size-2 rounded-full" style="background:${c.kind === 'series' || c.upcoming ? 'transparent' : BRANCHES[c.branch].color};box-shadow:inset 0 0 0 1.5px ${BRANCHES[c.branch].color}${c.upcoming ? ';outline:1px dashed #8b9099;outline-offset:1px' : ''}"></span><span class="font-mono text-[11px] text-amber/80">${c.sha}</span><span class="truncate ${MAJOR.has(c.kind) ? 'font-semibold' : ''} ${c.upcoming ? 'italic text-muted-foreground' : ''}">${esc(c.title)}</span><span class="font-mono text-[10.5px] ${c.upcoming ? 'text-primary/70' : 'text-muted-foreground'}">${Math.floor(c.year)}</span></button>`).join('');
 }
 function renderPanel() {
+  if (state.view === 'teams') return renderTeamsPanel();
   if (isRoster(state.view)) return renderRosterPanel();
   const focusSearch = document.activeElement?.id === 'log-search';
   $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">MCU git graph</h1>
@@ -846,6 +913,7 @@ $('#panel').addEventListener('click', (e) => {
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; renderPanel(); renderRoster(); }
   const hb = e.target.closest('[data-hbranch]'); if (hb) { state.heroBranch = hb.dataset.hbranch; renderPanel(); renderRoster(); }
   const ch = e.target.closest('[data-char]'); if (ch) { openSheet(+ch.dataset.char); }
+  const tj = e.target.closest('[data-team-jump]'); if (tj) { window.pgDrawer.close(); document.getElementById(`team-${tj.dataset.teamJump}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
 });
 $('#panel').addEventListener('input', (e) => {
   if (e.target.id === 'log-search') { state.query = e.target.value; $('#log').innerHTML = logRows(); paint(); }
@@ -974,6 +1042,7 @@ function renderRosterPanel() {
   if (focusSearch) { const i = $('#hero-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 function renderRoster() {
+  if (state.view === 'teams') return renderTeams();
   const r = ROSTERS[state.view];
   if (!r) return;
   const all = rosterOf(state.view), list = all.filter((ch) => byStatus(ch) && byBranch(ch) && charSearch(ch));
@@ -1038,10 +1107,69 @@ function castList(c) {
   return group('heroes', 'Heroes') + group('villains', 'Villains');
 }
 
+// ================= teams =================
+const charByName = Object.fromEntries(CHARS.map((ch) => [ch.name, ch]));
+const teams = TEAMS.map((t) => {
+  t.members.filter((n) => !charByName[n]).forEach((n) => console.warn(`[mcu] team ${t.name}: no character "${n}"`));
+  t.a.filter((x) => !byTitle[x]).forEach((x) => console.warn(`[mcu] team ${t.name}: no commit titled "${x}"`));
+  return { ...t, chars: t.members.map((n) => charByName[n]).filter(Boolean), apps: t.a.map((x) => byTitle[x]).filter(Boolean).sort((a, b) => a.year - b.year) };
+});
+// heroes no team claims: the strays, so every hero card has a home
+const grouped = new Set(teams.flatMap((t) => t.chars));
+const strays = CHARS.filter((ch) => ch.kind === 'heroes' && !grouped.has(ch));
+teams.push({ id: 'unaffiliated', name: 'Unaffiliated', aka: 'solo acts and strays', lane: 'earth-616', fate: 'Mixed',
+  bg: 'Heroes who work alone or belong to a group too small for its own card: Peggy Carter\u2019s SSR, Fury\u2019s S.A.B.E.R., Namor\u2019s Talokan, Deadpool\u2019s X-Force of one, and the Tony Stark variant from Earth-1438.',
+  after: 'Peggy and Deadpool are in Doom\u2019s hands, James Rogers was sacrificed for Battleworld, and the Earth-1438 Stark has just crash-landed there. Namor helped hold the worlds apart, and his fate is not shown. Fury is not in the film.',
+  chars: strays, apps: [] });
+const isPage = (v) => isRoster(v) || v === 'teams';
+const teamSearch = (t) => { const q = state.heroQuery.trim().toLowerCase(); return !q || [t.name, t.aka, t.bg, t.after, ...t.chars.map((ch) => `${ch.name} ${ch.alias}`)].join(' ').toLowerCase().includes(q); };
+const memberChip = (ch) => `<button data-char="${ch.id}" class="inline-flex items-center gap-1 rounded-md border bg-background/40 px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="${esc(ch.alias)}: ${esc(STATUS[ch.status].label)}"><span class="size-1.5 rounded-full" style="background:${BRANCHES[ch.lane].color}"></span>${esc(ch.name)}<span class="text-[10px] ${ch.status === 'dead' ? 'text-danger/80' : 'text-muted-foreground'}">${ch.status === 'dead' ? '†' : esc(STATUS[ch.status].label.toLowerCase())}</span></button>`;
+function teamCard(t) {
+  const color = BRANCHES[t.lane].color;
+  const dead = t.chars.filter((ch) => ch.status === 'dead').length;
+  return `<article id="team-${t.id}" class="flex scroll-mt-20 flex-col rounded-xl border bg-card/95 p-4" style="box-shadow: inset 3px 0 0 ${color}">
+    <div class="flex items-start gap-2">
+      <div class="min-w-0 flex-1">
+        <h3 class="text-base font-semibold leading-tight">${esc(t.name)}</h3>
+        <div class="text-xs text-muted-foreground">${[t.aka, t.base].filter(Boolean).map(esc).join(' · ')}</div>
+      </div>
+      <span class="shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">${esc(t.fate)}</span>
+    </div>
+    ${section('Background', `<p class="text-[13px] leading-relaxed text-ink-2">${esc(t.bg)}</p>`, 'fi-rr-book-open-cover')}
+    ${section('After Doomsday', `<p class="text-[13px] leading-relaxed text-foreground">${esc(t.after)}</p>`, 'fi-rr-time-past')}
+    ${section(`Members (${t.chars.length}${dead ? `, ${dead} dead` : ''})`, `<div class="flex flex-wrap gap-1">${t.chars.map(memberChip).join('')}</div>`, 'fi-rr-users')}
+    ${t.apps.length ? section(`Appears in (${t.apps.length})`, `${strip(t)}<div class="mt-1.5 flex flex-wrap gap-1">${t.apps.map((c) => `<button data-goto-commit="${c.i}" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${c.upcoming ? 'italic text-muted-foreground' : 'text-ink-2'}" title="Show on the graph"><span class="size-1.5 rounded-full" style="background:${c.upcoming || c.kind === 'series' ? 'transparent' : BRANCHES[c.branch].color};box-shadow:inset 0 0 0 1px ${BRANCHES[c.branch].color}"></span>${esc(c.title)}<span class="font-mono text-[10px] text-muted-foreground">${Math.floor(c.year)}</span></button>`).join('')}</div>`, 'fi-rr-film') : ''}
+  </article>`;
+}
+function renderTeamsPanel() {
+  const people = new Set(teams.flatMap((t) => t.chars));
+  const focusSearch = document.activeElement?.id === 'hero-search';
+  $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Teams</h1>
+    <p class="mt-1 text-[13px] leading-snug text-muted-foreground">The MCU\u2019s teams and organisations: how each came together, where they appear, and what Doomsday left of them. Full spoilers. Pick a member for their card, or a title to see it on the graph.</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      ${kpi('Teams', teams.length - 1, '+ unaffiliated')}
+      ${kpi('Characters', people.size, 'some in two teams')}
+    </div>
+    <input id="hero-search" type="search" placeholder="Search teams and members" value="${esc(state.heroQuery)}" class="mt-4 h-8 w-full rounded-md border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" />
+    ${section('Jump to', `<div class="-mx-1">${teams.map((t) => `<button data-team-jump="${t.id}" class="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-[13px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><span class="size-2 shrink-0 rounded-full" style="background:${BRANCHES[t.lane].color}"></span><span class="min-w-0 flex-1 truncate">${esc(t.name)}</span><span class="shrink-0 text-[11px] text-muted-foreground">${esc(t.fate)}</span><span class="w-5 shrink-0 text-right font-mono text-[10.5px] text-muted-foreground">${t.chars.length}</span></button>`).join('')}</div>`, 'fi-rr-list')}
+    <button data-drawer-close class="mt-4 hidden h-8 w-full items-center justify-center rounded-md border text-xs hover:bg-accent max-[899px]:inline-flex">Show the teams</button>`;
+  if (focusSearch) { const i = $('#hero-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function renderTeams() {
+  const list = teams.filter(teamSearch);
+  $('#roster').innerHTML = `<div class="max-w-6xl">
+    <div class="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1"><h2 class="text-base font-semibold">Teams</h2>
+    <span class="text-xs text-muted-foreground">${list.length} of ${teams.length} shown</span>
+    ${state.heroQuery.trim() ? '<button data-clear-heroes class="rounded px-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Clear search</button>' : ''}</div>
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">${list.map(teamCard).join('') || '<p class="text-sm text-muted-foreground">No team matches that search.</p>'}</div>
+  </div>`;
+}
+
 const showBranchOnGraph = (l) => { setView('graph'); state.branch = null; toggleBranch(l); };
 $('#roster').addEventListener('click', (e) => {
   if (e.target.closest('[data-clear-heroes]')) { state.filter = 'all'; state.heroBranch = 'all'; state.heroQuery = ''; renderPanel(); renderRoster(); return; }
   const b = e.target.closest('[data-hero-branch]'); if (b) { showBranchOnGraph(b.dataset.heroBranch); return; }
+  const g = e.target.closest('[data-goto-commit]'); if (g) { setView('graph'); if (state.branch) toggleBranch(state.branch); select(commits[+g.dataset.gotoCommit], { minK: 2.2 }); return; }
   const card = e.target.closest('[data-char]'); if (card) openSheet(+card.dataset.char);
 });
 $('#roster').addEventListener('keydown', (e) => {
@@ -1055,12 +1183,12 @@ const renderTabs = () => {
 };
 function setView(v) {
   state.view = v; renderTabs();
-  if (isRoster(v) && v !== setView.lastRoster) { state.filter = 'all'; state.heroBranch = 'all'; state.heroQuery = ''; setView.lastRoster = v; }
-  $('#roster').hidden = !isRoster(v);
-  if (isRoster(v)) $('#roster').scrollTop = 0;
-  $('#legend').hidden = isRoster(v);
+  if (isPage(v) && v !== setView.lastRoster) { state.filter = 'all'; state.heroBranch = 'all'; state.heroQuery = ''; setView.lastRoster = v; }
+  $('#roster').hidden = !isPage(v);
+  if (isPage(v)) $('#roster').scrollTop = 0;
+  $('#legend').hidden = isPage(v);
   renderPanel(); renderPeek();
-  if (isRoster(v)) renderRoster();
+  if (isPage(v)) renderRoster();
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setView(b.dataset.tab); });
 const goHead = () => { if (state.view !== 'graph') setView('graph'); if (state.branch) toggleBranch(state.branch); select(HEAD, { pan: false }); frameYears(2021.4, 2029.3); };
