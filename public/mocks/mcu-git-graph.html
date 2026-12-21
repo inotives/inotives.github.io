@@ -8,7 +8,8 @@
 <!--
   MCU git graph. The Marvel Cinematic Universe drawn as `git log --graph` turned sideways, in SVG
   with d3: Earth-616 is main (the Sacred Timeline); Earth-828, Earth-10005, Earth-838 and pruned
-  variant branches are lanes; films and series are commits placed by release year; crossovers
+  variant branches are lanes, plus Earth-1438, home of the Stark variant whose pod crash-lands on
+  Battleworld at the end of Doomsday; films and series are commits placed by release year; crossovers
   (Endgame, No Way Home, Multiverse of Madness, Deadpool & Wolverine, Avengers: Doomsday) are
   merges. Drag to pan, scroll or pinch to zoom the time axis, arrow keys to walk the log.
   The Heroes and Villains roster tabs list character cards (status, branch, powers, appearances);
@@ -218,6 +219,7 @@ const BRANCHES = {
   'earth-838':   { name: 'Earth-838',   short: 'earth-838',   sub: 'illuminati',     color: B.pink,  note: 'The Illuminati’s Earth, visited in Multiverse of Madness. Incursion-scarred. Not among the last three universes in Doomsday.' },
   'earth-828':   { name: 'Earth-828',   short: 'earth-828',   sub: 'fantastic four', color: B.sky,   note: 'Retro-future Earth of the Fantastic Four: First Steps, and of Victor von Doom’s Latveria. Collided with 616 in the final incursion of Doomsday.' },
   'earth-616':   { name: 'Earth-616',   short: 'main',        sub: 'sacred timeline', color: B.ink,  note: 'The Sacred Timeline. Every MCU film since Iron Man (2008) commits here. Destroyed with 828 at the end of Doomsday; Battleworld is built from what was left.' },
+  'earth-1438':  { name: 'Earth-1438',  short: 'earth-1438',  sub: 'stark solutions', color: '#8fd18a', note: 'Home of the Tony Stark variant who crash-lands on Battleworld at the end of Doomsday, where Tony built Stark Solutions instead of Stark Industries. An incursion destroys it in the opening scene while a pod sends a distress call; the number is from that call as viewers heard it, and the pod at the end is taken to be the same one. No Earth-1438 exists in the comics.' },
   'earth-96283': { name: 'Earth-96283', short: 'earth-96283', sub: 'raimi spider-man', color: '#ef8a7a', note: 'Sam Raimi\u2019s Spider-Man trilogy with Tobey Maguire, 2002 to 2007. Merged into the MCU by No Way Home.' },
   'earth-120703': { name: 'Earth-120703', short: 'earth-120703', sub: 'webb spider-man', color: '#a99cf0', note: 'Marc Webb\u2019s Amazing Spider-Man films with Andrew Garfield, 2012 and 2014. Merged into the MCU by No Way Home.' },
   'earth-10005': { name: 'Earth-10005', short: 'earth-10005', sub: 'fox x-men',      color: B.amber, note: 'The Fox X-Men universe, folded into the MCU by Deadpool & Wolverine. Doom destroys it in Doomsday with its own cannon.' },
@@ -303,6 +305,7 @@ const COMMITS = [
   ['earth-616',2026.37,'The Punisher: One Last Kill','series','Special, May 2026 (sources differ on the day).'],
   ['earth-616',2026.58,'Spider-Man: Brand New Day','film','Peter Parker, forgotten by everyone, starts over. Released 31 Jul 2026.'],
   ['earth-616',2026.78,'VisionQuest','series','White Vision goes looking for who he was. Ran 13 Oct to 10 Nov 2026.'],
+  ['earth-1438',2026.93,'Stark Solutions pod','fork','Doomsday opens on Earth-1438 dying in an incursion while a pod sends a distress call. A pod with a Stark Solutions logo crash-lands on Battleworld in the last scene, with a Tony Stark variant alive inside.'],
   ['earth-616',2026.95,'Avengers: Doomsday','merge','THE BIG MERGE, and Doom wins it. Three universes are left: 616, 828 and 10005. Doom offers cannons to keep them apart, then turns them on 10005 and destroys it. Loki is already dead: Doom tore out his heart to start the collapse. Scott Lang, Thor and four X-Men are lost. As 616 and 828 collide, Doom sacrifices James Rogers and builds Battleworld from the wreckage, giving his captives new lives and memories. Last shot: a Stark variant crash-lands there. Premiered 14 Dec 2026; US release 18 Dec 2026.'],
   // upcoming: anything after TODAY is drawn dashed. Dates as announced by Dec 2026; they can move.
   ['pruned',2027.03,'Your Friendly Neighborhood Spider-Man S2','series','Animated, in its own universe. Due 13 Jan 2027.'],
@@ -323,6 +326,7 @@ const EDGES = [
   ['The Amazing Spider-Man 2', 'Spider-Man: No Way Home', 'Andrew crosses over'],
   ['Deadpool & Wolverine', 'Avengers: Doomsday', '10005 destroyed'],
   ['The Fantastic Four: First Steps', 'Avengers: Doomsday', 'final incursion'],
+  ['Stark Solutions pod', 'Avengers: Doomsday', 'pod crash-lands'],
 ];
 // [name, alias, actor, branch, team, status, note]
 const HEROES = [
@@ -359,6 +363,7 @@ const HEROES = [
   ['Erik Lehnsherr','Magneto','Ian McKellen','Earth-10005','X-Men','unknown','Set off the bomb that ended another Earth, then helped hold the last two apart.'],
   ['Charles Xavier','Professor X','Patrick Stewart','Earth-10005','X-Men','unknown','Attacked by a witch while linked to Bob’s mind. Sources disagree on whether he dies.'],
   ['Tony Stark','Iron Man','Robert Downey Jr.','Earth-616','Avengers','dead','Died snapping Thanos’ army away. A variant lands on Battleworld at the end of Doomsday.'],
+  ['Tony Stark (variant)','Tony Stark','Robert Downey Jr.','Earth-1438','Stark Solutions','battleworld','Escaped an incursion in a Stark Solutions pod and crash-landed on Battleworld in Doomsday\u2019s last scene.'],
   ['Natasha Romanoff','Black Widow','Scarlett Johansson','Earth-616','Avengers','dead','Sacrificed herself for the Soul Stone.'],
   ['T\u2019Challa','Black Panther','Chadwick Boseman','Earth-616','Wakanda','dead','Died of illness; Wakanda mourns, Shuri succeeds.'],
   ['Vision','Vision','Paul Bettany','Earth-616','Avengers','variant','Original killed by Thanos; White Vision carries his memories.'],
@@ -461,6 +466,7 @@ const INFO = {
   'Namor': { p: 'Ageless; flies on winged ankles; strength enough to hold off a Panther.', b: 'King of Talokan, an underwater nation built on vibranium. Went to war with Wakanda, then struck an uneasy peace with Shuri.', a: ['Black Panther: Wakanda Forever', 'Avengers: Doomsday'] },
   'Erik Lehnsherr': { p: 'Controls magnetic fields and every metal in them.', b: 'Ian McKellen’s Magneto, the original trilogy’s friend and foe of Charles Xavier. In Doomsday he fights alongside the X-Men.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Avengers: Doomsday'] },
   'Charles Xavier': { p: 'The world’s most powerful telepath.', b: 'Patrick Stewart has played several Xaviers: the 10005 one who died in Logan, and the Earth-838 Illuminati member Wanda killed. In Doomsday he helps Bob Reynolds control the Sentry. It was Stewart’s last role; he died in October 2026.', a: ['X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past', 'Logan', 'Earth-838 Illuminati', 'Avengers: Doomsday'] },
+  'Tony Stark (variant)': { p: 'Unknown. Whether he has a suit is not shown.', b: 'A Tony Stark from another universe, not the one who died in Endgame. His Earth-1438 was destroyed by an incursion in the film\u2019s opening; he got out in a Stark Solutions ship that crash-lands on Battleworld as Doomsday ends. He wakes up inside it. Where he came from and what he knows are left for Secret Wars.', a: ['Stark Solutions pod', 'Avengers: Doomsday'] },
   'Tony Stark': { p: 'Genius engineer in a nanotech suit of armour.', b: 'Built the first suit in a cave and founded the Avengers. Snapped the stones in Endgame and died; Morgan and Peter carry the legacy. Robert Downey Jr. now plays Doom. The variant in Doomsday’s last scene survived an incursion in a Stark Solutions ship.', a: ['Iron Man', 'Iron Man 2', 'The Avengers', 'Iron Man 3', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Spider-Man: Homecoming', 'Avengers: Infinity War', 'Avengers: Endgame', 'Avengers: Doomsday'] },
   'Natasha Romanoff': { p: 'Red Room spy; hand-to-hand combat and Widow’s Bites.', b: 'An assassin who became an Avenger to wipe the red from her ledger. Gave her life on Vormir for the Soul Stone.', a: ['Iron Man 2', 'The Avengers', 'Captain America: The Winter Soldier', 'Avengers: Age of Ultron', 'Captain America: Civil War', 'Avengers: Infinity War', 'Avengers: Endgame', 'Black Widow'] },
   'T’Challa': { p: 'Heart-shaped herb strength; vibranium nanite suit.', b: 'King of Wakanda who opened the country to the world. Died of an illness before Wakanda Forever, honouring Chadwick Boseman.', a: ['Captain America: Civil War', 'Black Panther', 'Avengers: Infinity War', 'Avengers: Endgame', 'What If…? S1–S3'] },
@@ -519,7 +525,7 @@ const INFO = {
   'Peter Parker (Webb)': { p: 'Spider strength, agility and sense; web-shooters he built himself.', b: 'Lost Gwen Stacy at the end of The Amazing Spider-Man 2 and stopped pulling punches. In No Way Home he got the save he missed.', a: ['The Amazing Spider-Man', 'The Amazing Spider-Man 2', 'Spider-Man: No Way Home'] },
 };
 
-const heroBranch = (s) => (s.startsWith('Earth-96283') ? 'earth-96283' : s.startsWith('Earth-120703') ? 'earth-120703' : s.startsWith('Earth-10005') ? 'earth-10005' : s.startsWith('Earth-828') ? 'earth-828' : s.startsWith('Earth-838') ? 'earth-838' : s.startsWith('TVA') ? 'pruned' : 'earth-616');
+const heroBranch = (s) => (s.startsWith('Earth-96283') ? 'earth-96283' : s.startsWith('Earth-120703') ? 'earth-120703' : s.startsWith('Earth-10005') ? 'earth-10005' : s.startsWith('Earth-828') ? 'earth-828' : s.startsWith('Earth-838') ? 'earth-838' : s.startsWith('TVA') ? 'pruned' : s.startsWith('Earth-1438') ? 'earth-1438' : 'earth-616');
 const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(7, '0').slice(0, 7); };
 
 // commit objects, chronological; lane neighbours and cross-lane edges resolved once
