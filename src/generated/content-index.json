@@ -1,6 +1,59 @@
 {
   "posts": [
     {
+      "slug": "2026-12-21-fake-fix-comments-github-issues-powershell-malware",
+      "filename": "2026-12-21-fake-fix-comments-github-issues-powershell-malware.md",
+      "category": "post",
+      "title": "The fix in the comments is the malware: fake Claude Code and Codex bug-fix replies",
+      "date": "2026-12-21",
+      "tags": [
+        "ai-security",
+        "supply-chain-security",
+        "github",
+        "prompt-injection",
+        "claude-code",
+        "codex",
+        "ai-agents",
+        "powershell",
+        "social-engineering",
+        "clickfix"
+      ],
+      "series": "building-ai-systems",
+      "series_order": null,
+      "summary": "On 19 December BleepingComputer reported 50 malicious comments from 36 accounts across 45 GitHub repositories, including OpenAI's Codex and Anthropic's Claude Code. Each one was a reply to a real bug report, written for that bug, and ended in a one-line PowerShell command that loads malware in memory. I went through GitHub myself and verified 18 threads in 15 repositories from 8 to 20 December, seven of them in AI coding-agent tools, and three still live two days after the report. In three, the person who filed the bug says they ran the command, and in one the bug report itself was written and posted by Codex. Supply-chain attacks have moved from packages, skills and model files into the issue thread, the one place none of those checks reach. This note covers how the campaign works, why comments bypass every screening layer you have, a paste-nothing checklist for bug reports filed by people or agents, and what GitHub and the maintainers did and didn't catch.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-21-mistral-5-nano-95b-a7b-dwarfstar-mac-mini-m6",
+      "filename": "2026-12-21-mistral-5-nano-95b-a7b-dwarfstar-mac-mini-m6.md",
+      "category": "post",
+      "title": "LLM model labs: Mistral 5 Nano, a 95B MoE that doesn't fit a 32 GB Mac, and antirez's files that stream it",
+      "date": "2026-12-21",
+      "tags": [
+        "local-llm",
+        "mistral",
+        "mistral5",
+        "nemochonk",
+        "open-weights",
+        "moe",
+        "gguf",
+        "dwarfstar",
+        "llama-cpp",
+        "expert-streaming",
+        "apple-silicon",
+        "mac-mini",
+        "benchmarks",
+        "inference",
+        "ai-security"
+      ],
+      "series": "llm-model-labs",
+      "series_order": 7,
+      "summary": "Mistral 5 Nano is a 95.2B mixture of experts with 6.7B active parameters, co-pretrained with NVIDIA and released as a preview on 17 December. On Artificial Analysis it scores 35.7, above Inkling 2 Small and Qwen4-35B-A3B. antirez's Hugging Face repo packs it into four calibrated GGUF files for his DwarfStar engine, from 33.8 to 54.5 GiB, and none of them fits a 32 GB Mac mini M6. I checked the files without downloading them, and they're clean. Then I worked out what the M6 can do: with DwarfStar's SSD streaming, about half the experts stay in memory and the rest come off the SSD, for an estimated 12–25 tok/s. Unsloth's 26.8 GB file can sit entirely in memory if you raise macOS's GPU limit, at about 30 tok/s, with almost no room left over. This is the first lab where the model is better than anything that fits, and the question is how much speed you'll trade for it.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
       "slug": "2026-12-20-ai-chernobyl-safety-exits-and-the-market",
       "filename": "2026-12-20-ai-chernobyl-safety-exits-and-the-market.md",
       "category": "post",
