@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">What a verified Rattle build guarantees, and what it doesn't cover</title>
+  <desc id="desc">Left column, guaranteed for every run if the trusted base is correct: no undefined behaviour for any input and any thread schedule, including unsafe blocks and inline assembly; the program meets main's contract, including never panicking if the contract says so; it terminates if main is total, no thread is starved and Linux answers the runtime's calls. Right column, not covered: running out of stack, heap or threads, where a stack overflow at any call satisfies any contract; time, memory use and side channels; what ends up on disk, since IO contracts describe system calls; foreign code, whose contracts are axioms and where one false axiom voids every guarantee; whether the contract says what you meant, for example a pattern Some LIMIT matches any Some; and any build made with the unproved flag.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#142337"/><stop offset="1" stop-color="#0b1522"/></linearGradient></defs>
+  <rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="40" y="56" fill="#f6f9fc" font-size="28" font-weight="700">A proof is a statement about the contract you wrote</text>
+    <text x="40" y="86" fill="#a9bdd0" font-size="15">Rattle's own threat model, split into what a verified build promises and what stays your problem.</text>
+
+    <rect x="40" y="116" width="545" height="422" rx="14" fill="#152a40" stroke="#6cb6ff" stroke-width="2"/>
+    <text x="64" y="152" fill="#6cb6ff" font-size="18" font-weight="700">Guaranteed on every run</text>
+    <text x="64" y="174" fill="#a9bdd0" font-size="13">if the trusted base is correct</text>
+
+    <g font-size="15">
+      <circle cx="72" cy="214" r="5" fill="#6cb6ff"/>
+      <text x="88" y="219" fill="#f6f9fc" font-weight="600">No undefined behaviour</text>
+      <text x="88" y="241" fill="#a9bdd0" font-size="14">for any input and any thread schedule,</text>
+      <text x="88" y="261" fill="#a9bdd0" font-size="14">unsafe blocks and inline assembly included</text>
+
+      <circle cx="72" cy="304" r="5" fill="#6cb6ff"/>
+      <text x="88" y="309" fill="#f6f9fc" font-weight="600">Meets main's contract</text>
+      <text x="88" y="331" fill="#a9bdd0" font-size="14">including never panicking, if the contract</text>
+      <text x="88" y="351" fill="#a9bdd0" font-size="14">says so</text>
+
+      <circle cx="72" cy="394" r="5" fill="#6cb6ff"/>
+      <text x="88" y="399" fill="#f6f9fc" font-weight="600">Terminates, if main is total</text>
+      <text x="88" y="421" fill="#a9bdd0" font-size="14">and no thread is starved, and Linux answers</text>
+      <text x="88" y="441" fill="#a9bdd0" font-size="14">the runtime's calls</text>
+
+      <circle cx="72" cy="484" r="5" fill="#6cb6ff"/>
+      <text x="88" y="489" fill="#f6f9fc" font-weight="600">Holds without reading the proofs</text>
+      <text x="88" y="511" fill="#a9bdd0" font-size="14">even if their author cut corners</text>
+    </g>
+
+    <rect x="615" y="116" width="545" height="422" rx="14" fill="#2b2418" stroke="#f0a35e" stroke-width="2"/>
+    <text x="639" y="152" fill="#f0a35e" font-size="18" font-weight="700">Not covered</text>
+    <text x="639" y="174" fill="#a9bdd0" font-size="13">stated in the same document</text>
+
+    <g font-size="15">
+      <circle cx="647" cy="214" r="5" fill="#f0a35e"/>
+      <text x="663" y="219" fill="#f6f9fc" font-weight="600">Running out of stack, heap or threads</text>
+      <text x="663" y="241" fill="#a9bdd0" font-size="14">a stack overflow at any call satisfies any contract</text>
+
+      <circle cx="647" cy="280" r="5" fill="#f0a35e"/>
+      <text x="663" y="285" fill="#f6f9fc" font-weight="600">Time, memory use, side channels</text>
+      <text x="663" y="307" fill="#a9bdd0" font-size="14">no liveness or constant-time proofs yet</text>
+
+      <circle cx="647" cy="346" r="5" fill="#f0a35e"/>
+      <text x="663" y="351" fill="#f6f9fc" font-weight="600">What ends up on disk</text>
+      <text x="663" y="373" fill="#a9bdd0" font-size="14">IO contracts describe system calls</text>
+
+      <circle cx="647" cy="412" r="5" fill="#f0a35e"/>
+      <text x="663" y="417" fill="#f6f9fc" font-weight="600">Foreign code</text>
+      <text x="663" y="439" fill="#a9bdd0" font-size="14">C contracts are axioms; one false axiom voids all</text>
+
+      <circle cx="647" cy="478" r="5" fill="#f0a35e"/>
+      <text x="663" y="483" fill="#f6f9fc" font-weight="600">Whether the contract means what you meant</text>
+      <text x="663" y="505" fill="#a9bdd0" font-size="14">“Some LIMIT” in a pattern matches any Some</text>
+    </g>
+
+    <text x="40" y="572" fill="#6f8aa3" font-size="12">Source: anthropics/rattle, rattle/docs/THREAT_MODEL.md and THREAT_MODEL_DETAILS.md. Builds made with --unproved get no guarantees at all.</text>
+  </g>
+</svg>
