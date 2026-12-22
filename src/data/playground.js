@@ -138,6 +138,15 @@ export const PLAYGROUND_LIBRARIES = [
     site: 'https://www.npmjs.com/package/forma-3d',
     repo: 'wrong-nebula/forma',
   },
+  {
+    id: 'sculta',
+    name: 'Sculta',
+    kind: '3D modelling engine',
+    description:
+      'Forma under its new name: a headless modelling engine for AI agents that turns short text scripts into checked, watertight GLB files. Here it runs at build time, not in the browser.',
+    site: 'https://www.npmjs.com/package/sculta-3d',
+    repo: 'wrong-nebula/sculta',
+  },
 ]
 
 export const PLAYGROUND_MOCKS = [
@@ -520,5 +529,17 @@ export const PLAYGROUND_MOCKS = [
       { name: 'GamesRadar: Doomsday ending explained', href: 'https://www.gamesradar.com/entertainment/marvel-movies/avengers-doomsday-ending-explained/' },
       { name: 'Marvel Cinematic Universe', href: 'https://www.marvel.com/movies' },
     ],
+  },
+  {
+    id: 'slime-world',
+    project: 'Playground',
+    name: 'Slime world',
+    date: '2026-12-22',
+    href: '/mocks/slime-world.html',
+    preview: '/mocks/previews/slime-world.jpg',
+    description:
+      'The start of a small block world you will play as a box-shaped slime, built in parts for the Game dev with AI series. Part 1 is the models: eight blocks and the slime, each a short Sculta script exported to GLB. Click a model to read its script, see its parts and triangle count, or download it. The Island tab places the same files on a grid of 446 blocks, with hills, trees, a pond and a hopping slime. Not playable yet.',
+    libraries: ['sculta', 'threejs', 'tailwind', 'shadcn', 'flaticon'],
+    sources: [{ name: 'Sculta on GitHub', href: 'https://github.com/wrong-nebula/sculta' }],
   },
 ]
