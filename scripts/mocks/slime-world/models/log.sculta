@@ -1,0 +1,8 @@
+# Bark is a box with vertical strips; the end grain is two square rings.
+def _ring(o, i) = box(o, o, 0.015, at=(0, 0, 1.0075)) | cut(box(i, i, 0.1, at=(0, 0, 1.0075)))
+def _strip(s) = union([box(0.09, 0.02, 0.5 + 0.12 * floor(rand(i, s) * 4), at=(cell(i * 2 + 0.5), -0.51, 0.5)) for i in range(4)])
+
+wood = box(1, 1, 1, z0=0) | mat("log_wood", color=(0.68, 0.51, 0.30), roughness=1)
+bark = union([_strip(60 + k) | rot(0, 0, 90 * k) for k in range(4)])
+  | mat("log_bark", color=(0.33, 0.22, 0.13), roughness=1)
+rings = union([_ring(1, 0.86), _ring(0.6, 0.42)]) | mat("log_ring", color=(0.45, 0.31, 0.17), roughness=1)

@@ -1,0 +1,8 @@
+# Dirt with a grass cap that drips unevenly over all four sides.
+def _drip(s) = union([box(0.125, 0.02, 0.08 + 0.05 * floor(rand(i, s) * 4), at=(cell(i), -0.51, 0.9 - 0.025 * floor(rand(i, s) * 4))) for i in range(8)])
+
+dirt = box(1, 1, 0.85, z0=0) | mat("dirt", color=(0.42, 0.27, 0.16), roughness=1)
+grass = box(1, 1, 0.15, z0=0.85)
+  | add([_drip(20 + k) | rot(0, 0, 90 * k) for k in range(4)])
+  | mat("grass", color=(0.30, 0.55, 0.20), roughness=1)
+blades = union(_top(12, 3)) | mat("grass_light", color=(0.42, 0.68, 0.27), roughness=1)

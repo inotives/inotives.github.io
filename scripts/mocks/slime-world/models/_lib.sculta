@@ -1,0 +1,12 @@
+# Shared macros. build.mjs puts this file in front of every model.
+# Everything is a 1 m cube standing on z=0, with an 8 x 8 pixel grid on each face.
+def cell(i) = (i - 3.5) / 8
+def pick(i, seed) = floor(rand(i, seed) * 8)
+
+# n random pixels, raised 1.5 cm, on the top face and on one side face
+def _top(n, s) = [box(0.11, 0.11, 0.015, at=(cell(pick(i, s)), cell(pick(i, s + 50)), 1.0075)) for i in range(n)]
+def _side(n, s) = [box(0.11, 0.015, 0.11, at=(cell(pick(i, s)), -0.5075, cell(pick(i, s + 50)) + 0.5)) for i in range(n)]
+
+# the same, on all four sides with a different pattern on each
+def _sides(n, s) = union([union(_side(n, s + k)) | rot(0, 0, 90 * k) for k in range(4)])
+def spots(n, s) = union([union(_top(n, s + 9)), _sides(n, s)])

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Slime world</title>
+<!--
+  Slime world: a small block world you will play as a box-shaped slime, built in parts for the
+  "Game dev with AI" series. Part 1 shows the models: eight blocks and the slime, each a short
+  Sculta script exported to GLB. Three.js loads the GLBs; the Island view draws every block type
+  with InstancedMesh. Nothing here is playable yet.
+  Models: scripts/mocks/slime-world/models/*.sculta, built by scripts/mocks/slime-world/build.mjs
+  into public/mocks/data/slime-world/*.glb and public/mocks/data/slime-world.json.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Code+Pro:wght@400;500&family=VT323&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-background: #15171b;
+    --color-foreground: #e4e1d8;
+    --color-card: #1d2026;
+    --color-muted: #23262d;
+    --color-muted-foreground: #8b9099;
+    --color-accent: #2a2e36;
+    --color-border: #2b2f37;
+    --color-input: #343943;
+    --color-primary: #1fefd7;
+    --color-primary-foreground: #0c1614;
+    --color-ring: #1fefd7;
+    --color-amber: #f6c453;
+    --color-pink: #e58fb0;
+    --color-danger: #ff7a7a;
+    --color-ink-2: #b8b5ac;
+    --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-mono: "Source Code Pro", ui-monospace, Consolas, monospace;
+    --font-brand: "VT323", "Source Code Pro", monospace;
+  }
+  @layer base { *, ::before, ::after { border-color: var(--color-border); } }
+</style>
+<style>
+  body { margin: 0; background: #15171b; }
+  .fi { display: inline-flex; line-height: 1; }
+  #stage { isolation: isolate; background: radial-gradient(ellipse 80% 70% at 60% 48%, #1b1e24 0%, #15171b 72%); touch-action: none; }
+  #stage canvas { display: block; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .lbl { font: 400 10.5px "Source Code Pro", monospace; color: #8b9099; white-space: nowrap; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
+  #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
+
+  /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
+     Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
+     drawer that slides in from the left over a scrim, with the stage legend folded into it.
+     Keep this block identical across mocks; check.mjs compares it with the template. */
+  .pg-drawer { display: flex; flex-direction: column; min-height: 0; }
+  .pg-drawer-head, .pg-drawer-legend, .pg-drawer-btn, .pg-scrim { display: none; }
+  @media (min-width: 900px) {
+    .pg-float { position: absolute; z-index: 10; left: 1.5rem; top: 4.5rem; width: var(--pg-panel-w, 360px); max-height: calc(100% - 6rem); }
+  }
+  @media (max-width: 899px) {
+    .pg-drawer { position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(var(--pg-drawer-w, 360px), 88vw); height: auto; max-height: none; border: 0; border-right: 1px solid #2b2f37; border-radius: 0 0.75rem 0.75rem 0; background: #1d2026; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); transform: translateX(-104%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+    body[data-drawer="open"] .pg-drawer { transform: none; visibility: visible; transition: transform 0.22s ease; }
+    body[data-drawer="open"] .pg-scrim { display: block; position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.5); }
+    .pg-drawer-head { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; height: 3.5rem; padding: 0 0.75rem 0 1rem; border-bottom: 1px solid #2b2f37; }
+    .pg-drawer-legend:not(:empty) { display: block; flex-shrink: 0; padding: 0.75rem 1rem; border-top: 1px solid #2b2f37; font-size: 0.75rem; color: #8b9099; }
+    .pg-drawer-btn { display: inline-flex; }
+    .pg-hide-mobile, .pg-legend { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pg-drawer { transition: none !important; } }
+  /* </pg-layout> */
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<div class="fixed inset-0 overflow-hidden">
+  <div id="stage" class="absolute inset-0"></div>
+  <header class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 py-3 sm:px-6">
+    <button id="drawer-btn" type="button" class="pg-drawer-btn pointer-events-auto size-9 shrink-0 items-center justify-center rounded-md border bg-background/80 text-base backdrop-blur hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the panel"><i class="fi fi-rr-menu-burger"></i></button>
+    <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
+    <span class="hidden text-sm text-muted-foreground xl:inline">Playground · Slime world</span>
+    <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
+    <button id="action" type="button" aria-label="Reset view" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-refresh text-primary"></i><span class="hidden sm:inline">Reset view</span></button>
+  </header>
+  <aside id="drawer" class="pg-drawer pg-float overflow-hidden rounded-xl border bg-card/90 shadow backdrop-blur" aria-label="Panel">
+    <div class="pg-drawer-head">
+      <a href="/playground" class="font-brand text-[24px] leading-none hover:text-primary" title="Back to the Playground">inoTives</a>
+      <span class="min-w-0 flex-1 truncate text-sm text-muted-foreground">Slime world</span>
+      <button id="drawer-close" type="button" class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label="Close the panel"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+    <div id="panel" class="scroll-thin min-h-0 flex-1 overflow-auto p-4"></div>
+    <div id="drawer-legend" class="pg-drawer-legend"></div>
+  </aside>
+  <div id="scrim" class="pg-scrim"></div>
+  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
+</div>
+<div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
+
+<script>
+/* <pg-layout-js v1> Playground layout standard: the mobile drawer (scripts/mocks/template/playground.html).
+   Opens from #drawer-btn; closes from #drawer-close, the scrim, Escape, links to #anchors or
+   [data-drawer-close] inside it, and when the window grows past 900px. Mirrors #legend into
+   #drawer-legend. Mocks can call window.pgDrawer.open() / .close(). Keep identical across mocks. */
+(() => {
+  const body = document.body, btn = document.getElementById('drawer-btn');
+  const set = (open) => { body.dataset.drawer = open ? 'open' : ''; btn?.setAttribute('aria-expanded', String(open)); };
+  const close = (refocus) => { if (body.dataset.drawer !== 'open') return; set(false); if (refocus) btn?.focus(); };
+  btn?.addEventListener('click', () => set(body.dataset.drawer !== 'open'));
+  document.getElementById('drawer-close')?.addEventListener('click', () => close(true));
+  document.getElementById('scrim')?.addEventListener('click', () => close(false));
+  document.getElementById('drawer')?.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"], [data-drawer-close]')) close(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.dataset.drawer === 'open') { e.stopImmediatePropagation(); close(true); } }, true);
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  const legend = document.getElementById('legend'), copy = document.getElementById('drawer-legend');
+  if (legend && copy) {
+    const sync = () => { copy.innerHTML = legend.hidden ? '' : legend.innerHTML.trim(); };
+    new MutationObserver(sync).observe(legend, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+  window.pgDrawer = { open: () => set(true), close: () => close(false) };
+})();
+/* </pg-layout-js> */
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ================= helpers =================
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B = { paper: '#15171b', raise: '#1d2026', muted: '#23262d', line: '#2b2f37', ink: '#e4e1d8', ink2: '#b8b5ac', fog: '#8b9099', signal: '#1fefd7', amber: '#f6c453', pink: '#e58fb0', sky: '#7cc4dc' };
+let toastTimer;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+
+// shadcn/ui-style building blocks for the panel
+const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
+const section = (title, body, icon = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}${esc(title)}</div>${body}</div>`;
+
+// ================= stage =================
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.appendChild(renderer.domElement);
+// HTML labels pinned to 3D positions; styled by .lbl, drawn in a layer over the canvas
+const labelR = new CSS2DRenderer(); labelR.domElement.className = 'labels'; stage.appendChild(labelR.domElement);
+const label = (parent, html, x, y, z, cls = '') => {
+  const el = document.createElement('div'); el.className = `lbl ${cls}`; el.innerHTML = html;
+  const o = new CSS2DObject(el); o.position.set(x, y, z); parent.add(o); return o;
+};
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight('#cfe9ff', B.paper, 1.25));
+const keyLight = new THREE.DirectionalLight('#fff4e0', 2.2); keyLight.position.set(-8, 16, 12); scene.add(keyLight);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 300);
+camera.position.set(6, 6, 9);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+
+// From 900px the panel floats on the left, so the view is shifted right by half its width.
+// Below 900px the panel is a drawer over the stage, so the stage uses the whole screen.
+const panelOffset = () => (innerWidth >= 900 ? ($('#drawer').offsetWidth + 24) / 2 : 0);
+const resize = () => {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h;
+  const off = panelOffset();
+  if (off) camera.setViewOffset(w, h, -off, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+};
+addEventListener('resize', resize);
+
+// ================= models =================
+const INFO = {
+  grass: ['Grass', 'The ground. Two greens over dirt, with drips cut from the same random numbers every build.'],
+  dirt: ['Dirt', 'What is under the grass.'],
+  stone: ['Stone', 'The bottom layer of the island.'],
+  sand: ['Sand', 'The shore around the pond.'],
+  log: ['Log', 'Tree trunk. Bark strips on the sides, rings on top.'],
+  leaves: ['Leaves', 'Tree crown.'],
+  crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime will collect.'],
+  water: ['Water', 'See-through, and 12 cm lower than a full block so the shore shows.'],
+  slime: ['Slime', 'You, from part 2 on. Jelly, core, eyes and mouth are separate parts, so they can move on their own.'],
+};
+const ORDER = Object.keys(INFO);
+const VIEWS = { models: { name: 'Models', icon: 'fi-rr-cube' }, island: { name: 'Island', icon: 'fi-rr-island-tropical' } };
+const state = { view: 'models', id: 'slime', data: null, gltf: {}, island: null };
+const model = (id) => state.data.models.find((m) => m.id === id);
+const num = (n) => n.toLocaleString('en');
+const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+
+const groups = { models: new THREE.Group(), island: new THREE.Group() };
+scene.add(groups.models, groups.island);
+const slots = {};
+let hero = null; // the slime on the island
+
+function buildModels() {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.9, 64), new THREE.MeshBasicMaterial({ color: B.signal, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; groups.models.add(ring); slots.ring = ring;
+  ORDER.forEach((id, i) => {
+    const g = new THREE.Group(); g.position.set((i % 3 - 1) * 2.4, 0, (Math.floor(i / 3) - 1) * 3); g.userData.id = id;
+    const body = state.gltf[id].clone(); g.add(body); groups.models.add(g); slots[id] = { g, body };
+    label(g, `<span class="text-foreground">${esc(INFO[id][0])}</span>`, 0, 0, 1.15);
+  });
+}
+
+// A fixed 15 x 15 island: a hill at the back, a pond at the front, two trees and some crystals.
+const SIZE = 15, POND = [10, 10], HILL = [4, 3];
+const dist = (x, z, [a, b]) => Math.hypot(x - a, z - b);
+function islandBlocks() {
+  const at = new Map(), key = (x, y, z) => `${x},${y},${z}`, put = (id, x, y, z) => at.set(key(x, y, z), { id, x, y, z });
+  const height = (x, z) => (dist(x, z, POND) < 2.6 ? 1 : 2 + Math.max(0, Math.round(3.4 - dist(x, z, HILL) * 0.95)));
+  for (let x = 0; x < SIZE; x++) for (let z = 0; z < SIZE; z++) {
+    if (dist(x, z, [7, 7]) > 7.6) continue;
+    const h = height(x, z), shore = dist(x, z, POND) < 3.7;
+    for (let y = 0; y < h; y++) put(y === h - 1 ? (shore ? 'sand' : h > 4 ? 'stone' : 'grass') : y === 0 || h > 4 ? 'stone' : 'dirt', x, y, z);
+    if (h === 1) put('water', x, 1, z);
+  }
+  for (const [x, z, t] of [[10, 3, 4], [3, 10, 3]]) {
+    const h = height(x, z);
+    for (let y = 0; y < t; y++) put('log', x, h + y, z);
+    for (let y = t - 1; y <= t + 1; y++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      if ((y === t + 1 && a && b) || (y < t && !a && !b)) continue;
+      put('leaves', x + a, h + y, z + b);
+    }
+  }
+  for (const [x, y, z] of [[4, 4, 3], [6, 2, 4], [5, 1, 13], [1, 1, 8]]) if (at.has(key(x, y, z))) put('crystal', x, y, z);
+  const all = [...at.values()], solid = (x, y, z) => { const b = at.get(key(x, y, z)); return b && b.id !== 'water'; };
+  // a block with a solid block on all six sides can never be seen, so it is not drawn
+  const drawn = all.filter(({ x, y, z }) => ![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].every(([a, b, c]) => solid(x + a, y + b, z + c)));
+  return { all, drawn, height };
+}
+function buildIsland() {
+  const { all, drawn, height } = islandBlocks(), m4 = new THREE.Matrix4(), off = (SIZE - 1) / 2;
+  let calls = 0, tris = 0;
+  for (const id of ORDER) {
+    const list = drawn.filter((b) => b.id === id); if (!list.length) continue;
+    state.gltf[id].updateMatrixWorld(true);
+    state.gltf[id].traverse((o) => {
+      if (!o.isMesh) return;
+      const mat = o.material.clone(); if (mat.transparent) mat.depthWrite = true;
+      const inst = new THREE.InstancedMesh(o.geometry, mat, list.length);
+      list.forEach((b, i) => inst.setMatrixAt(i, m4.makeTranslation(b.x - off, b.y, b.z - off).multiply(o.matrixWorld)));
+      inst.userData.id = id; inst.computeBoundingSphere(); groups.island.add(inst); calls++;
+      if (mat.transparent) {
+        // depth only, drawn first: just the nearest water surface shows, not the walls between blocks
+        const pre = new THREE.InstancedMesh(o.geometry, new THREE.MeshBasicMaterial({ colorWrite: false }), list.length);
+        pre.instanceMatrix = inst.instanceMatrix; pre.renderOrder = 1; inst.renderOrder = 2; pre.userData.id = id;
+        pre.computeBoundingSphere(); groups.island.add(pre); calls++;
+      }
+    });
+    tris += model(id).tris * list.length;
+  }
+  hero = state.gltf.slime.clone(); hero.userData.id = 'slime';
+  hero.position.set(7 - off, height(7, 7), 7 - off); hero.rotation.y = 0.5; groups.island.add(hero);
+  hero.traverse((o) => { if (o.isMesh) { calls++; o.renderOrder = 3; } });
+  state.island = { total: all.length, drawn: drawn.length, calls, tris: tris + model('slime').tris, base: hero.position.y };
+}
+
+// ================= views and panel =================
+function frame() {
+  const free = Math.max(0.35, (stage.clientWidth - 2 * panelOffset()) / stage.clientHeight), far = Math.max(1, 1.25 / free);
+  const [dir, d, y] = state.view === 'models' ? [[0.12, 0.95, 1], 14.5, 0.2] : [[0.75, 0.62, 1], 27, 1.6];
+  controls.target.set(0, y, 0);
+  camera.position.set(...dir).normalize().multiplyScalar(d * far).add(controls.target);
+  controls.update();
+}
+function select(id) {
+  state.id = id;
+  slots.ring.position.x = slots[id].g.position.x; slots.ring.position.z = slots[id].g.position.z;
+  renderPanel();
+}
+function show(view) {
+  state.view = view;
+  for (const [k, g] of Object.entries(groups)) g.visible = k === view;
+  $('#legend').innerHTML = `Drag to orbit · scroll to zoom · ${view === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
+  renderTabs(); renderPanel(); resize(); frame();
+}
+const code = (s) => `<pre class="scroll-thin overflow-auto rounded-lg border bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed">${esc(s).replace(/^(#.*)$/gm, '<span class="text-muted-foreground">$1</span>')}</pre>`;
+const hex = (id, part) => { let c = ''; state.gltf[id].traverse((o) => { if (o.isMesh && (o.name === part || o.parent?.name === part)) c = `#${o.material.color.getHexString()}`; }); return c; };
+function renderPanel() {
+  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">Part 1 of a small game: the models. Moving, jumping and collecting come in the next parts. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">Read how they were made</a>.</p>`, 'fi-rr-info');
+  if (state.view === 'island') {
+    const s = state.island;
+    $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Island</h1>
+      <p class="mt-1 text-xs text-muted-foreground">The same nine files, placed on a grid. A preview of the world, not the game yet.</p>
+      <div class="mt-3 grid grid-cols-2 gap-2">${kpi('Blocks placed', num(s.total))}${kpi('Blocks drawn', num(s.drawn), 'hidden ones skipped')}${kpi('Triangles', num(s.tris))}${kpi('Draw calls', num(s.calls), 'not one per block')}</div>${series}`;
+    return;
+  }
+  const m = model(state.id), [name, text] = INFO[state.id];
+  $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">${esc(name)}</h1>
+    <p class="mt-1 text-xs text-muted-foreground">${esc(text)}</p>
+    <div class="mt-3 flex flex-wrap gap-1" role="group" aria-label="Models">${ORDER.map((id) => `<button type="button" data-model="${id}" aria-pressed="${id === state.id}" class="h-8 rounded-md border px-2 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:text-primary">${esc(INFO[id][0])}</button>`).join('')}</div>
+    <div class="mt-3 grid grid-cols-3 gap-2">${kpi('Parts', m.parts.length)}${kpi('Triangles', num(m.tris))}${kpi('GLB', kb(m.bytes))}</div>
+    ${section('Parts', `<div class="rounded-lg border bg-background/40">${m.parts.map((p) => `<div class="flex items-center gap-2 border-b px-2.5 py-1.5 text-xs last:border-0"><span class="size-3 rounded-sm border" style="background:${hex(m.id, p.name)}"></span><span class="flex-1">${esc(p.name)}</span><span class="font-mono text-muted-foreground">${num(p.tris)}</span></div>`).join('')}</div>`, 'fi-rr-layers')}
+    ${section('Script', code(m.source), 'fi-rr-code-simple')}
+    <details class="mt-2 text-xs text-muted-foreground"><summary class="cursor-pointer hover:text-foreground">Shared macros</summary><div class="mt-2">${code(state.data.lib)}</div></details>
+    <a download href="/mocks/data/slime-world/${m.id}.glb" class="mt-3 inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-download text-primary"></i>Download ${m.id}.glb</a>${series}`;
+}
+const renderTabs = () => {
+  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === state.view}" data-state="${k === state.view ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
+};
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && state.data) show(b.dataset.tab); });
+$('#panel').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) select(b.dataset.model); });
+$('#action').addEventListener('click', frame);
+
+// ================= picking =================
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const pick = (e) => {
+  const r = stage.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  let o = ray.intersectObject(groups[state.view], true).find((h) => h.object !== slots.ring)?.object;
+  while (o && !o.userData.id) o = o.parent;
+  return o?.userData.id;
+};
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!state.data || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || state.view !== 'models') return;
+  const id = pick(e); if (id) select(id);
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!state.data || e.pointerType !== 'mouse') return;
+  const id = e.buttons ? null : pick(e), tip = $('#tip'); tip.hidden = !id; if (!id) return;
+  tip.textContent = `${INFO[id][0]} · ${num(model(id).tris)} triangles`;
+  tip.style.left = `${Math.min(e.clientX + 14, innerWidth - 200)}px`; tip.style.top = `${e.clientY + 14}px`;
+});
+renderer.domElement.addEventListener('pointerleave', () => { $('#tip').hidden = true; });
+
+// ================= motion =================
+// One hop every 1.6 s: squash, stretch on the way up, squash on landing.
+function hop(o, base, t) {
+  const p = (t % 1.6) / 1.6, air = p > 0.35 && p < 0.75 ? Math.sin(((p - 0.35) / 0.4) * Math.PI) : 0;
+  const squash = p <= 0.35 ? Math.sin((p / 0.35) * Math.PI) * 0.16 : p >= 0.75 ? Math.sin(((p - 0.75) / 0.25) * Math.PI) * 0.12 : -air * 0.12;
+  o.position.y = base + air * 0.7; o.scale.set(1 + squash * 0.6, 1 - squash, 1 + squash * 0.6);
+}
+renderer.setAnimationLoop((ms) => {
+  if (state.data && !reduceMotion) {
+    if (state.view === 'models') { ORDER.forEach((id) => { if (id !== 'slime') slots[id].body.rotation.y = ms / 4000; }); hop(slots.slime.body, 0, ms / 1000); }
+    else hop(hero, state.island.base, ms / 1000);
+  }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+});
+
+(async () => {
+  resize(); renderTabs();
+  try {
+    const res = await fetch('/mocks/data/slime-world.json'); if (!res.ok) throw new Error(res.status);
+    const data = await res.json(), loader = new GLTFLoader();
+    await Promise.all(data.models.map(async (m) => { state.gltf[m.id] = (await loader.loadAsync(`/mocks/data/slime-world/${m.id}.glb`)).scene; }));
+    state.data = data;
+  } catch (err) { console.error(err); toast('The models could not be loaded. Reload the page to try again.'); return; }
+  buildModels(); buildIsland(); select('slime'); show('models');
+})();
+</script>
+</body>
+</html>

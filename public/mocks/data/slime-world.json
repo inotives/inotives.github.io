@@ -1,0 +1,267 @@
+{
+ "sculta": "0.4.7",
+ "lib": "# Shared macros. build.mjs puts this file in front of every model.\n# Everything is a 1 m cube standing on z=0, with an 8 x 8 pixel grid on each face.\ndef cell(i) = (i - 3.5) / 8\ndef pick(i, seed) = floor(rand(i, seed) * 8)\n\n# n random pixels, raised 1.5 cm, on the top face and on one side face\ndef _top(n, s) = [box(0.11, 0.11, 0.015, at=(cell(pick(i, s)), cell(pick(i, s + 50)), 1.0075)) for i in range(n)]\ndef _side(n, s) = [box(0.11, 0.015, 0.11, at=(cell(pick(i, s)), -0.5075, cell(pick(i, s + 50)) + 0.5)) for i in range(n)]\n\n# the same, on all four sides with a different pattern on each\ndef _sides(n, s) = union([union(_side(n, s + k)) | rot(0, 0, 90 * k) for k in range(4)])\ndef spots(n, s) = union([union(_top(n, s + 9)), _sides(n, s)])",
+ "models": [
+  {
+   "id": "crystal",
+   "tris": 288,
+   "bytes": 17784,
+   "parts": [
+    {
+     "name": "gem",
+     "tris": 276,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "stone",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "# Stone with glowing crystals: the thing the slime will be collecting.\nstone = box(1, 1, 1, z0=0) | mat(\"stone\", color=(0.48, 0.49, 0.51), roughness=0.95)\ngem = spots(5, 83) | mat(\"crystal\", color=(0.12, 0.94, 0.84), roughness=0.2, emissive=(0.05, 0.55, 0.48))"
+  },
+  {
+   "id": "dirt",
+   "tris": 420,
+   "bytes": 24824,
+   "parts": [
+    {
+     "name": "clods",
+     "tris": 408,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "dirt",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "dirt = box(1, 1, 1, z0=0) | mat(\"dirt\", color=(0.42, 0.27, 0.16), roughness=1)\nclods = spots(7, 11) | mat(\"dirt_dark\", color=(0.31, 0.19, 0.11), roughness=1)"
+  },
+  {
+   "id": "grass",
+   "tris": 558,
+   "bytes": 26480,
+   "parts": [
+    {
+     "name": "blades",
+     "tris": 132,
+     "size": [
+      0.99,
+      0.99,
+      0.02
+     ]
+    },
+    {
+     "name": "dirt",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      0.85
+     ]
+    },
+    {
+     "name": "grass",
+     "tris": 414,
+     "size": [
+      1.04,
+      1.04,
+      0.29
+     ]
+    }
+   ],
+   "source": "# Dirt with a grass cap that drips unevenly over all four sides.\ndef _drip(s) = union([box(0.125, 0.02, 0.08 + 0.05 * floor(rand(i, s) * 4), at=(cell(i), -0.51, 0.9 - 0.025 * floor(rand(i, s) * 4))) for i in range(8)])\n\ndirt = box(1, 1, 0.85, z0=0) | mat(\"dirt\", color=(0.42, 0.27, 0.16), roughness=1)\ngrass = box(1, 1, 0.15, z0=0.85)\n  | add([_drip(20 + k) | rot(0, 0, 90 * k) for k in range(4)])\n  | mat(\"grass\", color=(0.30, 0.55, 0.20), roughness=1)\nblades = union(_top(12, 3)) | mat(\"grass_light\", color=(0.42, 0.68, 0.27), roughness=1)"
+  },
+  {
+   "id": "leaves",
+   "tris": 684,
+   "bytes": 39088,
+   "parts": [
+    {
+     "name": "leaves",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "light",
+     "tris": 672,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    }
+   ],
+   "source": "leaves = box(1, 1, 1, z0=0) | mat(\"leaves\", color=(0.16, 0.38, 0.15), roughness=1)\nlight = spots(12, 71) | mat(\"leaves_light\", color=(0.27, 0.53, 0.21), roughness=1)"
+  },
+  {
+   "id": "log",
+   "tris": 268,
+   "bytes": 16704,
+   "parts": [
+    {
+     "name": "bark",
+     "tris": 192,
+     "size": [
+      1.04,
+      1.04,
+      0.86
+     ]
+    },
+    {
+     "name": "rings",
+     "tris": 64,
+     "size": [
+      1,
+      1,
+      0.02
+     ]
+    },
+    {
+     "name": "wood",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "# Bark is a box with vertical strips; the end grain is two square rings.\ndef _ring(o, i) = box(o, o, 0.015, at=(0, 0, 1.0075)) | cut(box(i, i, 0.1, at=(0, 0, 1.0075)))\ndef _strip(s) = union([box(0.09, 0.02, 0.5 + 0.12 * floor(rand(i, s) * 4), at=(cell(i * 2 + 0.5), -0.51, 0.5)) for i in range(4)])\n\nwood = box(1, 1, 1, z0=0) | mat(\"log_wood\", color=(0.68, 0.51, 0.30), roughness=1)\nbark = union([_strip(60 + k) | rot(0, 0, 90 * k) for k in range(4)])\n  | mat(\"log_bark\", color=(0.33, 0.22, 0.13), roughness=1)\nrings = union([_ring(1, 0.86), _ring(0.6, 0.42)]) | mat(\"log_ring\", color=(0.45, 0.31, 0.17), roughness=1)"
+  },
+  {
+   "id": "sand",
+   "tris": 348,
+   "bytes": 20932,
+   "parts": [
+    {
+     "name": "grains",
+     "tris": 336,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "sand",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "sand = box(1, 1, 1, z0=0) | mat(\"sand\", color=(0.86, 0.77, 0.52), roughness=1)\ngrains = spots(6, 41) | mat(\"sand_dark\", color=(0.74, 0.64, 0.40), roughness=1)"
+  },
+  {
+   "id": "slime",
+   "tris": 124,
+   "bytes": 11060,
+   "parts": [
+    {
+     "name": "core",
+     "tris": 44,
+     "size": [
+      0.5,
+      0.5,
+      0.44
+     ]
+    },
+    {
+     "name": "eyes",
+     "tris": 24,
+     "size": [
+      0.53,
+      0.03,
+      0.17
+     ]
+    },
+    {
+     "name": "jelly",
+     "tris": 44,
+     "size": [
+      0.9,
+      0.9,
+      0.8
+     ]
+    },
+    {
+     "name": "mouth",
+     "tris": 12,
+     "size": [
+      0.13,
+      0.03,
+      0.06
+     ]
+    }
+   ],
+   "source": "# The player. Faces -Y here, which becomes +Z (forward) in a Y-up GLB.\njelly = box(0.9, 0.9, 0.8, z0=0)\n  | bevel(all, 0.05)\n  | mat(\"slime_jelly\", color=(0.45, 0.85, 0.35), alpha=0.55, roughness=0.15)\ncore = box(0.5, 0.5, 0.44, z0=0.16) | bevel(all, 0.03) | mat(\"slime_core\", color=(0.22, 0.58, 0.20), roughness=0.5)\neyes = box(0.13, 0.03, 0.17, at=[(-0.2, -0.455, 0.5), (0.2, -0.455, 0.5)]) | mat(\"slime_eye\", color=(0.05, 0.09, 0.06), roughness=0.3)\nmouth = box(0.13, 0.03, 0.06, at=(0.06, -0.455, 0.3)) | mat(\"slime_eye\", color=(0.05, 0.09, 0.06), roughness=0.3)"
+  },
+  {
+   "id": "stone",
+   "tris": 408,
+   "bytes": 24192,
+   "parts": [
+    {
+     "name": "chips",
+     "tris": 396,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "stone",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "stone = box(1, 1, 1, z0=0) | mat(\"stone\", color=(0.48, 0.49, 0.51), roughness=0.95)\nchips = spots(7, 27) | mat(\"stone_dark\", color=(0.36, 0.37, 0.40), roughness=0.95)"
+  },
+  {
+   "id": "water",
+   "tris": 12,
+   "bytes": 1848,
+   "parts": [
+    {
+     "name": "water",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      0.88
+     ]
+    }
+   ],
+   "source": "# Slightly lower than a full block, so the shore shows.\nwater = box(1, 1, 0.88, z0=0) | mat(\"water\", color=(0.16, 0.42, 0.80), alpha=0.7, roughness=0.1)"
+  }
+ ]
+}
