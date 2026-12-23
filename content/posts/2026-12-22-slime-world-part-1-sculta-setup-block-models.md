@@ -17,7 +17,7 @@ This part covers setup and models. By the end you'll have eight blocks, a slime 
 
 ![An island made of blocks, on a dark background: grass over dirt and stone, a stepped hill at the back with two blocks of cyan crystal, two trees, a blue pond with a sandy shore at the front, and a small green box-shaped slime with a face standing in the middle.](/assets/images/swb-island.jpg)
 
-You can't play it yet. The slime hops on the spot, and that's all it does.
+In this part you can't play it yet: the slime hops on the spot. Moving, jumping and attacking come in [part 2](/notes/2026-12-23-slime-world-part-2-physics-controls), on the Play tab.
 
 > **These models aren't optimized.** They're built to be easy to read and change. In a full-size game, blocks this detailed would use a lot of graphics power and memory, and the game could lag, most of all on phones and older laptops. Optimizing them isn't part of this post. I show [what they cost](#what-the-pixels-cost) near the end.
 
