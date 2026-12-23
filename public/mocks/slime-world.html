@@ -7,9 +7,11 @@
 <title>Slime world</title>
 <!--
   Slime world: a small block world you will play as a box-shaped slime, built in parts for the
-  "Game dev with AI" series. Part 1 shows the models: eight blocks and the slime, each a short
-  Sculta script exported to GLB. Three.js loads the GLBs; the Island view draws every block type
-  with InstancedMesh. Nothing here is playable yet.
+  "Game dev with AI" series. Part 1 is the models: eight blocks and the slime, each a short
+  Sculta script exported to GLB. Three.js loads the GLBs and draws every block type with
+  InstancedMesh. Part 2 is the Play view: movement, jumping, collision, and trees you can knock down.
+  The rules of the game sit between the <slime-physics> markers and use no three.js, so
+  scripts/mocks/slime-world/physics.mjs can run the same code in Node and measure it.
   Models: scripts/mocks/slime-world/models/*.sculta, built by scripts/mocks/slime-world/build.mjs
   into public/mocks/data/slime-world/*.glb and public/mocks/data/slime-world.json.
 -->
@@ -56,6 +58,14 @@
   #stage canvas { display: block; }
   .labels { position: absolute; inset: 0; pointer-events: none; }
   .lbl { font: 400 10.5px "Source Code Pro", monospace; color: #8b9099; white-space: nowrap; }
+  .kbd { display: inline-flex; min-width: 1.5rem; justify-content: center; border: 1px solid #343943; border-radius: 5px; background: #23262d; padding: 1px 6px; font: 500 11px "Source Code Pro", monospace; color: #e4e1d8; }
+  #pad { display: none; }
+  @media (pointer: coarse) { body[data-view="play"] #pad { display: block; } }
+  #pad > * { position: absolute; touch-action: none; user-select: none; -webkit-user-select: none; border: 1px solid #343943; border-radius: 999px; background: rgb(29 32 38 / 0.7); }
+  #stick { left: 1.25rem; bottom: 1.5rem; width: 116px; height: 116px; }
+  #knob { position: absolute; left: 33px; top: 33px; width: 50px; height: 50px; border-radius: 999px; background: #343943; }
+  .pad-btn { width: 68px; height: 68px; font-size: 13px; font-weight: 600; color: #e4e1d8; }
+  .pad-btn:active { border-color: #1fefd7; color: #1fefd7; }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
   #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
 
@@ -89,7 +99,7 @@
     <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
     <span class="hidden text-sm text-muted-foreground xl:inline">Playground · Slime world</span>
     <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
-    <button id="action" type="button" aria-label="Reset view" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-refresh text-primary"></i><span class="hidden sm:inline">Reset view</span></button>
+    <button id="action" type="button" aria-label="Reset view" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-refresh text-primary"></i><span id="action-text" class="hidden sm:inline">Reset view</span></button>
   </header>
   <aside id="drawer" class="pg-drawer pg-float overflow-hidden rounded-xl border bg-card/90 shadow backdrop-blur" aria-label="Panel">
     <div class="pg-drawer-head">
@@ -100,6 +110,11 @@
     <div id="panel" class="scroll-thin min-h-0 flex-1 overflow-auto p-4"></div>
     <div id="drawer-legend" class="pg-drawer-legend"></div>
   </aside>
+  <div id="pad" aria-label="Touch controls">
+    <div id="stick"><div id="knob"></div></div>
+    <button type="button" class="pad-btn" data-hold="attack" style="right:6rem;bottom:1.5rem">Attack</button>
+    <button type="button" class="pad-btn" data-hold="jump" style="right:1.25rem;bottom:4rem">Jump</button>
+  </div>
   <div id="scrim" class="pg-scrim"></div>
   <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
   <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
@@ -191,17 +206,17 @@ const INFO = {
   leaves: ['Leaves', 'Tree crown.'],
   crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime will collect.'],
   water: ['Water', 'See-through, and 12 cm lower than a full block so the shore shows.'],
-  slime: ['Slime', 'You, from part 2 on. Jelly, core, eyes and mouth are separate parts, so they can move on their own.'],
+  slime: ['Slime', 'You, in the Play tab. Jelly, core, eyes and mouth are separate parts, so they can move on their own.'],
 };
 const ORDER = Object.keys(INFO);
-const VIEWS = { models: { name: 'Models', icon: 'fi-rr-cube' }, island: { name: 'Island', icon: 'fi-rr-island-tropical' } };
+const VIEWS = { play: { name: 'Play', icon: 'fi-rr-gamepad' }, models: { name: 'Models', icon: 'fi-rr-cube' }, island: { name: 'Island', icon: 'fi-rr-island-tropical' } };
 const state = { view: 'models', id: 'slime', data: null, gltf: {}, island: null };
 const model = (id) => state.data.models.find((m) => m.id === id);
 const num = (n) => n.toLocaleString('en');
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 
-const groups = { models: new THREE.Group(), island: new THREE.Group() };
-scene.add(groups.models, groups.island);
+const groups = { play: new THREE.Group(), models: new THREE.Group(), island: new THREE.Group() };
+scene.add(...Object.values(groups));
 const slots = {};
 let hero = null; // the slime on the island
 
@@ -215,6 +230,8 @@ function buildModels() {
   });
 }
 
+// <slime-physics> The world and the rules, with no three.js. scripts/mocks/slime-world/physics.mjs runs this block too.
+// A block at (x, y, z) fills x - 0.5 to x + 0.5, y to y + 1 and z - 0.5 to z + 0.5. Units are metres and seconds.
 // A fixed 15 x 15 island: a hill at the back, a pond at the front, two trees and some crystals.
 const SIZE = 15, POND = [10, 10], HILL = [4, 3];
 const dist = (x, z, [a, b]) => Math.hypot(x - a, z - b);
@@ -241,8 +258,119 @@ function islandBlocks() {
   const drawn = all.filter(({ x, y, z }) => ![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].every(([a, b, c]) => solid(x + a, y + b, z + c)));
   return { all, drawn, height };
 }
-function buildIsland() {
-  const { all, drawn, height } = islandBlocks(), m4 = new THREE.Matrix4(), off = (SIZE - 1) / 2;
+
+const TREE = { log: 3, leaves: 1 }; // the blocks that break, and how many hits each takes
+const RULES = {
+  step: 1 / 60, // the simulation always advances by this much, whatever the screen does
+  half: 0.45, tall: 0.8, // the slime's collision box: 0.9 m wide, 0.8 m tall
+  speed: 4.5, accel: 45, airAccel: 22, // m/s, and m/s2 on the ground and in the air
+  jumpHeight: 1.35, jumpTime: 0.36, maxFall: 20, // metres up, seconds to the top, m/s down
+  coyote: 0.1, buffer: 0.12, // seconds you can still jump after an edge, or press before landing
+  water: { speed: 0.5, gravity: 0.35 },
+  attack: { every: 0.35, reach: 0.6, width: 0.9 }, // as wide as the slime, so whatever blocks it can also be hit
+};
+const GRAVITY = (2 * RULES.jumpHeight) / RULES.jumpTime ** 2, JUMP = (2 * RULES.jumpHeight) / RULES.jumpTime;
+const START = [7, 2, 7], VOID = -8, GAPS = [1, 2, 3, 4];
+const key = (x, y, z) => `${x},${y},${z}`;
+const solidAt = (at, x, y, z) => { const b = at.get(key(x, y, z)); return !!b && b.id !== 'water'; };
+
+// The island plus a row of stone platforms off its east side, with gaps of 1, 2, 3 and 4 blocks.
+function playBlocks() {
+  const { all } = islandBlocks(); let x = SIZE - 1;
+  for (const gap of GAPS) {
+    x += gap + 1;
+    for (const a of [x, x + 1]) for (let z = 6; z <= 8; z++) all.push({ id: 'stone', x: a, y: 1, z });
+    x += 1;
+  }
+  all.push({ id: 'crystal', x, y: 2, z: 7 });
+  return all;
+}
+const newSlime = ([x, y, z] = START) => ({ pos: [x, y, z], vel: [0, 0, 0], face: Math.PI, ground: false, water: false, coyote: 0, buffer: 0, cooldown: 0, safe: [x, y, z], from: null, top: y });
+
+// Move along one axis, then push back out of any solid block. True if something was in the way.
+function moveAxis(at, s, axis, d) {
+  const E = 1e-6, { half, tall } = RULES, p = s.pos; p[axis] += d;
+  const lo = [Math.floor(p[0] - half + 0.5 + E), Math.floor(p[1] + E), Math.floor(p[2] - half + 0.5 + E)];
+  const hi = [Math.floor(p[0] + half + 0.5 - E), Math.floor(p[1] + tall - E), Math.floor(p[2] + half + 0.5 - E)];
+  let hit = null;
+  for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+    if (!solidAt(at, x, y, z)) continue;
+    const c = [x, y, z][axis]; hit = hit === null ? c : d > 0 ? Math.min(hit, c) : Math.max(hit, c);
+  }
+  if (hit === null) return false;
+  if (axis === 1) p[1] = d > 0 ? hit - tall : hit + 1;
+  else p[axis] = d > 0 ? hit - 0.5 - half : hit + 0.5 + half;
+  s.vel[axis] = 0; return true;
+}
+
+// One step. input: { x, z } is the direction to walk in, up to length 1; jump is true on the step Space goes down.
+function stepSlime(at, s, input, dt = RULES.step) {
+  const ev = {}, R = RULES, v = s.vel, cell = s.pos.map((n, i) => (i === 1 ? Math.floor(n + 0.35) : Math.round(n)));
+  const wet = at.get(key(...cell))?.id === 'water';
+  if (wet && !s.water) ev.splash = true;
+  s.water = wet;
+  s.coyote = s.ground ? R.coyote : s.coyote - dt;
+  s.buffer = input.jump ? R.buffer : s.buffer - dt;
+  const top = R.speed * (wet ? R.water.speed : 1), change = (s.ground ? R.accel : R.airAccel) * dt;
+  const dx = input.x * top - v[0], dz = input.z * top - v[2], far = Math.hypot(dx, dz), k = far > change ? change / far : 1;
+  v[0] += dx * k; v[2] += dz * k;
+  if (Math.hypot(input.x, input.z) > 0.1) s.face = Math.atan2(input.x, input.z);
+  if (s.buffer > 0 && s.coyote > 0) { v[1] = JUMP; s.buffer = s.coyote = 0; s.ground = false; s.from = [...s.pos]; s.top = s.pos[1]; ev.jump = true; }
+  v[1] = Math.max(-R.maxFall, v[1] - GRAVITY * (wet ? R.water.gravity : 1) * dt);
+  moveAxis(at, s, 0, v[0] * dt); moveAxis(at, s, 2, v[2] * dt);
+  const fall = -v[1], was = s.ground, blocked = moveAxis(at, s, 1, v[1] * dt);
+  s.ground = blocked && fall > 0; s.top = Math.max(s.top, s.pos[1]);
+  if (s.ground && !was) {
+    ev.land = fall;
+    if (s.from) { ev.jumped = { up: s.top - s.from[1], along: Math.hypot(s.pos[0] - s.from[0], s.pos[2] - s.from[2]) }; s.from = null; }
+  }
+  if (s.ground) {
+    const under = at.get(key(Math.round(s.pos[0]), Math.round(s.pos[1]) - 1, Math.round(s.pos[2])));
+    if (under && !TREE[under.id]) s.safe = [under.x, under.y + 1, under.z];
+  }
+  if (s.pos[1] < VOID) { const { safe, face } = s; Object.assign(s, newSlime(safe), { face }); ev.fell = true; }
+  return ev;
+}
+
+// The box in front of the slime that an attack reaches: { min, max }.
+function attackBox(s) {
+  const { reach, width } = RULES.attack, d = RULES.half + reach / 2, c = [s.pos[0] + Math.sin(s.face) * d, s.pos[1] + 0.4, s.pos[2] + Math.cos(s.face) * d];
+  const h = [width / 2, 0.25, width / 2];
+  return { min: c.map((n, i) => n - h[i]), max: c.map((n, i) => n + h[i]) };
+}
+// Hit the nearest tree block in reach. When one breaks, everything it was holding up falls.
+function attack(at, hits, s) {
+  const { min, max } = attackBox(s); let best = null, near = Infinity;
+  for (let x = Math.round(min[0]); x <= Math.round(max[0]); x++) for (let y = Math.floor(min[1]); y <= Math.floor(max[1]); y++) for (let z = Math.round(min[2]); z <= Math.round(max[2]); z++) {
+    const b = at.get(key(x, y, z)), d = Math.hypot(x - s.pos[0], y + 0.5 - s.pos[1] - 0.4, z - s.pos[2]);
+    if (b && TREE[b.id] && d < near) { best = b; near = d; }
+  }
+  if (!best) return null;
+  const k = key(best.x, best.y, best.z), n = (hits.get(k) || 0) + 1; hits.set(k, n);
+  if (n < TREE[best.id]) return { block: best, broke: false, falling: [] };
+  at.delete(k); return { block: best, broke: true, falling: dropLoose(at) };
+}
+// A tree block is held up if it connects, through other tree blocks, to a log standing on the ground.
+function dropLoose(at) {
+  const tree = [...at.values()].filter((b) => TREE[b.id]), held = new Set();
+  const queue = tree.filter((b) => { const u = at.get(key(b.x, b.y - 1, b.z)); return b.id === 'log' && u && !TREE[u.id] && u.id !== 'water'; });
+  queue.forEach((b) => held.add(b));
+  while (queue.length) {
+    const b = queue.pop();
+    for (const [i, j, k] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const n = at.get(key(b.x + i, b.y + j, b.z + k));
+      if (n && TREE[n.id] && !held.has(n)) { held.add(n); queue.push(n); }
+    }
+  }
+  const loose = tree.filter((b) => !held.has(b)); loose.forEach((b) => at.delete(key(b.x, b.y, b.z)));
+  return loose;
+}
+// </slime-physics>
+
+// Draw a list of blocks into a group, one InstancedMesh per block part. Returns what is needed to move one later.
+const OFF = (SIZE - 1) / 2, m4 = new THREE.Matrix4();
+function placeBlocks(group, drawn) {
+  const parts = {}, index = new Map();
   let calls = 0, tris = 0;
   for (const id of ORDER) {
     const list = drawn.filter((b) => b.id === id); if (!list.length) continue;
@@ -251,25 +379,174 @@ function buildIsland() {
       if (!o.isMesh) return;
       const mat = o.material.clone(); if (mat.transparent) mat.depthWrite = true;
       const inst = new THREE.InstancedMesh(o.geometry, mat, list.length);
-      list.forEach((b, i) => inst.setMatrixAt(i, m4.makeTranslation(b.x - off, b.y, b.z - off).multiply(o.matrixWorld)));
-      inst.userData.id = id; inst.computeBoundingSphere(); groups.island.add(inst); calls++;
+      list.forEach((b, i) => { index.set(b, i); inst.setMatrixAt(i, m4.makeTranslation(b.x - OFF, b.y, b.z - OFF).multiply(o.matrixWorld)); });
+      (parts[id] ||= []).push({ inst, base: o.matrixWorld.clone() });
+      inst.userData.id = id; inst.computeBoundingSphere(); group.add(inst); calls++;
       if (mat.transparent) {
         // depth only, drawn first: just the nearest water surface shows, not the walls between blocks
         const pre = new THREE.InstancedMesh(o.geometry, new THREE.MeshBasicMaterial({ colorWrite: false }), list.length);
         pre.instanceMatrix = inst.instanceMatrix; pre.renderOrder = 1; inst.renderOrder = 2; pre.userData.id = id;
-        pre.computeBoundingSphere(); groups.island.add(pre); calls++;
+        pre.computeBoundingSphere(); group.add(pre); calls++;
       }
     });
     tris += model(id).tris * list.length;
   }
+  return { parts, index, calls, tris };
+}
+function buildIsland() {
+  const { all, drawn, height } = islandBlocks(), off = OFF;
+  let { calls, tris } = placeBlocks(groups.island, drawn);
   hero = state.gltf.slime.clone(); hero.userData.id = 'slime';
   hero.position.set(7 - off, height(7, 7), 7 - off); hero.rotation.y = 0.5; groups.island.add(hero);
   hero.traverse((o) => { if (o.isMesh) { calls++; o.renderOrder = 3; } });
   state.island = { total: all.length, drawn: drawn.length, calls, tris: tris + model('slime').tris, base: hero.position.y };
 }
 
+// ================= play =================
+const play = { blocks: [], at: new Map(), hits: new Map(), draw: null, slime: newSlime(), prev: [...START], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false };
+const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false };
+const BITS = 240, bitColor = { log: ['#ad824d', '#543823'], leaves: ['#29612a', '#458736'] };
+const body = new THREE.Group(), parts3 = {};
+let bits3, shadow, bodyBox, hitBox;
+function buildPlay() {
+  play.blocks = playBlocks();
+  const at = new Map(play.blocks.map((b) => [key(b.x, b.y, b.z), b]));
+  // Trees can disappear, so they are always drawn and never count as hiding the block behind them.
+  const hides = (x, y, z) => { const b = at.get(key(x, y, z)); return b && b.id !== 'water' && !TREE[b.id]; };
+  const drawn = play.blocks.filter(({ id, x, y, z }) => TREE[id] || ![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].every(([a, b, c]) => hides(x + a, y + b, z + c)));
+  play.draw = placeBlocks(groups.play, drawn);
+  const model3 = state.gltf.slime.clone(); body.add(model3); groups.play.add(body);
+  model3.traverse((o) => { if (o.isMesh) o.renderOrder = 3; if (['jelly', 'core', 'eyes', 'mouth'].includes(o.name)) parts3[o.name] = o; });
+  // a faint copy that only shows where something is in front of the slime, so a tree can't hide it
+  const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 0.86).translate(0, 0.41, 0), new THREE.MeshBasicMaterial({ color: '#8ff07a', transparent: true, opacity: 0.35, depthFunc: THREE.GreaterDepth, depthWrite: false })); ghost.renderOrder = 4; body.add(ghost);
+  shadow = new THREE.Mesh(new THREE.CircleGeometry(0.46, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35, depthWrite: false })); shadow.renderOrder = 2; groups.play.add(shadow);
+  bits3 = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshLambertMaterial(), BITS); bits3.frustumCulled = false; bits3.count = 0; groups.play.add(bits3);
+  const wire = (color) => { const o = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color, depthTest: false })); o.renderOrder = 5; groups.play.add(o); return o; };
+  bodyBox = wire(B.signal); hitBox = wire(B.amber);
+  let x = SIZE - 1; for (const g of GAPS) { label(groups.play, `gap of ${g}`, x + 0.5 + g / 2 - OFF, 2.5, 7 - OFF); x += g + 2; }
+  resetWorld();
+}
+// y = null hides the block
+function moveBlock(b, y, dx = 0) {
+  const i = play.draw.index.get(b);
+  for (const { inst, base } of play.draw.parts[b.id]) {
+    if (y === null) m4.makeScale(0, 0, 0); else m4.makeTranslation(b.x - OFF + dx, y, b.z - OFF).multiply(base);
+    inst.setMatrixAt(i, m4); inst.instanceMatrix.needsUpdate = true;
+  }
+}
+function resetWorld() {
+  play.at = new Map(play.blocks.map((b) => [key(b.x, b.y, b.z), b]));
+  play.blocks.forEach((b) => { if (TREE[b.id]) moveBlock(b, b.y); });
+  Object.assign(play, { hits: new Map(), slime: newSlime(), prev: [...START], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0 });
+}
+function burst(b, y, n) {
+  for (let i = 0; i < n && play.bits.length < BITS; i++) {
+    const r = () => Math.random() - 0.5;
+    play.bits.push({ pos: [b.x + r() * 0.8, y + 0.5 + r() * 0.8, b.z + r() * 0.8], vel: [r() * 5, 2 + Math.random() * 3, r() * 5], life: 0.9 + Math.random() * 0.9, color: bitColor[b.id][i % 2] });
+  }
+}
+// Which way to walk, relative to the camera: W is always away from you.
+function walk() {
+  const k = input.keys, side = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + input.stick[0], ahead = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) - input.stick[1];
+  const f = new THREE.Vector3(); camera.getWorldDirection(f); const yaw = Math.atan2(f.x, f.z), len = Math.max(1, Math.hypot(side, ahead));
+  return { x: (Math.sin(yaw) * ahead - Math.cos(yaw) * side) / len, z: (Math.cos(yaw) * ahead + Math.sin(yaw) * side) / len };
+}
+function stepPlay() {
+  const s = play.slime, dt = RULES.step;
+  play.prev = [...s.pos];
+  const ev = stepSlime(play.at, s, { ...walk(), jump: input.jump }); input.jump = false;
+  if (ev.jump) play.squashV = -3.2;
+  if (ev.land > 2) play.squashV = Math.min(5, ev.land * 0.45);
+  if (ev.jumped) play.last = ev.jumped;
+  if (ev.fell) { play.prev = [...s.pos]; play.falls++; }
+  s.cooldown -= dt; play.lunge = Math.max(0, play.lunge - dt / 0.2);
+  if (input.attack && s.cooldown <= 0) {
+    s.cooldown = RULES.attack.every; play.lunge = 1;
+    const hit = attack(play.at, play.hits, s);
+    if (hit) {
+      const { block, broke, falling } = hit; burst(block, block.y, broke ? 16 : 5);
+      if (broke) { moveBlock(block, null); play.broken++; play.shake = null; falling.forEach((b) => play.falling.push({ b, y: b.y, v: 0 })); }
+      else play.shake = { b: block, t: 0.2 };
+    }
+  }
+  if (!input.keys.has('KeyK') && !input.touchAttack) input.attack = false;
+  // loose tree blocks fall straight down and burst on the first solid thing below
+  play.falling = play.falling.filter((f) => {
+    f.v = Math.min(RULES.maxFall, f.v + GRAVITY * dt); f.y -= f.v * dt;
+    if (solidAt(play.at, f.b.x, Math.floor(f.y), f.b.z) || f.y < VOID) { burst(f.b, f.y, 8); moveBlock(f.b, null); play.broken++; return false; }
+    moveBlock(f.b, f.y); return true;
+  });
+  if (play.shake) { const k = play.shake; k.t -= dt; moveBlock(k.b, k.b.y, k.t > 0 && !reduceMotion ? Math.sin(k.t * 90) * 0.04 : 0); if (k.t <= 0) play.shake = null; }
+  play.bits = play.bits.filter((p) => {
+    p.life -= dt; p.vel[1] -= GRAVITY * dt;
+    for (let a = 0; a < 3; a++) { const old = p.pos[a]; p.pos[a] += p.vel[a] * dt; if (solidAt(play.at, Math.round(p.pos[0]), Math.floor(p.pos[1]), Math.round(p.pos[2]))) { p.pos[a] = old; p.vel[a] *= -0.35; if (a === 1) { p.vel[0] *= 0.7; p.vel[2] *= 0.7; } } }
+    return p.life > 0;
+  });
+  // squash is a spring: landing pushes it one way, jumping the other
+  play.squashV += (-play.squash * 260 - play.squashV * 16) * dt; play.squash += play.squashV * dt;
+}
+let turn = Math.PI;
+function drawPlay(sec, ms) {
+  // Run as many fixed steps as real time needs, then draw between the last two. After a long pause, drop the rest.
+  play.left += Math.min(sec, 0.1);
+  while (play.left >= RULES.step) { stepPlay(); play.left -= RULES.step; }
+  const s = play.slime, mix = play.left / RULES.step, p = s.pos.map((n, i) => play.prev[i] + (n - play.prev[i]) * mix);
+  const x = p[0] - OFF, z = p[2] - OFF;
+  turn += Math.atan2(Math.sin(s.face - turn), Math.cos(s.face - turn)) * Math.min(1, sec * 16);
+  const push = Math.sin(play.lunge * Math.PI) * 0.28, q = reduceMotion ? 0 : THREE.MathUtils.clamp(play.squash, -0.25, 0.35);
+  body.position.set(x + Math.sin(turn) * push, p[1], z + Math.cos(turn) * push); body.rotation.y = turn; body.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
+  if (parts3.core) { const back = Math.hypot(s.vel[0], s.vel[2]) * 0.018; parts3.core.position.z += (-back - parts3.core.position.z) * Math.min(1, sec * 10); }
+  if (parts3.eyes && !reduceMotion) parts3.eyes.visible = ms % 3400 > 110;
+  let g = Math.floor(p[1] + 0.01) - 1; const cx = Math.round(p[0]), cz = Math.round(p[2]);
+  while (g > VOID && !solidAt(play.at, cx, g, cz)) g--;
+  shadow.visible = g > VOID; shadow.position.set(x, g + 1.03, z); shadow.scale.setScalar(Math.max(0.45, 1 - (p[1] - g - 1) * 0.18));
+  play.bits.forEach((b, i) => { bits3.setMatrixAt(i, m4.makeScale(...Array(3).fill(Math.min(1, b.life * 3))).setPosition(b.pos[0] - OFF, b.pos[1] + 0.07, b.pos[2] - OFF)); bits3.setColorAt(i, tint.set(b.color)); });
+  bits3.count = play.bits.length; bits3.instanceMatrix.needsUpdate = true; if (bits3.instanceColor) bits3.instanceColor.needsUpdate = true;
+  bodyBox.visible = hitBox.visible = play.boxes;
+  bodyBox.position.set(x, p[1] + RULES.tall / 2, z); bodyBox.scale.set(RULES.half * 2, RULES.tall, RULES.half * 2);
+  const { min, max } = attackBox(s); hitBox.position.set((min[0] + max[0]) / 2 - OFF, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2 - OFF); hitBox.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+  // the camera keeps its angle and distance, and glides after the slime
+  const go = tmp.set(x, p[1] + 0.6, z).sub(controls.target).multiplyScalar(1 - Math.exp(-sec * 12)); controls.target.add(go); camera.position.add(go);
+  if (ms - hudAt > 100) { hudAt = ms; renderHud(); }
+}
+const tmp = new THREE.Vector3(), tint = new THREE.Color(); let hudAt = 0;
+function renderHud() {
+  const s = play.slime, set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+  set('hud-state', s.water ? 'In water' : s.ground ? 'On the ground' : 'In the air');
+  set('hud-speed', `${Math.hypot(s.vel[0], s.vel[2]).toFixed(1)} m/s`);
+  set('hud-up', play.last ? `${play.last.up.toFixed(2)} m` : 'none yet'); set('hud-along', play.last ? `${play.last.along.toFixed(2)} m` : 'none yet');
+  set('hud-broken', String(play.broken)); set('hud-falls', String(play.falls));
+}
+// Keys go by position (event.code), so W, A, S, D sit in the same place on any keyboard layout.
+const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'Space']);
+const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = input.touchAttack = false; $('#knob').style.transform = ''; };
+addEventListener('keydown', (e) => {
+  if (state.view !== 'play' || !KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space' && e.target.closest?.('button, a, summary, input')) return; // Space still presses a focused button
+  e.preventDefault(); if (e.repeat) return;
+  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true;
+});
+addEventListener('keyup', (e) => { input.keys.delete(e.code); });
+addEventListener('blur', release);
+{
+  const stick = $('#stick'), knob = $('#knob'); let id = null;
+  const move = (e) => { if (e.pointerId !== id) return; const q = stick.getBoundingClientRect(); let x = (e.clientX - q.left - q.width / 2) / 42, y = (e.clientY - q.top - q.height / 2) / 42; const n = Math.max(1, Math.hypot(x, y)); x /= n; y /= n; input.stick = [x, y]; knob.style.transform = `translate(${x * 33}px, ${y * 33}px)`; };
+  const end = (e) => { if (e.pointerId !== id) return; id = null; input.stick = [0, 0]; knob.style.transform = ''; };
+  stick.addEventListener('pointerdown', (e) => { if (id !== null) return; id = e.pointerId; stick.setPointerCapture(id); move(e); });
+  stick.addEventListener('pointermove', move); stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+  document.querySelectorAll('[data-hold]').forEach((b) => {
+    b.addEventListener('pointerdown', () => { if (b.dataset.hold === 'jump') input.jump = true; else input.attack = input.touchAttack = true; });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { if (b.dataset.hold === 'attack') input.touchAttack = false; });
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
 // ================= views and panel =================
 function frame() {
+  if (state.view === 'play') {
+    const [x, y, z] = play.slime.pos, tall = stage.clientWidth < stage.clientHeight; controls.target.set(x - OFF, y + 0.6, z - OFF);
+    camera.position.set(0, 0.62, 1).normalize().multiplyScalar(tall ? 19 : 16).add(controls.target); controls.update(); return;
+  }
   const free = Math.max(0.35, (stage.clientWidth - 2 * panelOffset()) / stage.clientHeight), far = Math.max(1, 1.25 / free);
   const [dir, d, y] = state.view === 'models' ? [[0.12, 0.95, 1], 14.5, 0.2] : [[0.75, 0.62, 1], 27, 1.6];
   controls.target.set(0, y, 0);
@@ -282,15 +559,27 @@ function select(id) {
   renderPanel();
 }
 function show(view) {
-  state.view = view;
+  state.view = view; document.body.dataset.view = view; release();
+  controls.enablePan = view !== 'play'; $('#tip').hidden = true;
+  $('#action-text').textContent = view === 'play' ? 'Reset world' : 'Reset view'; $('#action').setAttribute('aria-label', $('#action-text').textContent);
   for (const [k, g] of Object.entries(groups)) g.visible = k === view;
-  $('#legend').innerHTML = `Drag to orbit · scroll to zoom · ${view === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
+  $('#legend').innerHTML = view === 'play' ? (matchMedia('(pointer: coarse)').matches ? 'Stick to move · drag elsewhere to turn the camera' : '<span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> move · <span class="kbd">Space</span> jump · <span class="kbd">K</span> attack · drag to turn the camera') : `Drag to orbit · scroll to zoom · ${view === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
   renderTabs(); renderPanel(); resize(); frame();
 }
 const code = (s) => `<pre class="scroll-thin overflow-auto rounded-lg border bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed">${esc(s).replace(/^(#.*)$/gm, '<span class="text-muted-foreground">$1</span>')}</pre>`;
 const hex = (id, part) => { let c = ''; state.gltf[id].traverse((o) => { if (o.isMesh && (o.name === part || o.parent?.name === part)) c = `#${o.material.color.getHexString()}`; }); return c; };
 function renderPanel() {
-  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">Part 1 of a small game: the models. Moving, jumping and collecting come in the next parts. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">Read how they were made</a>.</p>`, 'fi-rr-info');
+  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>.</p>`, 'fi-rr-info');
+  if (state.view === 'play') {
+    const row = (keys, what) => `<div class="flex items-center gap-2 border-b px-2.5 py-1.5 text-xs last:border-0"><span class="flex w-28 gap-1">${keys.map((k) => `<span class="kbd">${k}</span>`).join('')}</span><span>${what}</span></div>`;
+    const live = (name, id) => kpi(name, `<span id="${id}"></span>`);
+    $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Play</h1>
+      <p class="mt-1 text-xs text-muted-foreground">Walk up to a tree and hit the trunk three times. The stone platforms on the right have gaps of 1 to 4 blocks. If you fall off, you come back to the last block you stood on.</p>
+      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump')}${row(['K'], 'Attack, hold to repeat')}${row(['Drag'], 'Turn the camera')}</div>`, 'fi-rr-gamepad')}
+      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Tree blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}</div>`, 'fi-rr-pulse')}
+      <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs"><input id="boxes" type="checkbox" class="accent-primary" ${play.boxes ? 'checked' : ''} />Show the collision box and the attack box</label>${series}`;
+    renderHud(); return;
+  }
   if (state.view === 'island') {
     const s = state.island;
     $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Island</h1>
@@ -311,9 +600,10 @@ function renderPanel() {
 const renderTabs = () => {
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === state.view}" data-state="${k === state.view ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
 };
-$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && state.data) show(b.dataset.tab); });
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && state.data) { show(b.dataset.tab); if (b.dataset.tab === 'play') document.activeElement?.blur(); } });
 $('#panel').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) select(b.dataset.model); });
-$('#action').addEventListener('click', frame);
+$('#panel').addEventListener('change', (e) => { if (e.target.id === 'boxes') { play.boxes = e.target.checked; e.target.blur(); } });
+$('#action').addEventListener('click', () => { if (!state.data) return; if (state.view === 'play') { resetWorld(); $('#action').blur(); } frame(); });
 
 // ================= picking =================
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -326,13 +616,13 @@ const pick = (e) => {
   return o?.userData.id;
 };
 let down = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; if (state.view === 'play') document.activeElement?.blur(); });
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!state.data || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || state.view !== 'models') return;
   const id = pick(e); if (id) select(id);
 });
 renderer.domElement.addEventListener('pointermove', (e) => {
-  if (!state.data || e.pointerType !== 'mouse') return;
+  if (!state.data || e.pointerType !== 'mouse' || state.view === 'play') return;
   const id = e.buttons ? null : pick(e), tip = $('#tip'); tip.hidden = !id; if (!id) return;
   tip.textContent = `${INFO[id][0]} · ${num(model(id).tris)} triangles`;
   tip.style.left = `${Math.min(e.clientX + 14, innerWidth - 200)}px`; tip.style.top = `${e.clientY + 14}px`;
@@ -346,10 +636,13 @@ function hop(o, base, t) {
   const squash = p <= 0.35 ? Math.sin((p / 0.35) * Math.PI) * 0.16 : p >= 0.75 ? Math.sin(((p - 0.75) / 0.25) * Math.PI) * 0.12 : -air * 0.12;
   o.position.y = base + air * 0.7; o.scale.set(1 + squash * 0.6, 1 - squash, 1 + squash * 0.6);
 }
+let lastMs = 0;
 renderer.setAnimationLoop((ms) => {
-  if (state.data && !reduceMotion) {
+  const sec = (ms - lastMs) / 1000; lastMs = ms;
+  if (state.ready && state.view === 'play') drawPlay(sec, ms);
+  else if (state.data && !reduceMotion) {
     if (state.view === 'models') { ORDER.forEach((id) => { if (id !== 'slime') slots[id].body.rotation.y = ms / 4000; }); hop(slots.slime.body, 0, ms / 1000); }
-    else hop(hero, state.island.base, ms / 1000);
+    else if (hero) hop(hero, state.island.base, ms / 1000);
   }
   controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 });
@@ -362,7 +655,7 @@ renderer.setAnimationLoop((ms) => {
     await Promise.all(data.models.map(async (m) => { state.gltf[m.id] = (await loader.loadAsync(`/mocks/data/slime-world/${m.id}.glb`)).scene; }));
     state.data = data;
   } catch (err) { console.error(err); toast('The models could not be loaded. Reload the page to try again.'); return; }
-  buildModels(); buildIsland(); select('slime'); show('models');
+  buildModels(); buildIsland(); buildPlay(); state.ready = true; select('slime'); show(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'models');
 })();
 </script>
 </body>
