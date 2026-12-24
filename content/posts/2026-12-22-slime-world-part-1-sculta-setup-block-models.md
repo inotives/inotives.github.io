@@ -13,7 +13,7 @@ The game is small. You're a box-shaped slime in a world made of blocks, in the s
 
 The [first post](/notes/2026-12-17-game-dev-with-ai-engines-process-assets) leaned towards Godot as the engine. This one uses three.js instead, so you can play it here without downloading anything. The models would load in Godot too, since it reads the same GLB format.
 
-This part covers setup and models. By the end you'll have eight blocks, a slime and a command that rebuilds them all. You can see the result now: [open Slime world](/mocks/slime-world.html), click a block to read its script, or switch to the Island tab.
+This part covers setup and models. By the end you'll have eight blocks, a slime and a command that rebuilds them all. You can see the result now: [open Slime world](/mocks/slime-world.html#models), click a block to read its script, or switch to the Island tab.
 
 ![An island made of blocks, on a dark background: grass over dirt and stone, a stepped hill at the back with two blocks of cyan crystal, two trees, a blue pond with a sandy shore at the front, and a small green box-shaped slime with a face standing in the middle.](/assets/images/swb-island.jpg)
 
@@ -184,7 +184,7 @@ So don't drop these blocks into a real game as they are. Games in this style usu
 
 ## Try it
 
-- [Open Slime world](/mocks/slime-world.html) in the playground. Every model has its script and a download button.
+- [Open Slime world](/mocks/slime-world.html#models) in the playground. Every model has its script and a download button.
 - The [scripts and the build](https://github.com/inotives/inotives.github.io/tree/master/scripts/mocks/slime-world) are in this site's repo. A good first change is a snow block: copy `stone.sculta`, make it white and give it a new random set. It will build straight away, but to show it on the page you'll also need to add its name to the list in `slime-world.html`.
 
 ## References
@@ -193,7 +193,7 @@ So don't drop these blocks into a real game as they are. Games in this style usu
 - [Sculta's setup guide for agents](https://github.com/wrong-nebula/sculta/blob/main/docs/agent-setup.md)
 - [`sculta-3d` on npm](https://www.npmjs.com/package/sculta-3d)
 - [three.js: InstancedMesh](https://threejs.org/docs/#api/en/objects/InstancedMesh)
-- [Slime world in the playground](/mocks/slime-world.html)
+- [Slime world in the playground](/mocks/slime-world.html#models)
 - [Slime world scripts and build](https://github.com/inotives/inotives.github.io/tree/master/scripts/mocks/slime-world)
 - [Sculta vs Blender, tested on one crate](/notes/2026-12-22-claude-3d-builds-vs-sculta-vs-blender)
 - [Sculta vs Blender with MCP](/notes/2026-12-21-sculta-vs-blender-game-dev)

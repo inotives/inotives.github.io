@@ -538,7 +538,7 @@ export const PLAYGROUND_MOCKS = [
     href: '/mocks/slime-world.html',
     preview: '/mocks/previews/slime-world.jpg',
     description:
-      'A small block world you play as a box-shaped slime, built in parts for the Game dev with AI series. Walk with W, A, S, D, jump with Space and attack with K: three hits on a trunk bring the tree down, and a row of platforms tests how far you can jump. Touch screens get a stick and two buttons. The physics is written by hand, with no engine. The Models tab shows the eight blocks and the slime with their Sculta scripts, and the Island tab shows the world they make.',
+      'A block world you play as a box-shaped slime, built in parts for the Game dev with AI series. Each island is generated from a seed, with hills, stone peaks, forests, crystals and lakes. Walk with W, A, S, D, jump with Space, attack with K and dive with C: three hits on a trunk bring the tree down. Touch screens get a stick and buttons. You can switch between three ways of drawing the same world and time a frame of each. The test course from part 2, the models with their Sculta scripts and the first small island are still there.',
     libraries: ['sculta', 'threejs', 'tailwind', 'shadcn', 'flaticon'],
     sources: [{ name: 'Sculta on GitHub', href: 'https://github.com/wrong-nebula/sculta' }],
   },
