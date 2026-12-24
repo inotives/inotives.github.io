@@ -1,0 +1,8 @@
+# Stone cut into bricks: two courses per face, the joints of one between the joints of the other.
+# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.
+def _joints(o) = [box(1, 0.015, 0.06, at=(0, -0.5075, 0.46875)), box(1, 0.015, 0.06, at=(0, -0.5075, 0.96875)), box(0.06, 0.015, 0.43, at=(0.21875, -0.5075, 0.22)), box(0.06, 0.015, 0.43, at=(-0.28125, -0.5075, 0.72))]
+
+stone = box(1, 1, 1, z0=0) | mat("bricks_stone", color=(0.58, 0.59, 0.62), roughness=0.95)
+joints = union([union(_joints(0)) | rot(0, 0, 90 * k) for k in range(4)])
+  | add([box(1, 0.06, 0.015, at=(0, -0.03125, 1.0075)), box(1, 0.06, 0.015, at=(0, 0.46875, 1.0075)), box(0.06, 0.43, 0.015, at=(0.21875, 0.22, 1.0075)), box(0.06, 0.43, 0.015, at=(-0.28125, -0.28, 1.0075))])
+  | mat("bricks_joint", color=(0.32, 0.33, 0.36), roughness=1)

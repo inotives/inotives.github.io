@@ -117,7 +117,7 @@ You can let the bot play too. A hundred worlds take about a minute on my M5:
 node scripts/mocks/slime-world/game.mjs 100
 ```
 
-The game now has a beginning and an end. What I'd like next is a reason to dig for something other than crystals: a proper inventory, and things to craft.
+The game now has a beginning and an end. What I'd like next is a reason to dig for something other than crystals: a proper inventory, and things to craft. That's [part 7](/notes/2026-12-24-slime-world-part-7-crafting).
 
 ## References
 
