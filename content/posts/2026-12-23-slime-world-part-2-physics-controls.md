@@ -7,7 +7,7 @@ tags: [game-dev, physics, three-js, collision, ai-agents, voxel, controls, tutor
 summary: "The slime can move now: W, A, S, D to walk, Space to jump, K to attack, and three hits bring down a tree. This part writes the physics by hand, without an engine: a fixed time step, collision one direction at a time, two small cheats that make jumping feel fair, and a rule for what holds a tree up. The same code runs in the browser and in a Node script, so every number here is measured: a jump goes 1.29 m up and 3.22 m along, and those two numbers decide what the terrain in part 3 can look like."
 ---
 
-[Part 1](/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models) ended with a slime hopping on the spot. Now you can play it: [open Slime world on the Play tab](/mocks/slime-world.html#play).
+[Part 1](/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models) ended with a slime hopping on the spot. Now you can play it: [open Slime world on the test course](/mocks/slime-world.html#course).
 
 | Key | What it does |
 | --- | --- |
@@ -145,11 +145,11 @@ The terrain now has rules to follow, and they came out of a test:
 | A gap of 4 | Hard. Good for hiding something |
 | A gap of 5 | Impossible, so it works as a border |
 
-Part 3 will generate a bigger world that follows this table, and deal with the triangle count, which that world will force. Crystals and a goal come after that.
+[Part 3](/notes/2026-12-24-slime-world-part-3-generated-world) will generate a bigger world that follows this table, and deal with the triangle count, which that world will force. Crystals and a goal come after that.
 
 ## References
 
-- [Slime world, Play tab](/mocks/slime-world.html#play)
+- [Slime world, test course](/mocks/slime-world.html#course)
 - [Slime world scripts, including the physics test](https://github.com/inotives/inotives.github.io/tree/master/scripts/mocks/slime-world)
 - [Slime world, part 1: set up Sculta and build the blocks](/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models)
 - [Fix Your Timestep, Glenn Fiedler](https://gafferongames.com/post/fix_your_timestep/)

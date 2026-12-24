@@ -3,6 +3,32 @@
  "lib": "# Shared macros. build.mjs puts this file in front of every model.\n# Everything is a 1 m cube standing on z=0, with an 8 x 8 pixel grid on each face.\ndef cell(i) = (i - 3.5) / 8\ndef pick(i, seed) = floor(rand(i, seed) * 8)\n\n# n random pixels, raised 1.5 cm, on the top face and on one side face\ndef _top(n, s) = [box(0.11, 0.11, 0.015, at=(cell(pick(i, s)), cell(pick(i, s + 50)), 1.0075)) for i in range(n)]\ndef _side(n, s) = [box(0.11, 0.015, 0.11, at=(cell(pick(i, s)), -0.5075, cell(pick(i, s + 50)) + 0.5)) for i in range(n)]\n\n# the same, on all four sides with a different pattern on each\ndef _sides(n, s) = union([union(_side(n, s + k)) | rot(0, 0, 90 * k) for k in range(4)])\ndef spots(n, s) = union([union(_top(n, s + 9)), _sides(n, s)])",
  "models": [
   {
+   "id": "bricks",
+   "tris": 252,
+   "bytes": 15392,
+   "parts": [
+    {
+     "name": "joints",
+     "tris": 240,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "stone",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "# Stone cut into bricks: two courses per face, the joints of one between the joints of the other.\n# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.\ndef _joints(o) = [box(1, 0.015, 0.06, at=(0, -0.5075, 0.46875)), box(1, 0.015, 0.06, at=(0, -0.5075, 0.96875)), box(0.06, 0.015, 0.43, at=(0.21875, -0.5075, 0.22)), box(0.06, 0.015, 0.43, at=(-0.28125, -0.5075, 0.72))]\n\nstone = box(1, 1, 1, z0=0) | mat(\"bricks_stone\", color=(0.58, 0.59, 0.62), roughness=0.95)\njoints = union([union(_joints(0)) | rot(0, 0, 90 * k) for k in range(4)])\n  | add([box(1, 0.06, 0.015, at=(0, -0.03125, 1.0075)), box(1, 0.06, 0.015, at=(0, 0.46875, 1.0075)), box(0.06, 0.43, 0.015, at=(0.21875, 0.22, 1.0075)), box(0.06, 0.43, 0.015, at=(-0.28125, -0.28, 1.0075))])\n  | mat(\"bricks_joint\", color=(0.32, 0.33, 0.36), roughness=1)"
+  },
+  {
    "id": "crystal",
    "tris": 288,
    "bytes": 17784,
@@ -55,6 +81,32 @@
    "source": "dirt = box(1, 1, 1, z0=0) | mat(\"dirt\", color=(0.42, 0.27, 0.16), roughness=1)\nclods = spots(7, 11) | mat(\"dirt_dark\", color=(0.31, 0.19, 0.11), roughness=1)"
   },
   {
+   "id": "glow",
+   "tris": 900,
+   "bytes": 50824,
+   "parts": [
+    {
+     "name": "amber",
+     "tris": 888,
+     "size": [
+      1.03,
+      1.03,
+      1.01
+     ]
+    },
+    {
+     "name": "stone",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "# Stone packed with amber crystals: the lamps of the caves.\nstone = box(1, 1, 1, z0=0) | mat(\"stone\", color=(0.40, 0.38, 0.37), roughness=0.95)\namber = spots(17, 61) | mat(\"amber\", color=(1.00, 0.70, 0.22), roughness=0.3, emissive=(1.00, 0.52, 0.10))"
+  },
+  {
    "id": "grass",
    "tris": 558,
    "bytes": 26480,
@@ -88,6 +140,41 @@
     }
    ],
    "source": "# Dirt with a grass cap that drips unevenly over all four sides.\ndef _drip(s) = union([box(0.125, 0.02, 0.08 + 0.05 * floor(rand(i, s) * 4), at=(cell(i), -0.51, 0.9 - 0.025 * floor(rand(i, s) * 4))) for i in range(8)])\n\ndirt = box(1, 1, 0.85, z0=0) | mat(\"dirt\", color=(0.42, 0.27, 0.16), roughness=1)\ngrass = box(1, 1, 0.15, z0=0.85)\n  | add([_drip(20 + k) | rot(0, 0, 90 * k) for k in range(4)])\n  | mat(\"grass\", color=(0.30, 0.55, 0.20), roughness=1)\nblades = union(_top(12, 3)) | mat(\"grass_light\", color=(0.42, 0.68, 0.27), roughness=1)"
+  },
+  {
+   "id": "lantern",
+   "tris": 248,
+   "bytes": 15044,
+   "parts": [
+    {
+     "name": "bars",
+     "tris": 176,
+     "size": [
+      1.06,
+      1.06,
+      0.7
+     ]
+    },
+    {
+     "name": "frame",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "glass",
+     "tris": 60,
+     "size": [
+      1.03,
+      1.03,
+      0.87
+     ]
+    }
+   ],
+   "source": "# A wooden frame around glass that glows. Sand makes the glass.\n# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.\ndef _pane(o) = box(0.7, 0.015, 0.7, at=(0, -0.5075, 0.5))\ndef _bars(o) = [box(0.13, 0.02, 0.7, at=(0, -0.52, 0.5)), box(0.7, 0.02, 0.13, at=(0, -0.52, 0.5))]\n\nframe = box(1, 1, 1, z0=0) | mat(\"lantern_frame\", color=(0.36, 0.24, 0.13), roughness=1)\nglass = union([_pane(0) | rot(0, 0, 90 * k) for k in range(4)])\n  | add(box(0.7, 0.7, 0.015, at=(0, 0, 1.0075)))\n  | mat(\"lantern_glass\", color=(1.00, 0.80, 0.42), roughness=0.3, emissive=(0.95, 0.62, 0.22))\nbars = union([union(_bars(0)) | rot(0, 0, 90 * k) for k in range(4)]) | mat(\"lantern_bar\", color=(0.24, 0.16, 0.09), roughness=1)"
   },
   {
    "id": "leaves",
@@ -149,6 +236,32 @@
     }
    ],
    "source": "# Bark is a box with vertical strips; the end grain is two square rings.\ndef _ring(o, i) = box(o, o, 0.015, at=(0, 0, 1.0075)) | cut(box(i, i, 0.1, at=(0, 0, 1.0075)))\ndef _strip(s) = union([box(0.09, 0.02, 0.5 + 0.12 * floor(rand(i, s) * 4), at=(cell(i * 2 + 0.5), -0.51, 0.5)) for i in range(4)])\n\nwood = box(1, 1, 1, z0=0) | mat(\"log_wood\", color=(0.68, 0.51, 0.30), roughness=1)\nbark = union([_strip(60 + k) | rot(0, 0, 90 * k) for k in range(4)])\n  | mat(\"log_bark\", color=(0.33, 0.22, 0.13), roughness=1)\nrings = union([_ring(1, 0.86), _ring(0.6, 0.42)]) | mat(\"log_ring\", color=(0.45, 0.31, 0.17), roughness=1)"
+  },
+  {
+   "id": "planks",
+   "tris": 252,
+   "bytes": 14984,
+   "parts": [
+    {
+     "name": "gaps",
+     "tris": 240,
+     "size": [
+      1.03,
+      1.03,
+      0.83
+     ]
+    },
+    {
+     "name": "wood",
+     "tris": 12,
+     "size": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "# Four boards on every face, with a dark gap between them and a few nail holes.\n# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.\ndef _gaps(o) = [box(1, 0.015, 0.06, at=(0, -0.5075, z)) for z in (0.21875, 0.46875, 0.71875, 0.96875)]\n\nwood = box(1, 1, 1, z0=0) | mat(\"planks_wood\", color=(0.74, 0.56, 0.33), roughness=1)\ngaps = union([union(_gaps(0)) | rot(0, 0, 90 * k) for k in range(4)])\n  | add([box(1, 0.06, 0.015, at=(0, y, 1.0075)) for y in (-0.28125, -0.03125, 0.21875, 0.46875)])\n  | mat(\"planks_gap\", color=(0.42, 0.29, 0.16), roughness=1)"
   },
   {
    "id": "sand",

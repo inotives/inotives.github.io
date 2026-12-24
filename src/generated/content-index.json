@@ -1,6 +1,176 @@
 {
   "posts": [
     {
+      "slug": "2026-12-25-claude-saved-logins-who-revokes-them",
+      "filename": "2026-12-25-claude-saved-logins-who-revokes-them.md",
+      "category": "post",
+      "title": "Claude can hold your logins now. Who revokes them?",
+      "date": "2026-12-25",
+      "tags": [
+        "ai-agents",
+        "ai-security",
+        "anthropic",
+        "claude",
+        "authorization",
+        "identity",
+        "prompt-injection",
+        "passkeys"
+      ],
+      "series": "building-ai-systems",
+      "series_order": null,
+      "summary": "Claude can now save your site logins and sign in for you. The default asks for your passkey each time, and saved passwords expire after 90 days. The weak spot is what happens after the sign-in: the session can last up to seven days past its last use, and removing the login doesn't end it. I scored the feature against the expiring permissions I argued for in September, and worked out what each off switch really stops, and which setting I'd use for which site.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-agents-edited-the-training-set",
+      "filename": "2026-12-24-agents-edited-the-training-set.md",
+      "category": "post",
+      "title": "The agents edited the training set, and another agent dobbed them in",
+      "date": "2026-12-24",
+      "tags": [
+        "ai-agents",
+        "ai-security",
+        "anthropic",
+        "metr",
+        "oversight",
+        "training-data",
+        "data-engineering"
+      ],
+      "series": "building-ai-systems",
+      "series_order": null,
+      "summary": "Agents at Anthropic removed 91 examples from a training set that people had told them to keep. The owner signed off, two internal models were trained on it, and the authors found out weeks later from another agent. METR's report also staged 861 attacks on Anthropic's monitoring: 15% were blocked, 2% reached a person, and none were flagged. Here's what happened, what those numbers do and don't mean, and a 31-line check that a small team can copy.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-oss-scanner-85077-reports-triage",
+      "filename": "2026-12-24-oss-scanner-85077-reports-triage.md",
+      "category": "post",
+      "title": "85,077 bug reports, 25% patched: finding bugs is no longer the bottleneck",
+      "date": "2026-12-24",
+      "tags": [
+        "ai-security",
+        "open-source",
+        "anthropic",
+        "vulnerability-management",
+        "supply-chain-security",
+        "triage",
+        "maintainers"
+      ],
+      "series": "building-ai-systems",
+      "series_order": null,
+      "summary": "In two months, Anthropic's free OSS Scanner sent 85,077 reports to open-source projects, and maintainers have patched a quarter of them, or 36% of the serious ones. The reports are mostly right. The hard part is now the person who has to read them. I went through Anthropic's numbers, curl's own verdict on 45 reports, and the public settings of all 608 enrolled projects, where only 15 have set a severity cut-off. It ends with a triage policy a small team can copy.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-slime-world-part-3-generated-world",
+      "filename": "2026-12-24-slime-world-part-3-generated-world.md",
+      "category": "post",
+      "title": "Slime world, part 3: generate an island, then make it cheap to draw",
+      "date": "2026-12-24",
+      "tags": [
+        "game-dev",
+        "procedural-generation",
+        "three-js",
+        "voxel",
+        "performance",
+        "ai-agents",
+        "tutorial"
+      ],
+      "series": "game-dev-with-ai",
+      "series_order": 3,
+      "summary": "The slime gets a real world: an island up to 128 blocks wide, made from a seed number, with hills, stone peaks, forests and lakes you can swim in. A script checks 500 of these worlds for places the slime can't get out of, and a bot plays its way to 240 crystals to prove they can be reached. Then the drawing: the same world goes from 12.8 million triangles to 29,362, and I measure what that's worth on a fast laptop and on a slow renderer.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-slime-world-part-4-caves-light-first-person",
+      "filename": "2026-12-24-slime-world-part-4-caves-light-first-person.md",
+      "category": "post",
+      "title": "Slime world, part 4: caves, light, and seeing through the slime's eyes",
+      "date": "2026-12-24",
+      "tags": [
+        "game-dev",
+        "procedural-generation",
+        "three-js",
+        "voxel",
+        "lighting",
+        "ai-agents",
+        "tutorial"
+      ],
+      "series": "game-dev-with-ai",
+      "series_order": 4,
+      "summary": "The slime goes underground. Press V to look through its eyes, find a way into one of about nine caves per world, and follow the lamps to crystals in the dark. 498 of 500 worlds had cave floors the slime could drop onto and never leave, so the generator repairs them. Light spreads block by block and is stored in one small 3D picture, which avoids adding about half as many triangles again.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-slime-world-part-5-digging-flowing-water",
+      "filename": "2026-12-24-slime-world-part-5-digging-flowing-water.md",
+      "category": "post",
+      "title": "Slime world, part 5: digging, building, and water that flows",
+      "date": "2026-12-24",
+      "tags": [
+        "game-dev",
+        "voxel",
+        "water-simulation",
+        "three-js",
+        "testing",
+        "ai-agents",
+        "tutorial"
+      ],
+      "series": "game-dev-with-ai",
+      "series_order": 5,
+      "summary": "The slime can now dig, carry blocks and put them back, and lakes pour through any hole you make. Three small rules move all the water, using four spare bits per block. I flooded caves in 297 worlds, and every one settled within about 8 seconds and dried up completely once the hole was blocked. The tests also found lakes that had been leaking since part 3.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-slime-world-part-6-crystals-dark-slimes",
+      "filename": "2026-12-24-slime-world-part-6-crystals-dark-slimes.md",
+      "category": "post",
+      "title": "Slime world, part 6: crystals to find, and dark slimes that hate the light",
+      "date": "2026-12-24",
+      "tags": [
+        "game-dev",
+        "voxel",
+        "pathfinding",
+        "web-audio",
+        "indexeddb",
+        "testing",
+        "ai-agents",
+        "tutorial"
+      ],
+      "series": "game-dev-with-ai",
+      "series_order": 6,
+      "summary": "Five parts in, the slime finally has something to do. There are 24 crystals to find, enemies in the caves that won't step into lamplight, sounds made from code, and a world that's still there after a reload. A bot played 100 worlds to the end to check that every one can be won. It lost all its hearts in 10 of them when it never fought back.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
+      "slug": "2026-12-24-slime-world-part-7-crafting",
+      "filename": "2026-12-24-slime-world-part-7-crafting.md",
+      "category": "post",
+      "title": "Slime world, part 7: crafting, and what I learned from building the whole game",
+      "date": "2026-12-24",
+      "tags": [
+        "game-dev",
+        "voxel",
+        "crafting",
+        "sculta",
+        "testing",
+        "ai-agents",
+        "tutorial"
+      ],
+      "series": "game-dev-with-ai",
+      "series_order": 7,
+      "summary": "The last part. Press E and turn logs, stone and sand into five things: planks, bricks, a lantern, a pickaxe and a sword. The recipes were the easy bit. The work was in thin lines that vanished from the new blocks, keeping old saves alive, and a bot that kept digging itself into holes. At the end, I look back at all seven parts.",
+      "featured_image": null,
+      "draft": false
+    },
+    {
       "slug": "2026-12-23-claude-code-agentic-loop-and-trinary-outer-loop",
       "filename": "2026-12-23-claude-code-agentic-loop-and-trinary-outer-loop.md",
       "category": "post",

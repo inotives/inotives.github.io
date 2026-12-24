@@ -10,8 +10,9 @@
   "Game dev with AI" series. Part 1 is the models: eight blocks and the slime, each a short
   Sculta script exported to GLB. Three.js loads the GLBs and draws every block type with
   InstancedMesh. Part 2 is the Play view: movement, jumping, collision, and trees you can knock down.
+  Part 3 is a generated world, drawn as chunks of merged faces with pictures baked from the same GLBs.
   The rules of the game sit between the <slime-physics> markers and use no three.js, so
-  scripts/mocks/slime-world/physics.mjs can run the same code in Node and measure it.
+  physics.mjs and world.mjs in scripts/mocks/slime-world can run the same code in Node and measure it.
   Models: scripts/mocks/slime-world/models/*.sculta, built by scripts/mocks/slime-world/build.mjs
   into public/mocks/data/slime-world/*.glb and public/mocks/data/slime-world.json.
 -->
@@ -66,8 +67,39 @@
   #knob { position: absolute; left: 33px; top: 33px; width: 50px; height: 50px; border-radius: 999px; background: #343943; }
   .pad-btn { width: 68px; height: 68px; font-size: 13px; font-weight: 600; color: #e4e1d8; }
   .pad-btn:active { border-color: #1fefd7; color: #1fefd7; }
+  #eye { font-size: 11px; }
+  /* the middle of the view, which the floating panel pushes to the right */
+  #cross { left: calc(50% + var(--view-x, 0px)); }
+  #cross::before, #cross::after { content: ""; position: absolute; background: #e4e1d8; box-shadow: 0 0 2px #000; }
+  #cross::before { left: -1px; top: -8px; width: 2px; height: 16px; } #cross::after { left: -8px; top: -1px; width: 16px; height: 2px; }
+  #cross[data-on="1"]::before, #cross[data-on="1"]::after { background: #f6c453; }
+  #bag { left: calc(50% + var(--view-x, 0px)); bottom: 7.25rem; transform: translateX(-50%); }
+  #bag:empty, #bag[hidden] { display: none; }
+  .slot { position: relative; width: min(40px, calc((100vw - 1.5rem) / 10 - 4px)); aspect-ratio: 1; padding: 4px; /* ten fit on a phone */ border: 1px solid #343943; border-radius: 8px; background: rgb(29 32 38 / 0.85); }
+  .slot[aria-pressed="true"] { border-color: #1fefd7; box-shadow: 0 0 0 1px #1fefd7; }
+  .slot img { width: 100%; height: 100%; border-radius: 4px; image-rendering: pixelated; }
+  .slot span { position: absolute; right: 3px; bottom: 1px; font: 600 11px "Source Code Pro", monospace; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  #status { left: calc(50% + var(--view-x, 0px)); bottom: 3.75rem; transform: translateX(-50%); }
+  #status[hidden], #done[hidden], #craft[hidden] { display: none; }
+  #hearts { font-size: 26px; line-height: 1; letter-spacing: 2px; color: #e58fb0; } #hearts .gone { color: #343943; }
+  #hurt { background: radial-gradient(ellipse at center, transparent 45%, rgb(255 60 60 / 0.55) 100%); opacity: 0; transition: opacity 0.6s; }
+  #hurt[data-on="1"] { opacity: 1; transition: none; }
+  #done { left: calc(50% + var(--view-x, 0px)); }
+  /* on a touch screen the stick and buttons are at the bottom, so these go to the top */
+  @media (pointer: coarse) { #status { bottom: auto; top: 4rem; } #bag { bottom: auto; top: 7.25rem; } }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
   #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
+  #hints[data-open="0"] #legend { display: none; } #hints[data-open="1"] #hints-arrow { transform: rotate(180deg); }
+  /* only the map: a desktop choice, because on a phone the panel is a drawer that closes anyway */
+  #fold { display: none; }
+  @media (min-width: 900px) {
+    #fold { display: inline-flex; }
+    body[data-view="play"][data-mini="1"] #drawer { --pg-panel-w: 216px; }
+    body[data-view="play"][data-mini="1"] #panel { position: relative; padding: 0.5rem; }
+    body[data-view="play"][data-mini="1"] #panel > :not(.keep), body[data-view="play"][data-mini="1"] #panel h1 { display: none; }
+    body[data-view="play"][data-mini="1"] #panel > .keep { margin: 0; }
+    body[data-view="play"][data-mini="1"] #fold { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; background: rgb(29 32 38 / 0.85); }
+  }
 
   /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
      Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
@@ -97,7 +129,7 @@
   <header class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 py-3 sm:px-6">
     <button id="drawer-btn" type="button" class="pg-drawer-btn pointer-events-auto size-9 shrink-0 items-center justify-center rounded-md border bg-background/80 text-base backdrop-blur hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-controls="drawer" aria-expanded="false" aria-label="Open the panel"><i class="fi fi-rr-menu-burger"></i></button>
     <a href="/playground" class="pg-hide-mobile pointer-events-auto rounded-sm font-brand text-[26px] leading-none transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Back to the Playground">inoTives</a>
-    <span class="hidden text-sm text-muted-foreground xl:inline">Playground · Slime world</span>
+    <span class="hidden text-sm text-foreground xl:inline" style="text-shadow:0 1px 3px #000">Playground · Slime world</span>
     <div role="tablist" aria-label="Views" id="tabs" class="pointer-events-auto mx-auto inline-flex h-9 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"></div>
     <button id="action" type="button" aria-label="Reset view" class="pointer-events-auto inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md border bg-background/80 px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-refresh text-primary"></i><span id="action-text" class="hidden sm:inline">Reset view</span></button>
   </header>
@@ -110,13 +142,37 @@
     <div id="panel" class="scroll-thin min-h-0 flex-1 overflow-auto p-4"></div>
     <div id="drawer-legend" class="pg-drawer-legend"></div>
   </aside>
+  <div id="cross" hidden aria-hidden="true" class="pointer-events-none absolute top-1/2 z-10"></div>
+  <div id="hurt" aria-hidden="true" class="pointer-events-none absolute inset-0 z-[5]"></div>
+  <div id="status" hidden class="absolute z-10 flex items-center gap-3 whitespace-nowrap rounded-lg border bg-card/85 px-3 py-1.5 text-sm backdrop-blur">
+    <span id="hearts" role="img" aria-label="Hearts"></span>
+    <span><span class="text-primary" aria-hidden="true">◆</span> <span id="found" class="font-semibold" aria-label="Crystals found"></span></span>
+    <span id="clock" class="font-mono text-xs text-muted-foreground" aria-label="Time"></span>
+    <span id="dark" hidden class="text-xs font-medium text-amber">Dark</span>
+    <button id="open-bag" type="button" title="Bag and crafting (E)" class="inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-backpack text-primary"></i>Bag</button>
+    <button id="mute" type="button" class="inline-flex size-6 items-center justify-center rounded hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"></button>
+  </div>
+  <div id="done" hidden role="dialog" aria-label="All crystals found" class="absolute top-1/3 z-20 w-72 max-w-[90vw] -translate-x-1/2 rounded-xl border bg-card/95 p-4 text-center shadow-lg backdrop-blur"></div>
+  <div id="craft" hidden role="dialog" aria-modal="true" aria-label="Bag and crafting" class="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-3">
+    <div class="scroll-thin max-h-full w-[440px] max-w-full overflow-auto rounded-xl border bg-card p-4 shadow-lg">
+      <div class="flex items-center justify-between"><h2 class="text-lg font-semibold leading-tight">Bag and crafting</h2><button id="craft-close" type="button" aria-label="Close" class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-cross-small"></i></button></div>
+      <div id="craft-body"></div>
+    </div>
+  </div>
+  <div id="bag" class="absolute z-10 flex gap-1" role="group" aria-label="Blocks to place"></div>
   <div id="pad" aria-label="Touch controls">
     <div id="stick"><div id="knob"></div></div>
     <button type="button" class="pad-btn" data-hold="attack" style="right:6rem;bottom:1.5rem">Attack</button>
+    <button type="button" class="pad-btn" id="dive" data-hold="dive" style="right:6rem;bottom:6.5rem">Down</button>
+    <button type="button" class="pad-btn" data-hold="place" style="right:6rem;bottom:11.5rem">Place</button>
     <button type="button" class="pad-btn" data-hold="jump" style="right:1.25rem;bottom:4rem">Jump</button>
+    <button type="button" class="pad-btn" id="eye" aria-pressed="false" style="right:1.25rem;bottom:9rem">First person</button>
   </div>
   <div id="scrim" class="pg-scrim"></div>
-  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  <div id="hints" data-open="0" class="pg-hide-mobile pointer-events-none absolute right-6 top-[3.75rem] z-10 flex flex-col items-end gap-1.5">
+    <button id="hints-btn" type="button" aria-expanded="false" aria-controls="legend" class="pointer-events-auto inline-flex h-8 items-center gap-2 rounded-md border bg-background/80 px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-keyboard text-primary"></i>Controls<i class="fi fi-rr-angle-small-down" id="hints-arrow"></i></button>
+    <div id="legend" class="pg-legend rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  </div>
   <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
 </div>
 <div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
@@ -165,6 +221,81 @@ const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = 
 const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
 const section = (title, body, icon = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}${esc(title)}</div>${body}</div>`;
 
+// ================= saving =================
+const IDB = { name: 'inotives-slime-world', store: 'kv' };
+function idbOpen() {
+  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+async function idb(mode, fn) {
+  const db = await idbOpen();
+  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = tx.onabort = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const store = { // the game works without storage; it just forgets
+  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
+  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); return true; } catch { return false; } },
+  drop: async (key) => { try { await idb('readwrite', (s) => s.delete(key)); } catch { /* nothing to delete */ } },
+  worlds: async () => { try { return await idb('readonly', (s) => s.getAll(IDBKeyRange.bound('world:', 'world:~'))); } catch { return []; } },
+  clear: async () => { try { await idb('readwrite', (s) => { s.delete(IDBKeyRange.bound('best:', 'best:~')); return s.delete(IDBKeyRange.bound('world:', 'world:~')); }); } catch { /* nothing to delete */ } },
+};
+
+// ================= sound =================
+// Every sound is made here from two things: a tone that slides, and a burst of filtered noise. No audio files.
+const sfx = {
+  ctx: null, out: null, on: true, hiss: null, stream: null,
+  // Browsers only allow sound after a key or a tap, so this runs on the first one.
+  wake() {
+    if (!this.on) return; if (!this.ctx) { try { this.use(new AudioContext()); } catch { this.on = false; return; } }
+    if (!document.hidden) this.ctx.resume(); // always, because an earlier suspend may still be on its way
+  },
+  use(ctx) {
+    this.ctx = ctx; this.out = ctx.createGain(); this.out.gain.value = 0.6; const limit = ctx.createDynamicsCompressor(); this.out.connect(limit).connect(ctx.destination);
+    this.hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = this.hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  },
+  set(on) { this.on = on; if (on) this.wake(); else this.ctx?.suspend(); },
+  // The volume rises at once and fades out over dur seconds.
+  shape(node, { vol = 0.3, dur = 0.15, delay = 0, at = null }) {
+    const c = this.ctx, t = c.currentTime + delay, g = c.createGain(), { near, pan } = at ? hear(at) : { near: 1, pan: 0 }; if (near < 0.02) return null;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * near, t + 0.006); g.gain.exponentialRampToValueAtTime(vol * near * 0.02, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.015);
+    const side = c.createStereoPanner(); side.pan.value = pan; node.connect(g).connect(side).connect(this.out); node.start(t); node.stop(t + dur + 0.02); return t;
+  },
+  tone(from, to, o = {}) { if (!this.on || !this.ctx) return; const n = this.ctx.createOscillator(); n.type = o.type || 'sine'; const t = this.shape(n, o); if (t === null) return; n.frequency.setValueAtTime(from, t); n.frequency.exponentialRampToValueAtTime(to, t + (o.dur || 0.15)); },
+  noise(from, to, o = {}) {
+    if (!this.on || !this.ctx) return; const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(); n.buffer = this.hiss; n.loop = true; f.type = 'bandpass'; f.Q.value = o.q || 1; n.connect(f);
+    const lift = Math.min(6, Math.sqrt(22050 / (from / f.Q.value))) * 0.5; // a narrow filter lets less through, so turn it up
+    const t = this.shape(Object.assign(f, { start: (a) => n.start(a, Math.random()), stop: (a) => n.stop(a) }), { ...o, vol: (o.vol || 0.3) * lift }); if (t === null) return; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + (o.dur || 0.15));
+  },
+  // Running water never stops, so it is one loop whose volume follows how much of it is near.
+  water(vol, pan) {
+    if (!this.on || !this.ctx) return; const c = this.ctx;
+    if (!this.stream) { if (!vol) return; const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.hiss; n.loop = true; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; n.connect(f).connect(g).connect(p).connect(this.out); n.start(); this.stream = { g, p }; }
+    this.stream.g.gain.setTargetAtTime(vol, c.currentTime, 0.2); this.stream.p.pan.setTargetAtTime(pan, c.currentTime, 0.2);
+  },
+};
+// How loud something is from here, and on which side.
+function hear(p) {
+  const [x, y, z] = play.slime.pos, a = p[0] - x, b = p[1] - y, c = p[2] - z, d = Math.hypot(a, b, c), yaw = view.yaw;
+  return { near: Math.max(0, 1 - d / 16) ** 2, pan: d < 0.5 ? 0 : THREE.MathUtils.clamp(((-Math.cos(yaw) * a + Math.sin(yaw) * c) / d) * 0.8, -1, 1) };
+}
+const FEEL = { grass: [700, 0.7], dirt: [420, 0.7], stone: [1900, 2.5], sand: [2600, 0.5], log: [520, 4], leaves: [4200, 0.6], glow: [2800, 6], crystal: [3200, 6], planks: [640, 3], bricks: [1700, 2.5], lantern: [3000, 5] }; // pitch of the noise, and how narrow it is
+const SOUND = {
+  hit: (id, at) => { const [f, q] = FEEL[NAMES[id]]; sfx.noise(f, f * 0.7, { q, vol: 0.6, dur: 0.08, at }); },
+  broke: (id, at) => { const [f, q] = FEEL[NAMES[id]]; sfx.noise(f, f * 0.35, { q, vol: 0.6, dur: 0.2, at }); sfx.tone(150, 60, { vol: 0.3, dur: 0.12, at }); },
+  place: (id) => { const [f, q] = FEEL[NAMES[id]]; sfx.tone(190, 90, { vol: 0.35, dur: 0.09 }); sfx.noise(f * 0.8, f * 0.5, { q, vol: 0.2, dur: 0.06 }); },
+  jump: () => sfx.tone(210, 430, { vol: 0.24, dur: 0.14 }),
+  land: (v) => sfx.tone(130, 60, { vol: Math.min(0.35, v * 0.025), dur: 0.1 }),
+  splash: (v) => sfx.noise(1800, 350, { vol: Math.min(0.6, 0.15 + v * 0.03), dur: 0.35, q: 0.6 }),
+  crystal: (n) => { const f = 523 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12); [1, 1.5, 2].forEach((k, i) => sfx.tone(f * k, f * k, { type: 'triangle', vol: 0.17, dur: 0.35, delay: i * 0.07 })); },
+  done: () => [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => sfx.tone(392 * 2 ** (n / 12), 392 * 2 ** (n / 12), { type: 'triangle', vol: 0.25, dur: 0.6, delay: 0.25 + i * 0.11 })),
+  hurt: () => { sfx.tone(320, 90, { type: 'sawtooth', vol: 0.22, dur: 0.28 }); sfx.noise(500, 200, { vol: 0.3, dur: 0.12 }); },
+  faint: () => [392, 330, 262, 196].forEach((f, i) => sfx.tone(f, f * 0.97, { type: 'triangle', vol: 0.25, dur: 0.3, delay: i * 0.14 })),
+  saw: (at) => sfx.tone(95, 210, { type: 'square', vol: 0.24, dur: 0.25, at }),
+  hop: (at) => sfx.tone(170, 80, { vol: 0.3, dur: 0.09, at }),
+  foe: (at) => { sfx.tone(260, 110, { type: 'square', vol: 0.12, dur: 0.12, at }); sfx.noise(900, 300, { vol: 0.35, dur: 0.1, at }); },
+  craft: (tool) => { sfx.noise(800, 500, { q: 3, vol: 0.4, dur: 0.06 }); sfx.noise(900, 600, { q: 3, vol: 0.4, dur: 0.06, delay: 0.1 }); (tool ? [523, 784] : [440]).forEach((f, i) => sfx.tone(f, f, { type: 'triangle', vol: 0.15, dur: 0.25, delay: 0.2 + i * 0.09 })); },
+  melt: (at) => sfx.noise(5000, 500, { vol: 0.35, dur: 0.6, q: 0.7, at }),
+};
+
 // ================= stage =================
 const stage = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -190,7 +321,7 @@ const panelOffset = () => (innerWidth >= 900 ? ($('#drawer').offsetWidth + 24) /
 const resize = () => {
   const w = stage.clientWidth, h = stage.clientHeight;
   renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h;
-  const off = panelOffset();
+  const off = panelOffset(); document.body.style.setProperty('--view-x', `${off}px`);
   if (off) camera.setViewOffset(w, h, -off, 0, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 };
@@ -204,8 +335,12 @@ const INFO = {
   sand: ['Sand', 'The shore around the pond.'],
   log: ['Log', 'Tree trunk. Bark strips on the sides, rings on top.'],
   leaves: ['Leaves', 'Tree crown.'],
-  crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime will collect.'],
+  crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime collects.'],
   water: ['Water', 'See-through, and 12 cm lower than a full block so the shore shows.'],
+  glow: ['Glow crystal', 'The lamps of the caves. Its light reaches 14 blocks.'],
+  planks: ['Planks', 'Made from a log, four at a time.'],
+  bricks: ['Stone bricks', 'Made from stone. As hard as stone.'],
+  lantern: ['Lantern', 'A light you can make. It reaches 11 blocks, a cave lamp 14.'],
   slime: ['Slime', 'You, in the Play tab. Jelly, core, eyes and mouth are separate parts, so they can move on their own.'],
 };
 const ORDER = Object.keys(INFO);
@@ -224,7 +359,7 @@ function buildModels() {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.9, 64), new THREE.MeshBasicMaterial({ color: B.signal, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; groups.models.add(ring); slots.ring = ring;
   ORDER.forEach((id, i) => {
-    const g = new THREE.Group(); g.position.set((i % 3 - 1) * 2.4, 0, (Math.floor(i / 3) - 1) * 3); g.userData.id = id;
+    const g = new THREE.Group(); g.position.set((i % 5 - 2) * 2.2, 0, (Math.floor(i / 5) - (Math.ceil(ORDER.length / 5) - 1) / 2) * 3); g.userData.id = id;
     const body = state.gltf[id].clone(); g.add(body); groups.models.add(g); slots[id] = { g, body };
     label(g, `<span class="text-foreground">${esc(INFO[id][0])}</span>`, 0, 0, 1.15);
   });
@@ -259,23 +394,41 @@ function islandBlocks() {
   return { all, drawn, height };
 }
 
-const TREE = { log: 3, leaves: 1 }; // the blocks that break, and how many hits each takes
+// Every block type has a small number, so a whole world fits in one Uint8Array. 0 is air. Numbers stay
+// under 16, so they need four bits. The other four hold how deep flowing water is: 1 to 7, or 8 where it falls.
+// Lake water keeps 0 there. It never runs out.
+const NAMES = ['air', 'grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'crystal', 'water', 'glow', 'planks', 'bricks', 'lantern'];
+const ID = Object.fromEntries(NAMES.map((n, i) => [n, i]));
+const TREE = { [ID.log]: 3, [ID.leaves]: 1 }; // the blocks that fall when nothing holds them, and how many hits each takes
+const HITS = { ...TREE, [ID.sand]: 1, [ID.grass]: 2, [ID.dirt]: 2, [ID.stone]: 4, [ID.glow]: 4, [ID.planks]: 2, [ID.bricks]: 4, [ID.lantern]: 2 }; // everything that breaks
+const HARD = 2; // hits with a pickaxe, for whatever takes four without one
 const RULES = {
   step: 1 / 60, // the simulation always advances by this much, whatever the screen does
-  half: 0.45, tall: 0.8, // the slime's collision box: 0.9 m wide, 0.8 m tall
+  half: 0.45, tall: 0.8, eye: 0.6, // the slime's collision box: 0.9 m wide, 0.8 m tall, eyes 0.6 m up
   speed: 4.5, accel: 45, airAccel: 22, // m/s, and m/s2 on the ground and in the air
   jumpHeight: 1.35, jumpTime: 0.36, maxFall: 20, // metres up, seconds to the top, m/s down
   coyote: 0.1, buffer: 0.12, // seconds you can still jump after an edge, or press before landing
-  water: { speed: 0.5, gravity: 0.35 },
-  attack: { every: 0.35, reach: 0.6, width: 0.9 }, // as wide as the slime, so whatever blocks it can also be hit
+  water: { top: 0.88, speed: 0.65, lift: 1.4, drag: 3.5, up: 5, down: 19, hop: 6.4, every: 0.2, pull: 1.6, fall: 10 }, // lift above 1 floats; flowing water moves every 0.2 s, pulls sideways at 1.6 m/s and drags down where it falls
+  attack: { every: 0.35, reach: 0.6, width: 0.9, aim: 3 }, // as wide as the slime, so whatever blocks it can also be hit; aim is how far the crosshair reaches
 };
 const GRAVITY = (2 * RULES.jumpHeight) / RULES.jumpTime ** 2, JUMP = (2 * RULES.jumpHeight) / RULES.jumpTime;
-const START = [7, 2, 7], VOID = -8, GAPS = [1, 2, 3, 4];
-const key = (x, y, z) => `${x},${y},${z}`;
-const solidAt = (at, x, y, z) => { const b = at.get(key(x, y, z)); return !!b && b.id !== 'water'; };
+const VOID = -8, GAPS = [1, 2, 3, 4];
+const SIDES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
-// The island plus a row of stone platforms off its east side, with gaps of 1, 2, 3 and 4 blocks.
-function playBlocks() {
+class World {
+  constructor(w, h, d) { Object.assign(this, { w, h, d, ids: new Uint8Array(w * h * d) }); }
+  at(x, y, z) { return (y * this.d + z) * this.w + x; }
+  get(x, y, z) { return this.raw(x, y, z) & 15; }
+  raw(x, y, z) { return x < 0 || y < 0 || z < 0 || x >= this.w || y >= this.h || z >= this.d ? 0 : this.ids[(y * this.d + z) * this.w + x]; } // with the water depth
+  set(x, y, z, id) { if (x >= 0 && y >= 0 && z >= 0 && x < this.w && y < this.h && z < this.d) this.ids[(y * this.d + z) * this.w + x] = id; }
+  solid(x, y, z) { const id = this.get(x, y, z); return id !== 0 && id !== ID.water; }
+}
+const worldFrom = (blocks, start) => {
+  const size = (k) => Math.max(...blocks.map((b) => b[k])) + 1, w = new World(size('x'), size('y') + 2, size('z'));
+  blocks.forEach((b) => w.set(b.x, b.y, b.z, ID[b.id])); w.start = start; w.crystals = blocks.filter((b) => b.id === 'crystal').map((b) => [b.x, b.y, b.z]); return ready(w);
+};
+// Part 2's test course: the island plus a row of stone platforms, with gaps of 1, 2, 3 and 4 blocks.
+function courseWorld() {
   const { all } = islandBlocks(); let x = SIZE - 1;
   for (const gap of GAPS) {
     x += gap + 1;
@@ -283,93 +436,678 @@ function playBlocks() {
     x += 1;
   }
   all.push({ id: 'crystal', x, y: 2, z: 7 });
-  return all;
+  return worldFrom(all, [7, 2, 7]);
 }
-const newSlime = ([x, y, z] = START) => ({ pos: [x, y, z], vel: [0, 0, 0], face: Math.PI, ground: false, water: false, coyote: 0, buffer: 0, cooldown: 0, safe: [x, y, z], from: null, top: y });
+
+// ----- the generated world -----
+const LAND = { size: 128, tall: 44, sea: 10, crystals: 24 };
+// A repeatable random number from 0 to 1 for a grid point: the same seed and point always give the same number.
+const rnd = (seed, x, z) => {
+  let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(seed, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245); h = Math.imul(h ^ (h >>> 16), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+};
+// Smooth noise: random numbers on a grid, blended between the four nearest points.
+const noise = (seed, x, z) => {
+  const i = Math.floor(x), k = Math.floor(z), s = (t) => t * t * (3 - 2 * t), a = s(x - i), b = s(z - k);
+  const top = rnd(seed, i, k) * (1 - a) + rnd(seed, i + 1, k) * a, low = rnd(seed, i, k + 1) * (1 - a) + rnd(seed, i + 1, k + 1) * a;
+  return top * (1 - b) + low * b;
+};
+// Three layers of it: big shapes, then smaller ones at half the strength each time.
+const layers = (seed, x, z) => (noise(seed, x, z) * 4 + noise(seed + 1, x * 2, z * 2) * 2 + noise(seed + 2, x * 4, z * 4)) / 7;
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
+// The same noise in three directions: blend between two flat slices, one below the point and one above.
+const noise3 = (seed, x, y, z) => { const j = Math.floor(y), t = y - j, b = t * t * (3 - 2 * t); return noise(seed + 1009 * j, x, z) * (1 - b) + noise(seed + 1009 * (j + 1), x, z) * b; };
+
+function makeWorld(seed, { caves = true } = {}) {
+  const { size, tall, sea } = LAND, w = new World(size, tall, size), mid = (size - 1) / 2, base = new Int16Array(size * size);
+  const land = new Int16Array(size * size); // how many blocks up the ground is; 0 is outside the island
+  for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
+    const out = Math.hypot(x - mid, z - mid) / (mid - 9 + 9 * noise(seed + 9, x / 14, z / 14)); // 0 in the middle, 1 at the edge
+    if (out >= 1) continue;
+    const hills = (layers(seed, x / 34, z / 34) - 0.46) * 26;
+    const peak = clamp01((layers(seed + 20, x / 46, z / 46) - 0.56) / 0.16), rock = peak * peak * (9 + 9 * noise(seed + 30, x / 7, z / 7));
+    let h = sea + 1.5 + hills + rock;
+    if (out > 0.84) h = Math.max(h, sea + 1); // a rim, so lakes can't pour off the edge
+    land[z * size + x] = Math.max(sea - 6, Math.min(tall - 12, Math.round(h)));
+  }
+  const ground = (x, z) => (x < 0 || z < 0 || x >= size || z >= size ? 0 : land[z * size + x]);
+  const fill = () => {
+    w.ids.fill(0);
+    for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
+      const h = ground(x, z); if (!h) continue;
+      const beside = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ground(x + a, z + b)).filter((n) => n && n < sea); // lakes next to this column: go deeper than they do, or they leak
+      const out = Math.hypot(x - mid, z - mid) / mid, bottom = Math.min(h - 3, ...beside.map((n) => n - 1), Math.floor(7 * out ** 4 + 2 * noise(seed + 40, x / 5, z / 5)));
+      base[z * size + x] = Math.max(0, bottom);
+      const steep = Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const n = ground(x + a, z + b); return n ? Math.abs(n - h) : 0; })) > 2;
+      const bare = steep || h > sea + 13;
+      for (let y = Math.max(0, bottom); y < h; y++) w.set(x, y, z, bare ? ID.stone : h <= sea ? (y > h - 3 ? ID.sand : ID.stone) : y === h - 1 ? ID.grass : y > h - 4 ? ID.dirt : ID.stone);
+      for (let y = h; y < sea; y++) w.set(x, y, z, ID.water);
+    }
+    // the start: the grass nearest the middle with level ground around it
+    let best = Infinity; w.start = null;
+    for (let z = 2; z < size - 2; z++) for (let x = 2; x < size - 2; x++) {
+      const h = ground(x, z), d = Math.hypot(x - mid, z - mid);
+      if (d >= best || w.get(x, h - 1, z) !== ID.grass) continue;
+      let flat = true; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (ground(x + a, z + b) !== h) flat = false;
+      if (flat) { best = d; w.start = [x, h, z]; }
+    }
+  };
+  // Some hollows are easy to drop into and too deep to jump out of. Raise their floor until none are left.
+  const traps = () => {
+    const seen = new Set(); for (const k of trapCells(w)) seen.add(k % (size * size));
+    return [...seen].map((k) => [k % size, Math.floor(k / size)]);
+  };
+  w.raised = 0; fill();
+  for (let t = traps(), round = 0; t.length && round < 20; t = traps(), round++) { t.forEach(([x, z]) => { land[z * size + x]++; }); w.raised += t.length; fill(); }
+  w.mouths = []; w.dug = null; if (caves) digCaves(w, land, base, seed);
+  // Trees: at most one in each 6 x 6 square, kept 4 blocks apart so two crowns never touch.
+  const trees = [];
+  for (let j = 0; j + 6 <= size; j += 6) for (let i = 0; i + 6 <= size; i += 6) {
+    const x = i + 1 + Math.floor(rnd(seed + 50, i, j) * 3), z = j + 1 + Math.floor(rnd(seed + 51, i, j) * 3), h = ground(x, z);
+    if (w.get(x, h - 1, z) !== ID.grass || w.mouths.some((m) => Math.hypot(m[0] - x, m[2] - z) < 5) || Math.hypot(x - w.start[0], z - w.start[2]) < 4) continue;
+    if (rnd(seed + 52, i, j) > clamp01((layers(seed + 60, x / 26, z / 26) - 0.38) * 4)) continue;
+    const t = 3 + Math.floor(rnd(seed + 53, i, j) * 3);
+    for (let y = 0; y < t; y++) w.set(x, h + y, z, ID.log);
+    for (let y = t - 1; y <= t + 1; y++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!(y === t + 1 && a && b) && !w.get(x + a, h + y, z + b)) w.set(x + a, h + y, z + b, ID.leaves);
+    trees.push([x, h, z, t]);
+  }
+  // A trunk can also block the only way out of a tight spot. Take those trees away again.
+  w.felled = 0;
+  for (let t = traps(); t.length && trees.length; t = traps()) {
+    const i = trees.findIndex(([x, , z]) => t.some(([a, b]) => Math.hypot(a - x, b - z) < 2.9)); if (i < 0) break;
+    const [[x, h, z, n]] = trees.splice(i, 1); w.felled++;
+    for (let y = h; y <= h + n + 1; y++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (TREE[w.get(x + a, y, z + b)]) w.set(x + a, y, z + b, 0);
+  }
+  w.trees = trees.length;
+  // Crystals go only where the slime can get to and come back from, on level ground, so it can climb over them.
+  // Underground they also need a clear block all round, so the slime can walk past. Ten go there if there is room.
+  const { go, back } = reach(w), top = [], under = [], ok = (x, y, z) => { const k = w.at(x, y, z); return go[k] && back[k] && w.solid(x, y - 1, z); };
+  for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
+    const h = ground(x, z);
+    if (h > sea && !w.get(x, h, z) && ok(x, h, z) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => ground(x + a, z + b) === h && w.solid(x + a, h - 1, z + b))) top.push([x, h, z, rnd(seed + 70, x, z) - (h - sea) * 0.02]);
+    for (let y = 1; w.dug && y < h - 3; y++) {
+      if (!w.dug[w.at(x, y, z)] || !ok(x, y, z)) continue;
+      let clear = true; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!ok(x + a, y, z + b) || w.solid(x + a, y + 1, z + b)) clear = false;
+      if (clear) under.push([x, y, z, rnd(seed + 71, x + y, z)]);
+    }
+  }
+  w.crystals = [];
+  const place = (spots, most, gap) => {
+    spots.sort((a, b) => a[3] - b[3]);
+    for (const [x, y, z] of spots) {
+      if (w.crystals.length >= most) break;
+      if (Math.hypot(x - w.start[0], z - w.start[2]) < 5 || w.crystals.some((c) => Math.hypot(c[0] - x, c[2] - z) < gap)) continue;
+      w.crystals.push([x, y, z]);
+    }
+  };
+  place(under, 10, 8); w.below = w.crystals.length; place(top, LAND.crystals, 11);
+  w.crystals.forEach(([x, y, z]) => w.set(x, y, z, ID.crystal));
+  w.glows = 0; if (caves) placeGlows(w, go, seed);
+  w.land = land; w.seed = seed; w.go = go; return ready(w);
+}
+
+// ----- caves -----
+const CAVE = { roof: 4, wall: 2, thin: 0.0075, room: 0.76, small: 60, route: 26, lamps: 13 };
+// Tunnels run where two noises are both near their middle value: each one alone is a wavy sheet, and two sheets
+// cross along a line. Rooms are where a third noise is high.
+function digCaves(w, land, base, seed) {
+  const { w: size, h: tall } = w, { sea } = LAND, before = w.ids.slice(), dug = new Uint8Array(w.ids.length);
+  // How low and how high each column may be dug: rock all round, and never near water, which doesn't flow yet.
+  const low = new Int16Array(size * size).fill(tall), wet = new Int16Array(size * size).fill(tall), R = CAVE.wall;
+  for (let z = R; z < size - R; z++) for (let x = R; x < size - R; x++) {
+    let lo = 0, wt = tall, edge = false;
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { const i = (z + b) * size + x + a; if (!land[i]) edge = true; lo = Math.max(lo, base[i]); if (land[i] < sea) wt = Math.min(wt, land[i]); }
+    if (!edge) { low[z * size + x] = lo + R; wet[z * size + x] = wt; }
+  }
+  const may = (x, y, z) => { const i = z * size + x; return x >= 0 && z >= 0 && x < size && z < size && y >= low[i] && !(y >= wet[i] - R && y < sea + R); };
+  const dig = (x, y, z) => { const k = w.at(x, y, z); if (w.ids[k] && w.ids[k] !== ID.water) { w.ids[k] = 0; dug[k] = 1; } };
+  for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) for (let y = low[z * size + x]; y < land[z * size + x] - CAVE.roof; y++) {
+    if (!may(x, y, z)) continue;
+    const a = noise3(seed + 80, x / 13, y / 8, z / 13) - 0.5;
+    if ((a * a < CAVE.thin && a * a + (noise3(seed + 81, x / 13, y / 8, z / 13) - 0.5) ** 2 < CAVE.thin) || noise3(seed + 82, x / 11, y / 6, z / 11) > CAVE.room) dig(x, y, z);
+  }
+  // Each connected cave gets a way in: the shortest straight staircase from its floor up to open ground.
+  const seen = new Uint8Array(dug.length), caves = [];
+  for (let k = 0; k < dug.length; k++) {
+    if (!dug[k] || seen[k]) continue;
+    const cells = [], queue = [k]; seen[k] = 1;
+    while (queue.length) {
+      const c = queue.pop(), x = c % size, z = Math.floor(c / size) % size, y = Math.floor(c / size / size); cells.push([x, y, z]);
+      for (const [a, b, d] of SIDES) { const n = w.at(x + a, y + b, z + d); if (dug[n] && !seen[n]) { seen[n] = 1; queue.push(n); } }
+    }
+    caves.push(cells);
+  }
+  const route = (cells, turn) => {
+    const floor = cells.filter(([x, y, z]) => w.solid(x, y - 1, z)), skip = Math.max(1, Math.floor(floor.length / 90)); let best = null;
+    for (let i = turn % skip; i < floor.length; i += skip) for (let d = 0; d < 16; d++) for (const rise of [0, 0.5, 1]) {
+      const [x, y, z] = floor[i], a = Math.cos((d * Math.PI) / 8), b = Math.sin((d * Math.PI) / 8), k = Math.max(Math.abs(a), Math.abs(b)), path = [];
+      for (let t = 0; t <= (best ? best.length - 1 : CAVE.route); t++) {
+        const p = [Math.round(x + (a / k) * t), Math.floor(y + rise * t), Math.round(z + (b / k) * t)], h = land[p[2] * size + p[0]];
+        if (!may(...p) || Math.hypot(p[0] - w.start[0], p[2] - w.start[2]) < 7 || w.mouths.some((m) => Math.hypot(m[0] - p[0], m[2] - p[2]) < 14)) break;
+        path.push(p); if (p[1] >= h) { if (p[1] === h) best = path; break; }
+      }
+    }
+    return best;
+  };
+  const fillIn = (cells) => cells.forEach(([x, y, z]) => { const k = w.at(x, y, z); w.ids[k] = before[k]; dug[k] = 0; });
+  for (const cells of caves) {
+    const ways = cells.length < CAVE.small ? 0 : cells.length > 500 ? 2 : 1; let open = 0;
+    for (let i = 0; i < ways; i++) {
+      const path = route(cells, i); if (!path) break; open++; w.mouths.push(path.at(-1));
+      for (const [x, y, z] of path) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = 0; c < 3; c++) if (may(x + a, y + c, z + b)) dig(x + a, y + c, z + b);
+    }
+    if (!open) fillIn(cells);
+  }
+  // The same repair as on the surface, one block at a time: raise any floor the slime can reach but not leave.
+  w.filled = 0;
+  for (let round = 0, t = trapCells(w); t.length && round < 60; round++, t = trapCells(w)) for (const k of t) {
+    const under = w.ids[k - size * size]; if (under === ID.grass) w.ids[k - size * size] = ID.dirt;
+    w.ids[k] = under || ID.stone; dug[k] = 0; w.filled++;
+    if (land[k % (size * size)] === Math.floor(k / size / size)) land[k % (size * size)]++;
+  }
+  // Whatever still can't be reached can't be seen either, so close it.
+  const { go } = reach(w); w.caves = 0;
+  for (const cells of caves) if (cells.some(([x, y, z]) => go[w.at(x, y, z)])) w.caves++; else fillIn(cells);
+  w.dug = dug;
+}
+const trapCells = (w) => { const { go, back } = reach(w), out = []; for (let k = 0; k < go.length; k++) if (go[k] && !back[k]) out.push(k); return out; };
+// Glowing crystals sit inside cave walls, floors and roofs, so they never block the way.
+function placeGlows(w, go, seed) {
+  const spots = [], on = [];
+  for (let k = 0; k < w.dug.length; k++) {
+    if (!w.dug[k] || w.ids[k]) continue;
+    const x = k % w.w, z = Math.floor(k / w.w) % w.d, y = Math.floor(k / w.w / w.d);
+    for (const [a, b, c] of SIDES) if (w.get(x + a, y + b, z + c) === ID.stone) spots.push([x + a, y + b, z + c, rnd(seed + 72, (x + a) * 64 + y + b, z + c)]);
+  }
+  spots.sort((a, b) => a[3] - b[3]);
+  for (const [x, y, z] of spots) {
+    if (on.some((o) => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < CAVE.lamps)) continue;
+    on.push([x, y, z]); w.set(x, y, z, ID.glow);
+  }
+  w.glows = on.length;
+}
+
+// Where can the slime get to? Fill outwards from the start using part 2's rules: walk, jump up one block,
+// drop any distance, swim. Jumping over gaps is left out, so the real answer is this or better.
+// go marks every cell it can reach, back marks every cell it could return to the start from.
+function moves(w, x, y, z) {
+  const free = (i, j, k) => !w.solid(i, j, k), wet = (i, j, k) => w.get(i, j, k) === ID.water, here = wet(x, y, z), out = [];
+  if (here && wet(x, y + 1, z)) out.push([x, y + 1, z]);
+  if (here && wet(x, y - 1, z)) out.push([x, y - 1, z]);
+  for (const [i, k] of [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]]) {
+    if (i < 0 || k < 0 || i >= w.w || k >= w.d) continue;
+    if (!free(i, y, k)) { if (y + 1 < w.h && free(i, y + 1, k) && free(x, y + 1, z) && !(here && wet(x, y + 1, z))) out.push([i, y + 1, k]); continue; }
+    let j = y; while (j > 0 && free(i, j - 1, k) && !wet(i, j, k)) j--;
+    if (j > 0 || !free(i, 0, k)) out.push([i, j, k]); // j = 0 with nothing below is off the edge
+  }
+  return out;
+}
+function reach(w, start = w.start) {
+  const go = new Uint8Array(w.ids.length), back = new Uint8Array(w.ids.length), from = [], to = [];
+  const first = w.at(...start), queue = [start]; go[first] = 1;
+  while (queue.length) {
+    const cell = queue.pop(), a = w.at(...cell);
+    for (const next of moves(w, ...cell)) { const b = w.at(...next); from.push(a); to.push(b); if (!go[b]) { go[b] = 1; queue.push(next); } }
+  }
+  // the same steps, followed backwards
+  const at0 = new Int32Array(w.ids.length + 1); for (const b of to) at0[b + 1]++;
+  for (let i = 0; i < w.ids.length; i++) at0[i + 1] += at0[i];
+  const list = new Int32Array(to.length), fill = at0.slice(); to.forEach((b, i) => { list[fill[b]++] = from[i]; });
+  const stack = [first]; back[first] = 1;
+  while (stack.length) { const b = stack.pop(); for (let i = at0[b]; i < at0[b + 1]; i++) if (!back[list[i]]) { back[list[i]] = 1; stack.push(list[i]); } }
+  return { go, back };
+}
+
+// ----- light -----
+// Three lights spread through the open blocks, each from 0 to 15: daylight, glowing crystals, and the crystals to
+// collect. Each loses 1 per block, except daylight falling straight down through air. Four bytes per block, the
+// fourth being 255 where the block is open, so a picture of it can be read by the graphics chip.
+const LIGHT = { [ID.glow]: 14, [ID.lantern]: 11, [ID.crystal]: 7 }, CH = { [ID.glow]: 1, [ID.lantern]: 1, [ID.crystal]: 2 };
+// box limits the work to part of the world after a change: { x0, x1, z0, z1 }, ends not included.
+function spreadLight(w, box = { x0: 0, x1: w.w, z0: 0, z1: w.d }) {
+  const L = (w.light ||= new Uint8Array(w.ids.length * 4)), { x0, x1, z0, z1 } = box, row = w.w, slab = w.w * w.d, near = [1, -1, slab, -slab, row, -row];
+  const open = (k) => w.ids[k] === 0 || (w.ids[k] & 15) === ID.water, levels = [0, 1, 2].map(() => Array.from({ length: 16 }, () => []));
+  const put = (k, c, v) => { if (v > L[k * 4 + c]) { L[k * 4 + c] = v; levels[c][v].push(k); } };
+  for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) for (let y = 0; y < w.h; y++) { const k = w.at(x, y, z); L.fill(0, k * 4, k * 4 + 3); L[k * 4 + 3] = open(k) ? 255 : 0; }
+  for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) {
+    let sun = 15;
+    for (let y = w.h - 1; y >= 0; y--) {
+      const k = w.at(x, y, z), id = w.ids[k];
+      if (!open(k)) { sun = 0; if (LIGHT[id]) SIDES.forEach(([a, b, c]) => { const i = x + a, j = y + b, l = z + c; if (i >= x0 && i < x1 && l >= z0 && l < z1 && j >= 0 && j < w.h && open(w.at(i, j, l))) put(w.at(i, j, l), CH[id], LIGHT[id]); }); continue; }
+      if (id === ID.water && sun) sun--; // lakes only, so flowing water never changes the light
+      if (sun) put(k, 0, sun);
+    }
+  }
+  // light coming in from the part that was left alone
+  const edge = (x, z, a, b) => { if (x + a < 0 || z + b < 0 || x + a >= w.w || z + b >= w.d) return; for (let y = 0; y < w.h; y++) { const k = w.at(x, y, z), n = w.at(x + a, y, z + b), id = w.ids[n]; if (!open(k)) continue; if (LIGHT[id]) put(k, CH[id], LIGHT[id]); for (let c = 0; c < 3; c++) if (L[n * 4 + c] > 1) put(k, c, L[n * 4 + c] - 1); } };
+  for (let z = z0; z < z1; z++) { edge(x0, z, -1, 0); edge(x1 - 1, z, 1, 0); } for (let x = x0; x < x1; x++) { edge(x, z0, 0, -1); edge(x, z1 - 1, 0, 1); }
+  for (let c = 0; c < 3; c++) for (let v = 15; v > 1; v--) for (const k of levels[c][v]) {
+    if (L[k * 4 + c] !== v) continue; // something brighter got here first
+    const x = k % row, z = Math.floor(k / row) % w.d, y = Math.floor(k / slab), fits = [x + 1 < x1, x > x0, y + 1 < w.h, y > 0, z + 1 < z1, z > z0];
+    for (let i = 0; i < 6; i++) if (fits[i] && open(k + near[i])) put(k + near[i], c, v - 1);
+  }
+}
+
+// ----- digging, placing and flowing water -----
+// Remember what the player can't change: where the lakes are, and the lowest block of each column.
+function ready(w) {
+  w.lake = new Uint8Array(w.ids.length); w.ids.forEach((b, k) => { if (b === ID.water) w.lake[k] = 1; }); w.wake = new Set(); w.first = w.ids.slice();
+  w.bed = new Uint8Array(w.w * w.d).fill(255);
+  for (let i = 0; i < w.bed.length; i++) for (let y = 0; y < w.h; y++) { const id = w.ids[y * w.bed.length + i]; if (id && !TREE[id] && id !== ID.water) { w.bed[i] = y; break; } }
+  return w;
+}
+const breaks = (w, { id, x, y, z }, pickaxe = false) => (y === w.bed[z * w.w + x] ? 0 : pickaxe && HITS[id] === 4 ? HARD : HITS[id] || 0);
+// Change one block after the world is made. Dig out something standing in a lake and the lake comes back.
+// The water that has to look again: this block, its six neighbours, and the four beside the one above, because
+// water only spreads sideways from a block that stands on something solid.
+function edit(w, x, y, z, id) {
+  const k = w.at(x, y, z); w.set(x, y, z, id || (w.lake[k] ? ID.water : 0));
+  const wake = (a, b, c) => { if (a >= 0 && b >= 0 && c >= 0 && a < w.w && b < w.h && c < w.d) w.wake.add(w.at(a, b, c)); }; wake(x, y, z);
+  for (const [a, b, c] of SIDES) { wake(x + a, y + b, z + c); if (!b) wake(x + a, y + 1, z + c); }
+}
+// How strong the water in a block is: 8 for a lake or falling water, 1 to 7 as it runs out, 0 for none.
+const strength = (b) => ((b & 15) === ID.water ? b >> 4 || 8 : 0);
+const FALLS = ID.water | (8 << 4);
+// What an open block should hold, going only by the blocks around it.
+function waterAt(w, k) {
+  const { ids } = w, slab = w.w * w.d, x = k % w.w, z = Math.floor(k / w.w) % w.d; let best = 0;
+  if (w.lake[k]) return ID.water;
+  if ((ids[k + slab] & 15) === ID.water) return FALLS;
+  const side = (n) => { const b = ids[n], under = n < slab ? 0 : ids[n - slab] & 15; if (b === ID.water || (under && under !== ID.water)) best = Math.max(best, strength(b) - 1); };
+  if (x > 0) side(k - 1); if (x + 1 < w.w) side(k + 1); if (z > 0) side(k - w.w); if (z + 1 < w.d) side(k + w.w);
+  return best && ID.water | (best << 4);
+}
+// One move of the water. Every waiting block looks at the world as it was, then all of them change together, and
+// the neighbours of whatever changed wait for the next move. Returns the changed blocks.
+function flowWater(w) {
+  const out = [], slab = w.w * w.d;
+  for (const k of w.wake) { const id = w.ids[k] & 15; if (id && id !== ID.water) continue; const to = waterAt(w, k); if (to !== w.ids[k]) out.push([k, to]); }
+  w.wake.clear();
+  for (const [k, to] of out) {
+    w.ids[k] = to; const x = k % w.w, z = Math.floor(k / w.w) % w.d; w.wake.add(k); if (k >= slab) w.wake.add(k - slab);
+    if (x > 0) w.wake.add(k - 1); if (x + 1 < w.w) w.wake.add(k + 1); if (z > 0) w.wake.add(k - w.w); if (z + 1 < w.d) w.wake.add(k + w.w);
+  }
+  return out.map(([k]) => k);
+}
+// How high the water stands in a block, and which way it runs: towards the neighbours with less of it.
+const waterTop = (w, x, y, z) => { const b = w.raw(x, y, z), n = b >> 4; return n === 8 || w.get(x, y + 1, z) === ID.water ? 1 : (RULES.water.top * (n || 8)) / 8; };
+function current(w, x, y, z) {
+  const here = strength(w.raw(x, y, z)); let a = 0, c = 0; if (!here) return [0, 0];
+  for (const [i, , k] of SIDES) if ((i || k) && !w.solid(x + i, y, z + k)) { const d = here - strength(w.raw(x + i, y, z + k)); a += i * d; c += k * d; }
+  const n = Math.hypot(a, c); return n ? [a / n, c / n] : [0, 0];
+}
+
+// ----- turning blocks into triangles -----
+const CHUNK = 16;
+const AXES = [[2, 1, -1], [0, 2, -1], [0, 1, 1]]; // for faces along x, y, z: across, up, and which way across x up points
+// The visible faces of one 16 x 16 chunk as rectangles. A face is visible if the block next to it can be seen through.
+// merge joins neighbouring faces that share a picture into one bigger rectangle. Water is its own pass.
+// split gives each face a number, and only faces with the same one are joined. Only the test script uses it.
+function meshChunk(w, cx, cz, { merge = true, water = false, split = null } = {}) {
+  const pos = [], uv = [], layer = [], normal = [], index = [], run = [], flowing = [], lo = [cx * CHUNK, 0, cz * CHUNK], len = [Math.min(CHUNK, w.w - lo[0]), w.h, Math.min(CHUNK, w.d - lo[2])];
+  for (let side = 0; side < 6; side++) {
+    const axis = side >> 1, sign = side % 2 ? -1 : 1, [H, V, cross] = AXES[axis], n = SIDES[side], mask = new Uint16Array(len[H] * len[V]), c = [0, 0, 0];
+    for (let s = 0; s < len[axis]; s++) {
+      let any = false; mask.fill(0);
+      for (let v = 0; v < len[V]; v++) for (let h = 0; h < len[H]; h++) {
+        c[axis] = lo[axis] + s; c[H] = lo[H] + h; c[V] = lo[V] + v;
+        const id = w.get(c[0], c[1], c[2]); if (!id || (id === ID.water) !== water) continue;
+        if (water && w.raw(c[0], c[1], c[2]) >> 4) { if (!side) flowing.push([...c]); continue; }
+        const next = w.get(c[0] + n[0], c[1] + n[1], c[2] + n[2]);
+        if (water ? next === ID.water || (next && side !== 2) : next && next !== ID.water) continue;
+        mask[v * len[H] + h] = id + (split ? 16 * split(c[0] + n[0], c[1] + n[1], c[2] + n[2]) : 0); any = true;
+      }
+      if (!any) continue;
+      for (let v = 0; v < len[V]; v++) for (let h = 0; h < len[H]; h++) {
+        const id = mask[v * len[H] + h]; if (!id) continue;
+        let a = 1, b = 1;
+        if (merge) {
+          while (h + a < len[H] && mask[v * len[H] + h + a] === id) a++;
+          grow: for (; v + b < len[V]; b++) for (let k = 0; k < a; k++) if (mask[(v + b) * len[H] + h + k] !== id) break grow;
+        }
+        for (let j = 0; j < b; j++) mask.fill(0, (v + j) * len[H] + h, (v + j) * len[H] + h + a);
+        const base = pos.length / 3, flat = lo[axis] + s + (sign > 0 ? (water && axis === 1 ? RULES.water.top : 1) : 0);
+        for (const [i, j] of [[0, 0], [a, 0], [a, b], [0, b]]) {
+          c[axis] = flat; c[H] = lo[H] + h + i; c[V] = lo[V] + v + j;
+          pos.push(c[0] - 0.5, c[1], c[2] - 0.5); uv.push(c[H], c[V]); layer.push(((id & 15) - 1) * 6 + side); normal.push(...n);
+        }
+        index.push(...(cross === sign ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => base + k));
+      }
+    }
+  }
+  // Flowing water slopes, so its faces can't be merged. A corner takes the average height of the water around it,
+  // or the lake's height if a lake touches it, so neighbours always meet.
+  const corner = (x, y, z) => {
+    let sum = 0, n = 0, full = false;
+    for (const [a, c] of [[x, z], [x - 1, z], [x, z - 1], [x - 1, z - 1]]) { const b = w.raw(a, y, c); if ((b & 15) !== ID.water) continue; const t = waterTop(w, a, y, c); if (b === ID.water && t < 1) return t; if (t === 1) full = true; sum += t; n++; }
+    return full ? 1 : sum / n;
+  };
+  for (const at of flowing) {
+    const [fx, fz] = current(w, ...at), under = w.get(at[0], at[1] + 1, at[2]) === ID.water;
+    for (let side = 0; side < 6; side++) {
+      const axis = side >> 1, sign = side % 2 ? -1 : 1, [H, V, cross] = AXES[axis], n = SIDES[side], next = w.get(at[0] + n[0], at[1] + n[1], at[2] + n[2]), c = [0, 0, 0], base = pos.length / 3;
+      if (next === ID.water || (next && side !== 2)) continue;
+      for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        c[axis] = at[axis] + (sign > 0 ? 1 : 0); c[H] = at[H] + i; c[V] = at[V] + j;
+        const y = c[1] > at[1] ? at[1] + (under ? 1 : corner(c[0], at[1], c[2])) : c[1] || (w.get(at[0], 0, at[2]) === ID.water && at[1] === 0 ? -24 : 0); // off the island, water falls out of sight
+        pos.push(c[0] - 0.5, y, c[2] - 0.5); uv.push(c[H], axis === 1 ? c[V] : y); layer.push((ID.water - 1) * 6 + side); normal.push(...n);
+        const flat = [fx, 0, fz]; run.push(...(axis === 1 ? [flat[H], flat[V]] : [0, -1.6])); // which way the picture slides
+      }
+      index.push(...(cross === sign ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => base + k));
+    }
+  }
+  if (water) while (run.length < (pos.length / 3) * 2) run.unshift(0, 0); // lakes come first, and stand still
+  return { pos, uv, layer, normal, index, run };
+}
+
+// ----- the slime -----
+const newSlime = ([x, y, z]) => ({ pos: [x, y, z], vel: [0, 0, 0], face: Math.PI, ground: false, water: 0, swim: false, coyote: 0, buffer: 0, cooldown: 0, safe: [x, y, z], from: null, top: y });
 
 // Move along one axis, then push back out of any solid block. True if something was in the way.
-function moveAxis(at, s, axis, d) {
+function moveAxis(w, s, axis, d) {
   const E = 1e-6, { half, tall } = RULES, p = s.pos; p[axis] += d;
   const lo = [Math.floor(p[0] - half + 0.5 + E), Math.floor(p[1] + E), Math.floor(p[2] - half + 0.5 + E)];
   const hi = [Math.floor(p[0] + half + 0.5 - E), Math.floor(p[1] + tall - E), Math.floor(p[2] + half + 0.5 - E)];
   let hit = null;
   for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
-    if (!solidAt(at, x, y, z)) continue;
-    const c = [x, y, z][axis]; hit = hit === null ? c : d > 0 ? Math.min(hit, c) : Math.max(hit, c);
+    if (!w.solid(x, y, z)) continue;
+    const c = axis === 0 ? x : axis === 1 ? y : z; hit = hit === null ? c : d > 0 ? Math.min(hit, c) : Math.max(hit, c);
   }
   if (hit === null) return false;
   if (axis === 1) p[1] = d > 0 ? hit - tall : hit + 1;
   else p[axis] = d > 0 ? hit - 0.5 - half : hit + 0.5 + half;
   s.vel[axis] = 0; return true;
 }
+// How much of the slime is under water, from 0 to 1.
+function depth(w, [x, y, z]) {
+  const i = Math.round(x), k = Math.round(z); let j = Math.floor(y);
+  if (w.get(i, j, k) !== ID.water) return 0;
+  while (w.get(i, j + 1, k) === ID.water) j++;
+  return clamp01((j + waterTop(w, i, j, k) - y) / RULES.tall);
+}
 
-// One step. input: { x, z } is the direction to walk in, up to length 1; jump is true on the step Space goes down.
-function stepSlime(at, s, input, dt = RULES.step) {
-  const ev = {}, R = RULES, v = s.vel, cell = s.pos.map((n, i) => (i === 1 ? Math.floor(n + 0.35) : Math.round(n)));
-  const wet = at.get(key(...cell))?.id === 'water';
-  if (wet && !s.water) ev.splash = true;
-  s.water = wet;
+// One step. input: { x, z } is the direction to walk in, up to length 1; jump is true on the step Space goes
+// down; up and down are true while Space and C are held, and only matter in water.
+function stepSlime(w, s, input, dt = RULES.step) {
+  const ev = {}, R = RULES, v = s.vel, wet = depth(w, s.pos);
+  if (wet && !s.water && v[1] < -3) ev.splash = -v[1];
+  // Water under six eighths deep is too shallow to float in, so there the slime wades: it walks and jumps as on land.
+  const cell = [Math.round(s.pos[0]), Math.floor(s.pos[1]), Math.round(s.pos[2])], pull = wet ? current(w, ...cell) : [0, 0], falls = wet > 0 && w.raw(...cell) === FALLS;
+  const swim = wet > 0 && (strength(w.raw(...cell)) > 5 || w.get(cell[0], cell[1] + 1, cell[2]) === ID.water);
+  s.water = wet; s.swim = swim;
   s.coyote = s.ground ? R.coyote : s.coyote - dt;
   s.buffer = input.jump ? R.buffer : s.buffer - dt;
-  const top = R.speed * (wet ? R.water.speed : 1), change = (s.ground ? R.accel : R.airAccel) * dt;
-  const dx = input.x * top - v[0], dz = input.z * top - v[2], far = Math.hypot(dx, dz), k = far > change ? change / far : 1;
+  const top = R.speed * (wet ? 1 - (1 - R.water.speed) * Math.min(1, wet * 1.5) : 1), change = (s.ground ? R.accel : R.airAccel) * dt;
+  const dx = input.x * top + pull[0] * R.water.pull - v[0], dz = input.z * top + pull[1] * R.water.pull - v[2], far = Math.hypot(dx, dz), k = far > change ? change / far : 1;
   v[0] += dx * k; v[2] += dz * k;
   if (Math.hypot(input.x, input.z) > 0.1) s.face = Math.atan2(input.x, input.z);
-  if (s.buffer > 0 && s.coyote > 0) { v[1] = JUMP; s.buffer = s.coyote = 0; s.ground = false; s.from = [...s.pos]; s.top = s.pos[1]; ev.jump = true; }
-  v[1] = Math.max(-R.maxFall, v[1] - GRAVITY * (wet ? R.water.gravity : 1) * dt);
-  moveAxis(at, s, 0, v[0] * dt); moveAxis(at, s, 2, v[2] * dt);
-  const fall = -v[1], was = s.ground, blocked = moveAxis(at, s, 1, v[1] * dt);
+  if (swim) {
+    // Water pushes up more the deeper the slime is, so it floats about three quarters under. Drag slows everything.
+    v[1] += (GRAVITY * (R.water.lift * wet - 1) + (input.down ? -R.water.down : input.up ? R.water.up : 0) - (falls ? R.water.fall : 0)) * dt;
+    v[1] *= Math.exp(-R.water.drag * dt);
+    if (input.up && !input.down && wet < 0.85) { v[1] = Math.max(v[1], R.water.hop); s.buffer = 0; } // at the surface: hop, high enough to climb out
+  } else {
+    if (s.buffer > 0 && s.coyote > 0) { v[1] = JUMP; s.buffer = s.coyote = 0; s.ground = false; s.from = [...s.pos]; s.top = s.pos[1]; ev.jump = true; }
+    v[1] -= GRAVITY * dt;
+  }
+  v[1] = Math.max(-R.maxFall, v[1]);
+  moveAxis(w, s, 0, v[0] * dt); moveAxis(w, s, 2, v[2] * dt);
+  const fall = -v[1], was = s.ground, blocked = moveAxis(w, s, 1, v[1] * dt);
   s.ground = blocked && fall > 0; s.top = Math.max(s.top, s.pos[1]);
+  if (wet) s.from = null;
   if (s.ground && !was) {
     ev.land = fall;
     if (s.from) { ev.jumped = { up: s.top - s.from[1], along: Math.hypot(s.pos[0] - s.from[0], s.pos[2] - s.from[2]) }; s.from = null; }
   }
-  if (s.ground) {
-    const under = at.get(key(Math.round(s.pos[0]), Math.round(s.pos[1]) - 1, Math.round(s.pos[2])));
-    if (under && !TREE[under.id]) s.safe = [under.x, under.y + 1, under.z];
+  if (s.ground && !wet) {
+    const x = Math.round(s.pos[0]), y = Math.round(s.pos[1]), z = Math.round(s.pos[2]);
+    if (w.solid(x, y - 1, z) && !TREE[w.get(x, y - 1, z)]) s.safe = [x, y, z];
   }
-  if (s.pos[1] < VOID) { const { safe, face } = s; Object.assign(s, newSlime(safe), { face }); ev.fell = true; }
+  if (s.pos[1] < VOID) { const { safe, face } = s; Object.assign(s, newSlime(stand(w, safe) || (w.start && stand(w, w.start)) || safe), { face }); ev.fell = true; }
   return ev;
+}
+
+// The first free spot at or above a place, if something still holds it up. The ground there may have been dug away.
+function stand(w, [x, y, z]) {
+  while (w.solid(x, y, z)) y++;
+  for (let j = y - 1; j >= 0; j--) if (w.solid(x, j, z)) return [x, y, z];
+  return null;
 }
 
 // The box in front of the slime that an attack reaches: { min, max }.
 function attackBox(s) {
-  const { reach, width } = RULES.attack, d = RULES.half + reach / 2, c = [s.pos[0] + Math.sin(s.face) * d, s.pos[1] + 0.4, s.pos[2] + Math.cos(s.face) * d];
+  const { reach: far, width } = RULES.attack, d = RULES.half + far / 2, c = [s.pos[0] + Math.sin(s.face) * d, s.pos[1] + 0.4, s.pos[2] + Math.cos(s.face) * d];
   const h = [width / 2, 0.25, width / 2];
   return { min: c.map((n, i) => n - h[i]), max: c.map((n, i) => n + h[i]) };
 }
-// Hit the nearest tree block in reach. When one breaks, everything it was holding up falls.
-function attack(at, hits, s) {
-  const { min, max } = attackBox(s); let best = null, near = Infinity;
-  for (let x = Math.round(min[0]); x <= Math.round(max[0]); x++) for (let y = Math.floor(min[1]); y <= Math.floor(max[1]); y++) for (let z = Math.round(min[2]); z <= Math.round(max[2]); z++) {
-    const b = at.get(key(x, y, z)), d = Math.hypot(x - s.pos[0], y + 0.5 - s.pos[1] - 0.4, z - s.pos[2]);
-    if (b && TREE[b.id] && d < near) { best = b; near = d; }
+// Walk along a line block by block. Returns the first solid block, how far away it is and the open block before it, or null.
+function castRay(w, from, dir, far) {
+  const at = [Math.round(from[0]), Math.floor(from[1]), Math.round(from[2])], step = dir.map(Math.sign), low = [at[0] - 0.5, at[1], at[2] - 0.5];
+  const gap = dir.map((d) => (d ? Math.abs(1 / d) : Infinity)), next = dir.map((d, i) => (d ? ((d > 0 ? low[i] + 1 : low[i]) - from[i]) / d : Infinity));
+  for (let d = 0, i = -1; d <= far;) {
+    if (w.solid(...at)) return { id: w.get(...at), x: at[0], y: at[1], z: at[2], d, before: at.map((n, a) => (a === i ? n - step[a] : n)) };
+    i = next[0] < next[1] ? (next[0] < next[2] ? 0 : 2) : next[1] < next[2] ? 1 : 2; d = next[i]; at[i] += step[i]; next[i] += gap[i];
   }
-  if (!best) return null;
-  const k = key(best.x, best.y, best.z), n = (hits.get(k) || 0) + 1; hits.set(k, n);
-  if (n < TREE[best.id]) return { block: best, broke: false, falling: [] };
-  at.delete(k); return { block: best, broke: true, falling: dropLoose(at) };
+  return null;
+}
+// The block an attack would hit. With a direction it is the one under the crosshair. With down it is the one below
+// the slime. Otherwise it is the nearest tree block in front, or if there is none, the nearest block of any kind.
+function target(w, s, dir = null, down = false) {
+  if (dir) return castRay(w, [s.pos[0], s.pos[1] + RULES.eye, s.pos[2]], dir, RULES.attack.aim);
+  const { min, max } = down ? { min: [s.pos[0] - 0.44, s.pos[1] - 0.5, s.pos[2] - 0.44], max: [s.pos[0] + 0.44, s.pos[1] - 0.5, s.pos[2] + 0.44] } : attackBox(s); let best = null, near = Infinity;
+  for (let x = Math.round(min[0]); x <= Math.round(max[0]); x++) for (let y = Math.floor(min[1]); y <= Math.floor(max[1]); y++) for (let z = Math.round(min[2]); z <= Math.round(max[2]); z++) {
+    const id = w.get(x, y, z), d = Math.hypot(x - s.pos[0], down ? 0 : y + 0.5 - s.pos[1] - 0.4, z - s.pos[2]) + (TREE[id] ? 0 : 10);
+    if (w.solid(x, y, z) && d < near) { best = { id, x, y, z }; near = d; }
+  }
+  return best;
+}
+// Hit that block. When one breaks, any tree blocks it was holding up fall. need is 0 for a block that never breaks.
+function attack(w, hits, s, dir = null, down = false, pickaxe = false) {
+  const best = target(w, s, dir, down); if (!best) return null;
+  const k = w.at(best.x, best.y, best.z), need = breaks(w, best, pickaxe); if (!need) return { block: best, broke: false, falling: [], need, n: 0 };
+  const n = (hits.get(k) || 0) + 1; hits.set(k, n);
+  if (n < need) return { block: best, broke: false, falling: [], need, n };
+  hits.delete(k); edit(w, best.x, best.y, best.z, 0); return { block: best, broke: true, falling: dropLoose(w, best), need, n };
+}
+// Where a block would be placed, or null. With a direction: against the face under the crosshair. Without one: in
+// the hole in front of the slime if there is one, or else on the ground in front, or on top of what stands there.
+function placeAt(w, s, dir = null) {
+  const inside = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < w.w && y < w.h && z < w.d, { half, tall } = RULES, [px, py, pz] = s.pos;
+  const over = (x, y, z) => Math.abs(x - px) < half + 0.499 && Math.abs(z - pz) < half + 0.499 && y < py + tall - 1e-3 && y + 1 > py + 1e-3;
+  const fits = (x, y, z) => inside(x, y, z) && !w.solid(x, y, z) && !over(x, y, z) && SIDES.some(([a, b, c]) => w.solid(x + a, y + b, z + c));
+  if (dir) { const hit = target(w, s, dir); return hit && fits(...hit.before) ? hit.before : null; }
+  const a = Math.sin(s.face), c = Math.cos(s.face), [i, k] = Math.abs(a) > Math.abs(c) ? [Math.sign(a), 0] : [0, Math.sign(c)], y = Math.floor(py + 0.01);
+  for (const d of [1, 2]) {
+    const x = Math.round(px) + i * d, z = Math.round(pz) + k * d;
+    for (const j of [y - 1, y, y + 1]) if (fits(x, j, z)) return [x, j, z];
+    if (w.solid(x, y, z)) return null;
+  }
+  return null;
 }
 // A tree block is held up if it connects, through other tree blocks, to a log standing on the ground.
-function dropLoose(at) {
-  const tree = [...at.values()].filter((b) => TREE[b.id]), held = new Set();
-  const queue = tree.filter((b) => { const u = at.get(key(b.x, b.y - 1, b.z)); return b.id === 'log' && u && !TREE[u.id] && u.id !== 'water'; });
-  queue.forEach((b) => held.add(b));
-  while (queue.length) {
-    const b = queue.pop();
-    for (const [i, j, k] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
-      const n = at.get(key(b.x + i, b.y + j, b.z + k));
-      if (n && TREE[n.id] && !held.has(n)) { held.add(n); queue.push(n); }
+// Only blocks connected to the broken one can have changed, so the search starts from its neighbours.
+function dropLoose(w, { x, y, z }) {
+  const seen = new Set(), loose = [];
+  for (const [i, j, k] of SIDES) {
+    const group = [], queue = [[x + i, y + j, z + k]]; let held = false;
+    while (queue.length) {
+      const [a, b, c] = queue.pop(), id = w.get(a, b, c), key = w.at(a, b, c);
+      if (!TREE[id] || seen.has(key)) continue;
+      seen.add(key); group.push({ id, x: a, y: b, z: c });
+      if (id === ID.log && w.solid(a, b - 1, c) && !TREE[w.get(a, b - 1, c)]) held = true;
+      for (const [l, m, o] of SIDES) queue.push([a + l, b + m, c + o]);
+    }
+    if (!held) loose.push(...group);
+  }
+  loose.forEach((b) => edit(w, b.x, b.y, b.z, 0)); return loose;
+}
+// ----- the game: crystals, hearts and dark slimes -----
+const GAME = { hearts: 5, safe: 1.5, touch: 0.12, knock: [8, 5] }; // safe: seconds after a hit when nothing else can hurt you
+// Dark slimes keep to places where the light is at most `dark`. They notice you `see` steps away and give up past `lose`.
+const FOE = { most: 10, dark: 7, fast: 0.6, slow: 0.22, hits: 3, see: 12, lose: 18, melt: 1.5, away: 16, apart: 6, back: 45, stun: 0.45 };
+const within = (w, x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < w.w && y < w.h && z < w.d;
+// Daylight or lamplight in a block. The crystals to collect glow too, but not enough to scare anything.
+const lamp = (w, x, y, z) => { if (!within(w, x, y, z)) return 15; const k = w.at(x, y, z) * 4; return Math.max(w.light[k], w.light[k + 1]); };
+const cellOf = (p) => [Math.round(p[0]), Math.floor(p[1] + 0.1), Math.round(p[2])];
+const isFloor = (w, x, y, z) => y > 0 && within(w, x, y, z) && w.get(x, y, z) === 0 && w.solid(x, y - 1, z);
+const isDark = (w, c) => lamp(w, ...c) <= FOE.dark;
+// Can a dark slime go from one floor block to the one beside it? Up one, or down as far as three.
+function canStep(w, [x, y, z], [i, j, k]) {
+  if (j > y + 1 || j < y - 3) return false;
+  if (j > y) return !w.solid(x, y + 1, z);
+  for (let b = y; b > j; b--) if (w.solid(i, b, k) || w.get(i, b, k) === ID.water) return false;
+  return true;
+}
+function stepsFrom(w, c, back = false) {
+  const out = [], [x, y, z] = c;
+  for (const [a, , b] of [SIDES[0], SIDES[1], SIDES[4], SIDES[5]]) for (let j = y - (back ? 1 : 3); j <= y + (back ? 3 : 1); j++) {
+    const n = [x + a, j, z + b]; if (isFloor(w, ...n) && (back ? canStep(w, n, c) : canStep(w, c, n))) out.push(n);
+  }
+  return out;
+}
+// One map for every dark slime: how many steps each floor block is from you, spreading out from where you stand.
+// In the dark it only follows dark ground. In the light it covers everything, so they come to the edge and wait.
+function chaseMap(w, pos) {
+  const c = cellOf(pos), map = new Map(); for (let i = 0; i < 3 && !isFloor(w, ...c); i++) c[1]--;
+  if (!isFloor(w, ...c)) return map;
+  const lit = !isDark(w, c), queue = [c]; map.set(w.at(...c), 0);
+  for (let i = 0; i < queue.length; i++) {
+    const d = map.get(w.at(...queue[i])) + 1; if (d > FOE.lose) break;
+    for (const n of stepsFrom(w, queue[i], true)) { const k = w.at(...n); if (!map.has(k) && (lit || isDark(w, n))) { map.set(k, d); queue.push(n); } }
+  }
+  return map;
+}
+// A dark piece of cave floor that you could walk to, away from you and from the others. Null if there is none.
+function findLair(w, foes, pos, rand) {
+  const spots = [], slab = w.w * w.d, far = ([x, y, z], p, d) => Math.hypot(x - p[0], y - p[1], z - p[2]) >= d;
+  for (let k = slab; k < w.ids.length; k++) if (w.dug[k] && w.go[k] && !w.ids[k] && Math.max(w.light[k * 4], w.light[k * 4 + 1]) <= FOE.dark) { const id = w.ids[k - slab]; if (id && (id & 15) !== ID.water) spots.push(k); }
+  for (let i = 0; i < 30 && spots.length; i++) {
+    const k = spots[Math.floor(rand() * spots.length)], c = [k % w.w, Math.floor(k / slab), Math.floor(k / w.w) % w.d];
+    if (far(c, pos, FOE.away) && foes.every((f) => far(c, f.pos, FOE.apart))) return c;
+  }
+  return null;
+}
+const newGame = (more = {}) => ({ hearts: GAME.hearts, safe: 0, time: 0, going: false, done: false, found: [], foes: [], due: Array(FOE.most).fill(0), map: new Map(), mapIn: 0, from: null, peaceful: false, easy: false, faints: 0, beaten: 0, ...more });
+// Move one dark slime. It walks from the middle of one block to the middle of the next with the player's own physics.
+// Returns 'gone' if it fell off the island or stood in the light for too long.
+function stepFoe(w, f, g, s, rand, dt) {
+  const c = cellOf(f.pos), here = lamp(w, ...c), floor = isFloor(w, ...c), d = g.map.get(w.at(...c)), was = f.mad;
+  f.prev = [...f.pos]; f.stun = Math.max(0, f.stun - dt); f.wait -= dt; f.tried += dt; f.melt = here > FOE.dark ? f.melt + dt : Math.max(0, f.melt - dt); if (f.melt > FOE.melt) return 'gone';
+  f.mad = d !== undefined && (was || d <= FOE.see);
+  if (f.to && (!isFloor(w, ...f.to) || (here <= FOE.dark && !isDark(w, f.to)))) f.to = null;
+  const there = f.to && Math.hypot(f.to[0] - f.pos[0], f.to[2] - f.pos[2]) < 0.15 && Math.abs(f.to[1] - f.pos[1]) < 0.3;
+  if (there || !f.to || f.tried > 1.5) {
+    f.to = null; f.tried = 0; const free = (n) => !g.foes.some((o) => o !== f && (o.to || cellOf(o.pos)).every((v, i) => v === n[i]));
+    // knocked onto an edge, the middle of the slime can be over a hole: then any floor beside it will do
+    const all = (floor ? stepsFrom(w, c) : [SIDES[0], SIDES[1], SIDES[4], SIDES[5]].map(([a, , b]) => [c[0] + a, c[1], c[2] + b]).filter((n) => isFloor(w, ...n))).filter(free);
+    if (here > FOE.dark) f.to = all.filter((n) => lamp(w, ...n) < here).sort((a, b) => lamp(w, ...a) - lamp(w, ...b))[0] || null;
+    else {
+      const dark = all.filter((n) => isDark(w, n));
+      if (f.mad) f.to = dark.filter((n) => g.map.get(w.at(...n)) < d).sort((a, b) => g.map.get(w.at(...a)) - g.map.get(w.at(...b)))[0] || null;
+      else if (f.wait <= 0 && dark.length) { f.to = dark[Math.floor(rand() * dark.length)]; f.wait = 0.5 + rand() * 2.5; }
     }
   }
-  const loose = tree.filter((b) => !held.has(b)); loose.forEach((b) => at.delete(key(b.x, b.y, b.z)));
-  return loose;
+  const close = f.mad && d <= 1 && isDark(w, cellOf(s.pos)), at = close ? s.pos : f.to, go = { x: 0, z: 0, jump: false, up: f.water > 0, down: false };
+  if (at && !f.stun && !(close && Math.hypot(at[0] - f.pos[0], at[2] - f.pos[2]) < 0.9 && Math.abs(at[1] - f.pos[1]) < 0.5)) { // near enough to touch is near enough
+    const x = at[0] - f.pos[0], z = at[2] - f.pos[2], far = Math.max(0.25, Math.hypot(x, z)), k = (f.mad || here > FOE.dark ? FOE.fast : FOE.slow) / far;
+    go.x = x * k; go.z = z * k; go.jump = f.ground && at[1] > f.pos[1] + 0.5;
+  }
+  return stepSlime(w, f, go, dt).fell ? 'gone' : f.mad && !was ? 'saw' : null;
+}
+// Push a slime away from a point, and a little up.
+function knock(s, from, [along, up] = GAME.knock) {
+  const x = s.pos[0] - from[0], z = s.pos[2] - from[2], n = Math.hypot(x, z) || 1; s.vel = [(x / n) * along, up, (z / n) * along]; s.ground = false;
+}
+// Take a crystal out of the world. A crystal also gives back a heart.
+function take(w, g, i) {
+  const [x, y, z] = w.crystals[i]; g.found.push(i); edit(w, x, y, z, 0); g.hearts = Math.min(GAME.hearts, g.hearts + 1);
+  if (g.found.length === w.crystals.length) g.done = true; return { type: 'crystal', x, y, z, done: g.done };
+}
+const crystalAt = (w, g, { x, y, z }) => w.crystals.findIndex((c, i) => c[0] === x && c[1] === y && c[2] === z && !g.found.includes(i));
+// One step of the game, after the slime has moved. fell: it just fell off the island. Returns what happened, for sounds and pictures.
+function stepGame(w, s, g, fell, rand, dt = RULES.step) {
+  const out = [], [px, py, pz] = s.pos; if (g.going && !g.done) g.time += dt; g.safe = Math.max(0, g.safe - dt);
+  w.crystals.forEach(([x, y, z], i) => {
+    const r = RULES.half + 0.5 + GAME.touch; if (Math.abs(x - px) < r && Math.abs(z - pz) < r && y < py + RULES.tall + GAME.touch && y + 1 > py - GAME.touch && !g.found.includes(i)) out.push(take(w, g, i));
+  });
+  if (g.peaceful) { g.easy = true; g.foes = []; g.due = Array(FOE.most).fill(0); return out; }
+  const hurt = (type) => { g.hearts--; g.safe = GAME.safe; out.push({ type }); if (g.hearts > 0) return; Object.assign(s, newSlime(stand(w, w.start) || w.start)); g.hearts = GAME.hearts; g.safe = 3; g.faints++; out.push({ type: 'faint' }); };
+  if (fell) hurt('fell');
+  if (!w.dug) return out; // the test course has no caves
+  g.due = g.due.map((t) => t - dt);
+  const ready = g.due.findIndex((t) => t <= 0);
+  if (ready >= 0) { const c = findLair(w, g.foes, s.pos, rand); if (c) { g.due.splice(ready, 1); g.foes.push({ ...newSlime(c), prev: [...c], to: null, hp: FOE.hits, wait: rand() * 2, tried: 0, melt: 0, stun: 0, mad: false }); } else g.due[ready] = 5; }
+  // the map is redone five times a second, and only if a dark slime is near enough to use it
+  if ((g.mapIn -= dt) <= 0) { g.mapIn = 0.2; const near = g.foes.some((f) => Math.hypot(...f.pos.map((n, i) => n - s.pos[i])) < FOE.lose + 2); g.map = near ? chaseMap(w, s.pos) : new Map(); }
+  const dark = isDark(w, cellOf(s.pos));
+  g.foes = g.foes.filter((f) => {
+    const what = stepFoe(w, f, g, s, rand, dt);
+    if (what === 'gone') { out.push({ type: 'melt', pos: f.pos }); g.due.push(FOE.back); return false; }
+    if (what === 'saw') out.push({ type: 'saw', pos: f.pos });
+    if (dark && !g.safe && !f.stun && Math.abs(f.pos[0] - s.pos[0]) < 0.94 && Math.abs(f.pos[2] - s.pos[2]) < 0.94 && Math.abs(f.pos[1] - s.pos[1]) < RULES.tall) {
+      const at = [...f.pos]; knock(s, at); knock(f, s.pos, [4, 3]); f.stun = FOE.stun; f.to = null; hurt('hurt');
+    }
+    return true;
+  });
+  return out;
+}
+// The dark slime an attack would hit: under the crosshair and in front of any block, or else inside the attack box.
+function foeInReach(w, g, s, dir = null) {
+  const { half, tall } = RULES, box = dir ? null : attackBox(s); let best = null, near = Infinity;
+  const eye = [s.pos[0], s.pos[1] + RULES.eye, s.pos[2]], stop = dir ? Math.min(RULES.attack.aim, castRay(w, eye, dir, RULES.attack.aim)?.d ?? Infinity) : 0;
+  for (const f of g.foes) {
+    const lo = [f.pos[0] - half, f.pos[1], f.pos[2] - half], hi = [f.pos[0] + half, f.pos[1] + tall, f.pos[2] + half]; let d = Math.hypot(f.pos[0] - s.pos[0], f.pos[2] - s.pos[2]);
+    if (box) { if (!lo.every((n, i) => n < box.max[i] && hi[i] > box.min[i])) continue; } else {
+      let a = 0, b = stop; for (let i = 0; i < 3; i++) { if (!dir[i]) { if (eye[i] < lo[i] || eye[i] > hi[i]) b = -1; continue; } const p = (lo[i] - eye[i]) / dir[i], q = (hi[i] - eye[i]) / dir[i]; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }
+      if (a > b) continue; d = a;
+    }
+    if (d < near) { best = f; near = d; }
+  }
+  return best;
+}
+// Hit it. True if that was the last hit it could take. With a sword each hit counts for one and a half.
+function hitFoe(g, s, f, sword = false) {
+  knock(f, s.pos, [7, 4]); f.stun = FOE.stun; f.to = null; f.hp -= sword ? 1.5 : 1; if (f.hp > 0) return false;
+  g.foes = g.foes.filter((o) => o !== f); g.due.push(FOE.back); g.beaten++; return true;
+}
+
+// ----- crafting -----
+// What can be made, from what, and how many at a time. Blocks go into the bag. A tool is made once and never wears out.
+const RECIPES = [
+  { id: 'planks', gives: 4, from: { log: 1 } },
+  { id: 'bricks', gives: 4, from: { stone: 4 } },
+  { id: 'lantern', gives: 1, from: { planks: 2, sand: 2 } },
+  { id: 'pickaxe', tool: true, from: { planks: 3, stone: 5 } },
+  { id: 'sword', tool: true, from: { planks: 2, stone: 3 } },
+];
+// bag: how many of each block, by number. tools: a set of names.
+const canCraft = (bag, tools, r) => !(r.tool && tools.has(r.id)) && Object.entries(r.from).every(([n, c]) => (bag.get(ID[n]) || 0) >= c);
+function craft(bag, tools, r) {
+  if (!canCraft(bag, tools, r)) return false;
+  for (const [n, c] of Object.entries(r.from)) { const left = bag.get(ID[n]) - c; if (left) bag.set(ID[n], left); else bag.delete(ID[n]); }
+  if (r.tool) tools.add(r.id); else bag.set(ID[r.id], (bag.get(ID[r.id]) || 0) + r.gives);
+  return true;
+}
+
+// ----- saving -----
+// The seed makes the same world every time, so a save only needs the blocks that differ from it: where, and what is
+// there now. The checksum is of the untouched world. If the generator ever changes, it no longer matches.
+const checksum = (ids) => { let h = 2166136261; for (let k = 0; k < ids.length; k++) h = Math.imul(h ^ ids[k], 16777619); return h >>> 0; };
+function pack(w) {
+  const out = []; for (let k = 0; k < w.ids.length; k++) if (w.ids[k] !== w.first[k]) out.push((k << 8) | w.ids[k]);
+  return { sum: (w.sum ??= checksum(w.first)), blocks: Uint32Array.from(out), wake: Uint32Array.from(w.wake) };
+}
+// Put a save back into a fresh world. False if it belongs to a different world.
+function unpack(w, { sum, blocks, wake }) {
+  if (sum !== (w.sum ??= checksum(w.first))) return false;
+  for (const b of blocks) w.ids[b >>> 8] = b & 255; w.wake = new Set(wake); return true;
 }
 // </slime-physics>
 
 // Draw a list of blocks into a group, one InstancedMesh per block part. Returns what is needed to move one later.
 const OFF = (SIZE - 1) / 2, m4 = new THREE.Matrix4();
-function placeBlocks(group, drawn) {
+function placeBlocks(group, drawn, shade = (mat) => mat) {
   const parts = {}, index = new Map();
   let calls = 0, tris = 0;
   for (const id of ORDER) {
@@ -377,7 +1115,7 @@ function placeBlocks(group, drawn) {
     state.gltf[id].updateMatrixWorld(true);
     state.gltf[id].traverse((o) => {
       if (!o.isMesh) return;
-      const mat = o.material.clone(); if (mat.transparent) mat.depthWrite = true;
+      const mat = shade(o.material.clone()); if (mat.transparent) mat.depthWrite = true;
       const inst = new THREE.InstancedMesh(o.geometry, mat, list.length);
       list.forEach((b, i) => { index.set(b, i); inst.setMatrixAt(i, m4.makeTranslation(b.x - OFF, b.y, b.z - OFF).multiply(o.matrixWorld)); });
       (parts[id] ||= []).push({ inst, base: o.matrixWorld.clone() });
@@ -402,42 +1140,237 @@ function buildIsland() {
   state.island = { total: all.length, drawn: drawn.length, calls, tris: tris + model('slime').tris, base: hero.position.y };
 }
 
-// ================= play =================
-const play = { blocks: [], at: new Map(), hits: new Map(), draw: null, slime: newSlime(), prev: [...START], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false };
-const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false };
-const BITS = 240, bitColor = { log: ['#ad824d', '#543823'], leaves: ['#29612a', '#458736'] };
-const body = new THREE.Group(), parts3 = {};
-let bits3, shadow, bodyBox, hitBox;
-function buildPlay() {
-  play.blocks = playBlocks();
-  const at = new Map(play.blocks.map((b) => [key(b.x, b.y, b.z), b]));
-  // Trees can disappear, so they are always drawn and never count as hiding the block behind them.
-  const hides = (x, y, z) => { const b = at.get(key(x, y, z)); return b && b.id !== 'water' && !TREE[b.id]; };
-  const drawn = play.blocks.filter(({ id, x, y, z }) => TREE[id] || ![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].every(([a, b, c]) => hides(x + a, y + b, z + c)));
-  play.draw = placeBlocks(groups.play, drawn);
-  const model3 = state.gltf.slime.clone(); body.add(model3); groups.play.add(body);
-  model3.traverse((o) => { if (o.isMesh) o.renderOrder = 3; if (['jelly', 'core', 'eyes', 'mouth'].includes(o.name)) parts3[o.name] = o; });
-  // a faint copy that only shows where something is in front of the slime, so a tree can't hide it
-  const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 0.86).translate(0, 0.41, 0), new THREE.MeshBasicMaterial({ color: '#8ff07a', transparent: true, opacity: 0.35, depthFunc: THREE.GreaterDepth, depthWrite: false })); ghost.renderOrder = 4; body.add(ghost);
-  shadow = new THREE.Mesh(new THREE.CircleGeometry(0.46, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35, depthWrite: false })); shadow.renderOrder = 2; groups.play.add(shadow);
-  bits3 = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshLambertMaterial(), BITS); bits3.frustumCulled = false; bits3.count = 0; groups.play.add(bits3);
-  const wire = (color) => { const o = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color, depthTest: false })); o.renderOrder = 5; groups.play.add(o); return o; };
-  bodyBox = wire(B.signal); hitBox = wire(B.amber);
-  let x = SIZE - 1; for (const g of GAPS) { label(groups.play, `gap of ${g}`, x + 0.5 + g / 2 - OFF, 2.5, 7 - OFF); x += g + 2; }
-  resetWorld();
+// ================= block pictures =================
+// Each face of each block becomes a 16 x 16 picture, read off the Sculta model: one ray per pixel, straight at
+// the face, and the colour of whatever it hits. The fourth channel is 0 where the material glows.
+const TILE = 16; // the models use an 8 x 8 grid, but the bark strips sit between its cells
+function bakeTiles() {
+  const data = new Uint8Array(TILE * TILE * 4 * 6 * (NAMES.length - 1)), cast = new THREE.Raycaster(), c = new THREE.Color(), from = new THREE.Vector3(), dir = new THREE.Vector3();
+  NAMES.slice(1).forEach((name, b) => {
+    const m = state.gltf[name]; m.updateMatrixWorld(true);
+    SIDES.forEach((n, side) => {
+      const axis = side >> 1, [H, V] = AXES[axis], spot = [0, 0, 0], base = [-0.5, 0, -0.5];
+      for (let v = 0; v < TILE; v++) for (let h = 0; h < TILE; h++) {
+        spot[axis] = base[axis] + 0.5 + n[axis] * 2; spot[H] = base[H] + (h + 0.5) / TILE; spot[V] = base[V] + (v + 0.5) / TILE;
+        // water is lower than a full block, so its top row of pixels would miss
+        if (name === 'water' && axis !== 1) spot[1] = Math.min(spot[1], 0.8);
+        cast.set(from.fromArray(spot), dir.set(-n[0], -n[1], -n[2]));
+        const mat = cast.intersectObject(m, true)[0]?.object.material, at = (((b * 6 + side) * TILE + v) * TILE + h) * 4;
+        const glow = mat && Math.max(mat.emissive.r, mat.emissive.g, mat.emissive.b) > 0.05;
+        c.copy(mat ? mat.color : c.set('#f0f')); if (glow) c.lerp(mat.emissive, 0.5);
+        c.convertLinearToSRGB(); data.set([c.r, c.g, c.b, glow ? 0 : 1].map((q) => Math.round(clamp01(q) * 255)), at);
+      }
+    });
+  });
+  const tex = new THREE.DataArrayTexture(data, TILE, TILE, 6 * (NAMES.length - 1));
+  Object.assign(tex, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.NearestFilter, minFilter: THREE.NearestMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
+  return tex;
 }
-// y = null hides the block
-function moveBlock(b, y, dx = 0) {
-  const i = play.draw.index.get(b);
-  for (const { inst, base } of play.draw.parts[b.id]) {
-    if (y === null) m4.makeScale(0, 0, 0); else m4.makeTranslation(b.x - OFF + dx, y, b.z - OFF).multiply(base);
-    inst.setMatrixAt(i, m4); inst.instanceMatrix.needsUpdate = true;
+// The world's light as a 3D picture: one dot per block, read by every material in the game. Drawing asks for the
+// light half a block out from a face, where the open block is, and the chip blends between neighbours. Dividing by
+// the share of open blocks keeps walls from dragging the light down, and that share darkens corners a little.
+const lightMap = { value: null }, worldSize = { value: new THREE.Vector3(1, 1, 1) };
+function lit(mat, out = 0.5, more = null) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { lightMap, worldSize, lightOut: { value: out } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLit; varying float vSide; uniform float lightOut;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 litAt = vec4(transformed, 1.0); vec3 litOut = objectNormal;
+        #ifdef USE_INSTANCING
+          litAt = instanceMatrix * litAt; litOut = mat3(instanceMatrix) * litOut;
+        #endif
+        litOut = normalize(mat3(modelMatrix) * litOut); vLit = (modelMatrix * litAt).xyz + litOut * lightOut;
+        vSide = 0.72 + 0.28 * litOut.y - 0.12 * abs(litOut.x);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler3D; uniform sampler3D lightMap; uniform vec3 worldSize; varying vec3 vLit; varying float vSide;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        vec4 lit4 = texture(lightMap, vec3(vLit.x + 0.5, vLit.z + 0.5, vLit.y) / worldSize.xzy);
+        vec3 lit = lit4.a > 0.02 ? lit4.rgb * 17.0 / lit4.a : vec3(1.0, 0.0, 0.0); // 15 of 255 becomes 1
+        float corner = mix(0.62, 1.0, smoothstep(0.35, 1.0, lit4.a)), day = pow(lit.r, 2.4);
+        reflectedLight.directDiffuse *= day * corner; reflectedLight.directSpecular *= day; reflectedLight.indirectSpecular *= day;
+        reflectedLight.indirectDiffuse *= day * corner; reflectedLight.indirectDiffuse += diffuseColor.rgb * day * corner * vec3(0.10, 0.12, 0.15);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * corner * vSide * ((vec3(1.0, 0.56, 0.20) * pow(lit.g, 3.2) * 1.5 + vec3(0.12, 0.9, 0.82) * pow(lit.b, 2.0) * 2.2) * (1.0 - 0.75 * day) + vec3(0.034, 0.040, 0.056));`);
+    more?.(sh);
+  };
+  mat.customProgramCacheKey = () => (more ? 'lit tiles' : 'lit');
+  return mat;
+}
+// The light has changed: send it to the graphics chip again.
+function showLight(w) {
+  if (lightMap.value?.image.data !== w.light) {
+    lightMap.value?.dispose(); const t = new THREE.Data3DTexture(w.light, w.w, w.d, w.h);
+    Object.assign(t, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 1 }); lightMap.value = t; worldSize.value.set(w.w, w.h, w.d);
+  }
+  lightMap.value.needsUpdate = true;
+}
+// A normal three.js material that picks its picture by number. A merged rectangle repeats the picture once per block.
+function tileMaterial(tiles, options = {}) {
+  return lit(new THREE.MeshLambertMaterial(options), 0.5, (sh) => {
+    sh.uniforms.tiles = { value: tiles };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float layer; attribute vec2 tileUv; varying vec2 vTile; flat varying float vLayer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile = tileUv; vLayer = layer;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tiles; varying vec2 vTile; flat varying float vLayer;')
+      .replace('#include <map_fragment>', 'vec4 tile = texture(tiles, vec3(vTile, floor(vLayer + 0.5))); diffuseColor.rgb *= tile.rgb;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tile.rgb * (1.0 - tile.a);');
+  });
+}
+// Flowing water slides its picture the way it runs. Lakes have no direction, so they stay still.
+const flowTime = { value: 0 };
+function waterMaterial(tiles) {
+  const m = tileMaterial(tiles, { transparent: true, opacity: 0.72, depthWrite: false }), base = m.onBeforeCompile;
+  m.onBeforeCompile = (sh) => { base(sh); sh.uniforms.flowTime = flowTime; sh.vertexShader = sh.vertexShader.replace('attribute float layer;', 'attribute float layer; attribute vec2 run; uniform float flowTime;').replace('vTile = tileUv;', 'vTile = tileUv - run * flowTime;'); };
+  m.customProgramCacheKey = () => 'lit water'; return m;
+}
+const geometryOf = (m) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.normal, 3));
+  g.setAttribute('tileUv', new THREE.Float32BufferAttribute(m.uv, 2)); g.setAttribute('layer', new THREE.Float32BufferAttribute(m.layer, 1));
+  if (m.run.length) g.setAttribute('run', new THREE.Float32BufferAttribute(m.run, 2));
+  g.setIndex(m.index); g.computeBoundingSphere(); return g;
+};
+
+// ================= play =================
+const query = new URLSearchParams(location.search);
+const play = { world: null, kind: 'land', seed: 4, draw: 'merged', chunks: new Map(), dirty: new Set(), wetDirty: new Set(), bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, mapAt: 0, layer: null, hits: new Map(), slime: newSlime([0, 0, 0]), prev: [0, 0, 0], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false, made: 0, built: 0, game: newGame(), saves: [], saved: null, saveIn: 5, touched: false, opening: 0, best: null, tools: new Set(), menu: false, waterIn: 0, facing: Math.PI };
+const options = { peaceful: false, sound: true, mini: false, hints: false, last: 0 };
+const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false, place: false, touch: new Set() };
+const CARRY = ['grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'glow', 'planks', 'bricks', 'lantern'].map((n) => ID[n]), icons = {}; // what fits in the bag, in this order
+const BITS = 240, bitColor = { [ID.grass]: ['#468032', '#6b4529'], [ID.dirt]: ['#6b4529', '#7d5433'], [ID.stone]: ['#7a7d82', '#5d636d'], [ID.sand]: ['#c5b078', '#d8c690'], [ID.glow]: ['#f6b838', '#665f5c'], [ID.crystal]: ['#1fefd7', '#12a897'], [ID.log]: ['#ad824d', '#543823'], [ID.leaves]: ['#29612a', '#458736'], [ID.water]: ['#4f82c4', '#9cc3ee'], foe: ['#5b3f86', '#2a1b42'], [ID.planks]: ['#c39a63', '#8a6236'], [ID.bricks]: ['#94969b', '#5f6167'], [ID.lantern]: ['#ffd27a', '#6b4a2a'] };
+const DRAWS = { merged: ['Merged faces', 'What the game uses'], faces: ['Every visible face', 'Two triangles each'], models: ['Part 1 models', 'Millions of triangles. Slow, and may stall a phone'] };
+const body = new THREE.Group(), land = new THREE.Group(), course = new THREE.Group(), parts3 = {};
+const tmp = new THREE.Vector3(), tint = new THREE.Color(), fog = new THREE.Fog(B.paper, 40, 90);
+let bits3, shadow, bodyBox, hitBox, aimBox, solidMat, waterMat, loose3, cracks;
+// Three pictures of cracks, each a few random walks from the middle outwards. Later ones keep the earlier lines.
+function crackPictures() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 16; g.fillStyle = 'rgba(8,10,14,0.6)';
+  return [0, 1, 2].map((step) => {
+    for (let i = 0; i < 3; i++) { let x = 7.5, y = 7.5; const a = (i * 2 + step) * 1.05 + 0.3; for (let n = 0; n < 5 + step * 2; n++) { g.fillRect(Math.round(x), Math.round(y), 1, 1); x += Math.cos(a) + (rnd(step, i, n) - 0.5) * 1.6; y += Math.sin(a) + (rnd(step + 9, i, n) - 0.5) * 1.6; } }
+    const t = new THREE.DataTexture(new Uint8Array(g.getImageData(0, 0, 16, 16).data), 16, 16); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  });
+}
+// A small picture of each block for the bag, cut from the same tiles the world is drawn with.
+function bagPictures(tiles) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = TILE;
+  for (const id of CARRY) {
+    const img = g.createImageData(TILE, TILE), from = ((id - 1) * 6 + 4) * TILE * TILE * 4;
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { const a = from + ((TILE - 1 - y) * TILE + x) * 4; img.data.set([...tiles.image.data.subarray(a, a + 3), 255], (y * TILE + x) * 4); }
+    g.putImageData(img, 0, 0); icons[id] = c.toDataURL();
   }
 }
-function resetWorld() {
-  play.at = new Map(play.blocks.map((b) => [key(b.x, b.y, b.z), b]));
-  play.blocks.forEach((b) => { if (TREE[b.id]) moveBlock(b, b.y); });
-  Object.assign(play, { hits: new Map(), slime: newSlime(), prev: [...START], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0 });
+// The dark slimes are the same model as the slime, with other colours and eyes that glow.
+const foes3 = [];
+function buildFoes() {
+  const one = state.gltf.slime.clone(), look = { jelly: '#4a3270', core: '#160d24', mouth: '#0b0612' };
+  one.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.name === 'eyes') { o.material = new THREE.MeshBasicMaterial({ color: '#ff6a55' }); return; }
+    o.material = lit(o.material.clone(), 0); o.material.color.set(look[o.name] || look.jelly); o.material.emissive.set('#2b1a47'); if (o.material.transparent) { o.material.depthWrite = true; o.renderOrder = 2; }
+  });
+  for (let i = 0; i < FOE.most; i++) { const g = new THREE.Group(); g.add(one.clone()); g.visible = false; foes3.push(g); groups.play.add(g); }
+}
+function drawFoes(sec, ms, mix) {
+  foes3.forEach((o, i) => {
+    const f = play.game.foes[i]; o.visible = !!f; if (!f) return; const [x, y, z] = f.pos.map((n, a) => f.prev[a] + (n - f.prev[a]) * mix), quick = Math.hypot(f.vel[0], f.vel[2]);
+    f.turn ??= f.face; f.turn += Math.atan2(Math.sin(f.face - f.turn), Math.cos(f.face - f.turn)) * Math.min(1, sec * 12);
+    // it slides along the ground, and the hop is only drawn
+    f.beat = (f.beat || 0) + sec * (quick > 0.4 ? 1.3 + quick * 0.4 : 0); const up = reduceMotion || quick <= 0.4 || !f.ground ? 0 : Math.abs(Math.sin(f.beat * Math.PI)), hot = f.melt / FOE.melt;
+    if (Math.floor(f.beat) !== f.hop) { f.hop = Math.floor(f.beat); if (f.mad) SOUND.hop(f.pos); }
+    o.position.set(x + (hot && !reduceMotion ? Math.sin(ms / 18) * 0.03 : 0), y + up * 0.2, z); o.rotation.y = f.turn; const flat = f.stun ? 0.25 : hot * 0.5 - up * 0.1; o.scale.set(1 + flat * 0.4, 1 - flat, 1 + flat * 0.4);
+  });
+}
+function buildPlay() {
+  const tiles = bakeTiles();
+  solidMat = tileMaterial(tiles); waterMat = waterMaterial(tiles);
+  bagPictures(tiles); toolPictures();
+  // blocks on the move are separate cubes with the same pictures; everything else is part of a chunk
+  loose3 = {};
+  for (const id of [...CARRY, ID.crystal]) {
+    const one = new World(1, 1, 1); one.set(0, 0, 0, id);
+    const m = new THREE.InstancedMesh(geometryOf(meshChunk(one, 0, 0)), solidMat, 40); m.count = 0; m.frustumCulled = false; loose3[id] = m; groups.play.add(m);
+  }
+  const model3 = state.gltf.slime.clone(); body.add(model3); groups.play.add(land, course, body);
+  model3.traverse((o) => {
+    if (!o.isMesh) return;
+    if (['jelly', 'core', 'eyes', 'mouth'].includes(o.name)) parts3[o.name] = o;
+    // the jelly blocks what is behind it, so water behind the slime isn't drawn over it
+    o.material = lit(o.material.clone(), 0); if (o.material.transparent) { o.material.depthWrite = true; o.renderOrder = 2; }
+  });
+  // a faint copy that only shows where something is in front of the slime, so a tree can't hide it
+  const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 0.86).translate(0, 0.41, 0), new THREE.MeshBasicMaterial({ color: '#8ff07a', transparent: true, opacity: 0.35, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false })); ghost.renderOrder = 1; body.add(ghost);
+  shadow = new THREE.Mesh(new THREE.CircleGeometry(0.46, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35, depthWrite: false })); shadow.renderOrder = 1; groups.play.add(shadow);
+  bits3 = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), lit(new THREE.MeshLambertMaterial(), 0), BITS); bits3.frustumCulled = false; bits3.count = 0; groups.play.add(bits3);
+  const wire = (color) => { const o = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color, depthTest: false })); o.renderOrder = 5; groups.play.add(o); return o; };
+  bodyBox = wire(B.signal); hitBox = wire(B.amber); aimBox = wire(B.ink); aimBox.material.depthTest = true; aimBox.scale.setScalar(1.01);
+  cracks = new THREE.Mesh(new THREE.BoxGeometry(1.006, 1.006, 1.006), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); cracks.userData.pictures = crackPictures(); cracks.material.map = cracks.userData.pictures[0]; cracks.renderOrder = 1; cracks.visible = false; groups.play.add(cracks);
+  let x = SIZE - 1; for (const g of GAPS) { label(course, `gap of ${g}`, x + 0.5 + g / 2, 2.5, 7); x += g + 2; }
+  buildFoes(); if (location.hash === '#course') play.kind = 'course';
+}
+// Save what the seed can't bring back. Items go by name, so a later version can add new ones.
+async function saveWorld() {
+  const w = play.world, g = play.game, s = play.slime; if (!w || play.kind !== 'land' || !g.going || !play.touched) return;
+  play.touched = false; play.saveIn = 5; const bag = new Map(play.bag); play.falling.forEach(({ b }) => bag.set(b.id, (bag.get(b.id) || 0) + 1));
+  const ok = await store.put(`world:${play.seed}`, { seed: play.seed, at: Date.now(), ...pack(w), pos: [...s.pos], safe: s.safe, yaw: view.yaw, bag: [...bag].map(([id, n]) => [NAMES[id], n]), hold: NAMES[play.hold], tools: [...play.tools], hearts: g.hearts, time: g.time, easy: g.easy, found: [...g.found], faints: g.faints, beaten: g.beaten, broken: play.broken, falls: play.falls });
+  play.saved = ok;
+}
+// Go to another world, or back to one. The one you leave is saved first.
+async function openWorld(kind, seed) {
+  const n = ++play.opening; await saveWorld(); const saved = kind === 'land' ? await store.get(`world:${seed}`) : null, best = kind === 'land' ? await store.get(`best:${seed}`) : null;
+  if (n !== play.opening) return; // something else was picked meanwhile
+  Object.assign(play, { kind, seed, best }); loadWorld(saved); options.last = seed; store.put('options', { ...options }); play.saves = await store.worlds(); if (state.ready && state.view === 'play') renderPanel();
+}
+// Make the world again from its seed, put back what was changed, and put the slime where it was, or at the start.
+function loadWorld(saved = null) {
+  const t = performance.now(), w = play.kind === 'land' ? makeWorld(play.seed) : courseWorld(); if (saved && !unpack(w, saved)) { saved = null; toast('This world has changed since you saved it, so it starts fresh.'); } spreadLight(w); showLight(w); play.made = performance.now() - t;
+  Object.assign(play, { world: w, hits: new Map(), slime: newSlime(w.start), prev: [...w.start], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, bag: new Map(), tools: new Set(), hold: 0, crack: null, tick: 0, moving: 0, relight: null, mapAt: 0, game: newGame({ peaceful: options.peaceful || play.kind === 'course' }), touched: false, saveIn: 5, saved: null });
+  if (saved) {
+    const { hearts, time, easy, found, faints, beaten, broken, falls, pos } = saved, bag = new Map(saved.bag.filter(([n]) => CARRY.includes(ID[n])).map(([n, c]) => [ID[n], c]));
+    Object.assign(play.game, { hearts, time, easy, faints, beaten, found: [...found], done: found.length === w.crystals.length, going: true, safe: 3 }); Object.assign(play, { bag, hold: bag.has(ID[saved.hold]) ? ID[saved.hold] : [...bag.keys()][0] || 0, broken, falls, tools: new Set(saved.tools || []), prev: [...pos], saved: true });
+    play.slime = Object.assign(newSlime(pos), { safe: saved.safe, face: saved.yaw });
+  }
+  $('#done').hidden = true; openMenu(false); renderBag(); renderStatus(); course.visible = play.kind === 'course'; play.facing = saved ? saved.yaw : Math.PI; view.start(); drawAll();
+}
+function drawAll() {
+  const t = performance.now(), w = play.world;
+  for (const c of play.chunks.values()) dropChunk(c); play.chunks.clear(); play.dirty.clear(); play.wetDirty.clear();
+  for (let cz = 0; cz * CHUNK < w.d; cz++) for (let cx = 0; cx * CHUNK < w.w; cx++) drawChunk(cx, cz);
+  play.built = performance.now() - t;
+}
+function dropChunk(g) { land.remove(g); g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
+function drawChunk(cx, cz) {
+  const k = `${cx},${cz}`, w = play.world, g = new THREE.Group(); if (play.chunks.has(k)) dropChunk(play.chunks.get(k));
+  if (play.draw === 'models') {
+    const seen = [];
+    for (let x = cx * CHUNK; x < Math.min(w.w, (cx + 1) * CHUNK); x++) for (let z = cz * CHUNK; z < Math.min(w.d, (cz + 1) * CHUNK); z++) for (let y = 0; y < w.h; y++) {
+      const id = w.get(x, y, z); if (id && !SIDES.every(([a, b, c]) => w.solid(x + a, y + b, z + c))) seen.push({ id: NAMES[id], x: x + OFF, y, z: z + OFF });
+    }
+    placeBlocks(g, seen, lit);
+  } else for (const water of [false, true]) addFaces(g, cx, cz, water);
+  play.chunks.set(k, g); land.add(g);
+}
+function addFaces(g, cx, cz, water) {
+  const m = meshChunk(play.world, cx, cz, { merge: play.draw === 'merged', water }); if (!m.index.length) return;
+  const mesh = new THREE.Mesh(geometryOf(m), water ? waterMat : solidMat); if (water) { mesh.renderOrder = 3; mesh.userData.water = true; } g.add(mesh);
+}
+// When only water has moved, the ground stays as it is.
+function drawWater(cx, cz) {
+  const g = play.chunks.get(`${cx},${cz}`); if (!g) return; if (play.draw === 'models') { drawChunk(cx, cz); return; }
+  g.children.filter((o) => o.userData.water).forEach((o) => { g.remove(o); o.geometry.dispose(); }); addFaces(g, cx, cz, true);
+}
+// A changed block can show or hide faces of its neighbours, so the chunks next to it are redrawn as well.
+function changed(b) {
+  const m = (play.relight ||= { x0: b.x, x1: b.x, z0: b.z, z1: b.z }); m.x0 = Math.min(m.x0, b.x); m.x1 = Math.max(m.x1, b.x); m.z0 = Math.min(m.z0, b.z); m.z1 = Math.max(m.z1, b.z);
+  for (const [a, , c] of SIDES) play.dirty.add(`${Math.floor((b.x + a) / CHUNK)},${Math.floor((b.z + c) / CHUNK)}`);
+}
+// A water block's corners depend on the blocks diagonal to it as well.
+function changedWater(k) {
+  const w = play.world, x = k % w.w, z = Math.floor(k / w.w) % w.d;
+  for (const a of [-1, 1]) for (const c of [-1, 1]) play.wetDirty.add(`${Math.floor((x + a) / CHUNK)},${Math.floor((z + c) / CHUNK)}`);
+}
+function redraw() {
+  if (play.wetDirty.size) { const t = performance.now(); for (const k of play.wetDirty) if (!play.dirty.has(k)) drawWater(...k.split(',').map(Number)); play.wetDirty.clear(); play.built = performance.now() - t; }
+  if (!play.dirty.size) return;
+  const t = performance.now(); for (const k of play.dirty) if (play.chunks.has(k)) drawChunk(...k.split(',').map(Number));
+  const w = play.world, m = play.relight; play.relight = null; // light travels up to 15 blocks, so that is how far a change can be seen
+  if (m) { spreadLight(w, { x0: Math.max(0, m.x0 - 16), x1: Math.min(w.w, m.x1 + 17), z0: Math.max(0, m.z0 - 16), z1: Math.min(w.d, m.z1 + 17) }); showLight(w); }
+  play.dirty.clear(); play.built = performance.now() - t;
 }
 function burst(b, y, n) {
   for (let i = 0; i < n && play.bits.length < BITS; i++) {
@@ -445,110 +1378,344 @@ function burst(b, y, n) {
     play.bits.push({ pos: [b.x + r() * 0.8, y + 0.5 + r() * 0.8, b.z + r() * 0.8], vel: [r() * 5, 2 + Math.random() * 3, r() * 5], life: 0.9 + Math.random() * 0.9, color: bitColor[b.id][i % 2] });
   }
 }
-// Which way to walk, relative to the camera: W is always away from you.
+// Which way to walk, relative to where the camera looks: W is always away from you.
 function walk() {
   const k = input.keys, side = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + input.stick[0], ahead = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) - input.stick[1];
-  const f = new THREE.Vector3(); camera.getWorldDirection(f); const yaw = Math.atan2(f.x, f.z), len = Math.max(1, Math.hypot(side, ahead));
+  const yaw = view.yaw, len = Math.max(1, Math.hypot(side, ahead));
   return { x: (Math.sin(yaw) * ahead - Math.cos(yaw) * side) / len, z: (Math.cos(yaw) * ahead + Math.sin(yaw) * side) / len };
 }
+// Attacks use the crosshair in first person. C digs straight down, also when a narrow shaft forced first person.
+const holdDown = () => input.keys.has('KeyC') || input.touch.has('dive');
+const aimDir = () => (view.first() && !(view.tight && holdDown()) ? view.dir() : null);
+function carry(id, n) {
+  if (!CARRY.includes(id)) return;
+  const left = (play.bag.get(id) || 0) + n; if (left > 0) play.bag.set(id, left); else play.bag.delete(id);
+  if (!play.bag.has(play.hold)) play.hold = CARRY.find((i) => play.bag.has(i)) || 0; renderBag();
+}
+function pickSlot(step) { const all = CARRY.filter((i) => play.bag.has(i)); if (all.length) { play.hold = all[(all.indexOf(play.hold) + step + all.length) % all.length]; renderBag(); } }
+function renderBag() {
+  $('#bag').innerHTML = CARRY.filter((i) => play.bag.has(i)).map((i, n) => `<button type="button" class="slot" data-slot="${i}" aria-pressed="${i === play.hold}" aria-label="${INFO[NAMES[i]][0]}, ${play.bag.get(i)}" title="${INFO[NAMES[i]][0]} (${(n + 1) % 10})"><img src="${icons[i]}" alt="" /><span>${play.bag.get(i)}</span></button>`).join('');
+}
+// Little pictures of the tools, one letter per pixel.
+const TOOLS = {
+  pickaxe: { does: 'Stone, bricks and cave lamps break in 2 hits, not 4', art: ['..ssss..', '.s.wws..', '....wws.', '...ww.s.', '..ww..s.', '.ww.....', 'ww......', 'w.......'] },
+  sword: { does: 'Dark slimes take 2 hits, not 3', art: ['......ss', '.....sss', '....sss.', '...sss..', 'w.sss...', 'wwss....', '.www....', 'ww.ww...'] },
+};
+function toolPictures() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 8;
+  for (const [id, { art }] of Object.entries(TOOLS)) { g.clearRect(0, 0, 8, 8); art.forEach((row, y) => [...row].forEach((p, x) => { if (p !== '.') { g.fillStyle = p === 's' ? '#b9bdc6' : '#a87b45'; g.fillRect(x, y, 1, 1); } })); icons[id] = c.toDataURL(); }
+}
+// The bag and the recipes. The game waits while it is open.
+function openMenu(on) {
+  if (on === play.menu) return; play.menu = on; $('#craft').hidden = !on;
+  if (!on) { if (view.eye && state.view === 'play') view.grab(); return; }
+  release(); sfx.water(0, 0); if (document.pointerLockElement) document.exitPointerLock(); renderCraft(); $('#craft-close').focus({ preventScroll: true });
+}
+function renderCraft() {
+  const name = (n) => (TOOLS[n] ? n[0].toUpperCase() + n.slice(1) : INFO[n][0]), have = (n) => play.bag.get(ID[n]) || 0, all = CARRY.filter((i) => play.bag.has(i)), pic = (n) => icons[TOOLS[n] ? n : ID[n]];
+  const title = (t) => `<h3 class="mb-1.5 mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${t}</h3>`;
+  $('#craft-body').innerHTML = `${title('Bag')}${all.length || play.tools.size ? `<div class="flex flex-wrap gap-1">${all.map((i) => `<button type="button" class="slot" data-hold-item="${i}" aria-pressed="${i === play.hold}" aria-label="Hold ${name(NAMES[i])}, ${play.bag.get(i)}" title="${name(NAMES[i])}"><img src="${icons[i]}" alt="" /><span>${play.bag.get(i)}</span></button>`).join('')}${[...play.tools].map((t) => `<div class="slot" role="img" aria-label="${name(t)}" title="${name(t)}: ${TOOLS[t].does}"><img src="${icons[t]}" alt="" /></div>`).join('')}</div>` : '<p class="text-xs text-muted-foreground">Empty. Dig something first: a tree is a good start.</p>'}
+    ${title('Make')}<div class="grid gap-1.5">${RECIPES.map((r) => {
+      const can = canCraft(play.bag, play.tools, r), made = r.tool && play.tools.has(r.id);
+      return `<div class="flex items-center gap-3 rounded-lg border bg-background/40 px-2.5 py-2"><img src="${pic(r.id)}" alt="" class="size-9 shrink-0 rounded" style="image-rendering:pixelated" /><div class="min-w-0 flex-1"><div class="text-sm font-semibold">${name(r.id)}${r.gives > 1 ? ` <span class="font-normal text-muted-foreground">× ${r.gives}</span>` : ''}</div><div class="text-[11px] text-muted-foreground">${r.tool ? TOOLS[r.id].does : INFO[r.id][1]}</div><div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">${made ? '' : Object.entries(r.from).map(([n, c]) => `<span class="inline-flex items-center gap-1 ${have(n) >= c ? '' : 'text-danger'}"><img src="${pic(n)}" alt="" class="size-3.5 rounded-sm" />${name(n)} ${have(n)} / ${c}</span>`).join('')}</div></div>
+        ${made ? '<span class="text-xs font-medium text-primary">Made</span>' : `<button type="button" data-make="${r.id}" ${can ? '' : 'disabled'} class="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground">Make</button>`}</div>`;
+    }).join('')}</div>`;
+}
+function make(id) {
+  const r = RECIPES.find((o) => o.id === id); if (!craft(play.bag, play.tools, r)) return;
+  if (!play.bag.has(play.hold)) play.hold = CARRY.find((i) => play.bag.has(i)) || 0;
+  play.game.going = true; play.touched = true; SOUND.craft(r.tool); renderBag(); renderCraft(); saveWorld();
+  ($(`[data-make="${id}"]:not(:disabled)`) || $('#craft-close')).focus({ preventScroll: true });
+}
+// Holding the key repeats, but only at the height of the first block. So a bridge doesn't turn into a wall.
+function placeOne() {
+  const w = play.world, s = play.slime; if (!play.hold) { toast('Nothing to place yet. Dig something first.'); return; }
+  const at = placeAt(w, s, aimDir()); if (!at || play.game.foes.some((f) => Math.abs(f.pos[0] - at[0]) < 0.96 && Math.abs(f.pos[2] - at[2]) < 0.96 && f.pos[1] < at[1] + 1 && f.pos[1] + RULES.tall > at[1]) || (play.layer !== null && play.layer !== at[1])) return; play.layer = at[1];
+  const id = play.hold, b = { id, x: at[0], y: at[1], z: at[2] }; edit(w, ...at, id); play.hits.delete(w.at(...at)); changed(b); carry(id, -1); SOUND.place(id); play.lunge = 1; play.mapAt ||= performance.now() + 500;
+}
+// What happened in the game this step: show it and play its sound.
+function gameEvent(e) {
+  const g = play.game, s = play.slime;
+  if (e.type === 'crystal') {
+    burst({ id: ID.crystal, x: e.x, z: e.z }, e.y, 26); changed(e); play.mapAt ||= performance.now() + 300; play.crack = null; SOUND.crystal(g.found.length);
+    if (e.done) finish(); else toast(`${g.found.length} of ${play.world.crystals.length} crystals`);
+  }
+  if (e.type === 'hurt' || e.type === 'fell') { $('#hurt').dataset.on = 1; setTimeout(() => { $('#hurt').dataset.on = 0; }, 90); play.squashV = 4; SOUND.hurt(); }
+  if (e.type === 'faint') { play.prev = [...s.pos]; view.at.set(s.pos[0], s.pos[1] + RULES.eye, s.pos[2]); SOUND.faint(); toast('Out of hearts. Back to the start, with your crystals and your bag.'); }
+  if (e.type === 'melt') { burst({ id: 'foe', x: e.pos[0], z: e.pos[2] }, e.pos[1], 18); SOUND.melt(e.pos); }
+  if (e.type === 'saw') SOUND.saw(e.pos);
+  play.touched = true; renderStatus();
+}
+async function finish() {
+  const g = play.game, kind = g.easy ? 'peaceful' : 'normal', { seed } = play, land = play.kind === 'land', old = play.best?.[kind], best = !old || g.time < old; SOUND.done();
+  $('#done').innerHTML = `<p class="font-brand text-3xl leading-none text-primary">All ${play.world.crystals.length} crystals</p>
+    ${land ? `<p class="mt-2 font-mono text-2xl">${clock(g.time)}</p><p class="mt-1 text-xs text-muted-foreground">${best ? (old ? `Your best on seed ${seed}. It was ${clock(old)}.` : `First time on seed ${seed}.`) : `Your best on seed ${seed} is ${clock(old)}.`}${g.easy ? ' With Peaceful on.' : ` ${g.beaten} dark slimes beaten.`}</p>` : '<p class="mt-2 text-xs text-muted-foreground">That was the test course.</p>'}
+    <div class="mt-3 flex justify-center gap-2"><button type="button" data-done="stay" class="h-8 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">Keep playing</button><button type="button" data-done="new" class="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">New world</button></div>`;
+  $('#done').hidden = false; if (document.pointerLockElement) document.exitPointerLock();
+  if (land && best) { play.best = { ...play.best, [kind]: g.time }; await store.put(`best:${seed}`, play.best); if (state.view === 'play') renderPanel(); }
+}
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function renderStatus() {
+  const g = play.game, w = play.world; $('#hearts').innerHTML = g.peaceful ? '' : `${'♥'.repeat(g.hearts)}<span class="gone">${'♥'.repeat(GAME.hearts - g.hearts)}</span>`; $('#hearts').setAttribute('aria-label', `${g.hearts} of ${GAME.hearts} hearts`); $('#hearts').hidden = g.peaceful;
+  $('#found').textContent = `${g.found.length} / ${w.crystals.length}`; $('#clock').textContent = clock(g.time); $('#clock').hidden = play.kind !== 'land';
+  $('#dark').hidden = g.peaceful || !w.dug || !isDark(w, cellOf(play.slime.pos));
+  const icon = sfx.on ? 'fi-rr-volume' : 'fi-rr-volume-mute'; if ($('#mute').dataset.icon !== icon) { $('#mute').dataset.icon = icon; $('#mute').innerHTML = `<i class="fi ${icon}"></i>`; $('#mute').setAttribute('aria-label', sfx.on ? 'Turn sound off' : 'Turn sound on'); }
+}
+function setSound(on) { sfx.set(on); options.sound = on; store.put('options', { ...options }); renderStatus(); const box = document.getElementById('sound'); if (box) box.checked = on; }
+// Flowing water within eight blocks: how much there is, closer counting for more, and on which side.
+function listen() {
+  const w = play.world, [px, py, pz] = cellOf(play.slime.pos); let vol = 0, side = 0;
+  for (let y = Math.max(0, py - 6); y <= Math.min(w.h - 1, py + 6); y++) for (let z = Math.max(0, pz - 8); z <= Math.min(w.d - 1, pz + 8); z++) for (let x = Math.max(0, px - 8); x <= Math.min(w.w - 1, px + 8); x++) {
+    const b = w.raw(x, y, z); if ((b & 15) !== ID.water || !(b >> 4)) continue; const { near, pan } = hear([x, y, z]), n = near * (b === FALLS ? 2 : 0.6); vol += n; side += pan * n;
+  }
+  sfx.water(Math.min(0.4, vol * 0.03), vol ? side / vol : 0);
+}
 function stepPlay() {
-  const s = play.slime, dt = RULES.step;
+  const s = play.slime, w = play.world, g = play.game, dt = RULES.step;
   play.prev = [...s.pos];
-  const ev = stepSlime(play.at, s, { ...walk(), jump: input.jump }); input.jump = false;
-  if (ev.jump) play.squashV = -3.2;
-  if (ev.land > 2) play.squashV = Math.min(5, ev.land * 0.45);
+  const ev = stepSlime(w, s, { ...walk(), jump: input.jump, up: input.keys.has('Space') || input.touch.has('jump'), down: holdDown() }); input.jump = false;
+  if (view.first()) s.face = view.yaw; // in first person the slime faces wherever you look
+  if (input.keys.size || input.touch.size || input.stick[0] || input.stick[1]) { g.going = true; play.touched = true; }
+  if (ev.jump) { play.squashV = -3.2; SOUND.jump(); }
+  if (ev.land > 2) { play.squashV = Math.min(5, ev.land * 0.45); SOUND.land(ev.land); }
+  if (ev.splash) { play.squashV = 2; burst({ id: ID.water, x: s.pos[0], z: s.pos[2] }, s.pos[1], Math.min(24, 6 + ev.splash)); SOUND.splash(ev.splash); }
   if (ev.jumped) play.last = ev.jumped;
   if (ev.fell) { play.prev = [...s.pos]; play.falls++; }
+  stepGame(w, s, g, ev.fell, Math.random).forEach(gameEvent);
   s.cooldown -= dt; play.lunge = Math.max(0, play.lunge - dt / 0.2);
   if (input.attack && s.cooldown <= 0) {
     s.cooldown = RULES.attack.every; play.lunge = 1;
-    const hit = attack(play.at, play.hits, s);
-    if (hit) {
-      const { block, broke, falling } = hit; burst(block, block.y, broke ? 16 : 5);
-      if (broke) { moveBlock(block, null); play.broken++; play.shake = null; falling.forEach((b) => play.falling.push({ b, y: b.y, v: 0 })); }
+    const foe = holdDown() ? null : foeInReach(w, g, s, aimDir());
+    if (foe) { const at = [...foe.pos], out = hitFoe(g, s, foe, play.tools.has('sword')); burst({ id: 'foe', x: at[0], z: at[2] }, at[1], out ? 24 : 7); if (out) SOUND.melt(at); else SOUND.foe(at); }
+    const hit = foe ? null : attack(w, play.hits, s, aimDir(), holdDown(), play.tools.has('pickaxe')), gem = hit?.block.id === ID.crystal ? crystalAt(w, g, hit.block) : -1;
+    if (gem >= 0) gameEvent(take(w, g, gem));
+    else if (hit && !hit.need) { play.shake = { b: hit.block, t: 0.2 }; SOUND.hit(hit.block.id, [hit.block.x, hit.block.y, hit.block.z]); toast('The lowest layer never breaks. It holds the island together.'); }
+    else if (hit) {
+      const { block, broke, falling, n, need } = hit; burst(block, block.y, broke ? 16 : 5); (broke ? SOUND.broke : SOUND.hit)(block.id, [block.x, block.y, block.z]);
+      play.crack = broke ? null : { b: block, step: Math.min(2, Math.floor((n / need) * 3)), t: 4 };
+      if (broke) { play.broken++; play.shake = null; carry(block.id, 1); play.mapAt ||= performance.now() + 500; changed(block); falling.forEach((b) => { changed(b); play.falling.push({ b, y: b.y, v: 0 }); }); }
       else play.shake = { b: block, t: 0.2 };
     }
   }
-  if (!input.keys.has('KeyK') && !input.touchAttack) input.attack = false;
+  if (input.place && s.cooldown <= 0) { s.cooldown = 0.2; placeOne(); }
+  if (input.place && s.cooldown <= 0.2 && !input.keys.has('KeyF') && !input.touch.has('place')) input.place = false;
+  if (!input.place) play.layer = null;
+  if (++play.tick * dt >= RULES.water.every) { play.tick = 0; const moved = flowWater(w); play.moving = moved.length; moved.forEach(changedWater); if (moved.length) play.touched = true; if (moved.length) play.mapAt ||= performance.now() + 500; }
+  if (play.crack) { play.crack.t -= dt; if (play.crack.t <= 0) play.crack = null; }
+  if (!input.keys.has('KeyK') && !input.touch.has('attack') && !input.touch.has('mouse')) input.attack = false;
   // loose tree blocks fall straight down and burst on the first solid thing below
   play.falling = play.falling.filter((f) => {
     f.v = Math.min(RULES.maxFall, f.v + GRAVITY * dt); f.y -= f.v * dt;
-    if (solidAt(play.at, f.b.x, Math.floor(f.y), f.b.z) || f.y < VOID) { burst(f.b, f.y, 8); moveBlock(f.b, null); play.broken++; return false; }
-    moveBlock(f.b, f.y); return true;
+    if (!w.solid(f.b.x, Math.floor(f.y), f.b.z) && f.y > VOID) return true;
+    burst(f.b, f.y, 8); SOUND.broke(f.b.id, [f.b.x, f.y, f.b.z]); play.broken++; carry(f.b.id, 1); return false;
   });
-  if (play.shake) { const k = play.shake; k.t -= dt; moveBlock(k.b, k.b.y, k.t > 0 && !reduceMotion ? Math.sin(k.t * 90) * 0.04 : 0); if (k.t <= 0) play.shake = null; }
+  if (play.shake) { play.shake.t -= dt; if (play.shake.t <= 0) play.shake = null; }
   play.bits = play.bits.filter((p) => {
     p.life -= dt; p.vel[1] -= GRAVITY * dt;
-    for (let a = 0; a < 3; a++) { const old = p.pos[a]; p.pos[a] += p.vel[a] * dt; if (solidAt(play.at, Math.round(p.pos[0]), Math.floor(p.pos[1]), Math.round(p.pos[2]))) { p.pos[a] = old; p.vel[a] *= -0.35; if (a === 1) { p.vel[0] *= 0.7; p.vel[2] *= 0.7; } } }
+    for (let a = 0; a < 3; a++) { const old = p.pos[a]; p.pos[a] += p.vel[a] * dt; if (w.solid(Math.round(p.pos[0]), Math.floor(p.pos[1]), Math.round(p.pos[2]))) { p.pos[a] = old; p.vel[a] *= -0.35; if (a === 1) { p.vel[0] *= 0.7; p.vel[2] *= 0.7; } } }
     return p.life > 0;
   });
+  if ((play.waterIn -= dt) <= 0) { play.waterIn = 0.25; if (sfx.on && sfx.ctx) listen(); }
+  if ((play.saveIn -= dt) <= 0) { play.saveIn = 5; saveWorld(); }
   // squash is a spring: landing pushes it one way, jumping the other
   play.squashV += (-play.squash * 260 - play.squashV * 16) * dt; play.squash += play.squashV * dt;
+}
+function drawLoose() {
+  const n = Object.fromEntries(Object.keys(loose3).map((id) => [id, 0])), put = (b, x, y, size) => { const m = loose3[b.id]; if (n[b.id] < 40) m.setMatrixAt(n[b.id]++, m4.makeTranslation(x, y, b.z).scale(tmp.setScalar(size))); };
+  play.falling.forEach((f) => put(f.b, f.b.x, f.y, 1));
+  if (play.shake) put(play.shake.b, play.shake.b.x + (reduceMotion ? 0 : Math.sin(play.shake.t * 90) * 0.04), play.shake.b.y - 0.015, 1.03);
+  const c = play.crack; cracks.visible = !!c; if (c) { cracks.material.map = cracks.userData.pictures[c.step]; cracks.position.set(c.b.x, c.b.y + 0.5, c.b.z); }
+  for (const id in loose3) { loose3[id].count = n[id]; loose3[id].instanceMatrix.needsUpdate = true; }
 }
 let turn = Math.PI;
 function drawPlay(sec, ms) {
   // Run as many fixed steps as real time needs, then draw between the last two. After a long pause, drop the rest.
-  play.left += Math.min(sec, 0.1);
+  play.left += play.menu || document.body.dataset.drawer === 'open' ? 0 : Math.min(sec, 0.1); // the game waits while the bag is open, and while the drawer covers it on a phone
   while (play.left >= RULES.step) { stepPlay(); play.left -= RULES.step; }
-  const s = play.slime, mix = play.left / RULES.step, p = s.pos.map((n, i) => play.prev[i] + (n - play.prev[i]) * mix);
-  const x = p[0] - OFF, z = p[2] - OFF;
+  redraw(); drawLoose();
+  const s = play.slime, w = play.world, mix = play.left / RULES.step, p = s.pos.map((n, i) => play.prev[i] + (n - play.prev[i]) * mix), [x, y, z] = p;
   turn += Math.atan2(Math.sin(s.face - turn), Math.cos(s.face - turn)) * Math.min(1, sec * 16);
   const push = Math.sin(play.lunge * Math.PI) * 0.28, q = reduceMotion ? 0 : THREE.MathUtils.clamp(play.squash, -0.25, 0.35);
-  body.position.set(x + Math.sin(turn) * push, p[1], z + Math.cos(turn) * push); body.rotation.y = turn; body.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
+  body.position.set(x + Math.sin(turn) * push, y, z + Math.cos(turn) * push); body.rotation.y = turn; body.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
   if (parts3.core) { const back = Math.hypot(s.vel[0], s.vel[2]) * 0.018; parts3.core.position.z += (-back - parts3.core.position.z) * Math.min(1, sec * 10); }
   if (parts3.eyes && !reduceMotion) parts3.eyes.visible = ms % 3400 > 110;
-  let g = Math.floor(p[1] + 0.01) - 1; const cx = Math.round(p[0]), cz = Math.round(p[2]);
-  while (g > VOID && !solidAt(play.at, cx, g, cz)) g--;
-  shadow.visible = g > VOID; shadow.position.set(x, g + 1.03, z); shadow.scale.setScalar(Math.max(0.45, 1 - (p[1] - g - 1) * 0.18));
-  play.bits.forEach((b, i) => { bits3.setMatrixAt(i, m4.makeScale(...Array(3).fill(Math.min(1, b.life * 3))).setPosition(b.pos[0] - OFF, b.pos[1] + 0.07, b.pos[2] - OFF)); bits3.setColorAt(i, tint.set(b.color)); });
+  let g = Math.floor(y + 0.01) - 1; const cx = Math.round(x), cz = Math.round(z);
+  while (g > VOID && !w.solid(cx, g, cz)) g--;
+  shadow.visible = g > VOID; shadow.position.set(x, g + 1.03, z); shadow.scale.setScalar(Math.max(0.45, 1 - (y - g - 1) * 0.18));
+  play.bits.forEach((b, i) => { bits3.setMatrixAt(i, m4.makeScale(...Array(3).fill(Math.min(1, b.life * 3))).setPosition(b.pos[0], b.pos[1] + 0.07, b.pos[2])); bits3.setColorAt(i, tint.set(b.color)); });
   bits3.count = play.bits.length; bits3.instanceMatrix.needsUpdate = true; if (bits3.instanceColor) bits3.instanceColor.needsUpdate = true;
   bodyBox.visible = hitBox.visible = play.boxes;
-  bodyBox.position.set(x, p[1] + RULES.tall / 2, z); bodyBox.scale.set(RULES.half * 2, RULES.tall, RULES.half * 2);
-  const { min, max } = attackBox(s); hitBox.position.set((min[0] + max[0]) / 2 - OFF, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2 - OFF); hitBox.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
-  // the camera keeps its angle and distance, and glides after the slime
-  const go = tmp.set(x, p[1] + 0.6, z).sub(controls.target).multiplyScalar(1 - Math.exp(-sec * 12)); controls.target.add(go); camera.position.add(go);
-  if (ms - hudAt > 100) { hudAt = ms; renderHud(); }
+  bodyBox.position.set(x, y + RULES.tall / 2, z); bodyBox.scale.set(RULES.half * 2, RULES.tall, RULES.half * 2);
+  const { min, max } = attackBox(s); hitBox.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2); hitBox.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+  if (!reduceMotion) flowTime.value = (ms / 1000) % 1000;
+  drawFoes(sec, ms, mix); view.follow(sec, p); body.visible = !view.first();
+  if (ms - hudAt > 100) { hudAt = ms; renderHud(); renderStatus(); if (play.mapAt && performance.now() > play.mapAt) { play.mapAt = 0; drawMap(); } }
 }
-const tmp = new THREE.Vector3(), tint = new THREE.Color(); let hudAt = 0;
+
+// ================= camera =================
+// Two views share one direction to look in, yaw. From behind, the camera sits on a line up and back from the slime,
+// and when a block is in the way it looks over the top of it, or else comes closer. In first person it is the slime's eyes. When there is no room behind
+// the slime, first person takes over until there is.
+const LOOK = { near: 3, clear: 4.2, back: 0.35, fov: 36, eyeFov: 70, turn: 0.0024, day: new THREE.Color('#7fa9c9') };
+const view = {
+  eye: false, tight: false, yaw: Math.PI, pitch: 0, tilt: 0.55, over: 0, far: 16, room: 16, since: 0, was: null, day: 1, at: new THREE.Vector3(),
+  first() { return this.eye || this.tight; },
+  // the way the camera looks in first person
+  dir() { const c = Math.cos(this.pitch); return [Math.sin(this.yaw) * c, Math.sin(this.pitch), Math.cos(this.yaw) * c]; },
+  start() { Object.assign(this, { yaw: play.facing, pitch: 0, tilt: 0.55, far: stage.clientWidth < stage.clientHeight ? 19 : 16, tight: false, over: 0, since: 0, was: null }); this.room = this.far; const [x, y, z] = play.slime.pos; this.at.set(x, y + RULES.eye, z); },
+  toggle() {
+    const to = !this.first(); this.eye = to; this.tight = false; this.since = 0; this.pitch = 0; if (!to) { this.room = 1; if (document.pointerLockElement) document.exitPointerLock(); }
+    if (to) this.grab(); renderPanel();
+  },
+  // Ask the browser for the mouse. It can say no, and then dragging still turns the view.
+  grab() { if (matchMedia('(pointer: fine)').matches && !document.pointerLockElement) { try { renderer.domElement.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } },
+  turn(dx, dy, mouse) {
+    const k = this.first() || mouse ? LOOK.turn * (mouse ? 1 : 2) : (Math.PI * 2) / stage.clientHeight; this.yaw -= dx * k;
+    if (this.first()) this.pitch = THREE.MathUtils.clamp(this.pitch - dy * k, -1.5, 1.5); else this.tilt = THREE.MathUtils.clamp(this.tilt + dy * k, 0.02, 1.5);
+  },
+  zoom(k) { if (!this.first()) this.far = THREE.MathUtils.clamp(this.far * k, 4, 70); },
+  // How far back the camera can go. Five lines, not one, so the corners of the picture stay clear as well.
+  space(eye, tilt) {
+    const c = Math.cos(tilt), back = [-Math.sin(this.yaw) * c, Math.sin(tilt), -Math.cos(this.yaw) * c], side = [Math.cos(this.yaw), 0, -Math.sin(this.yaw)]; let d = this.far;
+    for (const [a, b] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.18], [0, -0.18]]) { const hit = castRay(play.world, [eye[0] + side[0] * a, eye[1] + b, eye[2] + side[2] * a], back, this.far + LOOK.back); if (hit) d = Math.min(d, Math.max(0, hit.d - LOOK.back)); }
+    return { d, back };
+  },
+  follow(sec, [x, y, z]) {
+    const eye = [x, y + RULES.eye, z]; let { d } = this.space(eye, this.tilt), over = 0; const enough = Math.min(7, this.far);
+    for (let up = 0.2; up < 1.1 && d < enough; up += 0.2) { const s = this.space(eye, Math.min(1.5, this.tilt + up)); if (s.d >= enough) { d = s.d; over = up; } }
+    this.over += (over - this.over) * (1 - Math.exp(-sec * 7));
+    const now = this.space(eye, Math.min(1.5, this.tilt + this.over));
+    // swap views only after a moment, so walking past a trunk doesn't flicker
+    if (!this.eye) { const swap = this.tight ? d > LOOK.clear : d < LOOK.near; this.since = swap ? this.since + sec : 0; if (this.since > (this.tight ? 0.4 : 0.2)) { this.tight = !this.tight; this.since = 0; this.pitch = 0; this.room = 1; renderPanel(); } }
+    const first = this.first();
+    if (first !== this.was) { this.was = first; camera.fov = first ? LOOK.eyeFov : LOOK.fov; camera.updateProjectionMatrix(); $('#eye').setAttribute('aria-pressed', String(first)); $('#eye').textContent = first ? 'From behind' : 'First person'; scene.background = first ? LOOK.day : null; }
+    if (first) {
+      const push = reduceMotion ? 0 : Math.sin(play.lunge * Math.PI) * 0.12, v = this.dir(); this.at.set(...eye);
+      camera.position.set(x + v[0] * push, eye[1] - (reduceMotion ? 0 : THREE.MathUtils.clamp(play.squash, -0.2, 0.3) * 0.5), z + v[2] * push);
+      camera.lookAt(camera.position.x + v[0], camera.position.y + v[1], camera.position.z + v[2]);
+      $('#cross').dataset.on = outline() ? 1 : 0;
+    } else {
+      outline(); this.at.lerp(tmp.set(...eye), 1 - Math.exp(-sec * 12));
+      this.room += (now.d - this.room) * (1 - Math.exp(-sec * (now.d < this.room ? 18 : 4))); // in quickly, out slowly
+      const put = () => camera.position.set(...now.back).multiplyScalar(this.room).add(this.at), { x: a, y: b, z: c } = put();
+      if (play.world.solid(Math.round(a), Math.floor(b), Math.round(c))) { this.room = Math.min(this.room, now.d); put(); } // never draw from inside a block
+      camera.lookAt(this.at);
+    }
+    $('#cross').hidden = !first; this.haze(sec, eye);
+  },
+  // From behind, fog starts well past the slime. In first person it is the sky's colour, and fades to dark underground.
+  haze(sec, [x, y, z]) {
+    const w = play.world, sky = (w.light[w.at(Math.round(x), Math.max(0, Math.floor(y)), Math.round(z)) * 4] ?? 255) / 15; this.day += ((y < 0 ? 1 : sky) - this.day) * Math.min(1, sec * 3);
+    fog.near = this.first() ? 30 : this.far + 30; fog.far = this.first() ? 120 : this.far * 1.5 + 75; fog.color.set(B.paper); if (this.first()) fog.color.lerp(LOOK.day, this.day ** 2);
+  },
+};
+
+// Outline the block an attack would hit. True if it can break, or if a dark slime is in the way and would be hit instead.
+function outline() {
+  const hit = target(play.world, play.slime, aimDir(), holdDown()), on = !!hit && breaks(play.world, hit) > 0; const foe = !holdDown() && !!foeInReach(play.world, play.game, play.slime, aimDir()); aimBox.visible = on && !foe; if (on) aimBox.position.set(hit.x, hit.y + 0.5, hit.z); return on || foe;
+}
+
+// Draw the same picture many times and wait for the graphics chip after each, to time it.
+async function timeDrawing() {
+  const gl = renderer.getContext(), px = new Uint8Array(4), times = [], draw = () => { renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  for (let i = 0; i < 5; i++) draw();
+  for (let i = 0; i < 30; i++) { const t = performance.now(); draw(); times.push(performance.now() - t); if (i % 5 === 4) await new Promise((ok) => { setTimeout(ok); }); }
+  return { ms: times.sort((a, b) => a - b)[15], tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+}
+function drawMap() {
+  const c = document.getElementById('map'), w = play.world; if (!c || play.kind !== 'land') return;
+  const g = c.getContext('2d'), img = g.createImageData(w.w, w.d), col = { 1: [70, 128, 50], 2: [107, 69, 41], 3: [122, 125, 130], 4: [197, 176, 120], 5: [84, 56, 35], 6: [38, 84, 35], 7: [31, 239, 215], 8: [62, 104, 168], 9: [246, 196, 83], 10: [189, 143, 84], 11: [148, 150, 158], 12: [255, 204, 107] };
+  for (let z = 0; z < w.d; z++) for (let x = 0; x < w.w; x++) {
+    let y = w.h - 1; while (y >= 0 && !w.get(x, y, z)) y--; if (y < 0) continue;
+    const id = w.get(x, y, z), k = id === ID.water || id === ID.crystal ? 1 : 0.72 + (y - LAND.sea) * 0.028; img.data.set([...col[id].map((n) => n * k), 255], (z * w.w + x) * 4);
+  }
+  g.putImageData(img, 0, 0); g.fillStyle = B.amber; for (const [x, , z] of w.mouths) g.fillRect(x - 1, z - 1, 3, 3);
+  g.fillStyle = B.signal; w.crystals.forEach(([x, , z], i) => { if (i < w.below && !play.game.found.includes(i)) g.fillRect(x, z, 1, 1); });
+}
+let hudAt = 0;
 function renderHud() {
-  const s = play.slime, set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
-  set('hud-state', s.water ? 'In water' : s.ground ? 'On the ground' : 'In the air');
+  const s = play.slime, set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; }, i = renderer.info.render;
+  set('hud-state', s.water > 0.95 && s.swim ? 'Under water' : s.swim ? 'Swimming' : s.water ? 'Wading' : s.ground ? 'On the ground' : 'In the air');
   set('hud-speed', `${Math.hypot(s.vel[0], s.vel[2]).toFixed(1)} m/s`);
   set('hud-up', play.last ? `${play.last.up.toFixed(2)} m` : 'none yet'); set('hud-along', play.last ? `${play.last.along.toFixed(2)} m` : 'none yet');
   set('hud-broken', String(play.broken)); set('hud-falls', String(play.falls));
+  set('hud-tris', num(i.triangles)); set('hud-calls', num(i.calls)); set('hud-built', `${play.built.toFixed(1)} ms`);
+  const dot = document.getElementById('here'); if (dot) { dot.style.left = `${((s.pos[0] + 0.5) / play.world.w) * 100}%`; dot.style.top = `${((s.pos[2] + 0.5) / play.world.d) * 100}%`; }
+  const w = play.world, k = w.at(Math.round(s.pos[0]), Math.floor(s.pos[1] + 0.3), Math.round(s.pos[2])) * 4, [day, amber, cyan] = w.light.subarray(k, k + 3);
+  set('hud-light', k >= 0 && s.pos[1] >= 0 ? `${Math.max(day, amber, cyan)} of 15` : 'none'); set('hud-place', day < 15 && w.dug?.[k / 4] ? 'In a cave' : 'Outside');
+  set('hud-foes', play.game.peaceful ? 'Off' : `${play.game.foes.filter((f) => f.mad).length} of ${play.game.foes.length}`); set('hud-saved', play.saved === false ? 'Storage is blocked' : play.kind !== 'land' ? 'Not saved' : play.saved ? 'Yes' : 'Not yet');
+  set('hud-flow', play.moving ? `${play.moving} blocks` : 'Still');
 }
 // Keys go by position (event.code), so W, A, S, D sit in the same place on any keyboard layout.
-const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'Space']);
-const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = input.touchAttack = false; $('#knob').style.transform = ''; };
+const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'KeyC', 'KeyV', 'KeyF', 'KeyM', 'KeyE', 'Space', ...CARRY.map((_, i) => `Digit${(i + 1) % 10}`)]);
+const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = input.place = false; input.touch.clear(); $('#knob').style.transform = ''; };
 addEventListener('keydown', (e) => {
   if (state.view !== 'play' || !KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Space' && e.target.closest?.('button, a, summary, input')) return; // Space still presses a focused button
-  e.preventDefault(); if (e.repeat) return;
-  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true;
+  if (play.menu && e.code !== 'KeyE') return; // the bag is open: keys belong to it
+  e.preventDefault(); if (e.repeat) return; if (e.code === 'KeyE') { openMenu(!play.menu); return; }
+  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true; if (e.code === 'KeyF') input.place = true; if (e.code === 'KeyV') view.toggle(); if (e.code === 'KeyM') { input.keys.delete('KeyM'); setSound(!sfx.on); }
+  if (e.code.startsWith('Digit')) { const id = CARRY.filter((i) => play.bag.has(i))[(+e.code.slice(5) + 9) % 10]; if (id) { play.hold = id; renderBag(); } }
 });
 addEventListener('keyup', (e) => { input.keys.delete(e.code); });
 addEventListener('blur', release);
+for (const t of ['keydown', 'pointerup']) addEventListener(t, () => { if (state.view === 'play') sfx.wake(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveWorld(); sfx.ctx?.suspend(); } else if (state.view === 'play') sfx.wake(); });
+addEventListener('pagehide', () => { saveWorld(); });
+function showHints() { $('#hints').dataset.open = options.hints ? 1 : 0; $('#hints-btn').setAttribute('aria-expanded', String(options.hints)); }
+$('#hints-btn').addEventListener('click', () => { options.hints = !options.hints; store.put('options', { ...options }); showHints(); $('#hints-btn').blur(); });
+$('#open-bag').addEventListener('click', () => { $('#open-bag').blur(); openMenu(!play.menu); });
+$('#craft').addEventListener('click', (e) => {
+  if (e.target === $('#craft') || e.target.closest('#craft-close')) { openMenu(false); return; }
+  const b = e.target.closest('[data-make]'), i = e.target.closest('[data-hold-item]'); if (b) make(b.dataset.make);
+  if (i) { play.hold = +i.dataset.holdItem; renderBag(); renderCraft(); $(`[data-hold-item="${play.hold}"]`).focus({ preventScroll: true }); }
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && play.menu) { e.preventDefault(); openMenu(false); } });
+$('#mute').addEventListener('click', () => { setSound(!sfx.on); $('#mute').blur(); });
+$('#done').addEventListener('click', (e) => { const b = e.target.closest('[data-done]'); if (!b) return; $('#done').hidden = true; b.blur(); if (b.dataset.done === 'new') newWorld(); });
 {
   const stick = $('#stick'), knob = $('#knob'); let id = null;
   const move = (e) => { if (e.pointerId !== id) return; const q = stick.getBoundingClientRect(); let x = (e.clientX - q.left - q.width / 2) / 42, y = (e.clientY - q.top - q.height / 2) / 42; const n = Math.max(1, Math.hypot(x, y)); x /= n; y /= n; input.stick = [x, y]; knob.style.transform = `translate(${x * 33}px, ${y * 33}px)`; };
   const end = (e) => { if (e.pointerId !== id) return; id = null; input.stick = [0, 0]; knob.style.transform = ''; };
   stick.addEventListener('pointerdown', (e) => { if (id !== null) return; id = e.pointerId; stick.setPointerCapture(id); move(e); });
   stick.addEventListener('pointermove', move); stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+  $('#eye').addEventListener('click', () => view.toggle());
   document.querySelectorAll('[data-hold]').forEach((b) => {
-    b.addEventListener('pointerdown', () => { if (b.dataset.hold === 'jump') input.jump = true; else input.attack = input.touchAttack = true; });
-    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { if (b.dataset.hold === 'attack') input.touchAttack = false; });
+    b.addEventListener('pointerdown', () => { input.touch.add(b.dataset.hold); if (b.dataset.hold === 'jump') input.jump = true; if (b.dataset.hold === 'attack') input.attack = true; if (b.dataset.hold === 'place') input.place = true; });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { input.touch.delete(b.dataset.hold); });
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 }
 
+// Looking around: drag, or just move the mouse once the browser has handed it over. Two fingers or the wheel zoom.
+{
+  const el = renderer.domElement, held = new Map(), on = () => state.view === 'play' && state.ready, wide = () => { const [a, b] = [...held.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  el.addEventListener('pointerdown', (e) => {
+    if (!on()) return;
+    if (document.pointerLockElement) { if (e.button === 0) { input.attack = true; input.touch.add('mouse'); } if (e.button === 2) input.place = true; return; }
+    if (e.pointerType === 'mouse' && e.button === 2 && view.first()) { input.place = true; return; }
+    if (e.pointerType === 'mouse' && e.button === 0 && view.first()) view.grab();
+    held.set(e.pointerId, [e.clientX, e.clientY]); try { el.setPointerCapture(e.pointerId); } catch { /* a pointer that has gone */ }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!on()) return;
+    if (document.pointerLockElement) { view.turn(THREE.MathUtils.clamp(e.movementX, -200, 200), THREE.MathUtils.clamp(e.movementY, -200, 200), true); return; }
+    const last = held.get(e.pointerId); if (!last) return;
+    const before = held.size === 2 ? wide() : 0; held.set(e.pointerId, [e.clientX, e.clientY]);
+    if (before) view.zoom(before / Math.max(1, wide())); else view.turn(e.clientX - last[0], e.clientY - last[1], false);
+  });
+  const end = (e) => { held.delete(e.pointerId); input.touch.delete('mouse'); };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, end);
+  el.addEventListener('contextmenu', (e) => { if (on()) e.preventDefault(); }); let rolled = 0;
+  $('#bag').addEventListener('click', (e) => { const b = e.target.closest('[data-slot]'); if (b) { play.hold = +b.dataset.slot; renderBag(); } });
+  el.addEventListener('wheel', (e) => { if (on()) { e.preventDefault(); if (view.first()) { if (e.timeStamp - rolled > 90 && Math.abs(e.deltaY) > 2) { rolled = e.timeStamp; pickSlot(Math.sign(e.deltaY)); } } else view.zoom(Math.exp(e.deltaY * 0.001)); } }, { passive: false });
+}
+
 // ================= views and panel =================
 function frame() {
-  if (state.view === 'play') {
-    const [x, y, z] = play.slime.pos, tall = stage.clientWidth < stage.clientHeight; controls.target.set(x - OFF, y + 0.6, z - OFF);
-    camera.position.set(0, 0.62, 1).normalize().multiplyScalar(tall ? 19 : 16).add(controls.target); controls.update(); return;
-  }
+  if (state.view === 'play') { view.start(); return; }
   const free = Math.max(0.35, (stage.clientWidth - 2 * panelOffset()) / stage.clientHeight), far = Math.max(1, 1.25 / free);
-  const [dir, d, y] = state.view === 'models' ? [[0.12, 0.95, 1], 14.5, 0.2] : [[0.75, 0.62, 1], 27, 1.6];
+  const [dir, d, y] = state.view === 'models' ? [[0.12, 0.95, 1], 18, 0.2] : [[0.75, 0.62, 1], 27, 1.6];
   controls.target.set(0, y, 0);
   camera.position.set(...dir).normalize().multiplyScalar(d * far).add(controls.target);
   controls.update();
@@ -558,32 +1725,44 @@ function select(id) {
   slots.ring.position.x = slots[id].g.position.x; slots.ring.position.z = slots[id].g.position.z;
   renderPanel();
 }
-function show(view) {
-  state.view = view; document.body.dataset.view = view; release();
-  controls.enablePan = view !== 'play'; $('#tip').hidden = true;
-  $('#action-text').textContent = view === 'play' ? 'Reset world' : 'Reset view'; $('#action').setAttribute('aria-label', $('#action-text').textContent);
-  for (const [k, g] of Object.entries(groups)) g.visible = k === view;
-  $('#legend').innerHTML = view === 'play' ? (matchMedia('(pointer: coarse)').matches ? 'Stick to move · drag elsewhere to turn the camera' : '<span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> move · <span class="kbd">Space</span> jump · <span class="kbd">K</span> attack · drag to turn the camera') : `Drag to orbit · scroll to zoom · ${view === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
+function show(name) {
+  openMenu(false); state.view = name; document.body.dataset.view = name; release();
+  controls.enabled = name !== 'play'; view.was = null; scene.background = null; $('#cross').hidden = true; $('#bag').hidden = $('#status').hidden = name !== 'play'; if (name !== 'play') { $('#done').hidden = true; saveWorld(); sfx.ctx?.suspend(); camera.fov = LOOK.fov; if (document.pointerLockElement) document.exitPointerLock(); }
+  scene.fog = name === 'play' ? fog : null; $('#tip').hidden = true;
+  $('#action-text').textContent = name === 'play' ? 'Reset world' : 'Reset view'; $('#action').setAttribute('aria-label', $('#action-text').textContent);
+  for (const [k, g] of Object.entries(groups)) g.visible = k === name;
+  $('#legend').innerHTML = name === 'play' ? (matchMedia('(pointer: coarse)').matches ? 'Stick to move · drag elsewhere to look around' : '<span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> move · <span class="kbd">Space</span> jump · <span class="kbd">K</span> dig · <span class="kbd">F</span> place · <span class="kbd">E</span> bag · <span class="kbd">V</span> first person · drag to look') : `Drag to orbit · scroll to zoom · ${name === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
   renderTabs(); renderPanel(); resize(); frame();
 }
 const code = (s) => `<pre class="scroll-thin overflow-auto rounded-lg border bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed">${esc(s).replace(/^(#.*)$/gm, '<span class="text-muted-foreground">$1</span>')}</pre>`;
 const hex = (id, part) => { let c = ''; state.gltf[id].traverse((o) => { if (o.isMesh && (o.name === part || o.parent?.name === part)) c = `#${o.material.color.getHexString()}`; }); return c; };
 function renderPanel() {
-  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>.</p>`, 'fi-rr-info');
+  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees, part 3 is the generated world, part 4 is caves, light and first person, part 5 is digging, building and flowing water, part 6 is the crystals, the dark slimes, sound and saving, and part 7 is crafting. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-3-generated-world">how the world is made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-4-caves-light-first-person">how the caves and the light work</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-5-digging-flowing-water">how the digging and the water work</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-6-crystals-dark-slimes">how it became a game</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-7-crafting">how the crafting works</a>.</p>`, 'fi-rr-info');
   if (state.view === 'play') {
     const row = (keys, what) => `<div class="flex items-center gap-2 border-b px-2.5 py-1.5 text-xs last:border-0"><span class="flex w-28 gap-1">${keys.map((k) => `<span class="kbd">${k}</span>`).join('')}</span><span>${what}</span></div>`;
     const live = (name, id) => kpi(name, `<span id="${id}"></span>`);
-    $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Play</h1>
-      <p class="mt-1 text-xs text-muted-foreground">Walk up to a tree and hit the trunk three times. The stone platforms on the right have gaps of 1 to 4 blocks. If you fall off, you come back to the last block you stood on.</p>
-      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump')}${row(['K'], 'Attack, hold to repeat')}${row(['Drag'], 'Turn the camera')}</div>`, 'fi-rr-gamepad')}
-      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Tree blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}</div>`, 'fi-rr-pulse')}
+    $('#panel').innerHTML = `<div class="keep flex items-center justify-between"><h1 class="text-lg font-semibold leading-tight">Play</h1>${play.kind === 'land' ? `<button id="fold" type="button" data-fold aria-expanded="${!options.mini}" aria-label="${options.mini ? 'Show the whole panel' : 'Show only the map'}" title="${options.mini ? 'Show the whole panel' : 'Show only the map'}" class="size-7 items-center justify-center rounded-md border text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi ${options.mini ? 'fi-rr-expand' : 'fi-rr-compress'}"></i></button>` : ''}</div>
+      <div class="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="World">${[['land', 'Generated world'], ['course', 'Test course']].map(([k, n]) => `<button type="button" data-kind="${k}" data-state="${k === play.kind ? 'active' : ''}" aria-pressed="${k === play.kind}" class="h-8 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground">${n}</button>`).join('')}</div>
+      <div class="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Camera">${[[false, 'From behind'], [true, 'First person']].map(([k, n]) => `<button type="button" data-eye="${k}" data-state="${k === view.first() ? 'active' : ''}" aria-pressed="${k === view.first()}" class="h-8 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground">${n}</button>`).join('')}</div>
+      ${play.kind === 'land' ? `<div class="keep relative mt-3 overflow-hidden rounded-lg border bg-background/40"><canvas id="map" width="${LAND.size}" height="${LAND.size}" class="block w-full" style="image-rendering:pixelated" role="img" aria-label="Map of the world from above, with crystals in cyan and cave mouths in amber"></canvas><span id="here" class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-white"></span></div>
+      <div class="mt-2 flex items-center gap-2"><button type="button" data-seed="new" class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-dice text-primary"></i>New world</button><span class="text-xs text-muted-foreground">Seed <span class="font-mono text-foreground">${play.seed}</span>. White is you, cyan is crystal, amber is a cave.</span></div>` : '<p class="mt-3 text-xs text-muted-foreground">The island from part 2. The stone platforms have gaps of 1 to 4 blocks.</p>'}
+      ${play.kind === 'land' ? section('Game', `<p class="text-xs leading-relaxed text-muted-foreground">Find all ${play.world.crystals.length} crystals. Walk into one to collect it, and it gives back a heart. Dark slimes live in the caves and can't hurt you in the light, so bring lamps or make lanterns. Three hits beat one, or two with a sword.</p>
+      <label class="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input id="peaceful" type="checkbox" class="accent-primary" ${options.peaceful ? 'checked' : ''} />Peaceful: no dark slimes, no hearts</label>
+      <label class="mt-1.5 flex cursor-pointer items-center gap-2 text-xs"><input id="sound" type="checkbox" class="accent-primary" ${sfx.on ? 'checked' : ''} />Sound</label>
+      <div class="mt-2 grid grid-cols-2 gap-2">${kpi('Best time here', play.best?.normal ? clock(play.best.normal) : 'none yet')}${kpi('Best with Peaceful', play.best?.peaceful ? clock(play.best.peaceful) : 'none yet')}</div>`, 'fi-rr-trophy') + section('Saved worlds', `${play.saves.length ? `<div class="flex flex-wrap gap-1">${[...play.saves].sort((a, b) => b.at - a.at).slice(0, 12).map((v) => `<button type="button" data-open="${v.seed}" aria-pressed="${v.seed === play.seed}" class="rounded-md border px-2 py-1 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary"><span class="font-mono">${v.seed}</span> <span class="text-muted-foreground">${v.found.length} found</span></button>`).join('')}</div><button type="button" data-forget class="mt-2 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Delete all saves and best times</button>` : '<p class="text-xs text-muted-foreground">Your changes are saved in this browser every few seconds. Worlds you leave will be listed here.</p>'}`, 'fi-rr-disk') : ''}
+      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump, or swim up')}${row(['C'], 'Dive')}${row(['K'], 'Dig or fight, hold to repeat')}${row(['C', 'K'], 'Dig straight down')}${row(['F'], 'Place a block')}${row(['1', '–', '0'], 'Pick what to place')}${row(['E'], 'Bag and crafting')}${row(['M'], 'Sound on or off')}${row(['V'], 'First person, or from behind')}${row(['Mouse'], view.first() ? 'Look, click to dig, right-click to place' : 'Drag to turn, scroll to zoom')}</div>`, 'fi-rr-gamepad')}
+      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}${live('Place', 'hud-place')}${live('Light here', 'hud-light')}${live('Water moving', 'hud-flow')}${live('Slimes after you', 'hud-foes')}${live('Saved', 'hud-saved')}</div>`, 'fi-rr-pulse')}
+      ${section('Drawing', `<div class="grid gap-1" role="group" aria-label="How the blocks are drawn">${Object.entries(DRAWS).map(([k, [n, t]]) => `<button type="button" data-draw="${k}" aria-pressed="${k === play.draw}" class="rounded-md border px-2.5 py-1.5 text-left text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary"><span class="font-medium">${n}</span><span class="block text-[11px] text-muted-foreground">${t}</span></button>`).join('')}</div>
+      <div class="mt-2 grid grid-cols-2 gap-2">${live('Triangles on screen', 'hud-tris')}${live('Draw calls', 'hud-calls')}${live('Last rebuild', 'hud-built')}${kpi('One frame', '<span id="hud-ms">not timed</span>')}</div>
+      <button type="button" data-time class="mt-2 inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-stopwatch text-primary"></i>Time one frame</button>`, 'fi-rr-cube')}
       <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs"><input id="boxes" type="checkbox" class="accent-primary" ${play.boxes ? 'checked' : ''} />Show the collision box and the attack box</label>${series}`;
-    renderHud(); return;
+    const mini = options.mini && play.kind === 'land' ? '1' : ''; if ((document.body.dataset.mini || '') !== mini) { document.body.dataset.mini = mini; resize(); } // the game is centred in what the panel leaves free
+    drawMap(); renderHud(); return;
   }
   if (state.view === 'island') {
     const s = state.island;
     $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Island</h1>
-      <p class="mt-1 text-xs text-muted-foreground">The same nine files, placed on a grid. A preview of the world, not the game yet.</p>
+      <p class="mt-1 text-xs text-muted-foreground">The first nine models, placed on a grid. A preview of the world, not the game yet.</p>
       <div class="mt-3 grid grid-cols-2 gap-2">${kpi('Blocks placed', num(s.total))}${kpi('Blocks drawn', num(s.drawn), 'hidden ones skipped')}${kpi('Triangles', num(s.tris))}${kpi('Draw calls', num(s.calls), 'not one per block')}</div>${series}`;
     return;
   }
@@ -601,9 +1780,34 @@ const renderTabs = () => {
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-label="${v.name}" aria-selected="${k === state.view}" data-state="${k === state.view ? 'active' : ''}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow"><i class="fi ${v.icon}"></i><span class="hidden sm:inline">${v.name}</span></button>`).join('');
 };
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && state.data) { show(b.dataset.tab); if (b.dataset.tab === 'play') document.activeElement?.blur(); } });
-$('#panel').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) select(b.dataset.model); });
-$('#panel').addEventListener('change', (e) => { if (e.target.id === 'boxes') { play.boxes = e.target.checked; e.target.blur(); } });
-$('#action').addEventListener('click', () => { if (!state.data) return; if (state.view === 'play') { resetWorld(); $('#action').blur(); } frame(); });
+$('#panel').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) select(b.dataset.model); playButtons(e); });
+// A seed in the address would win over the last world played after a reload, so it goes once you leave that world.
+const forgetLink = () => { if (query.has('seed')) history.replaceState(null, '', location.pathname + location.hash); };
+function newWorld() { forgetLink(); openWorld('land', 1 + Math.floor(Math.random() * 99999)); }
+// For things that can't be undone: the first press asks, a second within four seconds does it.
+const asked = { el: null, until: 0 };
+function sure(el, ask) {
+  if (asked.el === el && performance.now() < asked.until) { asked.el = null; return true; }
+  asked.el = el; asked.until = performance.now() + 4000; toast(ask); return false;
+}
+async function playButtons(e) {
+  const b = e.target.closest('[data-kind], [data-seed], [data-draw], [data-time], [data-eye], [data-open], [data-forget], [data-fold]'); if (!b) return;
+  if ('fold' in b.dataset) { options.mini = !options.mini; store.put('options', { ...options }); $('#panel').scrollTop = 0; renderPanel(); return; }
+  if (b.dataset.eye) { if (b.dataset.eye !== String(view.first())) view.toggle(); return; }
+  const { kind, seed, draw } = b.dataset;
+  if (draw) { play.draw = draw; drawAll(); renderPanel(); return; }
+  if (seed) { newWorld(); return; }
+  if (kind) { if (kind !== play.kind) openWorld(kind, play.seed); return; }
+  if (b.dataset.open) { if (+b.dataset.open !== play.seed) { forgetLink(); openWorld('land', +b.dataset.open); } return; }
+  if ('forget' in b.dataset) { if (!sure(b, 'Press again to delete them all')) return; await store.clear(); play.best = null; play.saves = []; renderPanel(); toast('Deleted. This world is saved again once you move.'); return; }
+  const t = await timeDrawing(), out = document.getElementById('hud-ms'); if (out) out.textContent = `${t.ms.toFixed(1)} ms`;
+}
+$('#panel').addEventListener('change', (e) => { if (e.target.id === 'boxes') { play.boxes = e.target.checked; e.target.blur(); }
+  if (e.target.id === 'sound') { setSound(e.target.checked); e.target.blur(); }
+  if (e.target.id === 'peaceful') { options.peaceful = play.game.peaceful = e.target.checked; store.put('options', { ...options }); play.touched = true; e.target.blur(); renderStatus(); } });
+$('#action').addEventListener('click', () => { if (!state.data) return; if (state.view === 'play') {
+    $('#action').blur(); if (play.kind === 'land' && play.game.going && !sure($('#action'), 'This deletes your changes and crystals in this world. Press again to reset.')) return;
+    if (play.kind === 'land') store.drop(`world:${play.seed}`).then(async () => { play.saves = await store.worlds(); renderPanel(); }); loadWorld(); renderPanel(); } frame(); });
 
 // ================= picking =================
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -644,7 +1848,8 @@ renderer.setAnimationLoop((ms) => {
     if (state.view === 'models') { ORDER.forEach((id) => { if (id !== 'slime') slots[id].body.rotation.y = ms / 4000; }); hop(slots.slime.body, 0, ms / 1000); }
     else if (hero) hop(hero, state.island.base, ms / 1000);
   }
-  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+  if (state.view !== 'play') controls.update();
+  renderer.render(scene, camera); labelR.render(scene, camera);
 });
 
 (async () => {
@@ -655,7 +1860,9 @@ renderer.setAnimationLoop((ms) => {
     await Promise.all(data.models.map(async (m) => { state.gltf[m.id] = (await loader.loadAsync(`/mocks/data/slime-world/${m.id}.glb`)).scene; }));
     state.data = data;
   } catch (err) { console.error(err); toast('The models could not be loaded. Reload the page to try again.'); return; }
-  buildModels(); buildIsland(); buildPlay(); state.ready = true; select('slime'); show(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'models');
+  buildModels(); buildIsland(); buildPlay();
+  Object.assign(options, await Promise.race([store.get('options'), new Promise((ok) => { setTimeout(ok, 1500); })])); sfx.on = options.sound; showHints();
+  await openWorld(play.kind, Math.trunc(+query.get('seed')) || options.last || play.seed); state.ready = true; select('slime'); show(location.hash === '#course' ? 'play' : VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'play');
 })();
 </script>
 </body>

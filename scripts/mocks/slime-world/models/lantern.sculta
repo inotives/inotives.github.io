@@ -1,0 +1,10 @@
+# A wooden frame around glass that glows. Sand makes the glass.
+# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.
+def _pane(o) = box(0.7, 0.015, 0.7, at=(0, -0.5075, 0.5))
+def _bars(o) = [box(0.13, 0.02, 0.7, at=(0, -0.52, 0.5)), box(0.7, 0.02, 0.13, at=(0, -0.52, 0.5))]
+
+frame = box(1, 1, 1, z0=0) | mat("lantern_frame", color=(0.36, 0.24, 0.13), roughness=1)
+glass = union([_pane(0) | rot(0, 0, 90 * k) for k in range(4)])
+  | add(box(0.7, 0.7, 0.015, at=(0, 0, 1.0075)))
+  | mat("lantern_glass", color=(1.00, 0.80, 0.42), roughness=0.3, emissive=(0.95, 0.62, 0.22))
+bars = union([union(_bars(0)) | rot(0, 0, 90 * k) for k in range(4)]) | mat("lantern_bar", color=(0.24, 0.16, 0.09), roughness=1)

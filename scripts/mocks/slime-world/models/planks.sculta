@@ -1,0 +1,8 @@
+# Four boards on every face, with a dark gap between them and a few nail holes.
+# Lines sit on a 16 x 16 grid (k + 0.5) / 16, because the game samples each face at those points.
+def _gaps(o) = [box(1, 0.015, 0.06, at=(0, -0.5075, z)) for z in (0.21875, 0.46875, 0.71875, 0.96875)]
+
+wood = box(1, 1, 1, z0=0) | mat("planks_wood", color=(0.74, 0.56, 0.33), roughness=1)
+gaps = union([union(_gaps(0)) | rot(0, 0, 90 * k) for k in range(4)])
+  | add([box(1, 0.06, 0.015, at=(0, y, 1.0075)) for y in (-0.28125, -0.03125, 0.21875, 0.46875)])
+  | mat("planks_gap", color=(0.42, 0.29, 0.16), roughness=1)
