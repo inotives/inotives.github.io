@@ -123,7 +123,7 @@ You can flood all the worlds yourself:
 node scripts/mocks/slime-world/water.mjs 300
 ```
 
-Part 6 makes it a game: something to collect, something to run from, and sound.
+[Part 6](/notes/2026-12-24-slime-world-part-6-crystals-dark-slimes) makes it a game: something to collect, something to run from, and sound.
 
 ## References
 

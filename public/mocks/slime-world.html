@@ -73,15 +73,33 @@
   #cross::before, #cross::after { content: ""; position: absolute; background: #e4e1d8; box-shadow: 0 0 2px #000; }
   #cross::before { left: -1px; top: -8px; width: 2px; height: 16px; } #cross::after { left: -8px; top: -1px; width: 16px; height: 2px; }
   #cross[data-on="1"]::before, #cross[data-on="1"]::after { background: #f6c453; }
-  #bag { left: calc(50% + var(--view-x, 0px)); bottom: 3.75rem; transform: translateX(-50%); }
+  #bag { left: calc(50% + var(--view-x, 0px)); bottom: 7.25rem; transform: translateX(-50%); }
   #bag:empty, #bag[hidden] { display: none; }
-  @media (pointer: coarse) { #bag { bottom: auto; top: 4.25rem; } }
   .slot { position: relative; width: 40px; height: 40px; padding: 4px; border: 1px solid #343943; border-radius: 8px; background: rgb(29 32 38 / 0.85); }
   .slot[aria-pressed="true"] { border-color: #1fefd7; box-shadow: 0 0 0 1px #1fefd7; }
   .slot img { width: 100%; height: 100%; border-radius: 4px; image-rendering: pixelated; }
   .slot span { position: absolute; right: 3px; bottom: 1px; font: 600 11px "Source Code Pro", monospace; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  #status { left: calc(50% + var(--view-x, 0px)); bottom: 3.75rem; transform: translateX(-50%); }
+  #status[hidden], #done[hidden] { display: none; }
+  #hearts { font-size: 26px; line-height: 1; letter-spacing: 2px; color: #e58fb0; } #hearts .gone { color: #343943; }
+  #hurt { background: radial-gradient(ellipse at center, transparent 45%, rgb(255 60 60 / 0.55) 100%); opacity: 0; transition: opacity 0.6s; }
+  #hurt[data-on="1"] { opacity: 1; transition: none; }
+  #done { left: calc(50% + var(--view-x, 0px)); }
+  /* on a touch screen the stick and buttons are at the bottom, so these go to the top */
+  @media (pointer: coarse) { #status { bottom: auto; top: 4rem; } #bag { bottom: auto; top: 7.25rem; } }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
   #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
+  #hints[data-open="0"] #legend { display: none; } #hints[data-open="1"] #hints-arrow { transform: rotate(180deg); }
+  /* only the map: a desktop choice, because on a phone the panel is a drawer that closes anyway */
+  #fold { display: none; }
+  @media (min-width: 900px) {
+    #fold { display: inline-flex; }
+    body[data-view="play"][data-mini="1"] #drawer { --pg-panel-w: 216px; }
+    body[data-view="play"][data-mini="1"] #panel { position: relative; padding: 0.5rem; }
+    body[data-view="play"][data-mini="1"] #panel > :not(.keep), body[data-view="play"][data-mini="1"] #panel h1 { display: none; }
+    body[data-view="play"][data-mini="1"] #panel > .keep { margin: 0; }
+    body[data-view="play"][data-mini="1"] #fold { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; background: rgb(29 32 38 / 0.85); }
+  }
 
   /* <pg-layout v1> Playground layout standard (scripts/mocks/template/playground.html).
      Side panel: a floating card on the left from 900px wide (.pg-float); below 900px it is a
@@ -125,6 +143,15 @@
     <div id="drawer-legend" class="pg-drawer-legend"></div>
   </aside>
   <div id="cross" hidden aria-hidden="true" class="pointer-events-none absolute top-1/2 z-10"></div>
+  <div id="hurt" aria-hidden="true" class="pointer-events-none absolute inset-0 z-[5]"></div>
+  <div id="status" hidden class="absolute z-10 flex items-center gap-3 whitespace-nowrap rounded-lg border bg-card/85 px-3 py-1.5 text-sm backdrop-blur">
+    <span id="hearts" role="img" aria-label="Hearts"></span>
+    <span><span class="text-primary" aria-hidden="true">◆</span> <span id="found" class="font-semibold" aria-label="Crystals found"></span></span>
+    <span id="clock" class="font-mono text-xs text-muted-foreground" aria-label="Time"></span>
+    <span id="dark" hidden class="text-xs font-medium text-amber">Dark</span>
+    <button id="mute" type="button" class="inline-flex size-6 items-center justify-center rounded hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"></button>
+  </div>
+  <div id="done" hidden role="dialog" aria-label="All crystals found" class="absolute top-1/3 z-20 w-72 max-w-[90vw] -translate-x-1/2 rounded-xl border bg-card/95 p-4 text-center shadow-lg backdrop-blur"></div>
   <div id="bag" class="absolute z-10 flex gap-1" role="group" aria-label="Blocks to place"></div>
   <div id="pad" aria-label="Touch controls">
     <div id="stick"><div id="knob"></div></div>
@@ -135,7 +162,10 @@
     <button type="button" class="pad-btn" id="eye" aria-pressed="false" style="right:1.25rem;bottom:9rem">First person</button>
   </div>
   <div id="scrim" class="pg-scrim"></div>
-  <div id="legend" class="pg-legend pointer-events-none absolute bottom-3 right-4 z-10 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  <div id="hints" data-open="0" class="pg-hide-mobile pointer-events-none absolute right-6 top-[3.75rem] z-10 flex flex-col items-end gap-1.5">
+    <button id="hints-btn" type="button" aria-expanded="false" aria-controls="legend" class="pointer-events-auto inline-flex h-8 items-center gap-2 rounded-md border bg-background/80 px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-keyboard text-primary"></i>Controls<i class="fi fi-rr-angle-small-down" id="hints-arrow"></i></button>
+    <div id="legend" class="pg-legend rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground backdrop-blur"></div>
+  </div>
   <div id="toast" hidden role="status" class="absolute bottom-4 left-1/2 z-40 max-w-[90vw] -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 text-xs shadow-lg"></div>
 </div>
 <div id="tip" hidden class="pointer-events-none fixed z-40 max-w-[280px] rounded-md border bg-background/95 px-2.5 py-1.5 text-xs shadow-lg"></div>
@@ -184,6 +214,80 @@ const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = 
 const kpi = (label, value, sub = '') => `<div class="min-w-0 rounded-lg border bg-background/40 px-2.5 py-2"><div class="truncate text-[11px] text-muted-foreground">${esc(label)}</div><div class="truncate text-sm font-semibold">${value}</div>${sub ? `<div class="truncate text-[11px] text-muted-foreground">${sub}</div>` : ''}</div>`;
 const section = (title, body, icon = '') => `<div class="mt-4"><div class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">${icon ? `<i class="fi ${icon}"></i>` : ''}${esc(title)}</div>${body}</div>`;
 
+// ================= saving =================
+const IDB = { name: 'inotives-slime-world', store: 'kv' };
+function idbOpen() {
+  return new Promise((ok, no) => { const r = indexedDB.open(IDB.name, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB.store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+async function idb(mode, fn) {
+  const db = await idbOpen();
+  try { return await new Promise((ok, no) => { const tx = db.transaction(IDB.store, mode), req = fn(tx.objectStore(IDB.store)); tx.oncomplete = () => ok(req?.result); tx.onerror = tx.onabort = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const store = { // the game works without storage; it just forgets
+  get: async (key) => { try { return await idb('readonly', (s) => s.get(key)); } catch { return null; } },
+  put: async (key, value) => { try { await idb('readwrite', (s) => s.put(value, key)); return true; } catch { return false; } },
+  drop: async (key) => { try { await idb('readwrite', (s) => s.delete(key)); } catch { /* nothing to delete */ } },
+  worlds: async () => { try { return await idb('readonly', (s) => s.getAll(IDBKeyRange.bound('world:', 'world:~'))); } catch { return []; } },
+  clear: async () => { try { await idb('readwrite', (s) => { s.delete(IDBKeyRange.bound('best:', 'best:~')); return s.delete(IDBKeyRange.bound('world:', 'world:~')); }); } catch { /* nothing to delete */ } },
+};
+
+// ================= sound =================
+// Every sound is made here from two things: a tone that slides, and a burst of filtered noise. No audio files.
+const sfx = {
+  ctx: null, out: null, on: true, hiss: null, stream: null,
+  // Browsers only allow sound after a key or a tap, so this runs on the first one.
+  wake() {
+    if (!this.on) return; if (!this.ctx) { try { this.use(new AudioContext()); } catch { this.on = false; return; } }
+    if (!document.hidden) this.ctx.resume(); // always, because an earlier suspend may still be on its way
+  },
+  use(ctx) {
+    this.ctx = ctx; this.out = ctx.createGain(); this.out.gain.value = 0.6; const limit = ctx.createDynamicsCompressor(); this.out.connect(limit).connect(ctx.destination);
+    this.hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = this.hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  },
+  set(on) { this.on = on; if (on) this.wake(); else this.ctx?.suspend(); },
+  // The volume rises at once and fades out over dur seconds.
+  shape(node, { vol = 0.3, dur = 0.15, delay = 0, at = null }) {
+    const c = this.ctx, t = c.currentTime + delay, g = c.createGain(), { near, pan } = at ? hear(at) : { near: 1, pan: 0 }; if (near < 0.02) return null;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * near, t + 0.006); g.gain.exponentialRampToValueAtTime(vol * near * 0.02, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.015);
+    const side = c.createStereoPanner(); side.pan.value = pan; node.connect(g).connect(side).connect(this.out); node.start(t); node.stop(t + dur + 0.02); return t;
+  },
+  tone(from, to, o = {}) { if (!this.on || !this.ctx) return; const n = this.ctx.createOscillator(); n.type = o.type || 'sine'; const t = this.shape(n, o); if (t === null) return; n.frequency.setValueAtTime(from, t); n.frequency.exponentialRampToValueAtTime(to, t + (o.dur || 0.15)); },
+  noise(from, to, o = {}) {
+    if (!this.on || !this.ctx) return; const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(); n.buffer = this.hiss; n.loop = true; f.type = 'bandpass'; f.Q.value = o.q || 1; n.connect(f);
+    const lift = Math.min(6, Math.sqrt(22050 / (from / f.Q.value))) * 0.5; // a narrow filter lets less through, so turn it up
+    const t = this.shape(Object.assign(f, { start: (a) => n.start(a, Math.random()), stop: (a) => n.stop(a) }), { ...o, vol: (o.vol || 0.3) * lift }); if (t === null) return; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + (o.dur || 0.15));
+  },
+  // Running water never stops, so it is one loop whose volume follows how much of it is near.
+  water(vol, pan) {
+    if (!this.on || !this.ctx) return; const c = this.ctx;
+    if (!this.stream) { if (!vol) return; const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = this.hiss; n.loop = true; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; n.connect(f).connect(g).connect(p).connect(this.out); n.start(); this.stream = { g, p }; }
+    this.stream.g.gain.setTargetAtTime(vol, c.currentTime, 0.2); this.stream.p.pan.setTargetAtTime(pan, c.currentTime, 0.2);
+  },
+};
+// How loud something is from here, and on which side.
+function hear(p) {
+  const [x, y, z] = play.slime.pos, a = p[0] - x, b = p[1] - y, c = p[2] - z, d = Math.hypot(a, b, c), yaw = view.yaw;
+  return { near: Math.max(0, 1 - d / 16) ** 2, pan: d < 0.5 ? 0 : THREE.MathUtils.clamp(((-Math.cos(yaw) * a + Math.sin(yaw) * c) / d) * 0.8, -1, 1) };
+}
+const FEEL = { grass: [700, 0.7], dirt: [420, 0.7], stone: [1900, 2.5], sand: [2600, 0.5], log: [520, 4], leaves: [4200, 0.6], glow: [2800, 6], crystal: [3200, 6] }; // pitch of the noise, and how narrow it is
+const SOUND = {
+  hit: (id, at) => { const [f, q] = FEEL[NAMES[id]]; sfx.noise(f, f * 0.7, { q, vol: 0.6, dur: 0.08, at }); },
+  broke: (id, at) => { const [f, q] = FEEL[NAMES[id]]; sfx.noise(f, f * 0.35, { q, vol: 0.6, dur: 0.2, at }); sfx.tone(150, 60, { vol: 0.3, dur: 0.12, at }); },
+  place: (id) => { const [f, q] = FEEL[NAMES[id]]; sfx.tone(190, 90, { vol: 0.35, dur: 0.09 }); sfx.noise(f * 0.8, f * 0.5, { q, vol: 0.2, dur: 0.06 }); },
+  jump: () => sfx.tone(210, 430, { vol: 0.24, dur: 0.14 }),
+  land: (v) => sfx.tone(130, 60, { vol: Math.min(0.35, v * 0.025), dur: 0.1 }),
+  splash: (v) => sfx.noise(1800, 350, { vol: Math.min(0.6, 0.15 + v * 0.03), dur: 0.35, q: 0.6 }),
+  crystal: (n) => { const f = 523 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12); [1, 1.5, 2].forEach((k, i) => sfx.tone(f * k, f * k, { type: 'triangle', vol: 0.17, dur: 0.35, delay: i * 0.07 })); },
+  done: () => [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => sfx.tone(392 * 2 ** (n / 12), 392 * 2 ** (n / 12), { type: 'triangle', vol: 0.25, dur: 0.6, delay: 0.25 + i * 0.11 })),
+  hurt: () => { sfx.tone(320, 90, { type: 'sawtooth', vol: 0.22, dur: 0.28 }); sfx.noise(500, 200, { vol: 0.3, dur: 0.12 }); },
+  faint: () => [392, 330, 262, 196].forEach((f, i) => sfx.tone(f, f * 0.97, { type: 'triangle', vol: 0.25, dur: 0.3, delay: i * 0.14 })),
+  saw: (at) => sfx.tone(95, 210, { type: 'square', vol: 0.24, dur: 0.25, at }),
+  hop: (at) => sfx.tone(170, 80, { vol: 0.3, dur: 0.09, at }),
+  foe: (at) => { sfx.tone(260, 110, { type: 'square', vol: 0.12, dur: 0.12, at }); sfx.noise(900, 300, { vol: 0.35, dur: 0.1, at }); },
+  melt: (at) => sfx.noise(5000, 500, { vol: 0.35, dur: 0.6, q: 0.7, at }),
+};
+
 // ================= stage =================
 const stage = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -223,7 +327,7 @@ const INFO = {
   sand: ['Sand', 'The shore around the pond.'],
   log: ['Log', 'Tree trunk. Bark strips on the sides, rings on top.'],
   leaves: ['Leaves', 'Tree crown.'],
-  crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime will collect.'],
+  crystal: ['Crystal', 'Stone with glowing pixels. This is what the slime collects.'],
   water: ['Water', 'See-through, and 12 cm lower than a full block so the shore shows.'],
   glow: ['Glow crystal', 'The lamps of the caves. Its light reaches 14 blocks.'],
   slime: ['Slime', 'You, in the Play tab. Jelly, core, eyes and mouth are separate parts, so they can move on their own.'],
@@ -309,7 +413,7 @@ class World {
 }
 const worldFrom = (blocks, start) => {
   const size = (k) => Math.max(...blocks.map((b) => b[k])) + 1, w = new World(size('x'), size('y') + 2, size('z'));
-  blocks.forEach((b) => w.set(b.x, b.y, b.z, ID[b.id])); w.start = start; return ready(w);
+  blocks.forEach((b) => w.set(b.x, b.y, b.z, ID[b.id])); w.start = start; w.crystals = blocks.filter((b) => b.id === 'crystal').map((b) => [b.x, b.y, b.z]); return ready(w);
 };
 // Part 2's test course: the island plus a row of stone platforms, with gaps of 1, 2, 3 and 4 blocks.
 function courseWorld() {
@@ -428,7 +532,7 @@ function makeWorld(seed, { caves = true } = {}) {
   place(under, 10, 8); w.below = w.crystals.length; place(top, LAND.crystals, 11);
   w.crystals.forEach(([x, y, z]) => w.set(x, y, z, ID.crystal));
   w.glows = 0; if (caves) placeGlows(w, go, seed);
-  w.land = land; w.seed = seed; return ready(w);
+  w.land = land; w.seed = seed; w.go = go; return ready(w);
 }
 
 // ----- caves -----
@@ -576,7 +680,7 @@ function spreadLight(w, box = { x0: 0, x1: w.w, z0: 0, z1: w.d }) {
 // ----- digging, placing and flowing water -----
 // Remember what the player can't change: where the lakes are, and the lowest block of each column.
 function ready(w) {
-  w.lake = new Uint8Array(w.ids.length); w.ids.forEach((b, k) => { if (b === ID.water) w.lake[k] = 1; }); w.wake = new Set();
+  w.lake = new Uint8Array(w.ids.length); w.ids.forEach((b, k) => { if (b === ID.water) w.lake[k] = 1; }); w.wake = new Set(); w.first = w.ids.slice();
   w.bed = new Uint8Array(w.w * w.d).fill(255);
   for (let i = 0; i < w.bed.length; i++) for (let y = 0; y < w.h; y++) { const id = w.ids[y * w.bed.length + i]; if (id && !TREE[id] && id !== ID.water) { w.bed[i] = y; break; } }
   return w;
@@ -826,6 +930,149 @@ function dropLoose(w, { x, y, z }) {
   }
   loose.forEach((b) => edit(w, b.x, b.y, b.z, 0)); return loose;
 }
+// ----- the game: crystals, hearts and dark slimes -----
+const GAME = { hearts: 5, safe: 1.5, touch: 0.12, knock: [8, 5] }; // safe: seconds after a hit when nothing else can hurt you
+// Dark slimes keep to places where the light is at most `dark`. They notice you `see` steps away and give up past `lose`.
+const FOE = { most: 10, dark: 7, fast: 0.6, slow: 0.22, hits: 3, see: 12, lose: 18, melt: 1.5, away: 16, apart: 6, back: 45, stun: 0.45 };
+const within = (w, x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < w.w && y < w.h && z < w.d;
+// Daylight or lamplight in a block. The crystals to collect glow too, but not enough to scare anything.
+const lamp = (w, x, y, z) => { if (!within(w, x, y, z)) return 15; const k = w.at(x, y, z) * 4; return Math.max(w.light[k], w.light[k + 1]); };
+const cellOf = (p) => [Math.round(p[0]), Math.floor(p[1] + 0.1), Math.round(p[2])];
+const isFloor = (w, x, y, z) => y > 0 && within(w, x, y, z) && w.get(x, y, z) === 0 && w.solid(x, y - 1, z);
+const isDark = (w, c) => lamp(w, ...c) <= FOE.dark;
+// Can a dark slime go from one floor block to the one beside it? Up one, or down as far as three.
+function canStep(w, [x, y, z], [i, j, k]) {
+  if (j > y + 1 || j < y - 3) return false;
+  if (j > y) return !w.solid(x, y + 1, z);
+  for (let b = y; b > j; b--) if (w.solid(i, b, k) || w.get(i, b, k) === ID.water) return false;
+  return true;
+}
+function stepsFrom(w, c, back = false) {
+  const out = [], [x, y, z] = c;
+  for (const [a, , b] of [SIDES[0], SIDES[1], SIDES[4], SIDES[5]]) for (let j = y - (back ? 1 : 3); j <= y + (back ? 3 : 1); j++) {
+    const n = [x + a, j, z + b]; if (isFloor(w, ...n) && (back ? canStep(w, n, c) : canStep(w, c, n))) out.push(n);
+  }
+  return out;
+}
+// One map for every dark slime: how many steps each floor block is from you, spreading out from where you stand.
+// In the dark it only follows dark ground. In the light it covers everything, so they come to the edge and wait.
+function chaseMap(w, pos) {
+  const c = cellOf(pos), map = new Map(); for (let i = 0; i < 3 && !isFloor(w, ...c); i++) c[1]--;
+  if (!isFloor(w, ...c)) return map;
+  const lit = !isDark(w, c), queue = [c]; map.set(w.at(...c), 0);
+  for (let i = 0; i < queue.length; i++) {
+    const d = map.get(w.at(...queue[i])) + 1; if (d > FOE.lose) break;
+    for (const n of stepsFrom(w, queue[i], true)) { const k = w.at(...n); if (!map.has(k) && (lit || isDark(w, n))) { map.set(k, d); queue.push(n); } }
+  }
+  return map;
+}
+// A dark piece of cave floor that you could walk to, away from you and from the others. Null if there is none.
+function findLair(w, foes, pos, rand) {
+  const spots = [], slab = w.w * w.d, far = ([x, y, z], p, d) => Math.hypot(x - p[0], y - p[1], z - p[2]) >= d;
+  for (let k = slab; k < w.ids.length; k++) if (w.dug[k] && w.go[k] && !w.ids[k] && Math.max(w.light[k * 4], w.light[k * 4 + 1]) <= FOE.dark) { const id = w.ids[k - slab]; if (id && (id & 15) !== ID.water) spots.push(k); }
+  for (let i = 0; i < 30 && spots.length; i++) {
+    const k = spots[Math.floor(rand() * spots.length)], c = [k % w.w, Math.floor(k / slab), Math.floor(k / w.w) % w.d];
+    if (far(c, pos, FOE.away) && foes.every((f) => far(c, f.pos, FOE.apart))) return c;
+  }
+  return null;
+}
+const newGame = (more = {}) => ({ hearts: GAME.hearts, safe: 0, time: 0, going: false, done: false, found: [], foes: [], due: Array(FOE.most).fill(0), map: new Map(), mapIn: 0, from: null, peaceful: false, easy: false, faints: 0, beaten: 0, ...more });
+// Move one dark slime. It walks from the middle of one block to the middle of the next with the player's own physics.
+// Returns 'gone' if it fell off the island or stood in the light for too long.
+function stepFoe(w, f, g, s, rand, dt) {
+  const c = cellOf(f.pos), here = lamp(w, ...c), floor = isFloor(w, ...c), d = g.map.get(w.at(...c)), was = f.mad;
+  f.prev = [...f.pos]; f.stun = Math.max(0, f.stun - dt); f.wait -= dt; f.tried += dt; f.melt = here > FOE.dark ? f.melt + dt : Math.max(0, f.melt - dt); if (f.melt > FOE.melt) return 'gone';
+  f.mad = d !== undefined && (was || d <= FOE.see);
+  if (f.to && (!isFloor(w, ...f.to) || (here <= FOE.dark && !isDark(w, f.to)))) f.to = null;
+  const there = f.to && Math.hypot(f.to[0] - f.pos[0], f.to[2] - f.pos[2]) < 0.15 && Math.abs(f.to[1] - f.pos[1]) < 0.3;
+  if (there || !f.to || f.tried > 1.5) {
+    f.to = null; f.tried = 0; const free = (n) => !g.foes.some((o) => o !== f && (o.to || cellOf(o.pos)).every((v, i) => v === n[i]));
+    // knocked onto an edge, the middle of the slime can be over a hole: then any floor beside it will do
+    const all = (floor ? stepsFrom(w, c) : [SIDES[0], SIDES[1], SIDES[4], SIDES[5]].map(([a, , b]) => [c[0] + a, c[1], c[2] + b]).filter((n) => isFloor(w, ...n))).filter(free);
+    if (here > FOE.dark) f.to = all.filter((n) => lamp(w, ...n) < here).sort((a, b) => lamp(w, ...a) - lamp(w, ...b))[0] || null;
+    else {
+      const dark = all.filter((n) => isDark(w, n));
+      if (f.mad) f.to = dark.filter((n) => g.map.get(w.at(...n)) < d).sort((a, b) => g.map.get(w.at(...a)) - g.map.get(w.at(...b)))[0] || null;
+      else if (f.wait <= 0 && dark.length) { f.to = dark[Math.floor(rand() * dark.length)]; f.wait = 0.5 + rand() * 2.5; }
+    }
+  }
+  const close = f.mad && d <= 1 && isDark(w, cellOf(s.pos)), at = close ? s.pos : f.to, go = { x: 0, z: 0, jump: false, up: f.water > 0, down: false };
+  if (at && !f.stun && !(close && Math.hypot(at[0] - f.pos[0], at[2] - f.pos[2]) < 0.9 && Math.abs(at[1] - f.pos[1]) < 0.5)) { // near enough to touch is near enough
+    const x = at[0] - f.pos[0], z = at[2] - f.pos[2], far = Math.max(0.25, Math.hypot(x, z)), k = (f.mad || here > FOE.dark ? FOE.fast : FOE.slow) / far;
+    go.x = x * k; go.z = z * k; go.jump = f.ground && at[1] > f.pos[1] + 0.5;
+  }
+  return stepSlime(w, f, go, dt).fell ? 'gone' : f.mad && !was ? 'saw' : null;
+}
+// Push a slime away from a point, and a little up.
+function knock(s, from, [along, up] = GAME.knock) {
+  const x = s.pos[0] - from[0], z = s.pos[2] - from[2], n = Math.hypot(x, z) || 1; s.vel = [(x / n) * along, up, (z / n) * along]; s.ground = false;
+}
+// Take a crystal out of the world. A crystal also gives back a heart.
+function take(w, g, i) {
+  const [x, y, z] = w.crystals[i]; g.found.push(i); edit(w, x, y, z, 0); g.hearts = Math.min(GAME.hearts, g.hearts + 1);
+  if (g.found.length === w.crystals.length) g.done = true; return { type: 'crystal', x, y, z, done: g.done };
+}
+const crystalAt = (w, g, { x, y, z }) => w.crystals.findIndex((c, i) => c[0] === x && c[1] === y && c[2] === z && !g.found.includes(i));
+// One step of the game, after the slime has moved. fell: it just fell off the island. Returns what happened, for sounds and pictures.
+function stepGame(w, s, g, fell, rand, dt = RULES.step) {
+  const out = [], [px, py, pz] = s.pos; if (g.going && !g.done) g.time += dt; g.safe = Math.max(0, g.safe - dt);
+  w.crystals.forEach(([x, y, z], i) => {
+    const r = RULES.half + 0.5 + GAME.touch; if (Math.abs(x - px) < r && Math.abs(z - pz) < r && y < py + RULES.tall + GAME.touch && y + 1 > py - GAME.touch && !g.found.includes(i)) out.push(take(w, g, i));
+  });
+  if (g.peaceful) { g.easy = true; g.foes = []; g.due = Array(FOE.most).fill(0); return out; }
+  const hurt = (type) => { g.hearts--; g.safe = GAME.safe; out.push({ type }); if (g.hearts > 0) return; Object.assign(s, newSlime(stand(w, w.start) || w.start)); g.hearts = GAME.hearts; g.safe = 3; g.faints++; out.push({ type: 'faint' }); };
+  if (fell) hurt('fell');
+  if (!w.dug) return out; // the test course has no caves
+  g.due = g.due.map((t) => t - dt);
+  const ready = g.due.findIndex((t) => t <= 0);
+  if (ready >= 0) { const c = findLair(w, g.foes, s.pos, rand); if (c) { g.due.splice(ready, 1); g.foes.push({ ...newSlime(c), prev: [...c], to: null, hp: FOE.hits, wait: rand() * 2, tried: 0, melt: 0, stun: 0, mad: false }); } else g.due[ready] = 5; }
+  // the map is redone five times a second, and only if a dark slime is near enough to use it
+  if ((g.mapIn -= dt) <= 0) { g.mapIn = 0.2; const near = g.foes.some((f) => Math.hypot(...f.pos.map((n, i) => n - s.pos[i])) < FOE.lose + 2); g.map = near ? chaseMap(w, s.pos) : new Map(); }
+  const dark = isDark(w, cellOf(s.pos));
+  g.foes = g.foes.filter((f) => {
+    const what = stepFoe(w, f, g, s, rand, dt);
+    if (what === 'gone') { out.push({ type: 'melt', pos: f.pos }); g.due.push(FOE.back); return false; }
+    if (what === 'saw') out.push({ type: 'saw', pos: f.pos });
+    if (dark && !g.safe && !f.stun && Math.abs(f.pos[0] - s.pos[0]) < 0.94 && Math.abs(f.pos[2] - s.pos[2]) < 0.94 && Math.abs(f.pos[1] - s.pos[1]) < RULES.tall) {
+      const at = [...f.pos]; knock(s, at); knock(f, s.pos, [4, 3]); f.stun = FOE.stun; f.to = null; hurt('hurt');
+    }
+    return true;
+  });
+  return out;
+}
+// The dark slime an attack would hit: under the crosshair and in front of any block, or else inside the attack box.
+function foeInReach(w, g, s, dir = null) {
+  const { half, tall } = RULES, box = dir ? null : attackBox(s); let best = null, near = Infinity;
+  const eye = [s.pos[0], s.pos[1] + RULES.eye, s.pos[2]], stop = dir ? Math.min(RULES.attack.aim, castRay(w, eye, dir, RULES.attack.aim)?.d ?? Infinity) : 0;
+  for (const f of g.foes) {
+    const lo = [f.pos[0] - half, f.pos[1], f.pos[2] - half], hi = [f.pos[0] + half, f.pos[1] + tall, f.pos[2] + half]; let d = Math.hypot(f.pos[0] - s.pos[0], f.pos[2] - s.pos[2]);
+    if (box) { if (!lo.every((n, i) => n < box.max[i] && hi[i] > box.min[i])) continue; } else {
+      let a = 0, b = stop; for (let i = 0; i < 3; i++) { if (!dir[i]) { if (eye[i] < lo[i] || eye[i] > hi[i]) b = -1; continue; } const p = (lo[i] - eye[i]) / dir[i], q = (hi[i] - eye[i]) / dir[i]; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }
+      if (a > b) continue; d = a;
+    }
+    if (d < near) { best = f; near = d; }
+  }
+  return best;
+}
+// Hit it. True if that was the last hit it could take.
+function hitFoe(g, s, f) {
+  knock(f, s.pos, [7, 4]); f.stun = FOE.stun; f.to = null; if (--f.hp > 0) return false;
+  g.foes = g.foes.filter((o) => o !== f); g.due.push(FOE.back); g.beaten++; return true;
+}
+
+// ----- saving -----
+// The seed makes the same world every time, so a save only needs the blocks that differ from it: where, and what is
+// there now. The checksum is of the untouched world. If the generator ever changes, it no longer matches.
+const checksum = (ids) => { let h = 2166136261; for (let k = 0; k < ids.length; k++) h = Math.imul(h ^ ids[k], 16777619); return h >>> 0; };
+function pack(w) {
+  const out = []; for (let k = 0; k < w.ids.length; k++) if (w.ids[k] !== w.first[k]) out.push((k << 8) | w.ids[k]);
+  return { sum: (w.sum ??= checksum(w.first)), blocks: Uint32Array.from(out), wake: Uint32Array.from(w.wake) };
+}
+// Put a save back into a fresh world. False if it belongs to a different world.
+function unpack(w, { sum, blocks, wake }) {
+  if (sum !== (w.sum ??= checksum(w.first))) return false;
+  for (const b of blocks) w.ids[b >>> 8] = b & 255; w.wake = new Set(wake); return true;
+}
 // </slime-physics>
 
 // Draw a list of blocks into a group, one InstancedMesh per block part. Returns what is needed to move one later.
@@ -952,10 +1199,11 @@ const geometryOf = (m) => {
 
 // ================= play =================
 const query = new URLSearchParams(location.search);
-const play = { world: null, kind: 'land', seed: Math.trunc(+query.get('seed')) || 4, draw: 'merged', chunks: new Map(), dirty: new Set(), wetDirty: new Set(), bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, mapAt: 0, layer: null, hits: new Map(), slime: newSlime([0, 0, 0]), prev: [0, 0, 0], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false, made: 0, built: 0 };
+const play = { world: null, kind: 'land', seed: 4, draw: 'merged', chunks: new Map(), dirty: new Set(), wetDirty: new Set(), bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, mapAt: 0, layer: null, hits: new Map(), slime: newSlime([0, 0, 0]), prev: [0, 0, 0], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false, made: 0, built: 0, game: newGame(), saves: [], saved: null, saveIn: 5, touched: false, opening: 0, best: null, waterIn: 0, facing: Math.PI };
+const options = { peaceful: false, sound: true, mini: false, hints: false, last: 0 };
 const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false, place: false, touch: new Set() };
 const CARRY = ['grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'glow'].map((n) => ID[n]), icons = {}; // what fits in the bag, in this order
-const BITS = 240, bitColor = { [ID.grass]: ['#468032', '#6b4529'], [ID.dirt]: ['#6b4529', '#7d5433'], [ID.stone]: ['#7a7d82', '#5d636d'], [ID.sand]: ['#c5b078', '#d8c690'], [ID.glow]: ['#f6b838', '#665f5c'], [ID.crystal]: ['#1fefd7', '#12a897'], [ID.log]: ['#ad824d', '#543823'], [ID.leaves]: ['#29612a', '#458736'], [ID.water]: ['#4f82c4', '#9cc3ee'] };
+const BITS = 240, bitColor = { [ID.grass]: ['#468032', '#6b4529'], [ID.dirt]: ['#6b4529', '#7d5433'], [ID.stone]: ['#7a7d82', '#5d636d'], [ID.sand]: ['#c5b078', '#d8c690'], [ID.glow]: ['#f6b838', '#665f5c'], [ID.crystal]: ['#1fefd7', '#12a897'], [ID.log]: ['#ad824d', '#543823'], [ID.leaves]: ['#29612a', '#458736'], [ID.water]: ['#4f82c4', '#9cc3ee'], foe: ['#5b3f86', '#2a1b42'] };
 const DRAWS = { merged: ['Merged faces', 'What the game uses'], faces: ['Every visible face', 'Two triangles each'], models: ['Part 1 models', 'Millions of triangles. Slow, and may stall a phone'] };
 const body = new THREE.Group(), land = new THREE.Group(), course = new THREE.Group(), parts3 = {};
 const tmp = new THREE.Vector3(), tint = new THREE.Color(), fog = new THREE.Fog(B.paper, 40, 90);
@@ -976,6 +1224,27 @@ function bagPictures(tiles) {
     for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { const a = from + ((TILE - 1 - y) * TILE + x) * 4; img.data.set([...tiles.image.data.subarray(a, a + 3), 255], (y * TILE + x) * 4); }
     g.putImageData(img, 0, 0); icons[id] = c.toDataURL();
   }
+}
+// The dark slimes are the same model as the slime, with other colours and eyes that glow.
+const foes3 = [];
+function buildFoes() {
+  const one = state.gltf.slime.clone(), look = { jelly: '#4a3270', core: '#160d24', mouth: '#0b0612' };
+  one.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.name === 'eyes') { o.material = new THREE.MeshBasicMaterial({ color: '#ff6a55' }); return; }
+    o.material = lit(o.material.clone(), 0); o.material.color.set(look[o.name] || look.jelly); o.material.emissive.set('#2b1a47'); if (o.material.transparent) { o.material.depthWrite = true; o.renderOrder = 2; }
+  });
+  for (let i = 0; i < FOE.most; i++) { const g = new THREE.Group(); g.add(one.clone()); g.visible = false; foes3.push(g); groups.play.add(g); }
+}
+function drawFoes(sec, ms, mix) {
+  foes3.forEach((o, i) => {
+    const f = play.game.foes[i]; o.visible = !!f; if (!f) return; const [x, y, z] = f.pos.map((n, a) => f.prev[a] + (n - f.prev[a]) * mix), quick = Math.hypot(f.vel[0], f.vel[2]);
+    f.turn ??= f.face; f.turn += Math.atan2(Math.sin(f.face - f.turn), Math.cos(f.face - f.turn)) * Math.min(1, sec * 12);
+    // it slides along the ground, and the hop is only drawn
+    f.beat = (f.beat || 0) + sec * (quick > 0.4 ? 1.3 + quick * 0.4 : 0); const up = reduceMotion || quick <= 0.4 || !f.ground ? 0 : Math.abs(Math.sin(f.beat * Math.PI)), hot = f.melt / FOE.melt;
+    if (Math.floor(f.beat) !== f.hop) { f.hop = Math.floor(f.beat); if (f.mad) SOUND.hop(f.pos); }
+    o.position.set(x + (hot && !reduceMotion ? Math.sin(ms / 18) * 0.03 : 0), y + up * 0.2, z); o.rotation.y = f.turn; const flat = f.stun ? 0.25 : hot * 0.5 - up * 0.1; o.scale.set(1 + flat * 0.4, 1 - flat, 1 + flat * 0.4);
+  });
 }
 function buildPlay() {
   const tiles = bakeTiles();
@@ -1002,14 +1271,31 @@ function buildPlay() {
   bodyBox = wire(B.signal); hitBox = wire(B.amber); aimBox = wire(B.ink); aimBox.material.depthTest = true; aimBox.scale.setScalar(1.01);
   cracks = new THREE.Mesh(new THREE.BoxGeometry(1.006, 1.006, 1.006), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); cracks.userData.pictures = crackPictures(); cracks.material.map = cracks.userData.pictures[0]; cracks.renderOrder = 1; cracks.visible = false; groups.play.add(cracks);
   let x = SIZE - 1; for (const g of GAPS) { label(course, `gap of ${g}`, x + 0.5 + g / 2, 2.5, 7); x += g + 2; }
-  if (location.hash === '#course') play.kind = 'course';
-  loadWorld();
+  buildFoes(); if (location.hash === '#course') play.kind = 'course';
 }
-// Make the world again from its seed, and put the slime at the start.
-function loadWorld() {
-  const t = performance.now(), w = play.kind === 'land' ? makeWorld(play.seed) : courseWorld(); spreadLight(w); showLight(w); play.made = performance.now() - t;
-  Object.assign(play, { world: w, hits: new Map(), slime: newSlime(w.start), prev: [...w.start], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, relight: null, mapAt: 0 });
-  renderBag(); course.visible = play.kind === 'course'; view.start(); drawAll();
+// Save what the seed can't bring back. Items go by name, so a later version can add new ones.
+async function saveWorld() {
+  const w = play.world, g = play.game, s = play.slime; if (!w || play.kind !== 'land' || !g.going || !play.touched) return;
+  play.touched = false; play.saveIn = 5; const bag = new Map(play.bag); play.falling.forEach(({ b }) => bag.set(b.id, (bag.get(b.id) || 0) + 1));
+  const ok = await store.put(`world:${play.seed}`, { seed: play.seed, at: Date.now(), ...pack(w), pos: [...s.pos], safe: s.safe, yaw: view.yaw, bag: [...bag].map(([id, n]) => [NAMES[id], n]), hold: NAMES[play.hold], hearts: g.hearts, time: g.time, easy: g.easy, found: [...g.found], faints: g.faints, beaten: g.beaten, broken: play.broken, falls: play.falls });
+  play.saved = ok;
+}
+// Go to another world, or back to one. The one you leave is saved first.
+async function openWorld(kind, seed) {
+  const n = ++play.opening; await saveWorld(); const saved = kind === 'land' ? await store.get(`world:${seed}`) : null, best = kind === 'land' ? await store.get(`best:${seed}`) : null;
+  if (n !== play.opening) return; // something else was picked meanwhile
+  Object.assign(play, { kind, seed, best }); loadWorld(saved); options.last = seed; store.put('options', { ...options }); play.saves = await store.worlds(); if (state.ready && state.view === 'play') renderPanel();
+}
+// Make the world again from its seed, put back what was changed, and put the slime where it was, or at the start.
+function loadWorld(saved = null) {
+  const t = performance.now(), w = play.kind === 'land' ? makeWorld(play.seed) : courseWorld(); if (saved && !unpack(w, saved)) { saved = null; toast('This world has changed since you saved it, so it starts fresh.'); } spreadLight(w); showLight(w); play.made = performance.now() - t;
+  Object.assign(play, { world: w, hits: new Map(), slime: newSlime(w.start), prev: [...w.start], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, relight: null, mapAt: 0, game: newGame({ peaceful: options.peaceful || play.kind === 'course' }), touched: false, saveIn: 5, saved: null });
+  if (saved) {
+    const { hearts, time, easy, found, faints, beaten, broken, falls, pos } = saved, bag = new Map(saved.bag.filter(([n]) => CARRY.includes(ID[n])).map(([n, c]) => [ID[n], c]));
+    Object.assign(play.game, { hearts, time, easy, faints, beaten, found: [...found], done: found.length === w.crystals.length, going: true, safe: 3 }); Object.assign(play, { bag, hold: bag.has(ID[saved.hold]) ? ID[saved.hold] : [...bag.keys()][0] || 0, broken, falls, prev: [...pos], saved: true });
+    play.slime = Object.assign(newSlime(pos), { safe: saved.safe, face: saved.yaw });
+  }
+  $('#done').hidden = true; renderBag(); renderStatus(); course.visible = play.kind === 'course'; play.facing = saved ? saved.yaw : Math.PI; view.start(); drawAll();
 }
 function drawAll() {
   const t = performance.now(), w = play.world;
@@ -1083,26 +1369,68 @@ function renderBag() {
 // Holding the key repeats, but only at the height of the first block. So a bridge doesn't turn into a wall.
 function placeOne() {
   const w = play.world, s = play.slime; if (!play.hold) { toast('Nothing to place yet. Dig something first.'); return; }
-  const at = placeAt(w, s, aimDir()); if (!at || (play.layer !== null && play.layer !== at[1])) return; play.layer = at[1];
-  const id = play.hold, b = { id, x: at[0], y: at[1], z: at[2] }; edit(w, ...at, id); play.hits.delete(w.at(...at)); changed(b); carry(id, -1); play.lunge = 1; play.mapAt ||= performance.now() + 500;
+  const at = placeAt(w, s, aimDir()); if (!at || play.game.foes.some((f) => Math.abs(f.pos[0] - at[0]) < 0.96 && Math.abs(f.pos[2] - at[2]) < 0.96 && f.pos[1] < at[1] + 1 && f.pos[1] + RULES.tall > at[1]) || (play.layer !== null && play.layer !== at[1])) return; play.layer = at[1];
+  const id = play.hold, b = { id, x: at[0], y: at[1], z: at[2] }; edit(w, ...at, id); play.hits.delete(w.at(...at)); changed(b); carry(id, -1); SOUND.place(id); play.lunge = 1; play.mapAt ||= performance.now() + 500;
+}
+// What happened in the game this step: show it and play its sound.
+function gameEvent(e) {
+  const g = play.game, s = play.slime;
+  if (e.type === 'crystal') {
+    burst({ id: ID.crystal, x: e.x, z: e.z }, e.y, 26); changed(e); play.mapAt ||= performance.now() + 300; play.crack = null; SOUND.crystal(g.found.length);
+    if (e.done) finish(); else toast(`${g.found.length} of ${play.world.crystals.length} crystals`);
+  }
+  if (e.type === 'hurt' || e.type === 'fell') { $('#hurt').dataset.on = 1; setTimeout(() => { $('#hurt').dataset.on = 0; }, 90); play.squashV = 4; SOUND.hurt(); }
+  if (e.type === 'faint') { play.prev = [...s.pos]; view.at.set(s.pos[0], s.pos[1] + RULES.eye, s.pos[2]); SOUND.faint(); toast('Out of hearts. Back to the start, with your crystals and your bag.'); }
+  if (e.type === 'melt') { burst({ id: 'foe', x: e.pos[0], z: e.pos[2] }, e.pos[1], 18); SOUND.melt(e.pos); }
+  if (e.type === 'saw') SOUND.saw(e.pos);
+  play.touched = true; renderStatus();
+}
+async function finish() {
+  const g = play.game, kind = g.easy ? 'peaceful' : 'normal', { seed } = play, land = play.kind === 'land', old = play.best?.[kind], best = !old || g.time < old; SOUND.done();
+  $('#done').innerHTML = `<p class="font-brand text-3xl leading-none text-primary">All ${play.world.crystals.length} crystals</p>
+    ${land ? `<p class="mt-2 font-mono text-2xl">${clock(g.time)}</p><p class="mt-1 text-xs text-muted-foreground">${best ? (old ? `Your best on seed ${seed}. It was ${clock(old)}.` : `First time on seed ${seed}.`) : `Your best on seed ${seed} is ${clock(old)}.`}${g.easy ? ' With Peaceful on.' : ` ${g.beaten} dark slimes beaten.`}</p>` : '<p class="mt-2 text-xs text-muted-foreground">That was the test course.</p>'}
+    <div class="mt-3 flex justify-center gap-2"><button type="button" data-done="stay" class="h-8 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">Keep playing</button><button type="button" data-done="new" class="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">New world</button></div>`;
+  $('#done').hidden = false; if (document.pointerLockElement) document.exitPointerLock();
+  if (land && best) { play.best = { ...play.best, [kind]: g.time }; await store.put(`best:${seed}`, play.best); if (state.view === 'play') renderPanel(); }
+}
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function renderStatus() {
+  const g = play.game, w = play.world; $('#hearts').innerHTML = g.peaceful ? '' : `${'♥'.repeat(g.hearts)}<span class="gone">${'♥'.repeat(GAME.hearts - g.hearts)}</span>`; $('#hearts').setAttribute('aria-label', `${g.hearts} of ${GAME.hearts} hearts`); $('#hearts').hidden = g.peaceful;
+  $('#found').textContent = `${g.found.length} / ${w.crystals.length}`; $('#clock').textContent = clock(g.time); $('#clock').hidden = play.kind !== 'land';
+  $('#dark').hidden = g.peaceful || !w.dug || !isDark(w, cellOf(play.slime.pos));
+  const icon = sfx.on ? 'fi-rr-volume' : 'fi-rr-volume-mute'; if ($('#mute').dataset.icon !== icon) { $('#mute').dataset.icon = icon; $('#mute').innerHTML = `<i class="fi ${icon}"></i>`; $('#mute').setAttribute('aria-label', sfx.on ? 'Turn sound off' : 'Turn sound on'); }
+}
+function setSound(on) { sfx.set(on); options.sound = on; store.put('options', { ...options }); renderStatus(); const box = document.getElementById('sound'); if (box) box.checked = on; }
+// Flowing water within eight blocks: how much there is, closer counting for more, and on which side.
+function listen() {
+  const w = play.world, [px, py, pz] = cellOf(play.slime.pos); let vol = 0, side = 0;
+  for (let y = Math.max(0, py - 6); y <= Math.min(w.h - 1, py + 6); y++) for (let z = Math.max(0, pz - 8); z <= Math.min(w.d - 1, pz + 8); z++) for (let x = Math.max(0, px - 8); x <= Math.min(w.w - 1, px + 8); x++) {
+    const b = w.raw(x, y, z); if ((b & 15) !== ID.water || !(b >> 4)) continue; const { near, pan } = hear([x, y, z]), n = near * (b === FALLS ? 2 : 0.6); vol += n; side += pan * n;
+  }
+  sfx.water(Math.min(0.4, vol * 0.03), vol ? side / vol : 0);
 }
 function stepPlay() {
-  const s = play.slime, w = play.world, dt = RULES.step;
+  const s = play.slime, w = play.world, g = play.game, dt = RULES.step;
   play.prev = [...s.pos];
   const ev = stepSlime(w, s, { ...walk(), jump: input.jump, up: input.keys.has('Space') || input.touch.has('jump'), down: holdDown() }); input.jump = false;
   if (view.first()) s.face = view.yaw; // in first person the slime faces wherever you look
-  if (ev.jump) play.squashV = -3.2;
-  if (ev.land > 2) play.squashV = Math.min(5, ev.land * 0.45);
-  if (ev.splash) { play.squashV = 2; burst({ id: ID.water, x: s.pos[0], z: s.pos[2] }, s.pos[1], Math.min(24, 6 + ev.splash)); }
+  if (input.keys.size || input.touch.size || input.stick[0] || input.stick[1]) { g.going = true; play.touched = true; }
+  if (ev.jump) { play.squashV = -3.2; SOUND.jump(); }
+  if (ev.land > 2) { play.squashV = Math.min(5, ev.land * 0.45); SOUND.land(ev.land); }
+  if (ev.splash) { play.squashV = 2; burst({ id: ID.water, x: s.pos[0], z: s.pos[2] }, s.pos[1], Math.min(24, 6 + ev.splash)); SOUND.splash(ev.splash); }
   if (ev.jumped) play.last = ev.jumped;
   if (ev.fell) { play.prev = [...s.pos]; play.falls++; }
+  stepGame(w, s, g, ev.fell, Math.random).forEach(gameEvent);
   s.cooldown -= dt; play.lunge = Math.max(0, play.lunge - dt / 0.2);
   if (input.attack && s.cooldown <= 0) {
     s.cooldown = RULES.attack.every; play.lunge = 1;
-    const hit = attack(w, play.hits, s, aimDir(), holdDown());
-    if (hit && !hit.need) { play.shake = { b: hit.block, t: 0.2 }; toast(hit.block.id === ID.crystal ? 'Crystals can\'t be broken. Collecting them comes in part 6.' : 'The lowest layer never breaks. It holds the island together.'); }
+    const foe = holdDown() ? null : foeInReach(w, g, s, aimDir());
+    if (foe) { const at = [...foe.pos], out = hitFoe(g, s, foe); burst({ id: 'foe', x: at[0], z: at[2] }, at[1], out ? 24 : 7); if (out) SOUND.melt(at); else SOUND.foe(at); }
+    const hit = foe ? null : attack(w, play.hits, s, aimDir(), holdDown()), gem = hit?.block.id === ID.crystal ? crystalAt(w, g, hit.block) : -1;
+    if (gem >= 0) gameEvent(take(w, g, gem));
+    else if (hit && !hit.need) { play.shake = { b: hit.block, t: 0.2 }; SOUND.hit(hit.block.id, [hit.block.x, hit.block.y, hit.block.z]); toast('The lowest layer never breaks. It holds the island together.'); }
     else if (hit) {
-      const { block, broke, falling, n, need } = hit; burst(block, block.y, broke ? 16 : 5);
+      const { block, broke, falling, n, need } = hit; burst(block, block.y, broke ? 16 : 5); (broke ? SOUND.broke : SOUND.hit)(block.id, [block.x, block.y, block.z]);
       play.crack = broke ? null : { b: block, step: Math.min(2, Math.floor((n / need) * 3)), t: 4 };
       if (broke) { play.broken++; play.shake = null; carry(block.id, 1); play.mapAt ||= performance.now() + 500; changed(block); falling.forEach((b) => { changed(b); play.falling.push({ b, y: b.y, v: 0 }); }); }
       else play.shake = { b: block, t: 0.2 };
@@ -1111,14 +1439,14 @@ function stepPlay() {
   if (input.place && s.cooldown <= 0) { s.cooldown = 0.2; placeOne(); }
   if (input.place && s.cooldown <= 0.2 && !input.keys.has('KeyF') && !input.touch.has('place')) input.place = false;
   if (!input.place) play.layer = null;
-  if (++play.tick * dt >= RULES.water.every) { play.tick = 0; const moved = flowWater(w); play.moving = moved.length; moved.forEach(changedWater); if (moved.length) play.mapAt ||= performance.now() + 500; }
+  if (++play.tick * dt >= RULES.water.every) { play.tick = 0; const moved = flowWater(w); play.moving = moved.length; moved.forEach(changedWater); if (moved.length) play.touched = true; if (moved.length) play.mapAt ||= performance.now() + 500; }
   if (play.crack) { play.crack.t -= dt; if (play.crack.t <= 0) play.crack = null; }
   if (!input.keys.has('KeyK') && !input.touch.has('attack') && !input.touch.has('mouse')) input.attack = false;
   // loose tree blocks fall straight down and burst on the first solid thing below
   play.falling = play.falling.filter((f) => {
     f.v = Math.min(RULES.maxFall, f.v + GRAVITY * dt); f.y -= f.v * dt;
     if (!w.solid(f.b.x, Math.floor(f.y), f.b.z) && f.y > VOID) return true;
-    burst(f.b, f.y, 8); play.broken++; carry(f.b.id, 1); return false;
+    burst(f.b, f.y, 8); SOUND.broke(f.b.id, [f.b.x, f.y, f.b.z]); play.broken++; carry(f.b.id, 1); return false;
   });
   if (play.shake) { play.shake.t -= dt; if (play.shake.t <= 0) play.shake = null; }
   play.bits = play.bits.filter((p) => {
@@ -1126,6 +1454,8 @@ function stepPlay() {
     for (let a = 0; a < 3; a++) { const old = p.pos[a]; p.pos[a] += p.vel[a] * dt; if (w.solid(Math.round(p.pos[0]), Math.floor(p.pos[1]), Math.round(p.pos[2]))) { p.pos[a] = old; p.vel[a] *= -0.35; if (a === 1) { p.vel[0] *= 0.7; p.vel[2] *= 0.7; } } }
     return p.life > 0;
   });
+  if ((play.waterIn -= dt) <= 0) { play.waterIn = 0.25; if (sfx.on && sfx.ctx) listen(); }
+  if ((play.saveIn -= dt) <= 0) { play.saveIn = 5; saveWorld(); }
   // squash is a spring: landing pushes it one way, jumping the other
   play.squashV += (-play.squash * 260 - play.squashV * 16) * dt; play.squash += play.squashV * dt;
 }
@@ -1139,7 +1469,7 @@ function drawLoose() {
 let turn = Math.PI;
 function drawPlay(sec, ms) {
   // Run as many fixed steps as real time needs, then draw between the last two. After a long pause, drop the rest.
-  play.left += Math.min(sec, 0.1);
+  play.left += document.body.dataset.drawer === 'open' ? 0 : Math.min(sec, 0.1); // the drawer covers the game on a phone, so it waits
   while (play.left >= RULES.step) { stepPlay(); play.left -= RULES.step; }
   redraw(); drawLoose();
   const s = play.slime, w = play.world, mix = play.left / RULES.step, p = s.pos.map((n, i) => play.prev[i] + (n - play.prev[i]) * mix), [x, y, z] = p;
@@ -1157,8 +1487,8 @@ function drawPlay(sec, ms) {
   bodyBox.position.set(x, y + RULES.tall / 2, z); bodyBox.scale.set(RULES.half * 2, RULES.tall, RULES.half * 2);
   const { min, max } = attackBox(s); hitBox.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2); hitBox.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   if (!reduceMotion) flowTime.value = (ms / 1000) % 1000;
-  view.follow(sec, p); body.visible = !view.first();
-  if (ms - hudAt > 100) { hudAt = ms; renderHud(); if (play.mapAt && performance.now() > play.mapAt) { play.mapAt = 0; drawMap(); } }
+  drawFoes(sec, ms, mix); view.follow(sec, p); body.visible = !view.first();
+  if (ms - hudAt > 100) { hudAt = ms; renderHud(); renderStatus(); if (play.mapAt && performance.now() > play.mapAt) { play.mapAt = 0; drawMap(); } }
 }
 
 // ================= camera =================
@@ -1171,7 +1501,7 @@ const view = {
   first() { return this.eye || this.tight; },
   // the way the camera looks in first person
   dir() { const c = Math.cos(this.pitch); return [Math.sin(this.yaw) * c, Math.sin(this.pitch), Math.cos(this.yaw) * c]; },
-  start() { Object.assign(this, { yaw: Math.PI, pitch: 0, tilt: 0.55, far: stage.clientWidth < stage.clientHeight ? 19 : 16, tight: false, over: 0, since: 0, was: null }); this.room = this.far; const [x, y, z] = play.slime.pos; this.at.set(x, y + RULES.eye, z); },
+  start() { Object.assign(this, { yaw: play.facing, pitch: 0, tilt: 0.55, far: stage.clientWidth < stage.clientHeight ? 19 : 16, tight: false, over: 0, since: 0, was: null }); this.room = this.far; const [x, y, z] = play.slime.pos; this.at.set(x, y + RULES.eye, z); },
   toggle() {
     const to = !this.first(); this.eye = to; this.tight = false; this.since = 0; this.pitch = 0; if (!to) { this.room = 1; if (document.pointerLockElement) document.exitPointerLock(); }
     if (to) this.grab(); renderPanel();
@@ -1219,9 +1549,9 @@ const view = {
   },
 };
 
-// Outline the block an attack would hit. True if it can break.
+// Outline the block an attack would hit. True if it can break, or if a dark slime is in the way and would be hit instead.
 function outline() {
-  const hit = target(play.world, play.slime, aimDir(), holdDown()), on = !!hit && breaks(play.world, hit) > 0; aimBox.visible = on; if (on) aimBox.position.set(hit.x, hit.y + 0.5, hit.z); return on;
+  const hit = target(play.world, play.slime, aimDir(), holdDown()), on = !!hit && breaks(play.world, hit) > 0; const foe = !holdDown() && !!foeInReach(play.world, play.game, play.slime, aimDir()); aimBox.visible = on && !foe; if (on) aimBox.position.set(hit.x, hit.y + 0.5, hit.z); return on || foe;
 }
 
 // Draw the same picture many times and wait for the graphics chip after each, to time it.
@@ -1239,7 +1569,7 @@ function drawMap() {
     const id = w.get(x, y, z), k = id === ID.water || id === ID.crystal ? 1 : 0.72 + (y - LAND.sea) * 0.028; img.data.set([...col[id].map((n) => n * k), 255], (z * w.w + x) * 4);
   }
   g.putImageData(img, 0, 0); g.fillStyle = B.amber; for (const [x, , z] of w.mouths) g.fillRect(x - 1, z - 1, 3, 3);
-  g.fillStyle = B.signal; for (const [x, , z] of w.crystals.slice(0, w.below)) g.fillRect(x, z, 1, 1);
+  g.fillStyle = B.signal; w.crystals.forEach(([x, , z], i) => { if (i < w.below && !play.game.found.includes(i)) g.fillRect(x, z, 1, 1); });
 }
 let hudAt = 0;
 function renderHud() {
@@ -1252,20 +1582,28 @@ function renderHud() {
   const dot = document.getElementById('here'); if (dot) { dot.style.left = `${((s.pos[0] + 0.5) / play.world.w) * 100}%`; dot.style.top = `${((s.pos[2] + 0.5) / play.world.d) * 100}%`; }
   const w = play.world, k = w.at(Math.round(s.pos[0]), Math.floor(s.pos[1] + 0.3), Math.round(s.pos[2])) * 4, [day, amber, cyan] = w.light.subarray(k, k + 3);
   set('hud-light', k >= 0 && s.pos[1] >= 0 ? `${Math.max(day, amber, cyan)} of 15` : 'none'); set('hud-place', day < 15 && w.dug?.[k / 4] ? 'In a cave' : 'Outside');
+  set('hud-foes', play.game.peaceful ? 'Off' : `${play.game.foes.filter((f) => f.mad).length} of ${play.game.foes.length}`); set('hud-saved', play.saved === false ? 'Storage is blocked' : play.kind !== 'land' ? 'Not saved' : play.saved ? 'Yes' : 'Not yet');
   set('hud-flow', play.moving ? `${play.moving} blocks` : 'Still');
 }
 // Keys go by position (event.code), so W, A, S, D sit in the same place on any keyboard layout.
-const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'KeyC', 'KeyV', 'KeyF', 'Space', ...CARRY.map((_, i) => `Digit${i + 1}`)]);
+const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'KeyC', 'KeyV', 'KeyF', 'KeyM', 'Space', ...CARRY.map((_, i) => `Digit${i + 1}`)]);
 const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = input.place = false; input.touch.clear(); $('#knob').style.transform = ''; };
 addEventListener('keydown', (e) => {
   if (state.view !== 'play' || !KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Space' && e.target.closest?.('button, a, summary, input')) return; // Space still presses a focused button
   e.preventDefault(); if (e.repeat) return;
-  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true; if (e.code === 'KeyF') input.place = true; if (e.code === 'KeyV') view.toggle();
+  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true; if (e.code === 'KeyF') input.place = true; if (e.code === 'KeyV') view.toggle(); if (e.code === 'KeyM') { input.keys.delete('KeyM'); setSound(!sfx.on); }
   if (e.code.startsWith('Digit')) { const id = CARRY.filter((i) => play.bag.has(i))[+e.code.slice(5) - 1]; if (id) { play.hold = id; renderBag(); } }
 });
 addEventListener('keyup', (e) => { input.keys.delete(e.code); });
 addEventListener('blur', release);
+for (const t of ['keydown', 'pointerup']) addEventListener(t, () => { if (state.view === 'play') sfx.wake(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveWorld(); sfx.ctx?.suspend(); } else if (state.view === 'play') sfx.wake(); });
+addEventListener('pagehide', () => { saveWorld(); });
+function showHints() { $('#hints').dataset.open = options.hints ? 1 : 0; $('#hints-btn').setAttribute('aria-expanded', String(options.hints)); }
+$('#hints-btn').addEventListener('click', () => { options.hints = !options.hints; store.put('options', { ...options }); showHints(); $('#hints-btn').blur(); });
+$('#mute').addEventListener('click', () => { setSound(!sfx.on); $('#mute').blur(); });
+$('#done').addEventListener('click', (e) => { const b = e.target.closest('[data-done]'); if (!b) return; $('#done').hidden = true; b.blur(); if (b.dataset.done === 'new') newWorld(); });
 {
   const stick = $('#stick'), knob = $('#knob'); let id = null;
   const move = (e) => { if (e.pointerId !== id) return; const q = stick.getBoundingClientRect(); let x = (e.clientX - q.left - q.width / 2) / 42, y = (e.clientY - q.top - q.height / 2) / 42; const n = Math.max(1, Math.hypot(x, y)); x /= n; y /= n; input.stick = [x, y]; knob.style.transform = `translate(${x * 33}px, ${y * 33}px)`; };
@@ -1320,7 +1658,7 @@ function select(id) {
 }
 function show(name) {
   state.view = name; document.body.dataset.view = name; release();
-  controls.enabled = name !== 'play'; view.was = null; scene.background = null; $('#cross').hidden = true; $('#bag').hidden = name !== 'play'; if (name !== 'play') { camera.fov = LOOK.fov; if (document.pointerLockElement) document.exitPointerLock(); }
+  controls.enabled = name !== 'play'; view.was = null; scene.background = null; $('#cross').hidden = true; $('#bag').hidden = $('#status').hidden = name !== 'play'; if (name !== 'play') { $('#done').hidden = true; saveWorld(); sfx.ctx?.suspend(); camera.fov = LOOK.fov; if (document.pointerLockElement) document.exitPointerLock(); }
   scene.fog = name === 'play' ? fog : null; $('#tip').hidden = true;
   $('#action-text').textContent = name === 'play' ? 'Reset world' : 'Reset view'; $('#action').setAttribute('aria-label', $('#action-text').textContent);
   for (const [k, g] of Object.entries(groups)) g.visible = k === name;
@@ -1330,21 +1668,26 @@ function show(name) {
 const code = (s) => `<pre class="scroll-thin overflow-auto rounded-lg border bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed">${esc(s).replace(/^(#.*)$/gm, '<span class="text-muted-foreground">$1</span>')}</pre>`;
 const hex = (id, part) => { let c = ''; state.gltf[id].traverse((o) => { if (o.isMesh && (o.name === part || o.parent?.name === part)) c = `#${o.material.color.getHexString()}`; }); return c; };
 function renderPanel() {
-  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees, part 3 is the generated world, part 4 is caves, light and first person, part 5 is digging, building and flowing water. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-3-generated-world">how the world is made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-4-caves-light-first-person">how the caves and the light work</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-5-digging-flowing-water">how the digging and the water work</a>.</p>`, 'fi-rr-info');
+  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees, part 3 is the generated world, part 4 is caves, light and first person, part 5 is digging, building and flowing water, and part 6 is the crystals, the dark slimes, sound and saving. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-3-generated-world">how the world is made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-4-caves-light-first-person">how the caves and the light work</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-5-digging-flowing-water">how the digging and the water work</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-6-crystals-dark-slimes">how it became a game</a>.</p>`, 'fi-rr-info');
   if (state.view === 'play') {
     const row = (keys, what) => `<div class="flex items-center gap-2 border-b px-2.5 py-1.5 text-xs last:border-0"><span class="flex w-28 gap-1">${keys.map((k) => `<span class="kbd">${k}</span>`).join('')}</span><span>${what}</span></div>`;
     const live = (name, id) => kpi(name, `<span id="${id}"></span>`);
-    $('#panel').innerHTML = `<h1 class="text-lg font-semibold leading-tight">Play</h1>
+    $('#panel').innerHTML = `<div class="keep flex items-center justify-between"><h1 class="text-lg font-semibold leading-tight">Play</h1>${play.kind === 'land' ? `<button id="fold" type="button" data-fold aria-expanded="${!options.mini}" aria-label="${options.mini ? 'Show the whole panel' : 'Show only the map'}" title="${options.mini ? 'Show the whole panel' : 'Show only the map'}" class="size-7 items-center justify-center rounded-md border text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi ${options.mini ? 'fi-rr-expand' : 'fi-rr-compress'}"></i></button>` : ''}</div>
       <div class="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="World">${[['land', 'Generated world'], ['course', 'Test course']].map(([k, n]) => `<button type="button" data-kind="${k}" data-state="${k === play.kind ? 'active' : ''}" aria-pressed="${k === play.kind}" class="h-8 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground">${n}</button>`).join('')}</div>
       <div class="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Camera">${[[false, 'From behind'], [true, 'First person']].map(([k, n]) => `<button type="button" data-eye="${k}" data-state="${k === view.first() ? 'active' : ''}" aria-pressed="${k === view.first()}" class="h-8 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground">${n}</button>`).join('')}</div>
-      ${play.kind === 'land' ? `<div class="relative mt-3 overflow-hidden rounded-lg border bg-background/40"><canvas id="map" width="${LAND.size}" height="${LAND.size}" class="block w-full" style="image-rendering:pixelated" role="img" aria-label="Map of the world from above, with crystals in cyan and cave mouths in amber"></canvas><span id="here" class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-white"></span></div>
+      ${play.kind === 'land' ? `<div class="keep relative mt-3 overflow-hidden rounded-lg border bg-background/40"><canvas id="map" width="${LAND.size}" height="${LAND.size}" class="block w-full" style="image-rendering:pixelated" role="img" aria-label="Map of the world from above, with crystals in cyan and cave mouths in amber"></canvas><span id="here" class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-white"></span></div>
       <div class="mt-2 flex items-center gap-2"><button type="button" data-seed="new" class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-dice text-primary"></i>New world</button><span class="text-xs text-muted-foreground">Seed <span class="font-mono text-foreground">${play.seed}</span>. White is you, cyan is crystal, amber is a cave.</span></div>` : '<p class="mt-3 text-xs text-muted-foreground">The island from part 2. The stone platforms have gaps of 1 to 4 blocks.</p>'}
-      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump, or swim up')}${row(['C'], 'Dive')}${row(['K'], 'Dig or attack, hold to repeat')}${row(['C', 'K'], 'Dig straight down')}${row(['F'], 'Place a block')}${row(['1', '–', '7'], 'Pick what to place')}${row(['V'], 'First person, or from behind')}${row(['Mouse'], view.first() ? 'Look, click to dig, right-click to place' : 'Drag to turn, scroll to zoom')}</div>`, 'fi-rr-gamepad')}
-      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}${live('Place', 'hud-place')}${live('Light here', 'hud-light')}${live('Water moving', 'hud-flow')}</div>`, 'fi-rr-pulse')}
+      ${play.kind === 'land' ? section('Game', `<p class="text-xs leading-relaxed text-muted-foreground">Find all ${play.world.crystals.length} crystals. Walk into one to collect it, and it gives back a heart. Dark slimes live in the caves and can't hurt you in the light, so bring lamps. Three hits beat one.</p>
+      <label class="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input id="peaceful" type="checkbox" class="accent-primary" ${options.peaceful ? 'checked' : ''} />Peaceful: no dark slimes, no hearts</label>
+      <label class="mt-1.5 flex cursor-pointer items-center gap-2 text-xs"><input id="sound" type="checkbox" class="accent-primary" ${sfx.on ? 'checked' : ''} />Sound</label>
+      <div class="mt-2 grid grid-cols-2 gap-2">${kpi('Best time here', play.best?.normal ? clock(play.best.normal) : 'none yet')}${kpi('Best with Peaceful', play.best?.peaceful ? clock(play.best.peaceful) : 'none yet')}</div>`, 'fi-rr-trophy') + section('Saved worlds', `${play.saves.length ? `<div class="flex flex-wrap gap-1">${[...play.saves].sort((a, b) => b.at - a.at).slice(0, 12).map((v) => `<button type="button" data-open="${v.seed}" aria-pressed="${v.seed === play.seed}" class="rounded-md border px-2 py-1 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary"><span class="font-mono">${v.seed}</span> <span class="text-muted-foreground">${v.found.length} found</span></button>`).join('')}</div><button type="button" data-forget class="mt-2 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Delete all saves and best times</button>` : '<p class="text-xs text-muted-foreground">Your changes are saved in this browser every few seconds. Worlds you leave will be listed here.</p>'}`, 'fi-rr-disk') : ''}
+      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump, or swim up')}${row(['C'], 'Dive')}${row(['K'], 'Dig or fight, hold to repeat')}${row(['C', 'K'], 'Dig straight down')}${row(['F'], 'Place a block')}${row(['1', '–', '7'], 'Pick what to place')}${row(['M'], 'Sound on or off')}${row(['V'], 'First person, or from behind')}${row(['Mouse'], view.first() ? 'Look, click to dig, right-click to place' : 'Drag to turn, scroll to zoom')}</div>`, 'fi-rr-gamepad')}
+      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}${live('Place', 'hud-place')}${live('Light here', 'hud-light')}${live('Water moving', 'hud-flow')}${live('Slimes after you', 'hud-foes')}${live('Saved', 'hud-saved')}</div>`, 'fi-rr-pulse')}
       ${section('Drawing', `<div class="grid gap-1" role="group" aria-label="How the blocks are drawn">${Object.entries(DRAWS).map(([k, [n, t]]) => `<button type="button" data-draw="${k}" aria-pressed="${k === play.draw}" class="rounded-md border px-2.5 py-1.5 text-left text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary"><span class="font-medium">${n}</span><span class="block text-[11px] text-muted-foreground">${t}</span></button>`).join('')}</div>
       <div class="mt-2 grid grid-cols-2 gap-2">${live('Triangles on screen', 'hud-tris')}${live('Draw calls', 'hud-calls')}${live('Last rebuild', 'hud-built')}${kpi('One frame', '<span id="hud-ms">not timed</span>')}</div>
       <button type="button" data-time class="mt-2 inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-stopwatch text-primary"></i>Time one frame</button>`, 'fi-rr-cube')}
       <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs"><input id="boxes" type="checkbox" class="accent-primary" ${play.boxes ? 'checked' : ''} />Show the collision box and the attack box</label>${series}`;
+    const mini = options.mini && play.kind === 'land' ? '1' : ''; if ((document.body.dataset.mini || '') !== mini) { document.body.dataset.mini = mini; resize(); } // the game is centred in what the panel leaves free
     drawMap(); renderHud(); return;
   }
   if (state.view === 'island') {
@@ -1369,16 +1712,33 @@ const renderTabs = () => {
 };
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && state.data) { show(b.dataset.tab); if (b.dataset.tab === 'play') document.activeElement?.blur(); } });
 $('#panel').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) select(b.dataset.model); playButtons(e); });
+// A seed in the address would win over the last world played after a reload, so it goes once you leave that world.
+const forgetLink = () => { if (query.has('seed')) history.replaceState(null, '', location.pathname + location.hash); };
+function newWorld() { forgetLink(); openWorld('land', 1 + Math.floor(Math.random() * 99999)); }
+// For things that can't be undone: the first press asks, a second within four seconds does it.
+const asked = { el: null, until: 0 };
+function sure(el, ask) {
+  if (asked.el === el && performance.now() < asked.until) { asked.el = null; return true; }
+  asked.el = el; asked.until = performance.now() + 4000; toast(ask); return false;
+}
 async function playButtons(e) {
-  const b = e.target.closest('[data-kind], [data-seed], [data-draw], [data-time], [data-eye]'); if (!b) return;
+  const b = e.target.closest('[data-kind], [data-seed], [data-draw], [data-time], [data-eye], [data-open], [data-forget], [data-fold]'); if (!b) return;
+  if ('fold' in b.dataset) { options.mini = !options.mini; store.put('options', { ...options }); $('#panel').scrollTop = 0; renderPanel(); return; }
   if (b.dataset.eye) { if (b.dataset.eye !== String(view.first())) view.toggle(); return; }
   const { kind, seed, draw } = b.dataset;
   if (draw) { play.draw = draw; drawAll(); renderPanel(); return; }
-  if (kind || seed) { if (kind) play.kind = kind; else play.seed = 1 + Math.floor(Math.random() * 99999); loadWorld(); renderPanel(); frame(); return; }
+  if (seed) { newWorld(); return; }
+  if (kind) { if (kind !== play.kind) openWorld(kind, play.seed); return; }
+  if (b.dataset.open) { if (+b.dataset.open !== play.seed) { forgetLink(); openWorld('land', +b.dataset.open); } return; }
+  if ('forget' in b.dataset) { if (!sure(b, 'Press again to delete them all')) return; await store.clear(); play.best = null; play.saves = []; renderPanel(); toast('Deleted. This world is saved again once you move.'); return; }
   const t = await timeDrawing(), out = document.getElementById('hud-ms'); if (out) out.textContent = `${t.ms.toFixed(1)} ms`;
 }
-$('#panel').addEventListener('change', (e) => { if (e.target.id === 'boxes') { play.boxes = e.target.checked; e.target.blur(); } });
-$('#action').addEventListener('click', () => { if (!state.data) return; if (state.view === 'play') { loadWorld(); renderPanel(); $('#action').blur(); } frame(); });
+$('#panel').addEventListener('change', (e) => { if (e.target.id === 'boxes') { play.boxes = e.target.checked; e.target.blur(); }
+  if (e.target.id === 'sound') { setSound(e.target.checked); e.target.blur(); }
+  if (e.target.id === 'peaceful') { options.peaceful = play.game.peaceful = e.target.checked; store.put('options', { ...options }); play.touched = true; e.target.blur(); renderStatus(); } });
+$('#action').addEventListener('click', () => { if (!state.data) return; if (state.view === 'play') {
+    $('#action').blur(); if (play.kind === 'land' && play.game.going && !sure($('#action'), 'This deletes your changes and crystals in this world. Press again to reset.')) return;
+    if (play.kind === 'land') store.drop(`world:${play.seed}`).then(async () => { play.saves = await store.worlds(); renderPanel(); }); loadWorld(); renderPanel(); } frame(); });
 
 // ================= picking =================
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -1431,7 +1791,9 @@ renderer.setAnimationLoop((ms) => {
     await Promise.all(data.models.map(async (m) => { state.gltf[m.id] = (await loader.loadAsync(`/mocks/data/slime-world/${m.id}.glb`)).scene; }));
     state.data = data;
   } catch (err) { console.error(err); toast('The models could not be loaded. Reload the page to try again.'); return; }
-  buildModels(); buildIsland(); buildPlay(); state.ready = true; select('slime'); show(location.hash === '#course' ? 'play' : VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'play');
+  buildModels(); buildIsland(); buildPlay();
+  Object.assign(options, await Promise.race([store.get('options'), new Promise((ok) => { setTimeout(ok, 1500); })])); sfx.on = options.sound; showHints();
+  await openWorld(play.kind, Math.trunc(+query.get('seed')) || options.last || play.seed); state.ready = true; select('slime'); show(location.hash === '#course' ? 'play' : VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'play');
 })();
 </script>
 </body>
