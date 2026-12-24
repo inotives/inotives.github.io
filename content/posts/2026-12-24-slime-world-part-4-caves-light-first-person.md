@@ -124,7 +124,7 @@ You can run every check in this post yourself:
 node scripts/mocks/slime-world/world.mjs 500
 ```
 
-Part 5 is digging and flowing water. The two-block wall around every lake is there for now. Once you can dig, you can knock it down.
+[Part 5](/notes/2026-12-24-slime-world-part-5-digging-flowing-water) is digging and flowing water. The two-block wall around every lake is there for now. Once you can dig, you can knock it down.
 
 ## References
 

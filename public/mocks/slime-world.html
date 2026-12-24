@@ -73,6 +73,13 @@
   #cross::before, #cross::after { content: ""; position: absolute; background: #e4e1d8; box-shadow: 0 0 2px #000; }
   #cross::before { left: -1px; top: -8px; width: 2px; height: 16px; } #cross::after { left: -8px; top: -1px; width: 16px; height: 2px; }
   #cross[data-on="1"]::before, #cross[data-on="1"]::after { background: #f6c453; }
+  #bag { left: calc(50% + var(--view-x, 0px)); bottom: 3.75rem; transform: translateX(-50%); }
+  #bag:empty, #bag[hidden] { display: none; }
+  @media (pointer: coarse) { #bag { bottom: auto; top: 4.25rem; } }
+  .slot { position: relative; width: 40px; height: 40px; padding: 4px; border: 1px solid #343943; border-radius: 8px; background: rgb(29 32 38 / 0.85); }
+  .slot[aria-pressed="true"] { border-color: #1fefd7; box-shadow: 0 0 0 1px #1fefd7; }
+  .slot img { width: 100%; height: 100%; border-radius: 4px; image-rendering: pixelated; }
+  .slot span { position: absolute; right: 3px; bottom: 1px; font: 600 11px "Source Code Pro", monospace; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: #343943 transparent; }
   #drawer { --pg-panel-w: 360px; }   /* desktop panel width for this mock */
 
@@ -118,10 +125,12 @@
     <div id="drawer-legend" class="pg-drawer-legend"></div>
   </aside>
   <div id="cross" hidden aria-hidden="true" class="pointer-events-none absolute top-1/2 z-10"></div>
+  <div id="bag" class="absolute z-10 flex gap-1" role="group" aria-label="Blocks to place"></div>
   <div id="pad" aria-label="Touch controls">
     <div id="stick"><div id="knob"></div></div>
     <button type="button" class="pad-btn" data-hold="attack" style="right:6rem;bottom:1.5rem">Attack</button>
-    <button type="button" class="pad-btn" id="dive" data-hold="dive" hidden style="right:6rem;bottom:6.5rem">Dive</button>
+    <button type="button" class="pad-btn" id="dive" data-hold="dive" style="right:6rem;bottom:6.5rem">Down</button>
+    <button type="button" class="pad-btn" data-hold="place" style="right:6rem;bottom:11.5rem">Place</button>
     <button type="button" class="pad-btn" data-hold="jump" style="right:1.25rem;bottom:4rem">Jump</button>
     <button type="button" class="pad-btn" id="eye" aria-pressed="false" style="right:1.25rem;bottom:9rem">First person</button>
   </div>
@@ -271,18 +280,20 @@ function islandBlocks() {
 }
 
 // Every block type has a small number, so a whole world fits in one Uint8Array. 0 is air. Numbers stay
-// under 16, which leaves the top four bits of each byte free for a water level later.
+// under 16, so they need four bits. The other four hold how deep flowing water is: 1 to 7, or 8 where it falls.
+// Lake water keeps 0 there. It never runs out.
 const NAMES = ['air', 'grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'crystal', 'water', 'glow'];
 const ID = Object.fromEntries(NAMES.map((n, i) => [n, i]));
-const TREE = { [ID.log]: 3, [ID.leaves]: 1 }; // the blocks that break, and how many hits each takes
+const TREE = { [ID.log]: 3, [ID.leaves]: 1 }; // the blocks that fall when nothing holds them, and how many hits each takes
+const HITS = { ...TREE, [ID.sand]: 1, [ID.grass]: 2, [ID.dirt]: 2, [ID.stone]: 4, [ID.glow]: 4 }; // everything that breaks
 const RULES = {
   step: 1 / 60, // the simulation always advances by this much, whatever the screen does
   half: 0.45, tall: 0.8, eye: 0.6, // the slime's collision box: 0.9 m wide, 0.8 m tall, eyes 0.6 m up
   speed: 4.5, accel: 45, airAccel: 22, // m/s, and m/s2 on the ground and in the air
   jumpHeight: 1.35, jumpTime: 0.36, maxFall: 20, // metres up, seconds to the top, m/s down
   coyote: 0.1, buffer: 0.12, // seconds you can still jump after an edge, or press before landing
-  water: { top: 0.88, speed: 0.65, lift: 1.4, drag: 3.5, up: 5, down: 19, hop: 6.4 }, // lift above 1 floats
-  attack: { every: 0.35, reach: 0.6, width: 0.9, aim: 1.8 }, // as wide as the slime, so whatever blocks it can also be hit; aim is how far the crosshair reaches
+  water: { top: 0.88, speed: 0.65, lift: 1.4, drag: 3.5, up: 5, down: 19, hop: 6.4, every: 0.2, pull: 1.6, fall: 10 }, // lift above 1 floats; flowing water moves every 0.2 s, pulls sideways at 1.6 m/s and drags down where it falls
+  attack: { every: 0.35, reach: 0.6, width: 0.9, aim: 3 }, // as wide as the slime, so whatever blocks it can also be hit; aim is how far the crosshair reaches
 };
 const GRAVITY = (2 * RULES.jumpHeight) / RULES.jumpTime ** 2, JUMP = (2 * RULES.jumpHeight) / RULES.jumpTime;
 const VOID = -8, GAPS = [1, 2, 3, 4];
@@ -291,13 +302,14 @@ const SIDES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -
 class World {
   constructor(w, h, d) { Object.assign(this, { w, h, d, ids: new Uint8Array(w * h * d) }); }
   at(x, y, z) { return (y * this.d + z) * this.w + x; }
-  get(x, y, z) { return x < 0 || y < 0 || z < 0 || x >= this.w || y >= this.h || z >= this.d ? 0 : this.ids[(y * this.d + z) * this.w + x]; }
+  get(x, y, z) { return this.raw(x, y, z) & 15; }
+  raw(x, y, z) { return x < 0 || y < 0 || z < 0 || x >= this.w || y >= this.h || z >= this.d ? 0 : this.ids[(y * this.d + z) * this.w + x]; } // with the water depth
   set(x, y, z, id) { if (x >= 0 && y >= 0 && z >= 0 && x < this.w && y < this.h && z < this.d) this.ids[(y * this.d + z) * this.w + x] = id; }
   solid(x, y, z) { const id = this.get(x, y, z); return id !== 0 && id !== ID.water; }
 }
 const worldFrom = (blocks, start) => {
   const size = (k) => Math.max(...blocks.map((b) => b[k])) + 1, w = new World(size('x'), size('y') + 2, size('z'));
-  blocks.forEach((b) => w.set(b.x, b.y, b.z, ID[b.id])); w.start = start; return w;
+  blocks.forEach((b) => w.set(b.x, b.y, b.z, ID[b.id])); w.start = start; return ready(w);
 };
 // Part 2's test course: the island plus a row of stone platforms, with gaps of 1, 2, 3 and 4 blocks.
 function courseWorld() {
@@ -348,7 +360,8 @@ function makeWorld(seed, { caves = true } = {}) {
     w.ids.fill(0);
     for (let z = 0; z < size; z++) for (let x = 0; x < size; x++) {
       const h = ground(x, z); if (!h) continue;
-      const out = Math.hypot(x - mid, z - mid) / mid, bottom = Math.min(h - 3, Math.floor(7 * out ** 4 + 2 * noise(seed + 40, x / 5, z / 5)));
+      const beside = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ground(x + a, z + b)).filter((n) => n && n < sea); // lakes next to this column: go deeper than they do, or they leak
+      const out = Math.hypot(x - mid, z - mid) / mid, bottom = Math.min(h - 3, ...beside.map((n) => n - 1), Math.floor(7 * out ** 4 + 2 * noise(seed + 40, x / 5, z / 5)));
       base[z * size + x] = Math.max(0, bottom);
       const steep = Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const n = ground(x + a, z + b); return n ? Math.abs(n - h) : 0; })) > 2;
       const bare = steep || h > sea + 13;
@@ -415,7 +428,7 @@ function makeWorld(seed, { caves = true } = {}) {
   place(under, 10, 8); w.below = w.crystals.length; place(top, LAND.crystals, 11);
   w.crystals.forEach(([x, y, z]) => w.set(x, y, z, ID.crystal));
   w.glows = 0; if (caves) placeGlows(w, go, seed);
-  w.land = land; w.seed = seed; return w;
+  w.land = land; w.seed = seed; return ready(w);
 }
 
 // ----- caves -----
@@ -538,7 +551,7 @@ const LIGHT = { [ID.glow]: 14, [ID.crystal]: 7 }, CH = { [ID.glow]: 1, [ID.cryst
 // box limits the work to part of the world after a change: { x0, x1, z0, z1 }, ends not included.
 function spreadLight(w, box = { x0: 0, x1: w.w, z0: 0, z1: w.d }) {
   const L = (w.light ||= new Uint8Array(w.ids.length * 4)), { x0, x1, z0, z1 } = box, row = w.w, slab = w.w * w.d, near = [1, -1, slab, -slab, row, -row];
-  const open = (k) => w.ids[k] === 0 || w.ids[k] === ID.water, levels = [0, 1, 2].map(() => Array.from({ length: 16 }, () => []));
+  const open = (k) => w.ids[k] === 0 || (w.ids[k] & 15) === ID.water, levels = [0, 1, 2].map(() => Array.from({ length: 16 }, () => []));
   const put = (k, c, v) => { if (v > L[k * 4 + c]) { L[k * 4 + c] = v; levels[c][v].push(k); } };
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) for (let y = 0; y < w.h; y++) { const k = w.at(x, y, z); L.fill(0, k * 4, k * 4 + 3); L[k * 4 + 3] = open(k) ? 255 : 0; }
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) {
@@ -546,7 +559,7 @@ function spreadLight(w, box = { x0: 0, x1: w.w, z0: 0, z1: w.d }) {
     for (let y = w.h - 1; y >= 0; y--) {
       const k = w.at(x, y, z), id = w.ids[k];
       if (!open(k)) { sun = 0; if (LIGHT[id]) SIDES.forEach(([a, b, c]) => { const i = x + a, j = y + b, l = z + c; if (i >= x0 && i < x1 && l >= z0 && l < z1 && j >= 0 && j < w.h && open(w.at(i, j, l))) put(w.at(i, j, l), CH[id], LIGHT[id]); }); continue; }
-      if (id === ID.water && sun) sun--;
+      if (id === ID.water && sun) sun--; // lakes only, so flowing water never changes the light
       if (sun) put(k, 0, sun);
     }
   }
@@ -560,6 +573,55 @@ function spreadLight(w, box = { x0: 0, x1: w.w, z0: 0, z1: w.d }) {
   }
 }
 
+// ----- digging, placing and flowing water -----
+// Remember what the player can't change: where the lakes are, and the lowest block of each column.
+function ready(w) {
+  w.lake = new Uint8Array(w.ids.length); w.ids.forEach((b, k) => { if (b === ID.water) w.lake[k] = 1; }); w.wake = new Set();
+  w.bed = new Uint8Array(w.w * w.d).fill(255);
+  for (let i = 0; i < w.bed.length; i++) for (let y = 0; y < w.h; y++) { const id = w.ids[y * w.bed.length + i]; if (id && !TREE[id] && id !== ID.water) { w.bed[i] = y; break; } }
+  return w;
+}
+const breaks = (w, { id, x, y, z }) => (y === w.bed[z * w.w + x] ? 0 : HITS[id] || 0);
+// Change one block after the world is made. Dig out something standing in a lake and the lake comes back.
+// The water that has to look again: this block, its six neighbours, and the four beside the one above, because
+// water only spreads sideways from a block that stands on something solid.
+function edit(w, x, y, z, id) {
+  const k = w.at(x, y, z); w.set(x, y, z, id || (w.lake[k] ? ID.water : 0));
+  const wake = (a, b, c) => { if (a >= 0 && b >= 0 && c >= 0 && a < w.w && b < w.h && c < w.d) w.wake.add(w.at(a, b, c)); }; wake(x, y, z);
+  for (const [a, b, c] of SIDES) { wake(x + a, y + b, z + c); if (!b) wake(x + a, y + 1, z + c); }
+}
+// How strong the water in a block is: 8 for a lake or falling water, 1 to 7 as it runs out, 0 for none.
+const strength = (b) => ((b & 15) === ID.water ? b >> 4 || 8 : 0);
+const FALLS = ID.water | (8 << 4);
+// What an open block should hold, going only by the blocks around it.
+function waterAt(w, k) {
+  const { ids } = w, slab = w.w * w.d, x = k % w.w, z = Math.floor(k / w.w) % w.d; let best = 0;
+  if (w.lake[k]) return ID.water;
+  if ((ids[k + slab] & 15) === ID.water) return FALLS;
+  const side = (n) => { const b = ids[n], under = n < slab ? 0 : ids[n - slab] & 15; if (b === ID.water || (under && under !== ID.water)) best = Math.max(best, strength(b) - 1); };
+  if (x > 0) side(k - 1); if (x + 1 < w.w) side(k + 1); if (z > 0) side(k - w.w); if (z + 1 < w.d) side(k + w.w);
+  return best && ID.water | (best << 4);
+}
+// One move of the water. Every waiting block looks at the world as it was, then all of them change together, and
+// the neighbours of whatever changed wait for the next move. Returns the changed blocks.
+function flowWater(w) {
+  const out = [], slab = w.w * w.d;
+  for (const k of w.wake) { const id = w.ids[k] & 15; if (id && id !== ID.water) continue; const to = waterAt(w, k); if (to !== w.ids[k]) out.push([k, to]); }
+  w.wake.clear();
+  for (const [k, to] of out) {
+    w.ids[k] = to; const x = k % w.w, z = Math.floor(k / w.w) % w.d; w.wake.add(k); if (k >= slab) w.wake.add(k - slab);
+    if (x > 0) w.wake.add(k - 1); if (x + 1 < w.w) w.wake.add(k + 1); if (z > 0) w.wake.add(k - w.w); if (z + 1 < w.d) w.wake.add(k + w.w);
+  }
+  return out.map(([k]) => k);
+}
+// How high the water stands in a block, and which way it runs: towards the neighbours with less of it.
+const waterTop = (w, x, y, z) => { const b = w.raw(x, y, z), n = b >> 4; return n === 8 || w.get(x, y + 1, z) === ID.water ? 1 : (RULES.water.top * (n || 8)) / 8; };
+function current(w, x, y, z) {
+  const here = strength(w.raw(x, y, z)); let a = 0, c = 0; if (!here) return [0, 0];
+  for (const [i, , k] of SIDES) if ((i || k) && !w.solid(x + i, y, z + k)) { const d = here - strength(w.raw(x + i, y, z + k)); a += i * d; c += k * d; }
+  const n = Math.hypot(a, c); return n ? [a / n, c / n] : [0, 0];
+}
+
 // ----- turning blocks into triangles -----
 const CHUNK = 16;
 const AXES = [[2, 1, -1], [0, 2, -1], [0, 1, 1]]; // for faces along x, y, z: across, up, and which way across x up points
@@ -567,7 +629,7 @@ const AXES = [[2, 1, -1], [0, 2, -1], [0, 1, 1]]; // for faces along x, y, z: ac
 // merge joins neighbouring faces that share a picture into one bigger rectangle. Water is its own pass.
 // split gives each face a number, and only faces with the same one are joined. Only the test script uses it.
 function meshChunk(w, cx, cz, { merge = true, water = false, split = null } = {}) {
-  const pos = [], uv = [], layer = [], normal = [], index = [], lo = [cx * CHUNK, 0, cz * CHUNK], len = [Math.min(CHUNK, w.w - lo[0]), w.h, Math.min(CHUNK, w.d - lo[2])];
+  const pos = [], uv = [], layer = [], normal = [], index = [], run = [], flowing = [], lo = [cx * CHUNK, 0, cz * CHUNK], len = [Math.min(CHUNK, w.w - lo[0]), w.h, Math.min(CHUNK, w.d - lo[2])];
   for (let side = 0; side < 6; side++) {
     const axis = side >> 1, sign = side % 2 ? -1 : 1, [H, V, cross] = AXES[axis], n = SIDES[side], mask = new Uint16Array(len[H] * len[V]), c = [0, 0, 0];
     for (let s = 0; s < len[axis]; s++) {
@@ -575,6 +637,7 @@ function meshChunk(w, cx, cz, { merge = true, water = false, split = null } = {}
       for (let v = 0; v < len[V]; v++) for (let h = 0; h < len[H]; h++) {
         c[axis] = lo[axis] + s; c[H] = lo[H] + h; c[V] = lo[V] + v;
         const id = w.get(c[0], c[1], c[2]); if (!id || (id === ID.water) !== water) continue;
+        if (water && w.raw(c[0], c[1], c[2]) >> 4) { if (!side) flowing.push([...c]); continue; }
         const next = w.get(c[0] + n[0], c[1] + n[1], c[2] + n[2]);
         if (water ? next === ID.water || (next && side !== 2) : next && next !== ID.water) continue;
         mask[v * len[H] + h] = id + (split ? 16 * split(c[0] + n[0], c[1] + n[1], c[2] + n[2]) : 0); any = true;
@@ -597,11 +660,33 @@ function meshChunk(w, cx, cz, { merge = true, water = false, split = null } = {}
       }
     }
   }
-  return { pos, uv, layer, normal, index };
+  // Flowing water slopes, so its faces can't be merged. A corner takes the average height of the water around it,
+  // or the lake's height if a lake touches it, so neighbours always meet.
+  const corner = (x, y, z) => {
+    let sum = 0, n = 0, full = false;
+    for (const [a, c] of [[x, z], [x - 1, z], [x, z - 1], [x - 1, z - 1]]) { const b = w.raw(a, y, c); if ((b & 15) !== ID.water) continue; const t = waterTop(w, a, y, c); if (b === ID.water && t < 1) return t; if (t === 1) full = true; sum += t; n++; }
+    return full ? 1 : sum / n;
+  };
+  for (const at of flowing) {
+    const [fx, fz] = current(w, ...at), under = w.get(at[0], at[1] + 1, at[2]) === ID.water;
+    for (let side = 0; side < 6; side++) {
+      const axis = side >> 1, sign = side % 2 ? -1 : 1, [H, V, cross] = AXES[axis], n = SIDES[side], next = w.get(at[0] + n[0], at[1] + n[1], at[2] + n[2]), c = [0, 0, 0], base = pos.length / 3;
+      if (next === ID.water || (next && side !== 2)) continue;
+      for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        c[axis] = at[axis] + (sign > 0 ? 1 : 0); c[H] = at[H] + i; c[V] = at[V] + j;
+        const y = c[1] > at[1] ? at[1] + (under ? 1 : corner(c[0], at[1], c[2])) : c[1] || (w.get(at[0], 0, at[2]) === ID.water && at[1] === 0 ? -24 : 0); // off the island, water falls out of sight
+        pos.push(c[0] - 0.5, y, c[2] - 0.5); uv.push(c[H], axis === 1 ? c[V] : y); layer.push((ID.water - 1) * 6 + side); normal.push(...n);
+        const flat = [fx, 0, fz]; run.push(...(axis === 1 ? [flat[H], flat[V]] : [0, -1.6])); // which way the picture slides
+      }
+      index.push(...(cross === sign ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => base + k));
+    }
+  }
+  if (water) while (run.length < (pos.length / 3) * 2) run.unshift(0, 0); // lakes come first, and stand still
+  return { pos, uv, layer, normal, index, run };
 }
 
 // ----- the slime -----
-const newSlime = ([x, y, z]) => ({ pos: [x, y, z], vel: [0, 0, 0], face: Math.PI, ground: false, water: 0, coyote: 0, buffer: 0, cooldown: 0, safe: [x, y, z], from: null, top: y });
+const newSlime = ([x, y, z]) => ({ pos: [x, y, z], vel: [0, 0, 0], face: Math.PI, ground: false, water: 0, swim: false, coyote: 0, buffer: 0, cooldown: 0, safe: [x, y, z], from: null, top: y });
 
 // Move along one axis, then push back out of any solid block. True if something was in the way.
 function moveAxis(w, s, axis, d) {
@@ -623,7 +708,7 @@ function depth(w, [x, y, z]) {
   const i = Math.round(x), k = Math.round(z); let j = Math.floor(y);
   if (w.get(i, j, k) !== ID.water) return 0;
   while (w.get(i, j + 1, k) === ID.water) j++;
-  return clamp01((j + RULES.water.top - y) / RULES.tall);
+  return clamp01((j + waterTop(w, i, j, k) - y) / RULES.tall);
 }
 
 // One step. input: { x, z } is the direction to walk in, up to length 1; jump is true on the step Space goes
@@ -631,16 +716,19 @@ function depth(w, [x, y, z]) {
 function stepSlime(w, s, input, dt = RULES.step) {
   const ev = {}, R = RULES, v = s.vel, wet = depth(w, s.pos);
   if (wet && !s.water && v[1] < -3) ev.splash = -v[1];
-  s.water = wet;
+  // Water under six eighths deep is too shallow to float in, so there the slime wades: it walks and jumps as on land.
+  const cell = [Math.round(s.pos[0]), Math.floor(s.pos[1]), Math.round(s.pos[2])], pull = wet ? current(w, ...cell) : [0, 0], falls = wet > 0 && w.raw(...cell) === FALLS;
+  const swim = wet > 0 && (strength(w.raw(...cell)) > 5 || w.get(cell[0], cell[1] + 1, cell[2]) === ID.water);
+  s.water = wet; s.swim = swim;
   s.coyote = s.ground ? R.coyote : s.coyote - dt;
   s.buffer = input.jump ? R.buffer : s.buffer - dt;
-  const top = R.speed * (wet ? R.water.speed : 1), change = (s.ground ? R.accel : R.airAccel) * dt;
-  const dx = input.x * top - v[0], dz = input.z * top - v[2], far = Math.hypot(dx, dz), k = far > change ? change / far : 1;
+  const top = R.speed * (wet ? 1 - (1 - R.water.speed) * Math.min(1, wet * 1.5) : 1), change = (s.ground ? R.accel : R.airAccel) * dt;
+  const dx = input.x * top + pull[0] * R.water.pull - v[0], dz = input.z * top + pull[1] * R.water.pull - v[2], far = Math.hypot(dx, dz), k = far > change ? change / far : 1;
   v[0] += dx * k; v[2] += dz * k;
   if (Math.hypot(input.x, input.z) > 0.1) s.face = Math.atan2(input.x, input.z);
-  if (wet) {
+  if (swim) {
     // Water pushes up more the deeper the slime is, so it floats about three quarters under. Drag slows everything.
-    v[1] += (GRAVITY * (R.water.lift * wet - 1) + (input.down ? -R.water.down : input.up ? R.water.up : 0)) * dt;
+    v[1] += (GRAVITY * (R.water.lift * wet - 1) + (input.down ? -R.water.down : input.up ? R.water.up : 0) - (falls ? R.water.fall : 0)) * dt;
     v[1] *= Math.exp(-R.water.drag * dt);
     if (input.up && !input.down && wet < 0.85) { v[1] = Math.max(v[1], R.water.hop); s.buffer = 0; } // at the surface: hop, high enough to climb out
   } else {
@@ -660,8 +748,15 @@ function stepSlime(w, s, input, dt = RULES.step) {
     const x = Math.round(s.pos[0]), y = Math.round(s.pos[1]), z = Math.round(s.pos[2]);
     if (w.solid(x, y - 1, z) && !TREE[w.get(x, y - 1, z)]) s.safe = [x, y, z];
   }
-  if (s.pos[1] < VOID) { const { safe, face } = s; Object.assign(s, newSlime(safe), { face }); ev.fell = true; }
+  if (s.pos[1] < VOID) { const { safe, face } = s; Object.assign(s, newSlime(stand(w, safe) || (w.start && stand(w, w.start)) || safe), { face }); ev.fell = true; }
   return ev;
+}
+
+// The first free spot at or above a place, if something still holds it up. The ground there may have been dug away.
+function stand(w, [x, y, z]) {
+  while (w.solid(x, y, z)) y++;
+  for (let j = y - 1; j >= 0; j--) if (w.solid(x, j, z)) return [x, y, z];
+  return null;
 }
 
 // The box in front of the slime that an attack reaches: { min, max }.
@@ -670,32 +765,49 @@ function attackBox(s) {
   const h = [width / 2, 0.25, width / 2];
   return { min: c.map((n, i) => n - h[i]), max: c.map((n, i) => n + h[i]) };
 }
-// Walk along a line block by block. Returns the first solid block and how far away it is, or null.
+// Walk along a line block by block. Returns the first solid block, how far away it is and the open block before it, or null.
 function castRay(w, from, dir, far) {
   const at = [Math.round(from[0]), Math.floor(from[1]), Math.round(from[2])], step = dir.map(Math.sign), low = [at[0] - 0.5, at[1], at[2] - 0.5];
   const gap = dir.map((d) => (d ? Math.abs(1 / d) : Infinity)), next = dir.map((d, i) => (d ? ((d > 0 ? low[i] + 1 : low[i]) - from[i]) / d : Infinity));
-  for (let d = 0; d <= far;) {
-    if (w.solid(...at)) return { id: w.get(...at), x: at[0], y: at[1], z: at[2], d };
-    const i = next[0] < next[1] ? (next[0] < next[2] ? 0 : 2) : next[1] < next[2] ? 1 : 2; d = next[i]; at[i] += step[i]; next[i] += gap[i];
+  for (let d = 0, i = -1; d <= far;) {
+    if (w.solid(...at)) return { id: w.get(...at), x: at[0], y: at[1], z: at[2], d, before: at.map((n, a) => (a === i ? n - step[a] : n)) };
+    i = next[0] < next[1] ? (next[0] < next[2] ? 0 : 2) : next[1] < next[2] ? 1 : 2; d = next[i]; at[i] += step[i]; next[i] += gap[i];
   }
   return null;
 }
-// The tree block under the crosshair, if it is close enough to hit.
-function aimAt(w, s, dir) {
-  const hit = castRay(w, [s.pos[0], s.pos[1] + RULES.eye, s.pos[2]], dir, RULES.attack.aim); return hit && TREE[hit.id] ? hit : null;
-}
-// Hit the block under the crosshair if there is a direction, or else the nearest tree block in reach.
-// When one breaks, everything it was holding up falls.
-function attack(w, hits, s, dir = null) {
-  const { min, max } = attackBox(s); let best = dir && aimAt(w, s, dir), near = Infinity;
-  if (!dir) for (let x = Math.round(min[0]); x <= Math.round(max[0]); x++) for (let y = Math.floor(min[1]); y <= Math.floor(max[1]); y++) for (let z = Math.round(min[2]); z <= Math.round(max[2]); z++) {
-    const id = w.get(x, y, z), d = Math.hypot(x - s.pos[0], y + 0.5 - s.pos[1] - 0.4, z - s.pos[2]);
-    if (TREE[id] && d < near) { best = { id, x, y, z }; near = d; }
+// The block an attack would hit. With a direction it is the one under the crosshair. With down it is the one below
+// the slime. Otherwise it is the nearest tree block in front, or if there is none, the nearest block of any kind.
+function target(w, s, dir = null, down = false) {
+  if (dir) return castRay(w, [s.pos[0], s.pos[1] + RULES.eye, s.pos[2]], dir, RULES.attack.aim);
+  const { min, max } = down ? { min: [s.pos[0] - 0.44, s.pos[1] - 0.5, s.pos[2] - 0.44], max: [s.pos[0] + 0.44, s.pos[1] - 0.5, s.pos[2] + 0.44] } : attackBox(s); let best = null, near = Infinity;
+  for (let x = Math.round(min[0]); x <= Math.round(max[0]); x++) for (let y = Math.floor(min[1]); y <= Math.floor(max[1]); y++) for (let z = Math.round(min[2]); z <= Math.round(max[2]); z++) {
+    const id = w.get(x, y, z), d = Math.hypot(x - s.pos[0], down ? 0 : y + 0.5 - s.pos[1] - 0.4, z - s.pos[2]) + (TREE[id] ? 0 : 10);
+    if (w.solid(x, y, z) && d < near) { best = { id, x, y, z }; near = d; }
   }
-  if (!best) return null;
-  const k = w.at(best.x, best.y, best.z), n = (hits.get(k) || 0) + 1; hits.set(k, n);
-  if (n < TREE[best.id]) return { block: best, broke: false, falling: [] };
-  w.set(best.x, best.y, best.z, 0); return { block: best, broke: true, falling: dropLoose(w, best) };
+  return best;
+}
+// Hit that block. When one breaks, any tree blocks it was holding up fall. need is 0 for a block that never breaks.
+function attack(w, hits, s, dir = null, down = false) {
+  const best = target(w, s, dir, down); if (!best) return null;
+  const k = w.at(best.x, best.y, best.z), need = breaks(w, best); if (!need) return { block: best, broke: false, falling: [], need, n: 0 };
+  const n = (hits.get(k) || 0) + 1; hits.set(k, n);
+  if (n < need) return { block: best, broke: false, falling: [], need, n };
+  hits.delete(k); edit(w, best.x, best.y, best.z, 0); return { block: best, broke: true, falling: dropLoose(w, best), need, n };
+}
+// Where a block would be placed, or null. With a direction: against the face under the crosshair. Without one: in
+// the hole in front of the slime if there is one, or else on the ground in front, or on top of what stands there.
+function placeAt(w, s, dir = null) {
+  const inside = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < w.w && y < w.h && z < w.d, { half, tall } = RULES, [px, py, pz] = s.pos;
+  const over = (x, y, z) => Math.abs(x - px) < half + 0.499 && Math.abs(z - pz) < half + 0.499 && y < py + tall - 1e-3 && y + 1 > py + 1e-3;
+  const fits = (x, y, z) => inside(x, y, z) && !w.solid(x, y, z) && !over(x, y, z) && SIDES.some(([a, b, c]) => w.solid(x + a, y + b, z + c));
+  if (dir) { const hit = target(w, s, dir); return hit && fits(...hit.before) ? hit.before : null; }
+  const a = Math.sin(s.face), c = Math.cos(s.face), [i, k] = Math.abs(a) > Math.abs(c) ? [Math.sign(a), 0] : [0, Math.sign(c)], y = Math.floor(py + 0.01);
+  for (const d of [1, 2]) {
+    const x = Math.round(px) + i * d, z = Math.round(pz) + k * d;
+    for (const j of [y - 1, y, y + 1]) if (fits(x, j, z)) return [x, j, z];
+    if (w.solid(x, y, z)) return null;
+  }
+  return null;
 }
 // A tree block is held up if it connects, through other tree blocks, to a log standing on the ground.
 // Only blocks connected to the broken one can have changed, so the search starts from its neighbours.
@@ -712,7 +824,7 @@ function dropLoose(w, { x, y, z }) {
     }
     if (!held) loose.push(...group);
   }
-  loose.forEach((b) => w.set(b.x, b.y, b.z, 0)); return loose;
+  loose.forEach((b) => edit(w, b.x, b.y, b.z, 0)); return loose;
 }
 // </slime-physics>
 
@@ -823,28 +935,55 @@ function tileMaterial(tiles, options = {}) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tile.rgb * (1.0 - tile.a);');
   });
 }
+// Flowing water slides its picture the way it runs. Lakes have no direction, so they stay still.
+const flowTime = { value: 0 };
+function waterMaterial(tiles) {
+  const m = tileMaterial(tiles, { transparent: true, opacity: 0.72, depthWrite: false }), base = m.onBeforeCompile;
+  m.onBeforeCompile = (sh) => { base(sh); sh.uniforms.flowTime = flowTime; sh.vertexShader = sh.vertexShader.replace('attribute float layer;', 'attribute float layer; attribute vec2 run; uniform float flowTime;').replace('vTile = tileUv;', 'vTile = tileUv - run * flowTime;'); };
+  m.customProgramCacheKey = () => 'lit water'; return m;
+}
 const geometryOf = (m) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.normal, 3));
   g.setAttribute('tileUv', new THREE.Float32BufferAttribute(m.uv, 2)); g.setAttribute('layer', new THREE.Float32BufferAttribute(m.layer, 1));
+  if (m.run.length) g.setAttribute('run', new THREE.Float32BufferAttribute(m.run, 2));
   g.setIndex(m.index); g.computeBoundingSphere(); return g;
 };
 
 // ================= play =================
 const query = new URLSearchParams(location.search);
-const play = { world: null, kind: 'land', seed: Math.trunc(+query.get('seed')) || 4, draw: 'merged', chunks: new Map(), dirty: new Set(), hits: new Map(), slime: newSlime([0, 0, 0]), prev: [0, 0, 0], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false, made: 0, built: 0 };
-const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false, touch: new Set() };
-const BITS = 240, bitColor = { [ID.log]: ['#ad824d', '#543823'], [ID.leaves]: ['#29612a', '#458736'], [ID.water]: ['#4f82c4', '#9cc3ee'] };
+const play = { world: null, kind: 'land', seed: Math.trunc(+query.get('seed')) || 4, draw: 'merged', chunks: new Map(), dirty: new Set(), wetDirty: new Set(), bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, mapAt: 0, layer: null, hits: new Map(), slime: newSlime([0, 0, 0]), prev: [0, 0, 0], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, boxes: false, made: 0, built: 0 };
+const input = { keys: new Set(), stick: [0, 0], jump: false, attack: false, place: false, touch: new Set() };
+const CARRY = ['grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'glow'].map((n) => ID[n]), icons = {}; // what fits in the bag, in this order
+const BITS = 240, bitColor = { [ID.grass]: ['#468032', '#6b4529'], [ID.dirt]: ['#6b4529', '#7d5433'], [ID.stone]: ['#7a7d82', '#5d636d'], [ID.sand]: ['#c5b078', '#d8c690'], [ID.glow]: ['#f6b838', '#665f5c'], [ID.crystal]: ['#1fefd7', '#12a897'], [ID.log]: ['#ad824d', '#543823'], [ID.leaves]: ['#29612a', '#458736'], [ID.water]: ['#4f82c4', '#9cc3ee'] };
 const DRAWS = { merged: ['Merged faces', 'What the game uses'], faces: ['Every visible face', 'Two triangles each'], models: ['Part 1 models', 'Millions of triangles. Slow, and may stall a phone'] };
 const body = new THREE.Group(), land = new THREE.Group(), course = new THREE.Group(), parts3 = {};
 const tmp = new THREE.Vector3(), tint = new THREE.Color(), fog = new THREE.Fog(B.paper, 40, 90);
-let bits3, shadow, bodyBox, hitBox, aimBox, solidMat, waterMat, loose3;
+let bits3, shadow, bodyBox, hitBox, aimBox, solidMat, waterMat, loose3, cracks;
+// Three pictures of cracks, each a few random walks from the middle outwards. Later ones keep the earlier lines.
+function crackPictures() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 16; g.fillStyle = 'rgba(8,10,14,0.6)';
+  return [0, 1, 2].map((step) => {
+    for (let i = 0; i < 3; i++) { let x = 7.5, y = 7.5; const a = (i * 2 + step) * 1.05 + 0.3; for (let n = 0; n < 5 + step * 2; n++) { g.fillRect(Math.round(x), Math.round(y), 1, 1); x += Math.cos(a) + (rnd(step, i, n) - 0.5) * 1.6; y += Math.sin(a) + (rnd(step + 9, i, n) - 0.5) * 1.6; } }
+    const t = new THREE.DataTexture(new Uint8Array(g.getImageData(0, 0, 16, 16).data), 16, 16); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  });
+}
+// A small picture of each block for the bag, cut from the same tiles the world is drawn with.
+function bagPictures(tiles) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = TILE;
+  for (const id of CARRY) {
+    const img = g.createImageData(TILE, TILE), from = ((id - 1) * 6 + 4) * TILE * TILE * 4;
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { const a = from + ((TILE - 1 - y) * TILE + x) * 4; img.data.set([...tiles.image.data.subarray(a, a + 3), 255], (y * TILE + x) * 4); }
+    g.putImageData(img, 0, 0); icons[id] = c.toDataURL();
+  }
+}
 function buildPlay() {
   const tiles = bakeTiles();
-  solidMat = tileMaterial(tiles); waterMat = tileMaterial(tiles, { transparent: true, opacity: 0.72, depthWrite: false });
+  solidMat = tileMaterial(tiles); waterMat = waterMaterial(tiles);
+  bagPictures(tiles);
   // blocks on the move are separate cubes with the same pictures; everything else is part of a chunk
   loose3 = {};
-  for (const id of [ID.log, ID.leaves]) {
+  for (const id of [...CARRY, ID.crystal]) {
     const one = new World(1, 1, 1); one.set(0, 0, 0, id);
     const m = new THREE.InstancedMesh(geometryOf(meshChunk(one, 0, 0)), solidMat, 40); m.count = 0; m.frustumCulled = false; loose3[id] = m; groups.play.add(m);
   }
@@ -861,6 +1000,7 @@ function buildPlay() {
   bits3 = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), lit(new THREE.MeshLambertMaterial(), 0), BITS); bits3.frustumCulled = false; bits3.count = 0; groups.play.add(bits3);
   const wire = (color) => { const o = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color, depthTest: false })); o.renderOrder = 5; groups.play.add(o); return o; };
   bodyBox = wire(B.signal); hitBox = wire(B.amber); aimBox = wire(B.ink); aimBox.material.depthTest = true; aimBox.scale.setScalar(1.01);
+  cracks = new THREE.Mesh(new THREE.BoxGeometry(1.006, 1.006, 1.006), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); cracks.userData.pictures = crackPictures(); cracks.material.map = cracks.userData.pictures[0]; cracks.renderOrder = 1; cracks.visible = false; groups.play.add(cracks);
   let x = SIZE - 1; for (const g of GAPS) { label(course, `gap of ${g}`, x + 0.5 + g / 2, 2.5, 7); x += g + 2; }
   if (location.hash === '#course') play.kind = 'course';
   loadWorld();
@@ -868,12 +1008,12 @@ function buildPlay() {
 // Make the world again from its seed, and put the slime at the start.
 function loadWorld() {
   const t = performance.now(), w = play.kind === 'land' ? makeWorld(play.seed) : courseWorld(); spreadLight(w); showLight(w); play.made = performance.now() - t;
-  Object.assign(play, { world: w, hits: new Map(), slime: newSlime(w.start), prev: [...w.start], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0 });
-  course.visible = play.kind === 'course'; view.start(); drawAll();
+  Object.assign(play, { world: w, hits: new Map(), slime: newSlime(w.start), prev: [...w.start], falling: [], bits: [], shake: null, lunge: 0, squash: 0, squashV: 0, broken: 0, falls: 0, last: null, left: 0, bag: new Map(), hold: 0, crack: null, tick: 0, moving: 0, relight: null, mapAt: 0 });
+  renderBag(); course.visible = play.kind === 'course'; view.start(); drawAll();
 }
 function drawAll() {
   const t = performance.now(), w = play.world;
-  for (const c of play.chunks.values()) dropChunk(c); play.chunks.clear(); play.dirty.clear();
+  for (const c of play.chunks.values()) dropChunk(c); play.chunks.clear(); play.dirty.clear(); play.wetDirty.clear();
   for (let cz = 0; cz * CHUNK < w.d; cz++) for (let cx = 0; cx * CHUNK < w.w; cx++) drawChunk(cx, cz);
   play.built = performance.now() - t;
 }
@@ -886,18 +1026,30 @@ function drawChunk(cx, cz) {
       const id = w.get(x, y, z); if (id && !SIDES.every(([a, b, c]) => w.solid(x + a, y + b, z + c))) seen.push({ id: NAMES[id], x: x + OFF, y, z: z + OFF });
     }
     placeBlocks(g, seen, lit);
-  } else for (const water of [false, true]) {
-    const m = meshChunk(w, cx, cz, { merge: play.draw === 'merged', water }); if (!m.index.length) continue;
-    const mesh = new THREE.Mesh(geometryOf(m), water ? waterMat : solidMat); if (water) mesh.renderOrder = 3; g.add(mesh);
-  }
+  } else for (const water of [false, true]) addFaces(g, cx, cz, water);
   play.chunks.set(k, g); land.add(g);
+}
+function addFaces(g, cx, cz, water) {
+  const m = meshChunk(play.world, cx, cz, { merge: play.draw === 'merged', water }); if (!m.index.length) return;
+  const mesh = new THREE.Mesh(geometryOf(m), water ? waterMat : solidMat); if (water) { mesh.renderOrder = 3; mesh.userData.water = true; } g.add(mesh);
+}
+// When only water has moved, the ground stays as it is.
+function drawWater(cx, cz) {
+  const g = play.chunks.get(`${cx},${cz}`); if (!g) return; if (play.draw === 'models') { drawChunk(cx, cz); return; }
+  g.children.filter((o) => o.userData.water).forEach((o) => { g.remove(o); o.geometry.dispose(); }); addFaces(g, cx, cz, true);
 }
 // A changed block can show or hide faces of its neighbours, so the chunks next to it are redrawn as well.
 function changed(b) {
   const m = (play.relight ||= { x0: b.x, x1: b.x, z0: b.z, z1: b.z }); m.x0 = Math.min(m.x0, b.x); m.x1 = Math.max(m.x1, b.x); m.z0 = Math.min(m.z0, b.z); m.z1 = Math.max(m.z1, b.z);
   for (const [a, , c] of SIDES) play.dirty.add(`${Math.floor((b.x + a) / CHUNK)},${Math.floor((b.z + c) / CHUNK)}`);
 }
+// A water block's corners depend on the blocks diagonal to it as well.
+function changedWater(k) {
+  const w = play.world, x = k % w.w, z = Math.floor(k / w.w) % w.d;
+  for (const a of [-1, 1]) for (const c of [-1, 1]) play.wetDirty.add(`${Math.floor((x + a) / CHUNK)},${Math.floor((z + c) / CHUNK)}`);
+}
 function redraw() {
+  if (play.wetDirty.size) { const t = performance.now(); for (const k of play.wetDirty) if (!play.dirty.has(k)) drawWater(...k.split(',').map(Number)); play.wetDirty.clear(); play.built = performance.now() - t; }
   if (!play.dirty.size) return;
   const t = performance.now(); for (const k of play.dirty) if (play.chunks.has(k)) drawChunk(...k.split(',').map(Number));
   const w = play.world, m = play.relight; play.relight = null; // light travels up to 15 blocks, so that is how far a change can be seen
@@ -916,10 +1068,28 @@ function walk() {
   const yaw = view.yaw, len = Math.max(1, Math.hypot(side, ahead));
   return { x: (Math.sin(yaw) * ahead - Math.cos(yaw) * side) / len, z: (Math.cos(yaw) * ahead + Math.sin(yaw) * side) / len };
 }
+// Attacks use the crosshair in first person. C digs straight down, also when a narrow shaft forced first person.
+const holdDown = () => input.keys.has('KeyC') || input.touch.has('dive');
+const aimDir = () => (view.first() && !(view.tight && holdDown()) ? view.dir() : null);
+function carry(id, n) {
+  if (!CARRY.includes(id)) return;
+  const left = (play.bag.get(id) || 0) + n; if (left > 0) play.bag.set(id, left); else play.bag.delete(id);
+  if (!play.bag.has(play.hold)) play.hold = CARRY.find((i) => play.bag.has(i)) || 0; renderBag();
+}
+function pickSlot(step) { const all = CARRY.filter((i) => play.bag.has(i)); if (all.length) { play.hold = all[(all.indexOf(play.hold) + step + all.length) % all.length]; renderBag(); } }
+function renderBag() {
+  $('#bag').innerHTML = CARRY.filter((i) => play.bag.has(i)).map((i, n) => `<button type="button" class="slot" data-slot="${i}" aria-pressed="${i === play.hold}" aria-label="${INFO[NAMES[i]][0]}, ${play.bag.get(i)}" title="${INFO[NAMES[i]][0]} (${n + 1})"><img src="${icons[i]}" alt="" /><span>${play.bag.get(i)}</span></button>`).join('');
+}
+// Holding the key repeats, but only at the height of the first block. So a bridge doesn't turn into a wall.
+function placeOne() {
+  const w = play.world, s = play.slime; if (!play.hold) { toast('Nothing to place yet. Dig something first.'); return; }
+  const at = placeAt(w, s, aimDir()); if (!at || (play.layer !== null && play.layer !== at[1])) return; play.layer = at[1];
+  const id = play.hold, b = { id, x: at[0], y: at[1], z: at[2] }; edit(w, ...at, id); play.hits.delete(w.at(...at)); changed(b); carry(id, -1); play.lunge = 1; play.mapAt ||= performance.now() + 500;
+}
 function stepPlay() {
   const s = play.slime, w = play.world, dt = RULES.step;
   play.prev = [...s.pos];
-  const ev = stepSlime(w, s, { ...walk(), jump: input.jump, up: input.keys.has('Space') || input.touch.has('jump'), down: input.keys.has('KeyC') || input.touch.has('dive') }); input.jump = false;
+  const ev = stepSlime(w, s, { ...walk(), jump: input.jump, up: input.keys.has('Space') || input.touch.has('jump'), down: holdDown() }); input.jump = false;
   if (view.first()) s.face = view.yaw; // in first person the slime faces wherever you look
   if (ev.jump) play.squashV = -3.2;
   if (ev.land > 2) play.squashV = Math.min(5, ev.land * 0.45);
@@ -929,19 +1099,26 @@ function stepPlay() {
   s.cooldown -= dt; play.lunge = Math.max(0, play.lunge - dt / 0.2);
   if (input.attack && s.cooldown <= 0) {
     s.cooldown = RULES.attack.every; play.lunge = 1;
-    const hit = attack(w, play.hits, s, view.first() ? view.dir() : null);
-    if (hit) {
-      const { block, broke, falling } = hit; burst(block, block.y, broke ? 16 : 5);
-      if (broke) { play.broken++; play.shake = null; changed(block); falling.forEach((b) => { changed(b); play.falling.push({ b, y: b.y, v: 0 }); }); }
+    const hit = attack(w, play.hits, s, aimDir(), holdDown());
+    if (hit && !hit.need) { play.shake = { b: hit.block, t: 0.2 }; toast(hit.block.id === ID.crystal ? 'Crystals can\'t be broken. Collecting them comes in part 6.' : 'The lowest layer never breaks. It holds the island together.'); }
+    else if (hit) {
+      const { block, broke, falling, n, need } = hit; burst(block, block.y, broke ? 16 : 5);
+      play.crack = broke ? null : { b: block, step: Math.min(2, Math.floor((n / need) * 3)), t: 4 };
+      if (broke) { play.broken++; play.shake = null; carry(block.id, 1); play.mapAt ||= performance.now() + 500; changed(block); falling.forEach((b) => { changed(b); play.falling.push({ b, y: b.y, v: 0 }); }); }
       else play.shake = { b: block, t: 0.2 };
     }
   }
+  if (input.place && s.cooldown <= 0) { s.cooldown = 0.2; placeOne(); }
+  if (input.place && s.cooldown <= 0.2 && !input.keys.has('KeyF') && !input.touch.has('place')) input.place = false;
+  if (!input.place) play.layer = null;
+  if (++play.tick * dt >= RULES.water.every) { play.tick = 0; const moved = flowWater(w); play.moving = moved.length; moved.forEach(changedWater); if (moved.length) play.mapAt ||= performance.now() + 500; }
+  if (play.crack) { play.crack.t -= dt; if (play.crack.t <= 0) play.crack = null; }
   if (!input.keys.has('KeyK') && !input.touch.has('attack') && !input.touch.has('mouse')) input.attack = false;
   // loose tree blocks fall straight down and burst on the first solid thing below
   play.falling = play.falling.filter((f) => {
     f.v = Math.min(RULES.maxFall, f.v + GRAVITY * dt); f.y -= f.v * dt;
     if (!w.solid(f.b.x, Math.floor(f.y), f.b.z) && f.y > VOID) return true;
-    burst(f.b, f.y, 8); play.broken++; return false;
+    burst(f.b, f.y, 8); play.broken++; carry(f.b.id, 1); return false;
   });
   if (play.shake) { play.shake.t -= dt; if (play.shake.t <= 0) play.shake = null; }
   play.bits = play.bits.filter((p) => {
@@ -953,9 +1130,10 @@ function stepPlay() {
   play.squashV += (-play.squash * 260 - play.squashV * 16) * dt; play.squash += play.squashV * dt;
 }
 function drawLoose() {
-  const n = { [ID.log]: 0, [ID.leaves]: 0 }, put = (b, x, y, size) => { const m = loose3[b.id]; if (n[b.id] < 40) m.setMatrixAt(n[b.id]++, m4.makeTranslation(x, y, b.z).scale(tmp.setScalar(size))); };
+  const n = Object.fromEntries(Object.keys(loose3).map((id) => [id, 0])), put = (b, x, y, size) => { const m = loose3[b.id]; if (n[b.id] < 40) m.setMatrixAt(n[b.id]++, m4.makeTranslation(x, y, b.z).scale(tmp.setScalar(size))); };
   play.falling.forEach((f) => put(f.b, f.b.x, f.y, 1));
   if (play.shake) put(play.shake.b, play.shake.b.x + (reduceMotion ? 0 : Math.sin(play.shake.t * 90) * 0.04), play.shake.b.y - 0.015, 1.03);
+  const c = play.crack; cracks.visible = !!c; if (c) { cracks.material.map = cracks.userData.pictures[c.step]; cracks.position.set(c.b.x, c.b.y + 0.5, c.b.z); }
   for (const id in loose3) { loose3[id].count = n[id]; loose3[id].instanceMatrix.needsUpdate = true; }
 }
 let turn = Math.PI;
@@ -978,8 +1156,9 @@ function drawPlay(sec, ms) {
   bodyBox.visible = hitBox.visible = play.boxes;
   bodyBox.position.set(x, y + RULES.tall / 2, z); bodyBox.scale.set(RULES.half * 2, RULES.tall, RULES.half * 2);
   const { min, max } = attackBox(s); hitBox.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2); hitBox.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+  if (!reduceMotion) flowTime.value = (ms / 1000) % 1000;
   view.follow(sec, p); body.visible = !view.first();
-  if (ms - hudAt > 100) { hudAt = ms; renderHud(); }
+  if (ms - hudAt > 100) { hudAt = ms; renderHud(); if (play.mapAt && performance.now() > play.mapAt) { play.mapAt = 0; drawMap(); } }
 }
 
 // ================= camera =================
@@ -1012,7 +1191,7 @@ const view = {
   },
   follow(sec, [x, y, z]) {
     const eye = [x, y + RULES.eye, z]; let { d } = this.space(eye, this.tilt), over = 0; const enough = Math.min(7, this.far);
-    for (let up = 0.2; up < 1 && d < enough; up += 0.2) { const s = this.space(eye, Math.min(1.5, this.tilt + up)); if (s.d >= enough) { d = s.d; over = up; } }
+    for (let up = 0.2; up < 1.1 && d < enough; up += 0.2) { const s = this.space(eye, Math.min(1.5, this.tilt + up)); if (s.d >= enough) { d = s.d; over = up; } }
     this.over += (over - this.over) * (1 - Math.exp(-sec * 7));
     const now = this.space(eye, Math.min(1.5, this.tilt + this.over));
     // swap views only after a moment, so walking past a trunk doesn't flicker
@@ -1023,9 +1202,9 @@ const view = {
       const push = reduceMotion ? 0 : Math.sin(play.lunge * Math.PI) * 0.12, v = this.dir(); this.at.set(...eye);
       camera.position.set(x + v[0] * push, eye[1] - (reduceMotion ? 0 : THREE.MathUtils.clamp(play.squash, -0.2, 0.3) * 0.5), z + v[2] * push);
       camera.lookAt(camera.position.x + v[0], camera.position.y + v[1], camera.position.z + v[2]);
-      const hit = aimAt(play.world, play.slime, v); aimBox.visible = !!hit; if (hit) aimBox.position.set(hit.x, hit.y + 0.5, hit.z); $('#cross').dataset.on = hit ? 1 : 0;
+      $('#cross').dataset.on = outline() ? 1 : 0;
     } else {
-      aimBox.visible = false; this.at.lerp(tmp.set(...eye), 1 - Math.exp(-sec * 12));
+      outline(); this.at.lerp(tmp.set(...eye), 1 - Math.exp(-sec * 12));
       this.room += (now.d - this.room) * (1 - Math.exp(-sec * (now.d < this.room ? 18 : 4))); // in quickly, out slowly
       const put = () => camera.position.set(...now.back).multiplyScalar(this.room).add(this.at), { x: a, y: b, z: c } = put();
       if (play.world.solid(Math.round(a), Math.floor(b), Math.round(c))) { this.room = Math.min(this.room, now.d); put(); } // never draw from inside a block
@@ -1039,6 +1218,11 @@ const view = {
     fog.near = this.first() ? 30 : this.far + 30; fog.far = this.first() ? 120 : this.far * 1.5 + 75; fog.color.set(B.paper); if (this.first()) fog.color.lerp(LOOK.day, this.day ** 2);
   },
 };
+
+// Outline the block an attack would hit. True if it can break.
+function outline() {
+  const hit = target(play.world, play.slime, aimDir(), holdDown()), on = !!hit && breaks(play.world, hit) > 0; aimBox.visible = on; if (on) aimBox.position.set(hit.x, hit.y + 0.5, hit.z); return on;
+}
 
 // Draw the same picture many times and wait for the graphics chip after each, to time it.
 async function timeDrawing() {
@@ -1060,7 +1244,7 @@ function drawMap() {
 let hudAt = 0;
 function renderHud() {
   const s = play.slime, set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; }, i = renderer.info.render;
-  set('hud-state', s.water > 0.95 ? 'Under water' : s.water ? 'Swimming' : s.ground ? 'On the ground' : 'In the air');
+  set('hud-state', s.water > 0.95 && s.swim ? 'Under water' : s.swim ? 'Swimming' : s.water ? 'Wading' : s.ground ? 'On the ground' : 'In the air');
   set('hud-speed', `${Math.hypot(s.vel[0], s.vel[2]).toFixed(1)} m/s`);
   set('hud-up', play.last ? `${play.last.up.toFixed(2)} m` : 'none yet'); set('hud-along', play.last ? `${play.last.along.toFixed(2)} m` : 'none yet');
   set('hud-broken', String(play.broken)); set('hud-falls', String(play.falls));
@@ -1068,16 +1252,17 @@ function renderHud() {
   const dot = document.getElementById('here'); if (dot) { dot.style.left = `${((s.pos[0] + 0.5) / play.world.w) * 100}%`; dot.style.top = `${((s.pos[2] + 0.5) / play.world.d) * 100}%`; }
   const w = play.world, k = w.at(Math.round(s.pos[0]), Math.floor(s.pos[1] + 0.3), Math.round(s.pos[2])) * 4, [day, amber, cyan] = w.light.subarray(k, k + 3);
   set('hud-light', k >= 0 && s.pos[1] >= 0 ? `${Math.max(day, amber, cyan)} of 15` : 'none'); set('hud-place', day < 15 && w.dug?.[k / 4] ? 'In a cave' : 'Outside');
-  $('#dive').hidden = !s.water;
+  set('hud-flow', play.moving ? `${play.moving} blocks` : 'Still');
 }
 // Keys go by position (event.code), so W, A, S, D sit in the same place on any keyboard layout.
-const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'KeyC', 'KeyV', 'Space']);
-const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = false; input.touch.clear(); $('#knob').style.transform = ''; };
+const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyK', 'KeyC', 'KeyV', 'KeyF', 'Space', ...CARRY.map((_, i) => `Digit${i + 1}`)]);
+const release = () => { input.keys.clear(); input.stick = [0, 0]; input.jump = input.attack = input.place = false; input.touch.clear(); $('#knob').style.transform = ''; };
 addEventListener('keydown', (e) => {
   if (state.view !== 'play' || !KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Space' && e.target.closest?.('button, a, summary, input')) return; // Space still presses a focused button
   e.preventDefault(); if (e.repeat) return;
-  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true; if (e.code === 'KeyV') view.toggle();
+  input.keys.add(e.code); if (e.code === 'Space') input.jump = true; if (e.code === 'KeyK') input.attack = true; if (e.code === 'KeyF') input.place = true; if (e.code === 'KeyV') view.toggle();
+  if (e.code.startsWith('Digit')) { const id = CARRY.filter((i) => play.bag.has(i))[+e.code.slice(5) - 1]; if (id) { play.hold = id; renderBag(); } }
 });
 addEventListener('keyup', (e) => { input.keys.delete(e.code); });
 addEventListener('blur', release);
@@ -1089,7 +1274,7 @@ addEventListener('blur', release);
   stick.addEventListener('pointermove', move); stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
   $('#eye').addEventListener('click', () => view.toggle());
   document.querySelectorAll('[data-hold]').forEach((b) => {
-    b.addEventListener('pointerdown', () => { input.touch.add(b.dataset.hold); if (b.dataset.hold === 'jump') input.jump = true; if (b.dataset.hold === 'attack') input.attack = true; });
+    b.addEventListener('pointerdown', () => { input.touch.add(b.dataset.hold); if (b.dataset.hold === 'jump') input.jump = true; if (b.dataset.hold === 'attack') input.attack = true; if (b.dataset.hold === 'place') input.place = true; });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { input.touch.delete(b.dataset.hold); });
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
@@ -1100,7 +1285,8 @@ addEventListener('blur', release);
   const el = renderer.domElement, held = new Map(), on = () => state.view === 'play' && state.ready, wide = () => { const [a, b] = [...held.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   el.addEventListener('pointerdown', (e) => {
     if (!on()) return;
-    if (document.pointerLockElement) { if (e.button === 0) { input.attack = true; input.touch.add('mouse'); } return; }
+    if (document.pointerLockElement) { if (e.button === 0) { input.attack = true; input.touch.add('mouse'); } if (e.button === 2) input.place = true; return; }
+    if (e.pointerType === 'mouse' && e.button === 2 && view.first()) { input.place = true; return; }
     if (e.pointerType === 'mouse' && e.button === 0 && view.first()) view.grab();
     held.set(e.pointerId, [e.clientX, e.clientY]); try { el.setPointerCapture(e.pointerId); } catch { /* a pointer that has gone */ }
   });
@@ -1113,7 +1299,9 @@ addEventListener('blur', release);
   });
   const end = (e) => { held.delete(e.pointerId); input.touch.delete('mouse'); };
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, end);
-  el.addEventListener('wheel', (e) => { if (on()) { e.preventDefault(); view.zoom(Math.exp(e.deltaY * 0.001)); } }, { passive: false });
+  el.addEventListener('contextmenu', (e) => { if (on()) e.preventDefault(); }); let rolled = 0;
+  $('#bag').addEventListener('click', (e) => { const b = e.target.closest('[data-slot]'); if (b) { play.hold = +b.dataset.slot; renderBag(); } });
+  el.addEventListener('wheel', (e) => { if (on()) { e.preventDefault(); if (view.first()) { if (e.timeStamp - rolled > 90 && Math.abs(e.deltaY) > 2) { rolled = e.timeStamp; pickSlot(Math.sign(e.deltaY)); } } else view.zoom(Math.exp(e.deltaY * 0.001)); } }, { passive: false });
 }
 
 // ================= views and panel =================
@@ -1132,17 +1320,17 @@ function select(id) {
 }
 function show(name) {
   state.view = name; document.body.dataset.view = name; release();
-  controls.enabled = name !== 'play'; view.was = null; scene.background = null; $('#cross').hidden = true; if (name !== 'play') { camera.fov = LOOK.fov; if (document.pointerLockElement) document.exitPointerLock(); }
+  controls.enabled = name !== 'play'; view.was = null; scene.background = null; $('#cross').hidden = true; $('#bag').hidden = name !== 'play'; if (name !== 'play') { camera.fov = LOOK.fov; if (document.pointerLockElement) document.exitPointerLock(); }
   scene.fog = name === 'play' ? fog : null; $('#tip').hidden = true;
   $('#action-text').textContent = name === 'play' ? 'Reset world' : 'Reset view'; $('#action').setAttribute('aria-label', $('#action-text').textContent);
   for (const [k, g] of Object.entries(groups)) g.visible = k === name;
-  $('#legend').innerHTML = name === 'play' ? (matchMedia('(pointer: coarse)').matches ? 'Stick to move · drag elsewhere to look around' : '<span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> move · <span class="kbd">Space</span> jump · <span class="kbd">K</span> attack · <span class="kbd">V</span> first person · drag to look') : `Drag to orbit · scroll to zoom · ${name === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
+  $('#legend').innerHTML = name === 'play' ? (matchMedia('(pointer: coarse)').matches ? 'Stick to move · drag elsewhere to look around' : '<span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> move · <span class="kbd">Space</span> jump · <span class="kbd">K</span> dig · <span class="kbd">F</span> place · <span class="kbd">V</span> first person · drag to look') : `Drag to orbit · scroll to zoom · ${name === 'models' ? 'click a model for its script' : 'hover a block for its name'}`;
   renderTabs(); renderPanel(); resize(); frame();
 }
 const code = (s) => `<pre class="scroll-thin overflow-auto rounded-lg border bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed">${esc(s).replace(/^(#.*)$/gm, '<span class="text-muted-foreground">$1</span>')}</pre>`;
 const hex = (id, part) => { let c = ''; state.gltf[id].traverse((o) => { if (o.isMesh && (o.name === part || o.parent?.name === part)) c = `#${o.material.color.getHexString()}`; }); return c; };
 function renderPanel() {
-  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees, part 3 is the generated world, part 4 is caves, light and first person. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-3-generated-world">how the world is made</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-4-caves-light-first-person">how the caves and the light work</a>.</p>`, 'fi-rr-info');
+  const series = section('About', `<p class="text-xs leading-relaxed text-muted-foreground">A small game built in parts. Part 1 is the models, part 2 is moving, jumping and knocking down trees, part 3 is the generated world, part 4 is caves, light and first person, part 5 is digging, building and flowing water. Every model is a short text script built by <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="https://github.com/wrong-nebula/sculta">Sculta</a> ${esc(state.data.sculta)}. Original models, not taken from any game. <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-22-slime-world-part-1-sculta-setup-block-models">How the models were made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-23-slime-world-part-2-physics-controls">how the movement works</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-3-generated-world">how the world is made</a>, <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-4-caves-light-first-person">how the caves and the light work</a>, and <a class="text-foreground underline decoration-border underline-offset-2 hover:text-primary" href="/notes/2026-12-24-slime-world-part-5-digging-flowing-water">how the digging and the water work</a>.</p>`, 'fi-rr-info');
   if (state.view === 'play') {
     const row = (keys, what) => `<div class="flex items-center gap-2 border-b px-2.5 py-1.5 text-xs last:border-0"><span class="flex w-28 gap-1">${keys.map((k) => `<span class="kbd">${k}</span>`).join('')}</span><span>${what}</span></div>`;
     const live = (name, id) => kpi(name, `<span id="${id}"></span>`);
@@ -1151,8 +1339,8 @@ function renderPanel() {
       <div class="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Camera">${[[false, 'From behind'], [true, 'First person']].map(([k, n]) => `<button type="button" data-eye="${k}" data-state="${k === view.first() ? 'active' : ''}" aria-pressed="${k === view.first()}" class="h-8 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground">${n}</button>`).join('')}</div>
       ${play.kind === 'land' ? `<div class="relative mt-3 overflow-hidden rounded-lg border bg-background/40"><canvas id="map" width="${LAND.size}" height="${LAND.size}" class="block w-full" style="image-rendering:pixelated" role="img" aria-label="Map of the world from above, with crystals in cyan and cave mouths in amber"></canvas><span id="here" class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-white"></span></div>
       <div class="mt-2 flex items-center gap-2"><button type="button" data-seed="new" class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-dice text-primary"></i>New world</button><span class="text-xs text-muted-foreground">Seed <span class="font-mono text-foreground">${play.seed}</span>. White is you, cyan is crystal, amber is a cave.</span></div>` : '<p class="mt-3 text-xs text-muted-foreground">The island from part 2. The stone platforms have gaps of 1 to 4 blocks.</p>'}
-      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump, or swim up')}${row(['C'], 'Dive')}${row(['K'], 'Attack, hold to repeat')}${row(['V'], 'First person, or from behind')}${row(['Mouse'], view.first() ? 'Look around, click to attack' : 'Drag to turn, scroll to zoom')}</div>`, 'fi-rr-gamepad')}
-      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Tree blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}${live('Place', 'hud-place')}${live('Light here', 'hud-light')}</div>`, 'fi-rr-pulse')}
+      ${section('Controls', `<div class="rounded-lg border bg-background/40">${row(['W', 'A', 'S', 'D'], 'Move')}${row(['Space'], 'Jump, or swim up')}${row(['C'], 'Dive')}${row(['K'], 'Dig or attack, hold to repeat')}${row(['C', 'K'], 'Dig straight down')}${row(['F'], 'Place a block')}${row(['1', '–', '7'], 'Pick what to place')}${row(['V'], 'First person, or from behind')}${row(['Mouse'], view.first() ? 'Look, click to dig, right-click to place' : 'Drag to turn, scroll to zoom')}</div>`, 'fi-rr-gamepad')}
+      ${section('Live', `<div class="grid grid-cols-2 gap-2">${live('Slime', 'hud-state')}${live('Speed', 'hud-speed')}${live('Last jump, height', 'hud-up')}${live('Last jump, distance', 'hud-along')}${live('Blocks broken', 'hud-broken')}${live('Falls', 'hud-falls')}${live('Place', 'hud-place')}${live('Light here', 'hud-light')}${live('Water moving', 'hud-flow')}</div>`, 'fi-rr-pulse')}
       ${section('Drawing', `<div class="grid gap-1" role="group" aria-label="How the blocks are drawn">${Object.entries(DRAWS).map(([k, [n, t]]) => `<button type="button" data-draw="${k}" aria-pressed="${k === play.draw}" class="rounded-md border px-2.5 py-1.5 text-left text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:border-primary"><span class="font-medium">${n}</span><span class="block text-[11px] text-muted-foreground">${t}</span></button>`).join('')}</div>
       <div class="mt-2 grid grid-cols-2 gap-2">${live('Triangles on screen', 'hud-tris')}${live('Draw calls', 'hud-calls')}${live('Last rebuild', 'hud-built')}${kpi('One frame', '<span id="hud-ms">not timed</span>')}</div>
       <button type="button" data-time class="mt-2 inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"><i class="fi fi-rr-stopwatch text-primary"></i>Time one frame</button>`, 'fi-rr-cube')}
