@@ -62,6 +62,8 @@ It reached all 240 crystals in the first ten worlds, using 2,329 jumps and 67 mi
 node scripts/mocks/slime-world/world.mjs 500
 ```
 
+(Part 4 added caves to the generator and to this script, so today it takes longer and prints different totals.)
+
 ## Lakes you can swim in
 
 The deeper the slime is, the harder the water pushes it up. At about 71% under, that push equals its weight, and it floats. Hold **Space** to swim up, or **C** to dive.
@@ -117,7 +119,7 @@ So the world is cut into 64 **chunks** of 16 × 16 blocks, and each has its own 
 - **You can only break trees.** The ground is solid.
 - **Crystals are scenery.** You can find them and climb on them, but not collect them.
 
-Part 4 goes underground. It adds caves, darkness, and a key to switch between the view from behind and the slime's own eyes, which is also the proper fix for the camera.
+[Part 4](/notes/2026-12-24-slime-world-part-4-caves-light-first-person) goes underground. It adds caves, darkness, and a key to switch between the view from behind and the slime's own eyes, which is also the proper fix for the camera.
 
 ## References
 
