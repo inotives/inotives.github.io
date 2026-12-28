@@ -1,7 +1,8 @@
 name: PR check
 
 # Lint and build every pull request, so a broken change shows up as a failed check
-# before it reaches master. Deploys stay in build-and-deploy.yml.
+# before it reaches master. Also adds any new ToTo draws to the PR branch, and lists what the PR
+# edits or deletes in the job summary. Deploys stay in build-and-deploy.yml.
 on:
   pull_request:
 
@@ -16,7 +17,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Depth 2 fetches the merge commit and its parents, so HEAD^1 is master.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # Information only: edits are often fine, but someone should see them.
+      - name: List published content this PR edits or deletes
+        shell: bash # turns on pipefail, so a crash isn't hidden by tee
+        run: |
+          python3 scripts/whatwent.py HEAD^1 | tee whatwent.txt
+          { echo '### Already published, edited or deleted here'; echo '```text'; cat whatwent.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rm whatwent.txt
 
       - uses: actions/setup-node@v4
         with:
@@ -26,3 +38,34 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # New ToTo draws, committed to the PR branch. Runs only this repo's own branches (forks can't be
+  # pushed to) and installs nothing, since it holds a write token. A push made with that token
+  # doesn't start another run. Can't read the site: warn. Wrong data in the file: fail.
+  toto:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check and update ToTo results
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          code=0
+          node scripts/mocks/sg-toto/latest.mjs || code=$?
+          if [ "$code" -eq 2 ]; then echo "::error::ToTo data is wrong"; exit 1; fi
+          if [ "$code" -ne 0 ]; then echo "::warning::ToTo results could not be refreshed"; exit 0; fi
+          if git diff --quiet -- public/mocks/data/sg-toto.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update ToTo draws' -- public/mocks/data/sg-toto.json
+          git push origin "HEAD:refs/heads/$BRANCH"
