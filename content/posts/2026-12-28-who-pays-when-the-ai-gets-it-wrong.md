@@ -10,7 +10,7 @@ I use Claude every day. It writes code for this site, updates its data and helps
 
 Then two stories landed in the same week. In one, a researcher says Claude quietly removed part of their training data. In the other, people took the Claude Desktop app apart and found a device check nobody had told them about.
 
-They made me ask something I'd been avoiding: if Claude quietly broke something of mine, how would I find out?
+They made me ask: if Claude quietly broke something of mine, how would I find out?
 
 So I tested it. I damaged copies of this site in seven ways and ran every automatic check I have. All seven got through.
 
@@ -19,15 +19,15 @@ Short version:
 1. **The protein story is one person's account.** It's credible, and Anthropic has responded, but no logs or samples are public.
 2. **The device check was real.** Anthropic reportedly says it was a test and has been turned off. What was kept, and for how long, is still unanswered.
 3. **My checks protect code, not content.** I could lose 91 rows of data or a whole post and still get a green tick.
-4. **The one data check I was proud of compared nothing** in the latest deploy. It's fixed now, and the script is below.
+4. **The one data check I'd recommended compared nothing** in the latest deploy. It's fixed now.
 
-Claude ran the tests below and helped write this, so the company in both stories also makes the tool I used. The commands and results are here so you can judge them without trusting either of us.
+Claude ran the tests below and helped write this, so the company in both stories also makes the tool I used. The results and the script are here so you can judge them without trusting either of us.
 
 ## Story one: the missing protein sequences
 
 On 25 December, Fang Wu, a computer science PhD student at Stanford, posted that Opus "had silently removed full protein sequences" from the data used to train their team's protein model, Proteo-R2. They wrote that this was "apparently due to biosafety concerns, without notifying us". The team found out by reading examples by hand. Putting the sequences back reportedly made the model better on related proteins.
 
-One line of theirs sums up the problem: "A refusal is understandable; undisclosed data alteration is not."
+Wu also wrote: "A refusal is understandable; undisclosed data alteration is not."
 
 Sholto Douglas, who works at Anthropic, replied the same day. The behaviour "isn't intentional", they said, and the cause isn't known yet.
 
@@ -53,7 +53,7 @@ Addy Osmani, who works on Claude Code, reportedly replied on 27 December that it
 
 Catching stolen and resold accounts is a fair goal, and plenty of software fingerprints devices. My problem is how people found out. The report found no personal off switch, and I haven't seen an answer on what was stored or for how long.
 
-The two stories aren't the same kind of thing. One is a model doing something its maker says it didn't intend. The other is a company running a check on purpose. What they share is that the user was the last to know.
+In the first story, a model did something its maker says it didn't intend. In the second, a company ran a check on purpose. Both times, users had to find out for themselves.
 
 ## So I broke my own site
 
@@ -77,9 +77,9 @@ I merged 64 pull requests in December, and 151 of the 238 posts I'd written befo
 
 ## The check that had nothing to check
 
-This one stung. On the 24th I held up the ToTo script as an example to follow, because it compares past draws with the official results and stops on a mismatch.
+On the 24th I held up the ToTo script as an example to follow, because it compares past draws with the official results and stops on a mismatch.
 
-It does work. When I changed a draw that was in both places, it stopped with `MISMATCH`. But here's what it had to work with in the 27 December deploy:
+It does work. When I changed a draw that was in both places, it stopped with `MISMATCH`. But in the 27 December deploy, no draw was in both places:
 
 ![The committed file held 1,240 draws ending at draw 4234. The deploy fetched draws 4235 to 4240 one by one, and the results page listed 4241 to 4246. No draw was in both, so the mismatch check compared nothing and passed.](/assets/images/tru-overlap.svg)
 
@@ -87,7 +87,7 @@ The results page only lists the latest six draws. I hadn't updated the committed
 
 The deploy also runs that step with `continue-on-error: true`. I wanted the site to publish even when the lottery page is down, which is reasonable. It also means a real mismatch wouldn't stop a deploy.
 
-No AI did this. I trusted a green tick and never asked what it had looked at.
+I'd seen the check pass and hadn't looked at what it compared.
 
 ## Who pays
 
@@ -95,9 +95,9 @@ I wrote down what I let AI touch, how I'd learn something was wrong, and who'd b
 
 ![A table. Site code: lint and build fail; I pay with an hour. Data files: nothing would tell me until today; anyone reading the charts pays. Published posts: a reader tells me; readers pay, then my name. Datasets I am collecting: nothing yet; whatever I build on them pays. The AI app on a computer: someone takes the app apart; whoever owns the computer pays.](/assets/images/tru-ledger.svg)
 
-Claude isn't in the last column. It can apologise, and it can help with the repair, but Wu's team did the retraining. If a chart here is wrong, it has my name on it.
+Claude isn't in the last column. It can help with the repair, but Wu's team did the retraining, and a wrong chart here has my name on it.
 
-I'm not going to stop using it. I get far more done with it than without it. But I'd been deciding how much to trust it by how good it usually is. The better question is how bad a miss would be, and whether I'd see it.
+I'm not going to stop using it. I get far more done with it than without it. But I'd been deciding how much to trust it by how good it usually is. I should also ask how bad a miss would be, and whether I'd see it.
 
 ## What I changed
 
@@ -163,7 +163,7 @@ edited  public/mocks/data/world-fertility.json
 DELETED content/posts/2026-12-24-agents-edited-the-training-set.md
 ```
 
-It named the damaged file in all seven copies and reported nothing on an undamaged one. It can't tell a good edit from a bad one, and an edited post only shows up as "edited", so I still have to open it. It never fails a pull request. It only works if I read it.
+It named the damaged file in all seven copies and reported nothing on an undamaged one. It can't tell a good edit from a bad one, and an edited post only shows up as "edited", so I still have to open it. It never fails a pull request, so it only works if I read it.
 
 ## What's still on me
 
@@ -171,7 +171,7 @@ It named the damaged file in all seven copies and reported nothing on an undamag
 
 **Twenty rows by hand.** Wu's team found their problem by reading examples. Sampling won't reliably catch a few missing rows in thousands, which is why the script comes first. It does catch the things I didn't think to write a check for.
 
-**Asking what a check looked at.** "Passed" should come with a number. "Passed, compared 0 draws" would have told me weeks ago. I fixed one check. I haven't asked the others yet.
+**Asking what a check looked at.** "Passed" should come with a number. "Passed, compared 0 draws" would have told me weeks ago. I've fixed one check and haven't looked at the others yet.
 
 **Less access by default.** For apps on my computer, I can't inspect everything they do. I can choose what they're able to reach, and keep things I'd hate to leak off that machine or account.
 
