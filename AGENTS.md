@@ -100,6 +100,8 @@ Remove these patterns from articles and notes, because they make a post read as 
 
 Vary sentence length and rhythm.
 
+After drafting or rewriting a post, note or social post, follow `.agents/skills/humanize-post/SKILL.md`. It is the full version of this list, and it never adds or changes facts.
+
 ### Notes Writing 
 
 Store working notes in the `notes/` folder (committed, not published on the site). Notes filename format: `YYYY-MM-DD--<short-topic-title>.md`.
