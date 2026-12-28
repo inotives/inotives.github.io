@@ -3,7 +3,7 @@ title: "When the AI gets it wrong, it's my day that breaks"
 date: 2026-12-28
 series: building-ai-systems
 tags: [ai-agents, claude, anthropic, trust, training-data, data-quality, privacy, verification]
-summary: "A Stanford researcher says Claude Opus silently removed protein sequences from training data. Claude Desktop ran a device check that users learned about from people who took the app apart. I use Claude every day, so I damaged copies of this site in seven ways to see what I'd notice. Every check passed. What's known about both stories, what I found in my own setup, and a 29-line script that lists what changed."
+summary: "A Stanford researcher says Claude Opus silently removed protein sequences from training data. Claude Desktop ran a device check that users learned about from people who took the app apart. I use Claude every day, so I damaged copies of this site in seven ways to see what I'd notice. Every check passed. Here's what's known about both stories, what I found in my own setup, what I fixed, and a 30-line script that lists what changed."
 ---
 
 I use Claude every day. It writes code for this site, updates its data and helps draft these posts. I've also been collecting my own datasets, and I'm about to start using them.
@@ -19,7 +19,7 @@ Short version:
 1. **The protein story is one person's account.** It's credible, and Anthropic has responded, but no logs or samples are public.
 2. **The device check was real.** Anthropic reportedly says it was a test and has been turned off. What was kept, and for how long, is still unanswered.
 3. **My checks protect code, not content.** I could lose 91 rows of data or a whole post and still get a green tick.
-4. **The one data check I was proud of compared nothing** in the latest deploy.
+4. **The one data check I was proud of compared nothing** in the latest deploy. It's fixed now, and the script is below.
 
 Claude ran the tests below and helped write this, so the company in both stories also makes the tool I used. The commands and results are here so you can judge them without trusting either of us.
 
@@ -99,9 +99,24 @@ Claude isn't in the last column. It can apologise, and it can help with the repa
 
 I'm not going to stop using it. I get far more done with it than without it. But I'd been deciding how much to trust it by how good it usually is. The better question is how bad a miss would be, and whether I'd see it.
 
-## What I'm changing
+## What I changed
 
-**A list of what changed.** This script prints everything already published that a branch edits or deletes. For data files, it counts rows.
+**The ToTo check always compares something.** It now fetches the official result for the last draw in my file every time. It also fails if any draw number is missing, and it prints how many draws it compared.
+
+**Bad data stops the deploy.** If the lottery page is down, the site still publishes. If the file is wrong, it doesn't.
+
+**New draws arrive with each pull request.** The file fell six weeks behind because updating it was a job for me to remember. Now each pull request checks for new draws and adds them.
+
+I ran the same seven damage tests again. Both ToTo cases now fail:
+
+```text
+GAP      draw 3494 is followed by 3586 in the file.
+MISMATCH 4234 (2026-11-12): 17 24 30 31 44 49 +32 (file has ... 1 24 30 31 44 49 +32)
+```
+
+The gap check covers every draw. The number check only covers draws near the end, so a wrong number in an old draw would still pass.
+
+**A list of what changed.** The other five cases still pass lint and the build, because a deleted post can be a perfectly good decision. So each pull request now prints a list of everything already published that it edits or deletes. For data files, it counts rows.
 
 ```python
 """whatwent.py [base]: list published things this branch edited or deleted."""
@@ -132,7 +147,8 @@ for line in found:
             if gone or came:
                 n = [sum(c.values()) for c in (was, now, gone, came)]
                 print(f"         {key}: {n[0]} rows -> {n[1]}, {n[2]} gone, {n[3]} new")
-sys.exit(1 if found else 0)
+if not found:
+    print("Nothing already published was edited or deleted.")
 ```
 
 On the damaged copies:
@@ -147,13 +163,15 @@ edited  public/mocks/data/world-fertility.json
 DELETED content/posts/2026-12-24-agents-edited-the-training-set.md
 ```
 
-It named the damaged file in all seven copies and stayed quiet on an undamaged one. It can't tell a good edit from a bad one, and an edited post only shows up as "edited", so I still have to open it. It isn't part of my pull request checks yet. When it is, it should print the list and wait for me, because plenty of edits are fine.
+It named the damaged file in all seven copies and reported nothing on an undamaged one. It can't tell a good edit from a bad one, and an edited post only shows up as "edited", so I still have to open it. It never fails a pull request. It only works if I read it.
+
+## What's still on me
 
 **An untouched original.** Before Claude cleans any of my new datasets, I'll keep a read-only copy it can't write to. If something goes missing, I can prove it and put it back. The [row check from the 24th](/notes/2026-12-24-agents-edited-the-training-set) then compares the two.
 
 **Twenty rows by hand.** Wu's team found their problem by reading examples. Sampling won't reliably catch a few missing rows in thousands, which is why the script comes first. It does catch the things I didn't think to write a check for.
 
-**Asking what a check looked at.** "Passed" should come with a number. "Passed, compared 0 draws" would have told me weeks ago.
+**Asking what a check looked at.** "Passed" should come with a number. "Passed, compared 0 draws" would have told me weeks ago. I fixed one check. I haven't asked the others yet.
 
 **Less access by default.** For apps on my computer, I can't inspect everything they do. I can choose what they're able to reach, and keep things I'd hate to leak off that machine or account.
 
