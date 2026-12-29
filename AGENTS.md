@@ -100,7 +100,9 @@ Remove these patterns from articles and notes, because they make a post read as 
 
 Vary sentence length and rhythm.
 
-After drafting or rewriting a post, note or social post, follow `.agents/skills/humanize-post/SKILL.md`. It is the full version of this list, and it never adds or changes facts.
+After drafting or rewriting a post, note or social post, run the `humanize-post` skill (`.agents/skills/humanize-post/SKILL.md`) before asking for approval, and show its report: the edits, and the claims for the author to confirm. Reading the checklist isn't enough; the pass was skipped that way once. It is the full version of this list, and it never adds or changes facts.
+
+Project skills live in `.agents/skills/`. `.claude/skills` is a symlink to that folder, because Claude Code only loads project skills from `.claude/skills/`. Add new skills to `.agents/skills/` and keep the symlink.
 
 ### Notes Writing 
 
