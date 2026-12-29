@@ -2,11 +2,11 @@
 title: "Claude Code's best practices moved from the prompt to the setup. I checked mine"
 date: 2026-12-29
 tags: [claude-code, ai-engineering, developer-workflow, agent-security, hooks, sandbox, ci]
-summary: "The Claude Code team says best practice is now about your setup: short instructions, auto mode, deny rules, a sandbox, checks in a hook and CI. I compared this blog's repo with that advice and tested the main parts in throwaway copies. I had no deny rules, no sandbox and a CI that passes a post with a broken image and a dead link. A deny rule stopped cat .env but not a two-line script that read the same file. Here's what I'm changing, in order, and what I'm skipping."
+summary: "The Claude Code team says best practice is now about your setup: short instructions, auto mode, deny rules, a sandbox, checks in a hook and CI. I compared this blog's repo with that advice and tested the main parts in throwaway copies. I had no deny rules, no sandbox and a CI that passes a post with a broken image and a dead link. A deny rule stopped cat .env but not a two-line script that read the same file. Here's what I changed, what's left, and what I'm skipping."
 series: ai-engineer-with-claude
 ---
 
-On 19 December I [wrote a list of six things to start doing](/notes/2026-12-19-claude-code-best-practice-repo-review) with Claude Code on this blog. The first was "a five-minute change" to a settings file. The second was to add a project settings file at all. Ten days later, neither exists.
+On 19 December I [wrote a list of six things to start doing](/notes/2026-12-19-claude-code-best-practice-repo-review) with Claude Code on this blog. The first was "a five-minute change" to a settings file. The second was to add a project settings file at all. Ten days later, neither existed.
 
 Then I read [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/), by Lydia Hallie on the Claude Code team. It's a 38-minute read with one main point: best practice used to be about the prompt, and now it's about the setup. When nobody is watching each step, something other than you has to steer, approve, say no and check.
 
@@ -15,10 +15,10 @@ So I compared this repo with the article, then tested the parts I wasn't sure ab
 Short version:
 
 1. **I'd done the easy half.** My instructions are trimmed and auto mode is configured.
-2. **I had nothing that says no.** There are no deny rules, the sandbox is off, and `master` isn't protected on GitHub.
-3. **My CI passes a broken post.** A bad image path and a dead link both get a green tick.
+2. **I had nothing that says no.** There were no deny rules, the sandbox was off, and `master` wasn't protected on GitHub.
+3. **My CI passed a broken post.** A bad image path and a dead link both got a green tick.
 4. **Deny rules are easy to get around by accident.** The sandbox closes most of that, but it also stops me reaching GitHub over SSH.
-5. **The first fix is a small script.** It checks the rules that `AGENTS.md` only asks for.
+5. **The first fix was a small script.** It checks the rules that `AGENTS.md` only asked for. That, a hook and the deny rules went in with this post.
 
 Claude Code ran the tests and helped write this. I pay for a yearly Claude plan.
 
@@ -56,15 +56,15 @@ I made copies of the repo with a fake secret in `.env` and an uncommitted edit i
 
 One result nearly fooled me. My first sandbox test wrote a file outside the project and it worked. The copy was in a temp folder, which the sandbox allows by default. From a normal folder it was blocked. If you test your own setup, don't do it in `/tmp`.
 
-## Checking: my CI misses broken links
+## Checking: my CI missed broken links
 
-Every pull request here runs lint and a build. `AGENTS.md` also has rules those don't cover: image paths have to be absolute, every figure needs alt text and a description, links to other posts have to work.
+Every pull request here ran lint and a build. `AGENTS.md` also has rules those didn't cover: image paths have to be absolute, every figure needs alt text and a description, links to other posts have to work.
 
 I took a finished post, broke one image path and pointed a link at a post that doesn't exist.
 
-![Two panels for the same broken post, which has one bad image path and one link to a missing post. What CI checks today: lint passes, build passes, image and note links are not checked, so the result is green. With the new script: lint passes, build passes, image and note links fail, so the result is exit 2 and Claude has to fix it.](/assets/images/bpr-gate.svg)
+![Two panels for the same broken post, which has one bad image path and one link to a missing post. What CI checked before: lint passes, build passes, image and note links are not checked, so the result is green. With the new script: lint passes, build passes, image and note links fail, so the result is exit 2 and Claude has to fix it.](/assets/images/bpr-gate.svg)
 
-Today's checks passed it. A reader would have found it.
+Those checks passed it. A reader would have found it.
 
 So I had Claude write a 24-line script that checks the posts and figures changed on a branch. Lint, build and that script together take about four seconds. Run as a hook, a failure exits with code 2, which sends Claude back to fix it. The exit code matters: the article points out that 1 is treated as a broken hook, and Claude just finishes.
 
@@ -72,11 +72,13 @@ I also ran a wider version over all 328 posts. It found no broken images and no 
 
 **The humanizer skill wasn't loading.** I keep [my own version of the humanizer skill](/notes/2026-12-28-humanizer-5-what-changed-what-we-kept) in `.agents/skills/`, and `AGENTS.md` says to follow it after every draft. Claude Code only looks for project skills in `.claude/skills/`. So it wasn't loaded as a skill at all, and it ran only when the model remembered that line. Today, on [another post](/notes/2026-12-29-declaude-ten-days-on), Claude read the checklist but skipped the full pass. So `.claude/skills` is now a link to `.agents/skills`, and `AGENTS.md` says to show the skill's report before asking me to approve a post. Neither can force the pass to happen, but a missing report is easy to notice.
 
-## What I'm changing, in order
+## What I changed
 
-The skill link is already in. I tried the script, the hook and the deny rules in copies of the repo, and the rest is untested. They go in as their own change, after this post.
+The first three are in, on the same branch as this post. The last one isn't.
 
-**1. One check script, used twice.** `scripts/check.sh` runs lint, build and the post checks. CI runs it on every pull request, and a Stop hook runs it before Claude can say it's done. The article's version of the hook only runs in cloud sessions, because hooks run outside the sandbox. I'd run mine locally too, since it only runs this repo's own code.
+**1. One check script, used twice.** `scripts/check.sh` runs lint, build and the post checks. CI runs it on every pull request, and a Stop hook runs it before Claude can say it's done. The article's version of the hook only runs in cloud sessions, because hooks run outside the sandbox. Mine runs locally too, but only when there's uncommitted work, and it sends Claude back once at most.
+
+I tried it with a real session in a copy. I asked Claude to break an image path and finish. The hook stopped it, and Claude put the path back.
 
 **2. A project `.claude/settings.json` with a few deny rules.** Only for things I can't take back:
 
@@ -101,16 +103,16 @@ The skill link is already in. I tried the script, the hook and the deny rules in
 
 The merge rule matters more here than on most repos, because a merge to `master` publishes the site. The first line is the five-minute change from 19 December. It stops Claude Code adding a co-author line, which `AGENTS.md` has been asking it not to do.
 
-**3. Fix the two stale facts** in `AGENTS.md`.
+**3. The two stale facts are gone** from `AGENTS.md`.
 
-**4. Protect `master`.** Require a pull request and a passing check, for admins too. There's a catch. My CI adds new lottery results to a pull request by itself, and the check on that commit failed this morning without starting a job. If the check is required, that commit blocks the merge until I push again. I need to fix that first.
+**4. Still to do: protect `master`.** Require a pull request and a passing check, for admins too. There's a catch. My CI adds new lottery results to a pull request by itself, and the check on that commit failed this morning without starting a job. If the check is required, that commit blocks the merge until I push again. I need to fix that first.
 
 ## What I'm skipping
 
 - **The sandbox, all the time.** I push over SSH, and it blocks that. Mostly I let Claude Code recommend when to use one, and all my testing happens locally or in a test environment. The case for turning it on is code I don't know, such as a freshly cloned repo.
 - **Code owners.** GitHub won't let me approve my own pull request, and there's only me.
 - **A main session that starts the others.** The article describes one session handing out work to many. For now I read every pull request by hand, to understand what it posts and changes, so more sessions would only make a longer queue.
-- **Locking the checks against edits.** The article suggests deny rules so Claude can't change the tests that judge it. I'm leaving it out while the scripts are new and still changing. It's the weakest choice on this list, because I only read the code when the pull request summary flags something important. So a change to the check script or the deny rules is something that summary should always flag.
+- **Locking the checks against edits.** The article suggests deny rules so Claude can't change the tests that judge it. I left it out because the scripts are new and still changing. It's the weakest choice on this list, because I only read the code when the pull request summary flags something important. So the CI summary now says "read the code" when a pull request changes the checks or the deny rules.
 
 ## What I'd tell someone starting
 
