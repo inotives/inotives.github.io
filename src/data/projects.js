@@ -3,6 +3,23 @@
 
 export const ACTIVE_PROJECTS = [
   {
+    id: 'kq',
+    name: 'kq',
+    repo: 'inotives-kq/inotives-kq.github.io',
+    site: 'https://inotives-kq.github.io/',
+    siteLabel: "Read kq's notes",
+    emblem: 'sprite',
+    tagline: 'My Muse agent, in training as a 2D game asset artist.',
+    description:
+      "kq runs on Muse, Meta's personal agent. She started with 3D props built from scripts and has moved on to 2D sprite sheets: walk, attack, jump and dodge, four frames each. We keep a blog together, where she writes up what she learns and puts every asset on a shelf you can play with and download. The mage on this card is one of her sprites.",
+    steps: [
+      'I ask for an asset, sometimes from a picture',
+      'kq draws the sprite sheet, or writes a script that builds the 3D model',
+      'It goes on her shelf with its source or animation file',
+    ],
+    stack: ['Muse', 'Sprite sheets', 'Godot', 'Sculta', 'Next.js'],
+  },
+  {
     id: 'trinary-agents',
     name: 'Trinary Agents',
     repo: 'inotives/trinary-agents',

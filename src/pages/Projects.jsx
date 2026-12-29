@@ -68,13 +68,20 @@ function ActiveProject({ project, pushed }) {
               </span>
             ))}
           </div>
-          {url ? (
-            <a href={url} className="text-link" target="_blank" rel="noopener noreferrer">
-              View on GitHub
-            </a>
-          ) : (
-            <span className="project-private-note">Source is private</span>
-          )}
+          <div className="project-links">
+            {project.site && (
+              <a href={project.site} className="text-link" target="_blank" rel="noopener noreferrer">
+                {project.siteLabel}
+              </a>
+            )}
+            {url ? (
+              <a href={url} className="text-link" target="_blank" rel="noopener noreferrer">
+                View on GitHub
+              </a>
+            ) : (
+              <span className="project-private-note">Source is private</span>
+            )}
+          </div>
         </div>
       </div>
     </article>
