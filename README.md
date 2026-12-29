@@ -27,7 +27,6 @@ Personal portfolio, blog, and research reports site. Built with React 19 + Vite 
 │   └── generated/            # content-index.json (auto-generated)
 ├── public/                   # Static files served as-is
 │   ├── inotives_banks/       # Banking assets (unlisted)
-│   ├── dashboards/           # Legacy freeboard dashboards
 │   ├── mocks/                # Playground mocks (self-contained HTML)
 │   └── reports/              # Research reports (committed source)
 │       ├── stocks/daily      # Daily pre-open stock reports

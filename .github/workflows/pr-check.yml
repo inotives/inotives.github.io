@@ -36,8 +36,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+      # Lint, build, and the post rules in scripts/check-posts.py.
+      - run: bash scripts/check.sh
+        env:
+          BASE: HEAD^1
 
   # New ToTo draws, committed to the PR branch. Runs only this repo's own branches (forks can't be
   # pushed to) and installs nothing, since it holds a write token. A push made with that token

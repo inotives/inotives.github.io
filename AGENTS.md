@@ -9,13 +9,12 @@
 - Prefers practical, no-waste approach
 
 ### Project Stack
-Site rebuilt in April 2026 from Python static generator to React 18 + Vite + Tailwind CSS.
+React, Vite and Tailwind CSS. Versions are in `package.json`.
 
 - Content in `content/` (Obsidian vault) — posts and pages as markdown with YAML frontmatter
 - Build: `npm run build` (prebuild generates content-index.json, then Vite bundles)
 - Local dev/testing: `npm run dev` serves on http://localhost:8551 (set in `vite.config.js`; `npm run preview` uses the same port)
 - Deploy: GitHub Actions workflow builds and deploys to GitHub Pages (source: GitHub Actions, not branch)
-- Legacy freeboard dashboards in `public/dashboards/` served as-is
 - `inotives_banks/` in `public/` — intentionally unlisted, accessible only by direct URL
 - Git remote uses `github-personal` SSH host alias
 
@@ -180,7 +179,8 @@ Deliver what was asked, at the scope intended. If a better approach exists, say 
   - `chore/<title>`: dependencies, config, cleanup
   - `refactor/<title>`: code restructuring with no behaviour change
 - Do not use agent names (e.g. `kq/`) or other ad-hoc prefixes in branch names.
-- Open a PR into `master` for every branch. CI (`pr-check.yml`) runs `npm ci`, `npm run lint` and `npm run build`, updates the ToTo draws, and lists in the job summary every published post, figure and data file the PR edits or deletes (`scripts/whatwent.py`). Read that list before asking for a merge. Don't merge PRs yourself; a human does.
+- Open a PR into `master` for every branch. CI (`pr-check.yml`) runs `scripts/check.sh` (lint, build, and the post rules in `scripts/check-posts.py`), updates the ToTo draws, and lists in the job summary every published post, figure and data file the PR edits or deletes, plus any change to the checks themselves (`scripts/whatwent.py`). Read that list before asking for a merge, and repeat any change to the checks in the PR description, because the human reads the code only when the summary flags something. Don't merge PRs yourself; a human does.
+- In Claude Code, a Stop hook runs `scripts/check.sh` when there is uncommitted work, and `.claude/settings.json` denies commands that can't be undone (discarding uncommitted work, force pushes, merging a PR, which publishes the site). If one is blocked, tell the human instead of finding another way to run it.
 - After a merge: switch to `master`, pull, and delete the merged local branch with `git branch -d`.
 - One task, one commit. When a human approves a finished task, commit it on the working branch. Each commit is a save point the branch can return to, so don't hold several tasks in one uncommitted pile, and don't commit a task before it is approved.
 
