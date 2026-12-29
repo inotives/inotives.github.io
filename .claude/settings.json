@@ -1,0 +1,21 @@
+{
+  "attribution": { "commit": "" },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git push *--force*)",
+      "Bash(gh pr merge *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"] }] }
+    ]
+  }
+}

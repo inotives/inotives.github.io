@@ -370,6 +370,62 @@ function buildRobot(THREE) {
   }
 }
 
+// kq: her own thunder mage sprite sheet (4 x 4 cells, one action per row) on a
+// block of grass. She walks, and casts lightning while hovered.
+function buildSprite(THREE) {
+  const { scene, camera } = baseScene(THREE, 6)
+  const ground = new THREE.Group()
+  scene.add(ground)
+  const block = new THREE.BoxGeometry(0.56, 0.3, 0.56)
+  const tiles = []
+  for (let x = 0; x < 10; x++) { // wider than the frame, so tiles wrap out of sight
+    for (let z = 0; z < 3; z++) {
+      const tile = new THREE.Mesh(block, mat(THREE, (x + z) % 2 ? 0x16b8a6 : 0x0f8c7e))
+      tile.position.set(0, -1.25, (z - 1) * 0.58)
+      ground.add(tile)
+      tiles.push({ tile, x })
+    }
+  }
+  const sheet = new THREE.TextureLoader().load('/assets/images/projects/kq-thunder-mage-sheet.webp')
+  sheet.colorSpace = THREE.SRGBColorSpace
+  sheet.generateMipmaps = false // mipmaps would blend neighbouring frames
+  sheet.minFilter = THREE.LinearFilter
+  sheet.repeat.set(0.25, 0.25)
+  const mage = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.7, 2.7),
+    new THREE.MeshBasicMaterial({ map: sheet, transparent: true, alphaTest: 0.05 })
+  )
+  mage.position.set(0, 0.1, 0.1)
+  scene.add(mage)
+  const bolt = new THREE.PointLight(AMBER, 0, 6)
+  bolt.position.set(1, 0.6, 1)
+  scene.add(bolt)
+  let clock = 0
+  let walked = 0
+  let row = 0
+  return {
+    scene,
+    camera,
+    update(t, dt, active) {
+      const next = active ? 1 : 0
+      if (next !== row) {
+        row = next
+        clock = 0
+      }
+      clock += dt
+      const frame = Math.floor(clock * (row ? 7 : 6)) % 4
+      sheet.offset.set(frame * 0.25, 0.75 - row * 0.25)
+      bolt.intensity = row && frame === 2 ? 14 : 0
+      // the ground slides under her while she walks, and stops when she casts
+      if (!row) walked += dt * 0.5
+      tiles.forEach(({ tile, x }) => {
+        const span = 10 * 0.58
+        tile.position.x = ((((x * 0.58 - walked) % span) + span) % span) - span / 2 + 0.29
+      })
+    },
+  }
+}
+
 // AgentOS: the four ARMS levels as stacked plates around a shared core
 function buildLayers(THREE) {
   const { scene, camera } = baseScene(THREE, 6.4)
@@ -573,7 +629,7 @@ function buildBuild(THREE) {
   }
 }
 
-const BUILDERS = { dag: buildDag, grid: buildGrid, warehouse: buildWarehouse, lake: buildLake, guild: buildGuild, bridge: buildBridge, robot: buildRobot, layers: buildLayers, site: buildSite, cloud: buildCloud, path: buildPath, build: buildBuild }
+const BUILDERS = { dag: buildDag, grid: buildGrid, warehouse: buildWarehouse, lake: buildLake, guild: buildGuild, bridge: buildBridge, robot: buildRobot, sprite: buildSprite, layers: buildLayers, site: buildSite, cloud: buildCloud, path: buildPath, build: buildBuild }
 
 export default function ProjectEmblems() {
   const canvasRef = useRef(null)

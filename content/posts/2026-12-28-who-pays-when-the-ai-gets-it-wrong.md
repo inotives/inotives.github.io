@@ -17,7 +17,7 @@ So I tested it. I damaged copies of this site in seven ways and ran every automa
 Short version:
 
 1. **The protein story is one person's account.** It's credible, and Anthropic has responded, but no logs or samples are public.
-2. **The device check was real.** Anthropic reportedly says it was a test and has been turned off. What was kept, and for how long, is still unanswered.
+2. **The device check was real.** Anthropic says it was a test on some personal accounts, has been turned off, and that the data is being deleted. It hasn't said whether anyone was banned because of it.
 3. **My checks protect code, not content.** I could lose 91 rows of data or a whole post and still get a green tick.
 4. **The one data check I'd recommended compared nothing** in the latest deploy. It's fixed now.
 
@@ -51,7 +51,9 @@ They did capture one real sign-in. The server asked for 26 checks, and the app s
 
 Addy Osmani, who works on Claude Code, reportedly replied on 27 December that it was a test on some accounts to catch account farms and people reselling access, that it didn't read chats, and that it's now off. That's also [second-hand, through CellCog](https://cellcog.ai/blog/is-claude-desktop-spyware-umber-finch/).
 
-Catching stolen and resold accounts is a fair goal, and plenty of software fingerprints devices. My problem is how people found out. The report found no personal off switch, and I haven't seen an answer on what was stored or for how long.
+Catching stolen and resold accounts is a fair goal, and plenty of software fingerprints devices. My problem is how people found out. The report found no personal off switch.
+
+> **Update, 29 December 2026:** when I published this, I hadn't seen an answer on what was stored or for how long. [Anthropic has now explained it](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude). The test ran from 15 to 27 December on fewer than 10% of the personal accounts using the app. It collected things like hashed machine IDs, hardware details, antivirus status and VPN use, and the data is being deleted unless the law requires keeping it. The page also says the code "was broader than the test required". I've written [a separate post about it](/notes/2026-12-29-umber-finch-device-check-disclosure).
 
 In the first story, a model did something its maker says it didn't intend. In the second, a company ran a check on purpose. Both times, users had to find out for themselves.
 
@@ -183,5 +185,6 @@ If you want to try this, pick one thing you've handed to an AI, make a copy, and
 - [Fang Wu's post](https://x.com/WUFang40615703/status/2136311263143874671) and [Sholto Douglas's reply](https://x.com/_sholtodouglas/status/2136543791209455758) on X. I couldn't load either one
 - [LiteLoaderCC's umber-finch report](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md) (Chinese), 25 December 2026
 - [Is Claude Desktop Spyware?](https://cellcog.ai/blog/is-claude-desktop-spyware-umber-finch/), CellCog, 27 December 2026. My source for [Addy Osmani's reply](https://x.com/addyosmani/status/2137276318526148657), which I also couldn't load
+- [Removing a fraud prevention test from Claude](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude), Anthropic. Added 29 December 2026
 - [Bam's AI Brief, 27 December 2026](https://www.bam.dog/issues/2026-12-27), where I first read about the device check
 - [Independent Assessment of Anthropic's Agent Control and Monitoring Systems](https://metr.org/blog/2026-12-22-anthropic-control-assessment/), METR, 22 December 2026

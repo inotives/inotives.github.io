@@ -99,9 +99,11 @@ What I'm changing, concretely:
 
 - **Pin the model and check it.** If a fallback can swap the model under me, my harness logs which model actually answered, every call. I'll treat an unexpected model ID as an error, not a detail.
 - **Keep an open-weights path working.** For the model-lab posts, I'll run the research steps (tokenizers, architectures, training loops) on a local open model, so a block degrades my workflow instead of ending it.
-- **Not relicense.** My repos stay MIT. A license that excludes one company doesn't fit how I want my code used, and I doubt it holds up.
+- **Not relicense.** My repos keep the licences they have. A license that excludes one company doesn't fit how I want my code used, and I doubt it holds up.
 
 The next Opus doesn't have a release date. When it ships, the test will be whether the blocks are as visible and as narrow as the post promises. I'll run my model-lab notebooks against it and write up what gets blocked.
+
+> **Update, 29 December 2026:** Opus 5.6 came out on 21 December and I've [tried it](/notes/2026-12-29-declaude-ten-days-on). Questions about pretraining a small model were mostly blocked, with a visible message. My model-lab work wasn't, so I was wrong to call it "exactly in scope" above.
 
 ## References
 

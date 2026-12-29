@@ -1,4 +1,4 @@
-"""whatwent.py [base]: list published things this branch edited or deleted."""
+"""whatwent.py [base]: list published things this branch edited or deleted, and any change to the checks."""
 import json, subprocess, sys
 from collections import Counter
 
@@ -28,3 +28,10 @@ for line in found:
                 print(f"         {key}: {n[0]} rows -> {n[1]}, {n[2]} gone, {n[3]} new")
 if not found:
     print("Nothing already published was edited or deleted.")
+
+checks = git("diff", "--no-renames", "--name-status", base, "--", ".claude", ".github", "package.json",
+             "eslint.config.js", "scripts/check.sh", "scripts/check-posts.py", "scripts/whatwent.py").splitlines()
+if checks:
+    print("\nREAD THE CODE: this PR changes what gets checked or blocked")
+    for line in checks:
+        print("        ", line.replace("\t", " "))
