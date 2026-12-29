@@ -12,6 +12,8 @@ That's a real change. Until now, using Claude meant sending prompts to Anthropic
 
 I'm not asking whether Claude is good enough. I'm asking what actually changes when a frontier model lives behind your firewall: where the data goes, what you can audit, and who is responsible when something goes wrong. I checked the AWS and Anthropic pages, the TechCrunch and Nextgov reports, and the GSA release, and I've marked what they don't say as clearly as what they do.
 
+> **Correction, 29 December 2026:** the first version of this post listed service level agreements as not stated. Amazon's announcement does say AI Factories are backed by them. What isn't published is the terms.
+
 Short version:
 
 1. **The model moves in; AWS still runs the machine.** You provide space and power. AWS installs, operates and patches the rest.
@@ -61,9 +63,11 @@ The pattern is the point. None of them is buying a better model; they could alre
 
 ## What changes behind the firewall, and what doesn't
 
-![Two lists. Stated: prompts processed on-site, no provider access to content, no training on customer content, Nitro v7 Zero Operator Access, Opus, Sonnet, Haiku and Fable offered, Claude Code and Cowork can point at it. Not stated: verifiable attestation, what telemetry leaves, how updates arrive, air-gapped operation, approvals for on-prem, price and footprint, liability and SLAs, independent audit of Nitro v7.](/assets/images/claude-onprem-stated.svg)
+![Two lists. Stated: prompts processed on-site, no provider access to content, no training on customer content, Nitro v7 Zero Operator Access, Opus, Sonnet, Haiku and Fable offered, Claude Code and Cowork can point at it, infrastructure backed by service level agreements. Not stated: verifiable attestation, what telemetry leaves, how updates arrive, air-gapped operation, approvals for on-prem, price and footprint, liability and SLA terms, independent audit of Nitro v7.](/assets/images/claude-onprem-stated.svg)
 
-Six things are promised. Eight things a regulated team will ask about first are not in any public material I could find. Three of them matter most:
+Seven things are promised. Eight things a regulated team will ask about first are not in any public material I could find. Service level agreements sit on both sides: Amazon says AWS manages the infrastructure to the same standards as its Regions, "backed by Service Level Agreements", but I couldn't find the terms, such as the uptime figure or what you get if AWS misses it.
+
+Three areas matter most:
 
 - **Data residency** gets better in a concrete way: prompts and completions are processed on your premises. What still isn't published is whether anything else leaves, such as telemetry, logs or health data for the AWS team operating the racks, and whether the system can run fully disconnected.
 - **Audit** gets better only on your side of the line. You can now log every prompt and every agent action on infrastructure you physically control. You can't inspect the model, check the isolation for yourself, or pin a model version, because nothing says how updates arrive.
@@ -107,7 +111,7 @@ For a team whose regulator only asks where the data is processed, Claude on-prem
 ## What it means for regulated teams
 
 - **Treat on-prem as a residency answer, not a security answer.** It solves "where is the data processed?" It doesn't solve "what can the model do?" or "can we verify the isolation?"
-- **Ask the eight unanswered questions before signing:** attestation, outbound telemetry, update path and version pinning, disconnected operation, approvals, price and footprint, liability, and independent audit.
+- **Ask the eight unanswered questions before signing:** attestation, outbound telemetry, update path and version pinning, disconnected operation, approvals, price and footprint, liability and SLA terms, and independent audit.
 - **Build the action layer first.** The model behind your firewall still needs a gateway between it and your systems, with an audit trail you own.
 - **Don't wait for on-prem if you don't need it.** If your regulator accepts a regional cloud, Bedrock in-region already gives you Claude, Nitro isolation and published prices.
 
