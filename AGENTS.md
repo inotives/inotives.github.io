@@ -100,6 +100,8 @@ Remove these patterns from articles and notes, because they make a post read as 
 
 Vary sentence length and rhythm.
 
+After drafting or rewriting a post, note or social post, follow `.agents/skills/humanize-post/SKILL.md`. It is the full version of this list, and it never adds or changes facts.
+
 ### Notes Writing 
 
 Store working notes in the `notes/` folder (committed, not published on the site). Notes filename format: `YYYY-MM-DD--<short-topic-title>.md`.
@@ -144,7 +146,8 @@ Playground mocks are single, self-contained HTML files in `public/mocks/`, liste
 | Pokémon specimen lab (`pokemon-viewer.html`) | `npm run pokemon` | `public/mocks/data/pokemon-viewer.json` |
 | Next open signals (`stock-signals.html`) | `npm run stocks` (or `npm run stocks -- NVDA AMD ^GSPC`) | `public/mocks/data/stock-signals.json` |
 
-- **ToTo, each draw (default):** draws are Monday and Thursday evenings (SGT). When asked to update the ToTo data, run `npm run toto:latest` (`scripts/mocks/sg-toto/latest.mjs`). It reads the latest few draws from Singapore Pools' results page ([toto_results.aspx](https://www.singaporepools.com.sg/en/product/pages/toto_results.aspx), via its `toto_result_top_draws_en.html` data file), adds new draws, fills in prize figures missing from earlier draws, and checks overlapping draws against the file. It ends with `changed=true|false`; commit only when changed. It exits with an error on a `Gap` (the file is missing draws older than the page shows) or a `MISMATCH` (a past draw's numbers differ): show the human and fall back to the CSV below.
+- **ToTo, on every PR:** the `toto` job in `pr-check.yml` runs the update below and commits any new draws to the PR branch as `github-actions[bot]`, so run `git pull --rebase` before pushing again. It fails when the file's data is wrong, and only warns when the results page can't be read. The deploy does the same check and stops on wrong data.
+- **ToTo, by hand:** draws are Monday and Thursday evenings (SGT). When asked to update the ToTo data, run `npm run toto:latest` (`scripts/mocks/sg-toto/latest.mjs`). It reads the latest few draws from Singapore Pools' results page ([toto_results.aspx](https://www.singaporepools.com.sg/en/product/pages/toto_results.aspx), via its `toto_result_top_draws_en.html` data file), adds new draws, fills in prize figures missing from earlier draws, and checks overlapping draws against the file. It ends with `changed=true|false`; commit only when changed. It exits with 2 when the file is wrong: a `GAP` (draw numbers missing or repeated inside the file) or a `MISMATCH` (a past draw's numbers differ from the official result). Show the human, then restore the file from git or fall back to the CSV below. It exits with 1 when the page can't be read, or when the file is more than 60 draws behind (use the CSV).
 - **ToTo, backfill or reset only:** when draws are missing beyond what the results page lists, the data needs rebuilding, or a human gives a newer Singapore Pools ToTo results CSV, run `npm run toto` with the full historical CSV. Don't edit the JSON by hand. The script reports new draws, prize figures filled in for earlier draws, and any `CHANGED` or `MISSING` draws. Show the human `CHANGED` or `MISSING` lines before committing: they usually mean a wrong or older CSV. The CSV parser lives in the mock between the `// <toto-csv>` markers and is shared with the page's "Update data" import, so change the CSV format handling there, not in the script.
 - Test at desktop width and at 390px phone width. Mocks in `public/` open from the dev server at `/mocks/<id>.html`; preview the template itself with `python3 -m http.server -d scripts/mocks/template`, because Vite rewrites HTML outside `public/`.
 
@@ -175,7 +178,7 @@ Deliver what was asked, at the scope intended. If a better approach exists, say 
   - `chore/<title>`: dependencies, config, cleanup
   - `refactor/<title>`: code restructuring with no behaviour change
 - Do not use agent names (e.g. `kq/`) or other ad-hoc prefixes in branch names.
-- Open a PR into `master` for every branch. CI (`pr-check.yml`) runs `npm ci`, `npm run lint` and `npm run build`. Don't merge PRs yourself; a human does.
+- Open a PR into `master` for every branch. CI (`pr-check.yml`) runs `npm ci`, `npm run lint` and `npm run build`, updates the ToTo draws, and lists in the job summary every published post, figure and data file the PR edits or deletes (`scripts/whatwent.py`). Read that list before asking for a merge. Don't merge PRs yourself; a human does.
 - After a merge: switch to `master`, pull, and delete the merged local branch with `git branch -d`.
 - One task, one commit. When a human approves a finished task, commit it on the working branch. Each commit is a save point the branch can return to, so don't hold several tasks in one uncommitted pile, and don't commit a task before it is approved.
 
